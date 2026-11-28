@@ -60,8 +60,18 @@ print("=" * 65)
 fs   = load_csv("finesweep.csv")
 os_  = load_csv("oracle_summary.csv")
 ctrl = load_csv("controllers.csv")
-h2   = load_csv("h2_controller_analysis.csv")
 sr   = load_csv("shadow_ranking.csv")
+
+# Canonical family-level H2 statistics (leak-free, post-fix). The legacy
+# h2_controller_analysis.csv was produced by a one-sided test and is archived
+# in results/legacy_derived/.
+h2fam = None
+h2fam_path = os.path.join(ROOT, "results", "reproduced_statistics", "h2_family_level_stats.csv")
+if HAS_PANDAS and os.path.exists(h2fam_path):
+    import pandas
+    h2fam = pandas.read_csv(h2fam_path)
+else:
+    print(f"  WARN  {h2fam_path} not found — skipping family-level checks")
 
 # ---------------------------------------------------------------------------
 # Verify metrics
@@ -102,16 +112,17 @@ if os_ is not None:
     n_pairs = len(os_[(os_['window'] == 50000) & (os_['switch_cost'] == 0.0)])
     check("n_pairs_oracle (W=50k, c=0)", n_pairs, 264, 0, " pairs")
 
-# 7. Number of controllers
-if h2 is not None and ctrl is not None:
-    n_ctrl = ctrl['controller'].nunique() - 1  # exclude S3-FIFO baseline
+# 7. Number of controllers (family-level file has 17, no S3-FIFO baseline row)
+if h2fam is not None:
+    n_ctrl = h2fam['controller'].nunique()
     check("n_controllers", n_ctrl, 17, 0)
 
-# 8. All Wilcoxon p-values = 1.0 (controllers lose to S3-FIFO)
-if h2 is not None:
-    min_pval = h2['pval_wilcoxon'].min()
-    # all pvals should be 1.0 ± tiny numerical noise
-    check("all_controllers_pval_wilcoxon_max", h2['pval_wilcoxon'].max(), 1.0, 0.001)
+# 8. All family-level Holm p-values = 1.0 (controllers lose to S3-FIFO)
+if h2fam is not None:
+    check("all_controllers_pval_holm_max", h2fam['p_fam_holm'].max(), 1.0, 0.001)
+    check("n_zeros_fam (zero family means)", h2fam['n_zeros_fam'].min(), 3, 0)
+    check("pair_mean_delta_min", h2fam['pair_mean_delta'].min(), 0.0109, 0.001)
+    check("pair_mean_delta_max", h2fam['pair_mean_delta'].max(), 0.0165, 0.001)
 
 # 9. ContShadow top1_agree shadow ranking
 if sr is not None:
@@ -120,11 +131,11 @@ if sr is not None:
         top1 = cont['top1_agree'].sum() / cont['evals'].sum()
         check("ContShadow-0.2C top1_agree (shadow ranking)", top1, 0.4509, 0.01)
 
-# 10. ContShadow mean delta vs S3-FIFO
-if ctrl is not None:
-    c_mr = ctrl[ctrl['controller'] == 'ContShadow']['miss_ratio'].mean()
-    s_mr = ctrl[ctrl['controller'] == 'S3-FIFO']['miss_ratio'].mean()
-    check("ContShadow mean_delta_vs_s3fifo", abs(c_mr - s_mr), 0.0140, 0.002)
+# 10. ContShadow pair mean delta vs S3-FIFO
+if h2fam is not None:
+    d = h2fam.loc[h2fam['controller'] == 'ContShadow', 'pair_mean_delta']
+    if len(d):
+        check("ContShadow pair_mean_delta_vs_s3fifo", float(d.iloc[0]), 0.0140, 0.002)
 
 # ---------------------------------------------------------------------------
 # Summary

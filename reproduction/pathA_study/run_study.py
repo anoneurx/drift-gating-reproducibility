@@ -12,7 +12,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-BIN = HERE / "pathA_sim"
+# Prefer the binary built by `make build`; fall back to the local copy for
+# standalone use of this directory.
+BIN = ROOT / "src" / "pathA_sim"
+if not BIN.exists():
+    BIN = HERE / "pathA_sim"
 RESULTS = HERE / "results"
 TMP_ROOT = Path("/tmp/opencode/pathA_study_tmp")
 
@@ -102,6 +106,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--results-dir", default=str(RESULTS))
+    ap.add_argument(
+        "--mode",
+        choices=("all", "oracle", "controllers"),
+        default="all",
+        help="Write only the selected result family (the simulator still runs all modes).",
+    )
     args = ap.parse_args()
     out_dir = Path(args.results_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -157,11 +167,16 @@ def main():
     ctrl_rows.sort(key=lambda r: (r["trace"], float(r["cap_frac"]), r["controller"]))
     oracle_w100.sort(key=lambda r: (r["trace"], float(r["cap_frac"]), float(r["switch_cost"])))
 
-    write_csv(out_dir / "oracle_summary.csv", oracle_rows)
-    write_csv(out_dir / "oracle_policy.csv", pol_rows)
-    write_csv(out_dir / "controllers.csv", ctrl_rows)
-    write_csv(out_dir / "oracle_summary_w100000.csv", oracle_w100)
-    print(f"done: oracle={len(oracle_rows)}, policy={len(pol_rows)}, ctrl={len(ctrl_rows)}, w100={len(oracle_w100)}")
+    if args.mode in ("all", "oracle"):
+        write_csv(out_dir / "oracle_summary.csv", oracle_rows)
+        write_csv(out_dir / "oracle_policy.csv", pol_rows)
+        write_csv(out_dir / "oracle_summary_w100000.csv", oracle_w100)
+    if args.mode in ("all", "controllers"):
+        write_csv(out_dir / "controllers.csv", ctrl_rows)
+    print(
+        f"done (mode={args.mode}): oracle={len(oracle_rows)}, policy={len(pol_rows)}, "
+        f"ctrl={len(ctrl_rows)}, w100={len(oracle_w100)}"
+    )
 
 
 if __name__ == "__main__":

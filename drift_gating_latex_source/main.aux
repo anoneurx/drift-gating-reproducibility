@@ -23,7 +23,6 @@
 \citation{gama}
 \citation{shards}
 \citation{mini}
-\citation{acme}
 \citation{hawkeye}
 \citation{lrb}
 \citation{l3cache}
@@ -35,10 +34,22 @@
 \citation{sieve}
 \citation{twitter}
 \citation{msched,gpuext}
+\citation{mts}
+\citation{blumburch,hedge}
+\citation{arc,car}
+\citation{acme02,lecar,cacheus}
+\citation{shards,mini}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
 \newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {II}Background and Related Work}{1}{section.2}\protected@file@percent }
-\newlabel{sec:related}{{II}{1}{Background and Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Background and Related Work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{II}{2}{Background and Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Problem Formulation}{2}{section.3}\protected@file@percent }
+\newlabel{sec:problem}{{III}{2}{Problem Formulation}{section.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Mathematical Model}{2}{section.4}\protected@file@percent }
+\newlabel{sec:model}{{IV}{2}{Mathematical Model}{section.4}{}}
+\newlabel{eq:dp_init}{{1}{2}{Mathematical Model}{equation.1}{}}
+\newlabel{eq:dp_rec}{{2}{2}{Mathematical Model}{equation.2}{}}
+\newlabel{eq:breakeven}{{3}{2}{Mathematical Model}{equation.3}{}}
 \citation{s3fifo}
 \citation{sieve}
 \citation{arc}
@@ -56,57 +67,54 @@
 \citation{mglru}
 \citation{lrb}
 \citation{belady}
-\@writefile{toc}{\contentsline {section}{\numberline {III}Problem Formulation}{2}{section.3}\protected@file@percent }
-\newlabel{sec:problem}{{III}{2}{Problem Formulation}{section.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {IV}Mathematical Model}{2}{section.4}\protected@file@percent }
-\newlabel{sec:model}{{IV}{2}{Mathematical Model}{section.4}{}}
-\newlabel{eq:dp_init}{{1}{2}{Mathematical Model}{equation.1}{}}
-\newlabel{eq:dp_rec}{{2}{2}{Mathematical Model}{equation.2}{}}
-\newlabel{eq:breakeven}{{3}{2}{Mathematical Model}{equation.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Methodology}{2}{section.5}\protected@file@percent }
-\newlabel{sec:method}{{V}{2}{Experimental Methodology}{section.5}{}}
 \citation{fiu,pdl}
 \citation{pdl,msr,twitter}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Methodology}{3}{section.5}\protected@file@percent }
+\newlabel{sec:method}{{V}{3}{Experimental Methodology}{section.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Dataset and Trace Conversion Methodology}{3}{section.6}\protected@file@percent }
+\newlabel{sec:dataset}{{VI}{3}{Dataset and Trace Conversion Methodology}{section.6}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Trace Corpus Summary (88 Traces, 30 Families)}}{3}{table.caption.1}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{tab:sources}{{I}{3}{Trace Corpus Summary (88 Traces, 30 Families)}{table.caption.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Dataset and Trace Conversion Methodology}{3}{section.6}\protected@file@percent }
-\newlabel{sec:dataset}{{VI}{3}{Dataset and Trace Conversion Methodology}{section.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Independent Cross-Validation (\texttt  {pathA\_sim} Post-Fix vs.\ Reference)}}{3}{table.caption.2}\protected@file@percent }
-\newlabel{tab:extval}{{II}{3}{Independent Cross-Validation (\texttt {pathA\_sim} Post-Fix vs.\ Reference)}{table.caption.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Simulator and Oracle Validation}{3}{section.7}\protected@file@percent }
 \newlabel{sec:validation}{{VII}{3}{Simulator and Oracle Validation}{section.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VIII}Results}{3}{section.8}\protected@file@percent }
-\newlabel{sec:results}{{VIII}{3}{Results}{section.8}{}}
 \citation{wilcoxon}
 \citation{holm}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Independent Cross-Validation (\texttt  {pathA\_sim} Post-Fix vs.\ Python Reference)}}{4}{table.caption.2}\protected@file@percent }
+\newlabel{tab:extval}{{II}{4}{Independent Cross-Validation (\texttt {pathA\_sim} Post-Fix vs.\ Python Reference)}{table.caption.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces H1 Independent-Replay Oracle Gain by Source and Window}}{4}{table.caption.3}\protected@file@percent }
 \newlabel{tab:h1}{{III}{4}{H1 Independent-Replay Oracle Gain by Source and Window}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Results}{4}{section.8}\protected@file@percent }
+\newlabel{sec:results}{{VIII}{4}{Results}{section.8}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Independent-replay oracle gain ($W=50\text  {k}$) across trace sources at $c=C$ and $c=0$.}}{4}{figure.caption.4}\protected@file@percent }
 \newlabel{fig:ceiling}{{1}{4}{Independent-replay oracle gain ($W=50\text {k}$) across trace sources at $c=C$ and $c=0$}{figure.caption.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {IX}Statistical Analysis}{4}{section.9}\protected@file@percent }
-\newlabel{sec:stats}{{IX}{4}{Statistical Analysis}{section.9}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Mean Miss Ratios and Oracle Gains Across $1\%$--$50\%$ WSS ($W=50\text  {k}$, $n=88$/row)}}{4}{table.caption.5}\protected@file@percent }
 \newlabel{tab:cap}{{IV}{4}{Mean Miss Ratios and Oracle Gains Across $1\%$--$50\%$ WSS ($W=50\text {k}$, $n=88$/row)}{table.caption.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces H2 Online Controllers vs.\ Fixed-Capacity S3-FIFO ($n=264$ Pairs, 30 Families)}}{4}{table.caption.6}\protected@file@percent }
-\newlabel{tab:h2}{{V}{4}{H2 Online Controllers vs.\ Fixed-Capacity S3-FIFO ($n=264$ Pairs, 30 Families)}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IX}Statistical Analysis}{4}{section.9}\protected@file@percent }
+\newlabel{sec:stats}{{IX}{4}{Statistical Analysis}{section.9}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {X}Sensitivity Analysis}{4}{section.10}\protected@file@percent }
 \newlabel{sec:sensitivity}{{X}{4}{Sensitivity Analysis}{section.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces H2 Online Controllers vs.\ Fixed-Capacity S3-FIFO ($n=264$ Pairs, 30 Families)}}{5}{table.caption.6}\protected@file@percent }
+\newlabel{tab:h2}{{V}{5}{H2 Online Controllers vs.\ Fixed-Capacity S3-FIFO ($n=264$ Pairs, 30 Families)}{table.caption.6}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Miss ratio vs.\ CPU cost (ns/ref): static baselines vs.\ 17 switching controllers.}}{5}{figure.caption.7}\protected@file@percent }
 \newlabel{fig:pareto}{{2}{5}{Miss ratio vs.\ CPU cost (ns/ref): static baselines vs.\ 17 switching controllers}{figure.caption.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Share of $264$ pairs clearing $\ge 0.02$ net gain across normalized switch-cost fractions.}}{5}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:sweep}{{3}{5}{Share of $264$ pairs clearing $\ge 0.02$ net gain across normalized switch-cost fractions}{figure.caption.9}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {XI}Controller Failure-Mode Analysis}{5}{section.11}\protected@file@percent }
 \newlabel{sec:failure}{{XI}{5}{Controller Failure-Mode Analysis}{section.11}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Switch-Cost $\times $ Window Sensitivity ($n=264$, $1\%$--$10\%$ WSS)}}{5}{table.caption.8}\protected@file@percent }
 \newlabel{tab:sweep}{{VI}{5}{Switch-Cost $\times $ Window Sensitivity ($n=264$, $1\%$--$10\%$ WSS)}{table.caption.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Exploratory H3 Screening (Leak-Free Standardization, $n=88$)}}{5}{table.caption.10}\protected@file@percent }
-\newlabel{tab:h3}{{VII}{5}{Exploratory H3 Screening (Leak-Free Standardization, $n=88$)}{table.caption.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {XII}Discussion, Threats to Validity, and Limitations}{5}{section.12}\protected@file@percent }
-\newlabel{sec:discussion}{{XII}{5}{Discussion, Threats to Validity, and Limitations}{section.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}}{5}{table.caption.11}\protected@file@percent }
+\newlabel{tab:diag}{{VII}{5}{Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}{table.caption.11}{}}
 \bibcite{seq}{1}
 \bibcite{eelru}{2}
 \bibcite{arc}{3}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Share of $264$ pairs clearing $\ge 0.02$ net gain across normalized switch-cost fractions.}}{6}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:sweep}{{3}{6}{Share of $264$ pairs clearing $\ge 0.02$ net gain across normalized switch-cost fractions}{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows. The two modes have slightly different evaluation totals (4,770 vs.\ 4,794) because evaluation windows are emitted per trace--capacity run; the ``True window best is S3-FIFO'' shares are 26.2\% and 26.0\%, respectively.}}{6}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:ranking}{{4}{6}{Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows. The two modes have slightly different evaluation totals (4,770 vs.\ 4,794) because evaluation windows are emitted per trace--capacity run; the ``True window best is S3-FIFO'' shares are 26.2\% and 26.0\%, respectively}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XII}Discussion, Threats to Validity, and Limitations}{6}{section.12}\protected@file@percent }
+\newlabel{sec:discussion}{{XII}{6}{Discussion, Threats to Validity, and Limitations}{section.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XIII}Reproducibility and Conclusion}{6}{section.13}\protected@file@percent }
+\newlabel{sec:conclusion}{{XIII}{6}{Reproducibility and Conclusion}{section.13}{}}
 \bibcite{lecar}{4}
 \bibcite{cacheus}{5}
 \bibcite{lrb}{6}
@@ -123,30 +131,25 @@
 \bibcite{gama}{17}
 \bibcite{shards}{18}
 \bibcite{mini}{19}
-\bibcite{acme}{20}
-\bibcite{hawkeye}{21}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows.}}{6}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:ranking}{{4}{6}{Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows}{figure.caption.11}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}}{6}{table.caption.12}\protected@file@percent }
-\newlabel{tab:diag}{{VIII}{6}{Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}{table.caption.12}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {XIII}Reproducibility and Conclusion}{6}{section.13}\protected@file@percent }
-\newlabel{sec:conclusion}{{XIII}{6}{Reproducibility and Conclusion}{section.13}{}}
-\bibcite{lpr}{22}
-\bibcite{eaclock}{23}
-\bibcite{clock2q}{24}
-\bibcite{twitter}{25}
-\bibcite{msched}{26}
-\bibcite{gpuext}{27}
-\bibcite{lirs}{28}
-\bibcite{wtinylfu}{29}
-\bibcite{twoq}{30}
-\bibcite{clockpro}{31}
-\bibcite{lhd}{32}
-\bibcite{mglru}{33}
-\bibcite{belady}{34}
-\bibcite{fiu}{35}
-\bibcite{pdl}{36}
-\bibcite{msr}{37}
-\bibcite{wilcoxon}{38}
-\bibcite{holm}{39}
+\bibcite{hawkeye}{20}
+\bibcite{lpr}{21}
+\bibcite{eaclock}{22}
+\bibcite{clock2q}{23}
+\bibcite{twitter}{24}
+\bibcite{msched}{25}
+\bibcite{gpuext}{26}
+\bibcite{mts}{27}
+\bibcite{blumburch}{28}
+\bibcite{lirs}{29}
+\bibcite{wtinylfu}{30}
+\bibcite{twoq}{31}
+\bibcite{clockpro}{32}
+\bibcite{lhd}{33}
+\bibcite{mglru}{34}
+\bibcite{belady}{35}
+\bibcite{fiu}{36}
+\bibcite{pdl}{37}
+\bibcite{msr}{38}
+\bibcite{wilcoxon}{39}
+\bibcite{holm}{40}
 \gdef \@abspage@last{7}

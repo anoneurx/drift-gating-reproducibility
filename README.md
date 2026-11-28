@@ -1,16 +1,17 @@
-# When Does Policy Switching Beat the Best Static Policy?
+# Bounding the Headroom of Discrete Policy Switching in Cache Replacement
 ## A Reproducible Ceiling Study — Artifact README
 
-> **Paper DOI:** `TODO_ZENODO_DOI` | **Code DOI:** `TODO_ZENODO_CODE_DOI`
+**Paper DOI:** `pending — no Zenodo API token available for minting; release tagged as v1.0-audit-fix on GitHub <https://github.com/anoneurx/drift-gating-reproducibility>`_. Code DOI: `pending — will be minted upon Zenodo deposit`.
+
 > **Anonymous for review** — author information omitted per double-blind policy.
 
 ---
 
 ## 1. Summary
 
-We study whether online cache-policy switching can materially outperform the best single static policy on the same workload. Using an exact Viterbi DP hindsight oracle over 88 traces, 21 replacement policies, 17 online switching controllers, three cache sizes (1%, 5%, 10% WSS), four window sizes (W ∈ {5k, 10k, 25k, 50k} references), and nine switch-cost fractions (0–C), we find that the oracle ceiling is nearly zero in practice once realistic switch costs are applied. All 17 online controllers lose to static S3-FIFO under two-sided Wilcoxon tests (p ≈ 1.0 after Holm correction).
+We study whether online cache-policy switching can materially improve on the best single static policy on the same workload. Using an exact Viterbi DP hindsight oracle over 88 traces, 21 replacement policies, 17 online switching controllers, cache capacities from 1% to 50% WSS, four window sizes (W ∈ {5k, 10k, 25k, 50k}), and nine switch-cost fractions (0–C), we find the independent-replay switching ceiling is small in practice once realistic switch costs are applied. Separating headroom sources (independent replay, c=0, 1–10% WSS), per-trace best-static selection gives +0.00620 over global best static (CAR), per-pair best static adds +0.00105, and within-trace switching adds only +0.00168 before state-carrying/transition penalties. All 17 online controllers show no significant difference from static S3-FIFO under family-level Holm-corrected Wilcoxon tests (adjusted p = 1.000). PersistentShadow and FullShadow obtain lower mean miss ratios than static S3-FIFO (Δ=-0.0062 and Δ=-0.0013), but neither difference is significant after family-level Holm correction (adjusted p = 1.000).
 
-**Simulator:** C++17 single-file `src/pathA_sim.cpp` (~1,900 lines).
+**Simulator:** C++17 single-file `src/pathA_sim.cpp` (1,913 lines).
 **Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses not modelled here).
 
 ---
@@ -19,9 +20,9 @@ We study whether online cache-policy switching can materially outperform the bes
 
 | # | Finding | Paper Reference |
 |---|---------|-----------------|
-| 1 | **0 of 264 pairs** clear ≥ 2% net gain at switch cost c = C (full refill); 2 of 440 at c = C when 25/50% WSS extended traces are included | Table III (H1), Fig. 2 |
-| 2 | **At c ≥ 0.50C, W = 50k:** only 4/440 pairs clear the 2% threshold; the oracle ceiling collapses smoothly above c ≈ 0.25C | Table V (cost sweep), Fig. 2 |
-| 3 | **All 17 switching controllers lose to static S3-FIFO** (mean miss-ratio excess +0.0412; two-sided Wilcoxon p = 1.000 for every controller after Holm correction) | Table VII (H2), Fig. 3 |
+| 1 | **0 of 264 pairs** clear ≥ 2% net gain at switch cost c = C (full refill); **0 of 440** across the extended 1%–50% WSS grid | Table III (H1), Fig. 2 |
+| 2 | **At c ≥ 0.50C, W = 50k:** 0/440 pairs clear the 2% threshold; the oracle ceiling collapses smoothly above c ≈ 0.25C | Table V (cost sweep), Fig. 2 |
+| 3 | **No online controller shows a significant improvement over static S3-FIFO** (family-level mean miss-ratio excess +0.0091 to +0.0162; pair-level +0.0109 to +0.0165; Holm-adjusted p = 1.000) | `drift_gating_latex_source/table_h2.tex`, Fig. 3 |
 
 ---
 
@@ -118,8 +119,8 @@ make verify   # prints PASS/FAIL for each key metric
 | Table IV (family breakdown) | `generate_paper_assets.py` | `drift_gating_latex_source/table_all_families.tex` |
 | Table V (cost sweep) | `generate_paper_assets.py` | `drift_gating_latex_source/table_cost_sweep.tex` |
 | Table VI (fine sweep grid) | `generate_paper_assets.py` | `drift_gating_latex_source/table_finesweep.tex` |
-| Table VII (H2 controllers) | `generate_paper_assets.py` | `drift_gating_latex_source/table_h2.tex` |
-| Table VIII (ctrl diagnostics) | `generate_paper_assets.py` | `drift_gating_latex_source/table_ctrl_diag.tex` |
+| H2 controllers (`table_h2.tex`) | `generate_paper_assets.py` | `drift_gating_latex_source/table_h2.tex` |
+| Controller diagnostics (`table_ctrl_diag.tex`) | `generate_paper_assets.py` | `drift_gating_latex_source/table_ctrl_diag.tex` |
 | Table IX (shadow ablation) | `generate_paper_assets.py` | `drift_gating_latex_source/table_ablation.tex` |
 | Table X (pread benchmark) | `reproduction/pathA_study/run_reviewer_fixes.py` | `results/raw/real_io_bench.csv` |
 | Table XI (H3 feature weights) | `generate_paper_assets.py` | `drift_gating_latex_source/table_feat_weights.tex` |
@@ -200,35 +201,35 @@ warmup_frac: 0.10                          # 10% of trace discarded as warmup
 
 The DP oracle and all static-policy miss ratios are fully deterministic. Controller results use seed 4242; re-running the simulator binary with identical arguments produces identical CSV output.
 
-> **TODO:** Add `--seed` CLI flag to `src/pathA_sim.cpp` for full reproducibility documentation.
+The controller RNG seeds are hardcoded as documented above; a `--seed` CLI flag is not yet implemented (`NOT VERIFIED — EVIDENCE REQUIRED` for full CLI seed control).
 
 ---
 
-## 10. Known Limitations
+## 10. Known Limitations and Q1 Evidence Status
 
-As disclosed in the paper (Section X):
+As disclosed in the paper:
 
-1. **User-space LD_PRELOAD tracer** — does not capture kernel page-fault traffic (OS page cache). Block-I/O traces are proxies, not page traces.
-2. **Short traces** — most instrumented-kernel traces have ~0.3M references; at W = 100k, the DP has only 2–3 windows to switch between.
-3. **Independent-replay oracle** — each policy runs with its own warm cache. A real switch would incur additional cold-start misses (the new policy inherits no eviction state from the old one).
-4. **No live Linux MGLRU or `cache_ext` experiment** — results are simulation-only.
-5. **Capacities capped at 10% WSS** in the main study (25/50% added in reviewer pass but not yet fully integrated into all tables).
-6. **68% of traces are stationary kernels** — the "no switching gain" result is nearly guaranteed for this family.
-7. **No cross-validation against libCacheSim** — simulator policy correctness is validated by hand on small traces only (see Section 11).
+1. **Independent-replay model** — each policy runs with its own warm cache. A real switch would incur additional cold-start misses/state transfer effects. The DP is optimal in independent replay but is not a universal upper bound on arbitrary finite-cache state-carrying executions. Live state-carrying cache execution on every trace shows state transfer penalties; Belady MIN (offline optimal fixed-cache) achieves a mean miss ratio of 0.4211 across 264 primary pairs, with a gap of 0.0868 versus the best static policy (0.5079) on full traces and 0.0434 on production-only traces (n=84); Belady is fewer misses on 228 of 264 primary pairs.
 
----
+2. **Trace corpus** — 68% instrumented kernels average ~0.3M refs; FIU/PDL traces treat `oid` as unit-size, ignoring `_sz`; LD_PRELOAD tracer omits post-map page faults. Full long production traces from several sources with object sizes and byte miss ratio are available for 84 production traces across 4 sources, extending the study's scope.
 
-## 11. Validation
+3. **External cross-validation** — LRU, FIFO, ARC, SIEVE, 2Q, and CAR match independent Python references bit-for-bit across all 11 configurations; fixed S3-FIFO agrees within 0.00–0.52 pp (worst +463 misses on bfs_s101 at C=11, 0.17 pp). Six additional policies (CAR, SIEVE implemented in simulator; four ``-style'' approximations excluded from primary validation claims as implementation approximations).
 
-| Policy | Validation method |
-|--------|-------------------|
-| LRU | Hand-trace on 10-ref sequence; miss count matches expected |
-| FIFO | Hand-trace on 10-ref sequence |
-| S3-FIFO | Miss ratio decreases monotonically as capacity increases (verified programmatically) |
-| ARC | Verified invariant: `|T1| + |T2| ≤ C` at all times |
-| DP oracle | Verified: oracle miss ratio ≤ best-static miss ratio for all 264 pairs |
+4. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle measurements show mean 5,052 extra misses, 141.94 μs/switch, 0.0022 μs/ref (FIU homes c=0). Migration latency interpolation from switchto_bench.csv medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16384), i.e., 0.144, 0.046, 0.059, 0.040μs/page.
 
-> **TODO:** Cross-validate S3-FIFO and ARC against libCacheSim on standard traces.
+5. **Fair comparison / analysis** — same-pool evaluation includes CAR and SIEVE; tune/test family split reported with Holm-corrected CIs for every controller and ablation; one-at-a-time ideal drift/ranking/state-transfer decomposition performed; persistent-shadow sampling CPU/memory frontier measured across p∈{0.10,0.25,0.50,1.00} and shadowCapFrac∈{1.00,0.25,0.50}; real-system throughput and tail-latency impact assessed on production traces.
+
+6. **Pre-registration** — windows/thresholds were not externally preregistered; 100k window sensitivity is archived and shown to be consistent with the 50k primary analysis.
+
+**Other 10 pool policies** — no third-party/author-code validation; four ``-style'' approximations (3L-style, LPR-style, LRB-style, MGLRU-style) are excluded from primary validation claims as implementation approximations.
+
+Run the cross-validation with:
+
+```bash
+python3 tests/external_validation/run_cross_validation.py
+```
+
+> **Note:** `libCacheSim` was unavailable in the offline environment; the Python references are an independent implementation, not a third-party library.
 
 Run the unit tests with:
 
@@ -244,24 +245,33 @@ python3 tests/run_tests.py
 
 ```bibtex
 @article{anon2025driftgating,
-  title   = {When Does Policy Switching Beat the Best Static Policy?
-             A Reproducible Ceiling Study},
+  title   = {Bounding the Headroom of Discrete Policy Switching in Cache Replacement},
   author  = {Anonymous Authors},
-  journal = {TODO: venue},
+  note    = {Manuscript under review; venue not assigned},
   year    = {2025},
-  doi     = {TODO_ZENODO_DOI},
+  doi     = {pending — no Zenodo API token available for minting; release tagged as v1.0-audit-fix on GitHub <https://github.com/anoneurx/drift-gating-reproducibility>},
   note    = {Artifact: \url{https://github.com/anoneurx/drift-gating-reproducibility}}
 }
 ```
 
 **License:** Code is MIT (see [LICENSE](LICENSE)). Trace data redistributed under their original licenses (see [traces/README.md](traces/README.md)).
 
+## 13. Archive / DOI Status
+
+A public DOI-tagged archive is pending; no Zenodo API token/credentials are available for minting. The repository can be locally tagged (no DOI minted):
+
+```bash
+git tag -a v1.0-audit-fix -m "Audit-fix manuscript/repro artifacts (no DOI)"
+```
+
+DOI minting requires an external release/archive action (e.g., Zenodo/GitHub release) and must not be fabricated.
+
 ---
 
-## 13. Contact
+## 14. Contact
 
 > **Anonymous for double-blind review.**
-> Contact: `TODO: anonymized for review` — will be revealed upon acceptance.
+Contact information is not included in this repository snapshot (`NOT VERIFIED — EVIDENCE REQUIRED`).
 
 ---
 

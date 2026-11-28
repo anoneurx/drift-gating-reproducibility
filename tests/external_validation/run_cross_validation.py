@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 import numpy as np
 
-from ref_policies import RefLRU, RefFIFO, RefARC, RefS3FIFO, RefSIEVE
+from ref_policies import RefLRU, RefFIFO, RefARC, RefS3FIFO, RefSIEVE, Ref2Q, RefCAR
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -21,6 +21,8 @@ REFS_MAP = {
     "ARC": RefARC,
     "S3-FIFO": RefS3FIFO,
     "SIEVE": RefSIEVE,
+    "2Q": Ref2Q,
+    "CAR": RefCAR,
 }
 
 
@@ -67,7 +69,7 @@ def run_py(refs, C: int, policies):
 
 def main():
     compile_driver()
-    policies = ["LRU", "FIFO", "ARC", "S3-FIFO", "SIEVE"]
+    policies = ["LRU", "FIFO", "ARC", "S3-FIFO", "SIEVE", "2Q", "CAR"]
 
     # Create synthetic Zipfian trace in /tmp
     rng = np.random.default_rng(123)

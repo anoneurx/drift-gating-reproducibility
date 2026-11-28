@@ -29,7 +29,7 @@ FAILED=0
 # ---------------------------------------------------------------------------
 # 1. Instrumented-kernel traces (in-repo, no download needed)
 # ---------------------------------------------------------------------------
-info "Verifying instrumented-kernel traces (60 × .bin in traces_real/) ..."
+info "Verifying redistributable traces (60 in traces_real/, 10 in reproduction/app_traces/bins/) ..."
 if [[ -f "$CHECKSUMS" ]]; then
     while IFS='  ' read -r expected file; do
         path="$(dirname "$0")/../$file"
@@ -77,7 +77,7 @@ for f in "${FIU_FILES[@]}"; do
     if [[ -f "$FIU_DIR/$f" ]]; then
         pass "$FIU_DIR/$f (present)"
     else
-        info "$FIU_DIR/$f (TODO: download — see instructions above)"
+        info "$FIU_DIR/$f (missing — download required; see instructions above)"
     fi
 done
 

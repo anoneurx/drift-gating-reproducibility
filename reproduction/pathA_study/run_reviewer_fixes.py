@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run fine cost sweep (0..1.0C x W=5k..50k), 25%/50% WSS oracle, shadow ranking accuracy, and ContShadow-21."""
+import argparse
 import csv
 import subprocess
 import tempfile
@@ -9,7 +10,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-BIN = HERE / "pathA_sim"
+BIN = ROOT / "src" / "pathA_sim"
+if not BIN.exists():
+    BIN = HERE / "pathA_sim"
 RESULTS = HERE / "results"
 TMP_ROOT = Path("/tmp/opencode/pathA_rev_tmp")
 
@@ -71,23 +74,29 @@ def run_trace_ranking(row):
 
 
 def main():
-    with open(RESULTS / "manifest.csv", newline="") as fh:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-dir", default=str(RESULTS))
+    ap.add_argument("--workers", type=int, default=6)
+    args = ap.parse_args()
+    out_dir = Path(args.results_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "manifest.csv", newline="") as fh:
         manifest = list(csv.DictReader(fh))
 
     fs_rows = []
-    with ProcessPoolExecutor(max_workers=6) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(run_trace_finesweep, m) for m in manifest]
         for f in as_completed(futs):
             fs_rows.extend(f.result())
     fs_rows.sort(key=lambda r: (r["trace"], r["cap_frac"], int(r["window"]), float(r["cost_frac"])))
-    with open(RESULTS / "finesweep.csv", "w", newline="") as fh:
+    with open(out_dir / "finesweep.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(fs_rows[0].keys()))
         w.writeheader()
         w.writerows(fs_rows)
     print(f"Wrote {len(fs_rows)} rows to finesweep.csv")
 
     rk_rows, p21_rows = [], []
-    with ProcessPoolExecutor(max_workers=6) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(run_trace_ranking, m) for m in manifest]
         for f in as_completed(futs):
             rk, p21 = f.result()
@@ -95,11 +104,11 @@ def main():
             p21_rows.extend(p21)
     rk_rows.sort(key=lambda r: (r["trace"], r["cap_frac"], r["mode"]))
     p21_rows.sort(key=lambda r: (r["trace"], r["cap_frac"]))
-    with open(RESULTS / "shadow_ranking.csv", "w", newline="") as fh:
+    with open(out_dir / "shadow_ranking.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rk_rows[0].keys()))
         w.writeheader()
         w.writerows(rk_rows)
-    with open(RESULTS / "pool21.csv", "w", newline="") as fh:
+    with open(out_dir / "pool21.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(p21_rows[0].keys()))
         w.writeheader()
         w.writerows(p21_rows)

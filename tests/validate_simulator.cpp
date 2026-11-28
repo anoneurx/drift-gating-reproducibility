@@ -2,7 +2,7 @@
 // Phase 2 & Phase 3 validation:
 //   1. Hand-worked policy hit/miss sequences (LRU, FIFO, MRU, CLOCK, 2Q, ARC, S3-FIFO, SIEVE)
 //   2. Brute-force P^T DP oracle verification
-//   3. Independent-replay vs. state-carrying switching comparison
+//   3. (See tests/validate_oracle_bound.cpp for the two-sided non-additivity checks.)
 //   4. Direct switchTo() metadata-migration latency benchmark across C
 #include <cassert>
 #include <chrono>
@@ -127,55 +127,10 @@ int main() {
               "dp=" + to_string(dp.objectiveRatio) + " bf=" + to_string(bfObj));
     }
 
-    // 3. Independent-replay vs. State-carrying switching on phase-shifting trace
-    // Phase 1 (2000 refs): working set {0..9} repeated -> LRU/S3-FIFO optimal
-    // Phase 2 (2000 refs): cyclic scan {100..115} at C=10 -> MRU optimal, LRU thrashes
-    // Phase 3 (2000 refs): working set {0..9} repeated -> LRU/S3-FIFO optimal
-    {
-        const int C = 10;
-        const size_t W = 2000;
-        vector<u32> tr;
-        for (size_t i = 0; i < W; i++) tr.push_back((u32)(i % 10));
-        for (size_t i = 0; i < W; i++) tr.push_back((u32)(100 + (i % 16)));
-        for (size_t i = 0; i < W; i++) tr.push_back((u32)(i % 10));
-
-        // Independent replay (LRU, MRU, S3-FIFO)
-        auto runInd = [&](const string& nm) {
-            auto pol = mkPolicy(nm, C);
-            vector<size_t> wm(3, 0);
-            for (size_t i = 0; i < 3 * W; i++) if (!pol->access(tr[i])) wm[i / W]++;
-            return wm;
-        };
-        auto mLRU = runInd("LRU"), mMRU = runInd("MRU"), mS3 = runInd("S3-FIFO");
-        size_t indOracle0 = min(mLRU[0], min(mMRU[0], mS3[0]))
-                          + min(mLRU[1], min(mMRU[1], mS3[1]))
-                          + min(mLRU[2], min(mMRU[2], mS3[2]));
-        // State-carrying execution following schedule: LRU -> MRU -> LRU with switchTo() metadata migration
-        auto act = mkPolicy("LRU", C);
-        vector<u32> last(NP, 0);
-        vector<uint16_t> cnt(NP, 0);
-        size_t scMiss = 0;
-        for (size_t i = 0; i < 3 * W; i++) {
-            if (i == W || i == 2 * W) {
-                string nxt = (i == W) ? "MRU" : "LRU";
-                auto pg = act->resident();
-                sort(pg.begin(), pg.end(), [&](u32 a, u32 b) { return last[a] < last[b]; });
-                vector<uint16_t> cv; cv.reserve(pg.size());
-                for (u32 q : pg) cv.push_back(cnt[q]);
-                auto np = mkPolicy(nxt, C);
-                np->load(pg, cv);
-                act = std::move(np);
-            }
-            u32 p = tr[i];
-            last[p] = (u32)(i + 1);
-            if (cnt[p] < 65535) cnt[p]++;
-            if (!act->access(p)) scMiss++;
-        }
-        printf("  INFO  Phase-shift trace (3x2000, C=10): indReplay_c0=%zu (%.4f), stateCarrying=%zu (%.4f), diff=%+zd misses\n",
-               indOracle0, (double)indOracle0 / (3 * W), scMiss, (double)scMiss / (3 * W),
-               (ssize_t)scMiss - (ssize_t)indOracle0);
-        check("State-carrying misses >= independent-replay c=0 bound", scMiss >= indOracle0);
-    }
+    // 3. Independent-replay vs. state-carrying switching is covered by the
+    //    dedicated two-sided non-additivity test in tests/validate_oracle_bound.cpp.
+    //    (The earlier 3-phase block printed indReplay_c0 == stateCarrying and could
+    //    not support the manuscript's claim; see AUDIT_02/AUDIT_04.)
 
     // 4. Direct switchTo() metadata-migration latency benchmark (n=30 trials per C)
     printf("\n--- Direct switchTo() Metadata-Migration Latency (S3-FIFO -> ARC, n=30) ---\n");

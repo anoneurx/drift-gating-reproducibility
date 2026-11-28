@@ -3,16 +3,21 @@
 # =============================================================================
 # Targets
 #   build        Compile pathA_sim and real_io_bench
-#   test         Run unit tests (policy correctness + DP oracle check)
+#   test         Run unit tests (policy correctness, DP oracle, oracle bounds)
 #   traces       Download and verify public traces
 #   oracle       Run hindsight oracle over all traces
 #   controllers  Run all 17 switching controllers
+#   study        Run oracle + policy + controller study (single pass)
 #   ablation     Shadow-budget ablation
 #   reviewer     Fine cost/window sweep (reviewer additions)
+#   sensitivity  Cost sweep and controller diagnostics
+#   realio       Regenerate the pread microbenchmark CSV
+#   stats        Regenerate derived analyses and reproduced statistics
 #   tables       Regenerate all LaTeX tables
 #   figures      Regenerate all figures
+#   switchbench  Run the checked-in 50-trial switchTo() benchmark
 #   pdf          Build the PDF paper
-#   all          build + oracle + controllers + ablation + reviewer + tables + figures + pdf
+#   all          build + study + ablation + reviewer + sensitivity + realio + stats + tables + figures + pdf
 #   verify       Compare regenerated tables to stored baselines (PASS/FAIL)
 #   anon         Create anonymised copy in artifact_anonymous/
 #   clean        Remove compiled binaries
@@ -24,13 +29,15 @@ SIMCPP     = src/pathA_sim.cpp
 BENCHCPP   = src/real_io_bench.cpp
 PYTHON     = python3
 STUDY      = reproduction/pathA_study
+RAW        = results/raw
+STATS      = results/reproduced_statistics
 LATEX_DIR  = drift_gating_latex_source
 
 CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
-.PHONY: all build test traces oracle controllers ablation reviewer \
-        tables figures pdf verify anon clean
+.PHONY: all build test traces oracle controllers study ablation reviewer \
+        sensitivity realio stats tables figures switchbench pdf verify anon clean
 
 # ---------------------------------------------------------------------------
 # build
@@ -40,14 +47,16 @@ build: $(SIM) $(BENCH)
 $(SIM): $(SIMCPP)
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
-$(BENCH): $(BENCHCPP)
+$(BENCH): $(BENCHCPP) $(SIMCPP)
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
 # ---------------------------------------------------------------------------
-# test  (unit tests for policy correctness and DP oracle)
+# test  (unit tests for policy correctness, DP oracle, and oracle bounds)
 # ---------------------------------------------------------------------------
 test: build
 	$(CXX) $(CXXFLAGS) -o /tmp/validate_sim tests/validate_simulator.cpp && /tmp/validate_sim
+	$(CXX) $(CXXFLAGS) -o /tmp/validate_oracle_bound tests/validate_oracle_bound.cpp && /tmp/validate_oracle_bound
+	cmp $(SIMCPP) $(STUDY)/pathA_sim.cpp
 	$(PYTHON) tests/run_tests.py
 
 # ---------------------------------------------------------------------------
@@ -57,34 +66,64 @@ traces:
 	bash scripts/download_traces.sh
 
 # ---------------------------------------------------------------------------
-# oracle  (hindsight DP oracle over all 88 traces x 3 caps x 5 windows x 5 costs)
+# study  (88 traces x 3 caps x W=50k/100k; oracle + 21 policies + controllers)
 # ---------------------------------------------------------------------------
-oracle: build
-	$(PYTHON) $(STUDY)/run_study.py --mode oracle
+study: build
+	$(PYTHON) $(STUDY)/run_study.py --results-dir $(RAW) --mode all
 
-# ---------------------------------------------------------------------------
-# controllers  (17 online switching controllers)
-# ---------------------------------------------------------------------------
+# The oracle and controllers are produced by the same simulator pass; these
+# targets expose the documented split without silently re-running the study.
+oracle: build
+	$(PYTHON) $(STUDY)/run_study.py --results-dir $(RAW) --mode oracle
+
 controllers: build
-	$(PYTHON) $(STUDY)/run_study.py --mode controllers
+	$(PYTHON) $(STUDY)/run_study.py --results-dir $(RAW) --mode controllers
 
 # ---------------------------------------------------------------------------
 # ablation  (shadow-budget variants)
 # ---------------------------------------------------------------------------
 ablation: build
-	$(PYTHON) $(STUDY)/run_ablation.py
+	$(PYTHON) $(STUDY)/run_ablation.py --results-dir $(RAW)
 
 # ---------------------------------------------------------------------------
 # reviewer  (fine cost/window sweep + 25%/50% WSS capacities)
 # ---------------------------------------------------------------------------
 reviewer: build
-	$(PYTHON) $(STUDY)/run_reviewer_fixes.py
+	$(PYTHON) $(STUDY)/run_reviewer_fixes.py --results-dir $(RAW)
+
+# ---------------------------------------------------------------------------
+# sensitivity  (cost sweep + controller diagnostics)
+# ---------------------------------------------------------------------------
+sensitivity: build
+	$(PYTHON) $(STUDY)/run_sensitivity.py --results-dir $(RAW)
+
+# ---------------------------------------------------------------------------
+# realio  (OS page-cache pread microbenchmark)
+# ---------------------------------------------------------------------------
+realio: $(BENCH)
+	bash scripts/run_real_io_bench.sh
+
+# ---------------------------------------------------------------------------
+# stats  (derived analyses + independent statistical reproduction)
+# ---------------------------------------------------------------------------
+# analyze_pathA_study.py is legacy: its H3 LOFO output is invalid (AUC = 0.0)
+# because of a standardization leak; its derived CSVs are archived in
+# results/legacy_derived/. The canonical analyses below are leak-free.
+stats: build
+	$(PYTHON) $(STUDY)/reproduce_statistics.py
+	$(PYTHON) $(STUDY)/audit_h3_ml.py
 
 # ---------------------------------------------------------------------------
 # tables + figures  (from CSVs already in results/raw/)
 # ---------------------------------------------------------------------------
 tables figures: build
-	$(PYTHON) $(STUDY)/generate_paper_assets.py
+	$(PYTHON) $(STUDY)/generate_paper_assets.py --results-dir $(RAW)
+
+# ---------------------------------------------------------------------------
+# switchbench  (checked-in 50-trial switchTo() migration benchmark)
+# ---------------------------------------------------------------------------
+switchbench:
+	$(CXX) $(CXXFLAGS) -o /tmp/bench_switchto tests/bench_switchto.cpp && /tmp/bench_switchto
 
 # ---------------------------------------------------------------------------
 # pdf  (compile LaTeX → PDF)
@@ -95,7 +134,7 @@ pdf:
 # ---------------------------------------------------------------------------
 # all
 # ---------------------------------------------------------------------------
-all: build oracle controllers ablation reviewer tables figures pdf
+all: build study ablation reviewer sensitivity realio stats tables figures pdf
 
 # ---------------------------------------------------------------------------
 # verify  (compare freshly generated tables to stored baselines)

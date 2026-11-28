@@ -10,6 +10,7 @@ Implements:
  4. Cross-source holdout (real_app_pageref vs public traces)
 Writes: analysis_summary.csv, lofo_rule.csv, tables for paper.
 """
+import argparse
 import csv
 import sys
 from pathlib import Path
@@ -343,6 +344,12 @@ def write_csv(path, rows):
 
 
 def main():
+    global RESULTS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-dir", default=str(RESULTS))
+    args = ap.parse_args()
+    RESULTS = Path(args.results_dir)
+
     oracle_rows = load_csv("oracle_summary.csv")
     ctrl_rows = load_csv("controllers.csv")
     feat_rows = load_csv("features.csv")

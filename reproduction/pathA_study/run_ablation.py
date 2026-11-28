@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run FullShadow (p=1.0, Cs=C) and FullShadow-CostAware (K=C) ablation across all 264 pairs."""
+import argparse
 import csv
 import subprocess
 import tempfile
@@ -8,7 +9,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-BIN = HERE / "pathA_sim"
+BIN = ROOT / "src" / "pathA_sim"
+if not BIN.exists():
+    BIN = HERE / "pathA_sim"
 RESULTS = HERE / "results"
 TMP_ROOT = Path("/tmp/opencode/pathA_ablation_tmp")
 
@@ -37,15 +40,21 @@ def run_one(row):
 
 
 def main():
-    with open(RESULTS / "manifest.csv", newline="") as fh:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-dir", default=str(RESULTS))
+    ap.add_argument("--workers", type=int, default=6)
+    args = ap.parse_args()
+    out_dir = Path(args.results_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "manifest.csv", newline="") as fh:
         manifest = list(csv.DictReader(fh))
     rows = []
-    with ProcessPoolExecutor(max_workers=6) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(run_one, m) for m in manifest]
         for f in as_completed(futs):
             rows.extend(f.result())
     rows.sort(key=lambda r: (r["trace"], r["cap_frac"], r["controller"]))
-    out_path = RESULTS / "shadow_ablation.csv"
+    out_path = out_dir / "shadow_ablation.csv"
     with open(out_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()

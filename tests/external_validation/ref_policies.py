@@ -218,3 +218,121 @@ class RefSIEVE:
         self.in_set.add(x)
         self.visited[x] = False
         return False
+
+
+class Ref2Q:
+    """Johnson & Shasha (VLDB 1994) 2Q."""
+    def __init__(self, C: int):
+        self.C = C
+        self.kin = max(1, C // 4)
+        self.kout = max(1, C // 2)
+        self.a1in = OrderedDict()   # front = MRU
+        self.am = OrderedDict()     # front = MRU
+        self.a1out = OrderedDict()  # front = MRU, ghost
+
+    def _reclaim(self):
+        if len(self.a1in) + len(self.am) < self.C:
+            return
+        if len(self.a1in) > self.kin or len(self.am) == 0:
+            v, _ = self.a1in.popitem(last=True)
+            self.a1out[v] = None
+            self.a1out.move_to_end(v, last=False)
+            while len(self.a1out) > self.kout:
+                self.a1out.popitem(last=True)
+        else:
+            self.am.popitem(last=True)
+
+    def access(self, x: int) -> bool:
+        if x in self.am:
+            self.am.move_to_end(x, last=False)
+            return True
+        if x in self.a1in:
+            return True
+        if x in self.a1out:
+            del self.a1out[x]
+            self._reclaim()
+            self.am[x] = None
+            self.am.move_to_end(x, last=False)
+            return False
+        self._reclaim()
+        self.a1in[x] = None
+        self.a1in.move_to_end(x, last=False)
+        return False
+
+
+class RefCAR:
+    """Bansal & Modha (FAST 2004) CAR, matching src/pathA_sim.cpp."""
+    def __init__(self, C: int):
+        self.C = C
+        self.p = 0.0
+        self.t1 = OrderedDict()  # front = MRU
+        self.t2 = OrderedDict()
+        self.b1 = OrderedDict()
+        self.b2 = OrderedDict()
+        self.rb = {}
+
+    def _ev(self, l: OrderedDict) -> int:
+        while True:
+            v, _ = l.popitem(last=True)
+            if self.rb.get(v, 0):
+                self.rb[v] = 0
+                l[v] = None
+                l.move_to_end(v, last=False)
+            else:
+                self.rb.pop(v, None)
+                return v
+
+    def _repl(self):
+        if len(self.t1) and (len(self.t1) > self.p or (len(self.t1) == self.p and len(self.b2) > 0)):
+            v = self._ev(self.t1)
+            self.b1[v] = None
+            self.b1.move_to_end(v, last=False)
+        elif len(self.t2):
+            v = self._ev(self.t2)
+            self.b2[v] = None
+            self.b2.move_to_end(v, last=False)
+        elif len(self.t1):
+            v = self._ev(self.t1)
+            self.b1[v] = None
+            self.b1.move_to_end(v, last=False)
+
+    def _trim(self):
+        while len(self.b1) + len(self.b2) > self.C:
+            if len(self.b1):
+                self.b1.popitem(last=True)
+            elif len(self.b2):
+                self.b2.popitem(last=True)
+            else:
+                break
+
+    def access(self, x: int) -> bool:
+        if x in self.t1 or x in self.t2:
+            self.rb[x] = 1
+            return True
+        if x in self.b1:
+            self.p = min(float(self.C), self.p + max(1.0, len(self.b2) / max(1, len(self.b1))))
+            if len(self.t1) + len(self.t2) >= self.C:
+                self._repl()
+            del self.b1[x]
+            self.t2[x] = None
+            self.t2.move_to_end(x, last=False)
+            self.rb[x] = 1
+            self._trim()
+            return False
+        if x in self.b2:
+            self.p = max(0.0, self.p - max(1.0, len(self.b1) / max(1, len(self.b2))))
+            if len(self.t1) + len(self.t2) >= self.C:
+                self._repl()
+            del self.b2[x]
+            self.t2[x] = None
+            self.t2.move_to_end(x, last=False)
+            self.rb[x] = 1
+            self._trim()
+            return False
+        if len(self.t1) + len(self.t2) >= self.C:
+            self._repl()
+        self.t1[x] = None
+        self.t1.move_to_end(x, last=False)
+        self.rb[x] = 0
+        self._trim()
+        return False

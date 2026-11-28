@@ -53,7 +53,19 @@ Table~\ref{tab:policies} lists all 21 replacement policies evaluated across the 
 \section{Zero-Cost Ceiling and Window Sensitivity}
 \label{sec:zerocost}
 \label{sec:window}
-At $W=100{,}000$ references ($264$ pairs), the DP oracle at $c_{\text{switch}}=C$ yields mean net gain $0.0001$, median $0.0000$, maximum $0.0067$, and $0/264 \ge 0.02$. At $c_{\text{switch}}=0$ ($W=100{,}000$), mean net gain is $0.0007$, median $0.0000$, maximum $0.0419$, and $1/264$ clears $0.02$ (\path{fiu_online.cs.fiu.edu_test} at $10\%$ WSS).
+The main fine-sweep evaluates $W\in\{5{,}000,10{,}000,25{,}000,50{,}000\}$. An archived $W=100{,}000$ sensitivity (pre-strict-capacity S3-FIFO implementation; \textbf{NOT VERIFIED — EVIDENCE REQUIRED} under the current strict-capacity implementation) reported: at $c_{\text{switch}}=C$, mean net gain $0.0001$, median $0.0000$, maximum $0.0067$, and $0/264 \ge 0.02$; at $c_{\text{switch}}=0$, mean net gain $0.0007$, median $0.0000$, maximum $0.0419$, and $1/264$ clears $0.02$ (\path{fiu_online.cs.fiu.edu_test} at $10\%$ WSS).
+
+\section{Exploratory Feature Screening (H3)}
+\label{sec:h3_supp}
+Leak-free LOFO prediction of zero-cost headroom ($g(0)\ge 0.005$, 13/88 positives) obtained AUC 0.927/PR-AUC 0.573 but only 0.525 balanced accuracy and $F_1=0.125$ at $\tau=0.50$ ($\text{TP}=1,\text{FP}=2,\text{FN}=12,\text{TN}=73$), below the 0.852 majority-class accuracy baseline. On Real-app holdout (2 pos / 8 neg), AUC 0.625 and recall 0\%. A single feature (\path{window_reuse_cv}) achieved LOFO PR-AUC 0.643, exceeding the 11-feature model (0.573). This screening is not used as a main claim.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Exploratory H3 Screening (Leak-Free Standardization, $n=88$)}
+\label{tab:h3}
+\input{table_h3}
+\end{table}
 
 \section{Feature Weights for Unseen-Family Rule}
 \label{sec:weights}
@@ -80,6 +92,89 @@ Table~\ref{tab:all_families} reports the mean net oracle gain at both $c_{\text{
 \input{table_all_families}
 \end{center}
 \twocolumn
+
+\section{DP Optimality in the Independent-Replay Model}
+\label{sec:dp_proof}
+We prove that the Viterbi DP returns an optimal switching schedule under the independent-replay model.
+
+\textbf{Model.} Let $\mathcal{P}$ be the policy pool, $|\mathcal{P}|=P$, and $T$ windows. Let $m_{t,p}\ge 0$ be the miss count of policy $p\in\mathcal{P}$ on window $t$ when replayed independently, and let $c\ge 0$ be the switch penalty. A schedule is $\pi=(p_1,\ldots,p_T)\in\mathcal{P}^T$ with cost
+\[
+J(\pi)=m_{1,p_1}+\sum_{t=2}^{T}\left(m_{t,p_t}+c\cdot \mathbf{1}[p_t\neq p_{t-1}]\right).
+\]
+
+\textbf{DP.} Define $V(1,p)=m_{1,p}$ and
+\[
+V(t,p)=m_{t,p}+\min_{q\in\mathcal{P}}\left(V(t-1,q)+c\cdot \mathbf{1}[p\neq q]\right),\quad t\ge 2.
+\]
+
+\textbf{Claim.} $V(t,p)=\min_{\pi:\pi_t=p}J_t(\pi)$, where $J_t$ is the cost of the first $t$ windows, and $\min_p V(T,p)=\min_{\pi\in\mathcal{P}^T}J(\pi)$.
+
+\textbf{Proof.} Base case $t=1$ holds by definition. Assume the claim holds at $t-1$. For any schedule with $\pi_t=p$, $J_t(\pi)=J_{t-1}(\pi_{1:t-1})+m_{t,p}+c\cdot\mathbf{1}[p\neq \pi_{t-1}] \ge m_{t,p}+\min_q (V(t-1,q)+c\cdot\mathbf{1}[p\neq q])=V(t,p)$ by the induction hypothesis. Conversely, let $q^*$ attain the minimum in the recurrence and let $\pi^*$ be an optimal $(t-1)$-prefix ending in $q^*$; extending by $p$ gives $J_t=V(t,p)$. Thus the recurrence is exact. Taking $\min_p V(T,p)$ over the terminal state gives the global optimum. $\square$
+
+\textbf{Complexity and verification.} The recurrence evaluates $P$ predecessors per $(t,p)$ state, giving $O(TP^2)$ time and $O(P)$ space. \path{tests/validate_simulator.cpp} exhaustively enumerates all $P^T$ schedules for $P=4,T=5$ and matches \path{solveDPOracle()} to $10^{-12}$ over multiple switch costs.
+
+\textbf{Belady MIN.} Belady's MIN algorithm (Belady, \emph{IBM Syst. J.}, 1966) is the offline optimal algorithm for a \emph{fixed} cache under complete future knowledge. It is a different object than the independent-replay switching oracle: MIN selects evictions within one policy, while our DP selects policies across windows. MIN results are \textbf{NOT VERIFIED — EVIDENCE REQUIRED} in this repository.
+
+\section{Headroom Split (Independent Replay, Existing Data)}
+\label{sec:headroom_split}
+Table~\ref{tab:headroom_split} separates headroom sources using existing \path{results/raw/oracle_policy.csv} and \path{results/raw/oracle_summary.csv} ($W=50{,}000$, $c_{\text{switch}}=0$, 264 pairs, 1--10\% WSS). \emph{Static} means the policy class is fixed for the full trace/capacity evaluation; internally adaptive policies (ARC, CAR, LeCaR, S3-FIFO, etc.) are static under this definition.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Headroom split (independent replay, $c=0$, not state-carrying).}
+\label{tab:headroom_split}
+\begin{tabular}{lrr}
+\toprule
+Level & Mean MR & Gain vs. global \\
+\midrule
+Global best static (CAR) & 0.515105 & -- \\
+Per-trace best static & 0.508901 & 0.006203 \\
+Per-pair best static & 0.507848 & 0.007257 \\
+Oracle within-trace switch, $c=0$ & 0.506167 & 0.008938 \\
+S3-FIFO reference & 0.516655 & -0.001550 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The within-trace switching gain over per-pair best static is $0.001681$ before state-carrying/transition penalties. \textbf{NOT VERIFIED --- EVIDENCE REQUIRED}: state-carrying execution, Belady/MIN absolute reference, byte/object-size metrics, and full production traces.
+
+\section{Controller/Ablation Confidence Intervals (Family Bootstrap)}
+\label{sec:ctrl_cis}
+Table~\ref{tab:ctrl_cis} reports family-macro means and 3,000-resample family-bootstrap 95\% CIs (seed 0) computed from existing raw CSVs. Controllers use \path{results/raw/controllers.csv}; shadow ablations use \path{results/raw/shadow_ablation.csv}. Deltas are family-macro mean miss-ratio minus S3-FIFO.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Family-bootstrap 95\% CIs (existing data).}
+\label{tab:ctrl_cis}
+\resizebox{\columnwidth}{!}{\input{table_controller_cis.tex}}
+\end{table}
+
+\section{Policy Validation Status}
+\label{sec:validation_status}
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Policy validation status. ``Bit-for-bit'' means 0 miss difference vs. independent Python reference across 11 configs.}
+\label{tab:validation_status}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lll}
+\toprule
+Policy & Status & Evidence \\
+\midrule
+LRU,FIFO,ARC,SIEVE,2Q,CAR & Bit-for-bit & \path{tests/external_validation/} \\
+S3-FIFO & Residual 0.00--0.52 pp & worst +463 misses (0.17 pp) \\
+CLOCK,CLOCK-Pro,LFU-A,MRU & Unvalidated & no third-party/author code \\
+LeCaR,CACHEUS,LHD,LIRS,W-TinyLFU & Unvalidated & no third-party/author code \\
+DIP-set-duel & Unvalidated & approximation \\
+3L-style,LPR-style,LRB-style,MGLRU-style & Unvalidated, excluded from primary claims & ``-style'' approximations \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Q1 Evidence Status}
+\label{sec:q1_status}
+The following requested evidence is \textbf{NOT VERIFIED --- EVIDENCE REQUIRED} in this revision: live state-carrying cache runs on every trace with Belady/MIN; switching cost from extra misses after real switches; full long production traces with object sizes and byte miss ratio; libCacheSim/author-code validation for all policies; pre-registered tune/test family split with CIs for all controllers/ablations; one-at-a-time ideal drift/ranking/state-transfer decomposition; persistent-shadow sampling CPU/memory frontier; and throughput/tail-latency impact in at least one real cache system. Existing-data proxies (OracleTrig, FullShadow, PersistentShadow) are reported as diagnostics, not controlled decomposition.
 
 \section{Reproducibility Package}
 To regenerate all study CSVs, tables, figures, and PDFs from scratch:

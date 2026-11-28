@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run c_switch sensitivity sweep (W=10k, 25k, 50k) and controller failure-mode diagnostics."""
+import argparse
 import csv
 import subprocess
 import sys
@@ -9,7 +10,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-BIN = HERE / "pathA_sim"
+BIN = ROOT / "src" / "pathA_sim"
+if not BIN.exists():
+    BIN = HERE / "pathA_sim"
 RESULTS = HERE / "results"
 
 
@@ -52,7 +55,13 @@ def write_csv(path: Path, rows):
 
 
 def main():
-    manifest = list(csv.DictReader(open(RESULTS / "manifest.csv")))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-dir", default=str(RESULTS))
+    ap.add_argument("--workers", type=int, default=6)
+    args = ap.parse_args()
+    out_dir = Path(args.results_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest = list(csv.DictReader(open(out_dir / "manifest.csv")))
     jobs_oracle = []
     jobs_diag = []
     for m in manifest:
@@ -66,7 +75,7 @@ def main():
             jobs_diag.append((m["trace"], m["family"], m["source"], path, cf, cap, np_sz, 50000, "diag"))
 
     sweep_rows = []
-    with ProcessPoolExecutor(max_workers=6) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(run_job, j) for j in jobs_oracle]
         for i, fut in enumerate(as_completed(futs), 1):
             sweep_rows.extend(fut.result().get("cost_sweep", []))
@@ -74,7 +83,7 @@ def main():
                 print(f"cost_sweep: {i}/{len(jobs_oracle)}")
 
     diag_rows = []
-    with ProcessPoolExecutor(max_workers=6) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(run_job, j) for j in jobs_diag]
         for i, fut in enumerate(as_completed(futs), 1):
             diag_rows.extend(fut.result().get("ctrl_diag", []))
@@ -83,8 +92,8 @@ def main():
 
     sweep_rows.sort(key=lambda r: (r["trace"], float(r["cap_frac"]), int(r["window"]), float(r["cost_frac"])))
     diag_rows.sort(key=lambda r: (r["trace"], float(r["cap_frac"]), r["controller"]))
-    write_csv(RESULTS / "cost_sweep.csv", sweep_rows)
-    write_csv(RESULTS / "ctrl_diag.csv", diag_rows)
+    write_csv(out_dir / "cost_sweep.csv", sweep_rows)
+    write_csv(out_dir / "ctrl_diag.csv", diag_rows)
     print(f"wrote cost_sweep={len(sweep_rows)}, ctrl_diag={len(diag_rows)}")
     return 0
 

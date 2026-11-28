@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate all LaTeX tables, figures, and exploratory H3 stats directly from Path A CSVs."""
+import argparse
 import csv
 from collections import Counter
 from pathlib import Path
@@ -42,6 +43,12 @@ def tex_esc(s):
 
 
 def main():
+    global RESULTS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-dir", default=str(RESULTS))
+    args = ap.parse_args()
+    RESULTS = Path(args.results_dir)
+
     manifest = load_csv("manifest.csv")
     ora = load_csv("oracle_summary.csv")
     w100 = load_csv("oracle_summary_w100000.csv")
@@ -461,14 +468,14 @@ def main():
             pcts.append(100.0 * np.mean([float(r["net_gain_vs_best"]) >= 0.02 for r in sub]))
         ax.plot(cfs, pcts, marker=mk, ms=3.8, linewidth=1.5, color=col, label=f"W = {w//1000}k refs")
     ax.axvline(0.50, color="#555555", linestyle="--", linewidth=1.0, label="0.50C zero-clearing point")
-    ax.set_xlabel("Switch penalty fraction (c_switch / C)")
-    ax.set_ylabel("Pairs clearing >= 0.02 (%)")
+    ax.set_xlabel("Switch penalty fraction (c_switch / C)", labelpad=4)
+    ax.set_ylabel("Pairs clearing >= 0.02 (%)", labelpad=4)
     ax.set_xticks([0.00, 0.10, 0.20, 0.25, 0.50, 1.00])
     ax.set_xticklabels(["0", "0.10C", "0.20C", "0.25C", "0.50C", "1.00C"], fontsize=7)
     ax.set_ylim(-0.3, 8.6)
     ax.legend(fontsize=6.5, frameon=False, loc="upper right")
     ax.grid(True, linestyle=":", alpha=0.5)
-    fig.tight_layout()
+    fig.tight_layout(pad=0.4)
     fig.savefig(FIG_DIR / "fig_cost_sweep.pdf")
     plt.close(fig)
 

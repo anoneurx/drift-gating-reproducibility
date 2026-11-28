@@ -1,0 +1,7 @@
+trace,controller,miss_ratio,kops_per_s,p50_us,p99_us
+sqlite_join_agg_s101,S3-FIFO,0.0345,332.87,1.47,4.75
+sqlite_join_agg_s101,ContShadow,0.0425,323.88,1.47,4.75
+sqlite_join_agg_s101,PersistentShadow,0.0405,167.43,4.75,7.26
+fiu_online_test,S3-FIFO,0.7425,167.42,3.35,16.83
+fiu_online_test,ContShadow,0.7624,165.28,3.28,16.83
+fiu_online_test,PersistentShadow,0.7093,135.86,4.82,21.86

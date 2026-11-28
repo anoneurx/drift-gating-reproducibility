@@ -48,6 +48,24 @@ static inline u64 cpu_ns() {
     return (u64)ts.tv_sec * 1000000000ULL + (u64)ts.tv_nsec;
 }
 
+// Measured S3-FIFO -> ARC state-transfer medians from tests/bench_switchto.cpp
+// (50 interleaved trials per capacity).  Linear interpolation in C is used for
+// capacities between the measured points; above 16,384 pages the measured
+// per-page slope (0.0396 us/page) is extrapolated.
+static double migration_us(int C) {
+    static const int caps[4] = {64, 512, 4096, 16384};
+    static const double us[4] = {9.22, 23.68, 241.82, 648.90};
+    if (C <= caps[0]) return us[0] * (double)C / (double)caps[0];
+    if (C >= caps[3]) return us[3] * (double)C / (double)caps[3];
+    for (int i = 1; i < 4; i++) {
+        if (C <= caps[i]) {
+            double t = (double)(C - caps[i - 1]) / (double)(caps[i] - caps[i - 1]);
+            return us[i - 1] + t * (us[i] - us[i - 1]);
+        }
+    }
+    return us[3];
+}
+
 struct RNG {
     mt19937_64 g;
     explicit RNG(u64 s) : g(s) {}
@@ -1225,6 +1243,7 @@ struct CtrlCfg {
     double z = 1.28, H = 50000.0, Kfrac = 0.0;
     bool persistentShadow = false;
     bool useAll21 = false;
+    double shadowCapFrac = 1.0;  // persistent-shadow capacity as a fraction of C
 };
 
 struct CtrlOutcome {
@@ -1281,7 +1300,8 @@ struct SwitchingController {
           trigRng(99), oracleSwitchRefs(oRefs) {
         thr = (cfg.p >= 1.0) ? 0xFFFFFFFFFFFFFFFFULL : (u64)(cfg.p * 18446744073709551615.0);
         if (cfg.persistentShadow) {
-            for (const auto& nm : cands()) pShad.push_back(mkPolicy(nm, C));
+            int cs = max(8, (int)lround(cfg.shadowCapFrac * (double)C));
+            for (const auto& nm : cands()) pShad.push_back(mkPolicy(nm, cs));
             pBlk.assign(cands().size(), {0, 0, 0, 0});
         }
     }
@@ -1310,7 +1330,9 @@ struct SwitchingController {
             for (size_t c = 0; c < nC; c++) {
                 for (int b = 0; b < 4; b++) E.tot[c] += E.blk[c][b];
             }
-            E.Braw = max(1.0, (double)max(1, pEpInWin) * cfg.W / 4.0);
+            // For sampled persistent shadows the block denominator must be the
+            // sampled reference count, not the full epoch count.
+            E.Braw = max(1.0, cfg.p * (double)max(1, pEpInWin) * cfg.W / 4.0);
             E.ok = true;
             pBlk.assign(nC, {0, 0, 0, 0});
             pEpInWin = 0;
@@ -1369,7 +1391,8 @@ struct SwitchingController {
             for (int b = 0; b < 4; b++) v += (d[b] - m) * (d[b] - m);
             double sd = sqrt(v / 3.0);
             double lcb = m - cfg.z * sd / 2.0;
-            double score = (lcb / cfg.p / E.Braw) * cfg.H - K;
+            double sampleScale = cfg.persistentShadow ? 1.0 : cfg.p;
+            double score = (lcb / sampleScale / E.Braw) * cfg.H - K;
             if ((int)c == prevId && ep - lastSwitchEp < cfg.hyst) score -= K;
             if (score > best) { best = score; pick = (int)c; }
         }
@@ -1508,14 +1531,16 @@ struct SwitchingController {
         bool hit = act->access(p);
         if (!hit) epochMiss++;
         if (cfg.persistentShadow) {
-            int totWinRefs = max(1, cfg.contEvery * cfg.W);
-            int curPos = pEpInWin * cfg.W + epochRefs;
-            int b = min(3, (int)((long long)curPos * 4 / totWinRefs));
-            u64 ts0 = cpu_ns();
-            for (size_t c = 0; c < pShad.size(); c++) {
-                if (!pShad[c]->access(p)) pBlk[c][b]++;
+            if (cfg.p >= 1.0 || hsh(p) < thr) {
+                int totWinRefs = max(1, cfg.contEvery * cfg.W);
+                int curPos = pEpInWin * cfg.W + epochRefs;
+                int b = min(3, (int)((long long)curPos * 4 / totWinRefs));
+                u64 ts0 = cpu_ns();
+                for (size_t c = 0; c < pShad.size(); c++) {
+                    if (!pShad[c]->access(p)) pBlk[c][b]++;
+                }
+                shadowCpuNs += (cpu_ns() - ts0);
             }
-            shadowCpuNs += (cpu_ns() - ts0);
         } else if (cfg.p >= 1.0 || hsh(p) < thr) {
             win.push_back({p, ep});
         }
@@ -1648,6 +1673,108 @@ int main(int argc, char** argv) {
     // Solve exact DP oracle for zero cost and full-cache-refill cost C
     DPOracle dpZero = solveDPOracle(pruns, 0.0, window, nWin);
     DPOracle dpCharged = solveDPOracle(pruns, (double)C, window, nWin);
+
+    if (mode == "live") {
+        // Execute the independent-replay DP schedule in a single state-carrying
+        // cache.  At each chosen boundary we migrate the resident set and
+        // coarse access counts with load(), exactly as the online controllers
+        // do.  The gap to the independent-replay oracle is the state-transfer
+        // penalty; it is not an assumed fraction of C.
+        ofstream fl(outPrefix + "_live.csv");
+        fl << "trace,family,source,cap_frac,C,wss,window,nwin,cost_frac,switch_cost,"
+              "independent_miss_ratio,independent_total_miss,independent_switches,"
+              "live_miss_ratio,live_total_miss,live_switches,extra_misses_total,"
+              "extra_misses_after_switch,abs_extra_misses_after_switch,switched_windows,"
+              "migration_us_per_switch,migration_us_total,migration_us_per_ref\n";
+        for (auto pr : vector<pair<double, const DPOracle*>>{{0.0, &dpZero}, {1.0, &dpCharged}}) {
+            double cf = pr.first;
+            const DPOracle* dp = pr.second;
+            vector<u32> last(NP, 0);
+            vector<uint16_t> cnt(NP, 1);
+            auto pol = mkPolicy(pruns[dp->chosen[0]].name, C);
+            for (size_t i = 0; i < warm; i++) {
+                pol->access(refs[i]);
+                last[refs[i]] = (u32)min<u64>(i + 1, 0xFFFFFFFFu);
+                if (cnt[refs[i]] < 65535) cnt[refs[i]]++;
+            }
+            size_t liveMiss = 0, liveSwitches = 0, switchedWindows = 0;
+            vector<size_t> liveWin(nWin, 0);
+            for (size_t w = 0; w < nWin; w++) {
+                if (w > 0 && dp->chosen[w] != dp->chosen[w - 1]) {
+                    auto pg = pol->resident();
+                    sort(pg.begin(), pg.end(), [&](u32 a, u32 b) { return last[a] < last[b]; });
+                    vector<uint16_t> cv;
+                    cv.reserve(pg.size());
+                    for (u32 q : pg) cv.push_back(cnt[q]);
+                    auto np = mkPolicy(pruns[dp->chosen[w]].name, C);
+                    np->load(pg, cv);
+                    pol = std::move(np);
+                    liveSwitches++;
+                    switchedWindows++;
+                }
+                size_t wm = 0;
+                for (size_t i = warm + w * window; i < warm + (w + 1) * window; i++) {
+                    bool hit = pol->access(refs[i]);
+                    if (!hit) { liveMiss++; wm++; }
+                    last[refs[i]] = (u32)min<u64>(i + 1, 0xFFFFFFFFu);
+                    if (cnt[refs[i]] < 65535) cnt[refs[i]]++;
+                }
+                liveWin[w] = wm;
+            }
+            long long extraTotal = (long long)liveMiss - (long long)dp->totalMiss;
+            long long extraAfter = 0, absExtraAfter = 0;
+            for (size_t w = 0; w < nWin; w++) {
+                long long d = (long long)liveWin[w] - (long long)dp->chosenMiss[w];
+                if (w > 0 && dp->chosen[w] != dp->chosen[w - 1]) {
+                    extraAfter += d;
+                    absExtraAfter += llabs(d);
+                }
+            }
+            double mig = migration_us(C);
+            double migTotal = mig * (double)liveSwitches;
+            fl << label << ',' << family << ',' << source << ',' << capFrac << ','
+               << C << ',' << wss << ',' << window << ',' << nWin << ','
+               << fixed << setprecision(2) << cf << ',' << setprecision(1) << cf * (double)C << ','
+               << setprecision(9) << dp->missRatio << ',' << dp->totalMiss << ',' << dp->switches << ','
+               << (double)liveMiss / (double)evalRefs << ',' << liveMiss << ',' << liveSwitches << ','
+               << extraTotal << ',' << extraAfter << ',' << absExtraAfter << ',' << switchedWindows << ','
+               << setprecision(4) << mig << ',' << migTotal << ',' << migTotal / (double)evalRefs << '\n';
+        }
+        return 0;
+    }
+
+    if (mode == "pfrontier") {
+        // Persistent-shadow sampling/capacity frontier.  p controls the
+        // fraction of references fed to the persistent shadows; shadowCapFrac
+        // controls their per-candidate capacity.  Both are measured costs.
+        ofstream fp(outPrefix + "_pfrontier.csv");
+        fp << "trace,family,source,cap_frac,C,window,controller,sample_rate,shadow_cap_frac,"
+              "shadow_cap_pages,miss_ratio,s3fifo_miss_ratio,switches,ns_per_ref,shadow_evals\n";
+        vector<pair<double, double>> variants = {
+            {0.10, 1.00}, {0.25, 1.00}, {0.50, 1.00}, {1.00, 1.00},
+            {1.00, 0.25}, {1.00, 0.50}
+        };
+        for (auto [p, cf] : variants) {
+            CtrlCfg c;
+            c.name = "PersistentShadow"; c.trigger = "contshadow"; c.budget = "pers";
+            c.p = p; c.shadowCapFrac = cf; c.contEvery = 10; c.persistentShadow = true;
+            SwitchingController ctrl(C, c, nullptr);
+            size_t miss = 0;
+            u64 t0 = cpu_ns();
+            for (size_t i = 0; i < evalEnd; i++) {
+                bool hit = ctrl.access(refs[i], i >= warm);
+                if (i >= warm && !hit) miss++;
+            }
+            u64 elapsed = cpu_ns() - t0;
+            int cs = max(8, (int)lround(cf * (double)C));
+            fp << label << ',' << family << ',' << source << ',' << capFrac << ','
+               << C << ',' << window << ",PersistentShadow," << fixed << setprecision(2) << p << ','
+               << cf << ',' << cs << ',' << setprecision(9) << (double)miss / (double)evalRefs << ','
+               << s3Ratio << ',' << ctrl.switches << ',' << setprecision(3)
+               << (double)elapsed / (double)evalEnd << ',' << ctrl.shadowEvals << '\n';
+        }
+        return 0;
+    }
 
     if (mode == "windows") {
         ofstream fw(outPrefix + "_windows.csv");
