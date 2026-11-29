@@ -2,7 +2,7 @@
 # All hyperparameters match Table II and Sections III-IX of the paper.
 
 study:
-  name: pathA_ceiling_study
+  name: pathA_headroom_study
   total_traces: 88
   total_families: 30
   worthwhile_gain_threshold: 0.02
@@ -19,8 +19,8 @@ oracle:
   warmup_fraction: 0.10
   capacities_primary: [0.01, 0.05, 0.10]
   capacities_extended: [0.25, 0.50]
-  windows_primary: [50000, 100000]
-  windows_finesweep: [5000, 10000, 25000, 50000]
+  windows_primary: [50000]
+  windows_sensitivity: [5000, 10000, 25000, 50000, 100000]
   switch_costs_primary: [0.0, 1.0]
   switch_costs_finesweep: [0.0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 1.00]
   policies_count: 21

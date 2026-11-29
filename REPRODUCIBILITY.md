@@ -1,6 +1,6 @@
 # Reproducibility Guide
 
-**Paper:** *When Does Policy Switching Beat the Best Static Policy? A Reproducible Ceiling Study*  
+**Paper:** *When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study*  
 **Repository:** `https://github.com/anoneurx/drift-gating-reproducibility`  
 **Revision Branch:** `research-validation-revision` (branched from `47a4261`)  
 
@@ -28,10 +28,9 @@
 | `results/reproduced_statistics/` | Independent statistical reproduction outputs (`reproduce_statistics.py`) |
 | `reproduction/pathA_study/` | Experiment runners, statistical scripts, asset generator, and DOCX builder |
 | `tests/validate_simulator.cpp` | 16-check C++ unit & oracle validation suite |
-| `tests/external_validation/` | Independent Python reference cross-validation (`LRU`, `FIFO`, `ARC`, `S3-FIFO`, `SIEVE`) |
+| `tests/external_validation/` | Independent Python reference cross-validation (`LRU`, `FIFO`, `ARC`, `S3-FIFO`, `SIEVE`, `2Q`, `CAR`) |
 | `tests/run_tests.py` | 5-check Python CLI & determinism test suite |
 | `tests/verify_tables.py` | 10-check automated table/CSV baseline verification (`make verify`) |
-| `reports/` | Scientific audit, oracle, external validation, trace, stats, switching-cost, ML, and readiness reports |
 | `drift_gating_latex_source/` | Canonical LaTeX source (`main_template.tex`, `build.py`) |
 | `supplement/` | Supplementary material (`supplement.tex`, `supplement.pdf`) |
 
@@ -45,7 +44,7 @@
   - `instrumented_program` (60 `.bin` traces in `traces_real/`): included and verified via `traces/SHA256SUMS`.
   - `real_app_pageref` (10 traces): reproducible locally using `tracer/pc_trace.c` + `tracer/capture_app_traces.py`.
 - **Upstream-Only Public Traces (Do Not Redistribute):**
-  - `fiu_public` (12 traces) & `pdl_public` (6 traces): sourced from CMU PDL `cacheDatasets` (`https://pdl.cmu.edu/CacheEviction/index.shtml`, `https://pdl.cmu.edu/Publications/copyright.shtml`). Convert using `reproduction/phase6_pdl/convert_pdl_prefix.py` (24-byte `<IQIq` `oracleGeneral` records $\to$ dense first-touch `uint32_t` IDs). Full audit in `reports/trace_methodology_audit.md`.
+  - `fiu_public` (12 traces) & `pdl_public` (6 traces): sourced from CMU PDL `cacheDatasets` (`https://pdl.cmu.edu/CacheEviction/index.shtml`, `https://pdl.cmu.edu/Publications/copyright.shtml`). Convert using `reproduction/phase6_pdl/convert_pdl_prefix.py` (24-byte `<IQIq` `oracleGeneral` records $\to$ dense first-touch `uint32_t` IDs).
 
 Verify local trace checksums:
 ```bash
@@ -93,4 +92,4 @@ sha256sum src/pathA_sim.cpp configs/study.yaml results/raw/oracle_summary.csv re
 
 Before minting a Zenodo DOI:
 1. Exclude upstream CMU PDL/FIU `.bin` files (keep `traces/SHA256SUMS`, `results/raw/manifest.csv`, and `convert_pdl_prefix.py`).
-2. Tag the final release commit and update `TODO_ZENODO_DOI` in `CITATION.cff` and `README.md`.
+2. Tag the final release commit and update the `doi:` field in `CITATION.cff` and `README.md`.

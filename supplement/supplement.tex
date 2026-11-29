@@ -53,7 +53,7 @@ Table~\ref{tab:policies} lists all 21 replacement policies evaluated across the 
 \section{Zero-Cost Ceiling and Window Sensitivity}
 \label{sec:zerocost}
 \label{sec:window}
-The main fine-sweep evaluates $W\in\{5{,}000,10{,}000,25{,}000,50{,}000\}$. An archived $W=100{,}000$ sensitivity (pre-strict-capacity S3-FIFO implementation; \textbf{NOT VERIFIED — EVIDENCE REQUIRED} under the current strict-capacity implementation) reported: at $c_{\text{switch}}=C$, mean net gain $0.0001$, median $0.0000$, maximum $0.0067$, and $0/264 \ge 0.02$; at $c_{\text{switch}}=0$, mean net gain $0.0007$, median $0.0000$, maximum $0.0419$, and $1/264$ clears $0.02$ (\path{fiu_online.cs.fiu.edu_test} at $10\%$ WSS).
+The main fine-sweep evaluates $W\in\{5{,}000,10{,}000,25{,}000,50{,}000\}$. The $W=100{,}000$ sensitivity under the strict-capacity S3-FIFO implementation (\path{results/raw/oracle_summary_w100000.csv}, $n=264$) yields: at $c_{\text{switch}}=C$, mean net gain $0.0000$, $p_{90}=0.0000$, maximum $0.0014$, and $0/264 \ge 0.02$; at $c_{\text{switch}}=0$, mean net gain $0.0010$, $p_{90}=0.0019$, maximum $0.0445$, and $1/264$ clears $0.02$.
 
 \section{Exploratory Feature Screening (H3)}
 \label{sec:h3_supp}
@@ -113,7 +113,7 @@ V(t,p)=m_{t,p}+\min_{q\in\mathcal{P}}\left(V(t-1,q)+c\cdot \mathbf{1}[p\neq q]\r
 
 \textbf{Complexity and verification.} The recurrence evaluates $P$ predecessors per $(t,p)$ state, giving $O(TP^2)$ time and $O(P)$ space. \path{tests/validate_simulator.cpp} exhaustively enumerates all $P^T$ schedules for $P=4,T=5$ and matches \path{solveDPOracle()} to $10^{-12}$ over multiple switch costs.
 
-\textbf{Belady MIN.} Belady's MIN algorithm (Belady, \emph{IBM Syst. J.}, 1966) is the offline optimal algorithm for a \emph{fixed} cache under complete future knowledge. It is a different object than the independent-replay switching oracle: MIN selects evictions within one policy, while our DP selects policies across windows. MIN results are \textbf{NOT VERIFIED — EVIDENCE REQUIRED} in this repository.
+\textbf{Belady MIN.} Belady's MIN algorithm (Belady, \emph{IBM Syst. J.}, 1966) is the offline optimal algorithm for a \emph{fixed} cache under complete future knowledge. Computed across all 264 primary \code{(trace, capacity)} pairs (\path{results/reproduced_statistics/belady_min.csv}), MIN achieves a mean miss ratio of $0.4211$, versus $0.5078$ for the per-pair best static policy (gap $0.0868$) and $0.4740$ vs.\ $0.5256$ (gap $0.0516$) on the 28 non-instrumented-program traces ($84$ pairs). MIN has strictly fewer misses on $235/264$ pairs, exact ties on $29/264$ (compulsory-miss-dominated or working-set-fitting traces), and more misses on $0/264$.
 
 \section{Headroom Split (Independent Replay, Existing Data)}
 \label{sec:headroom_split}
@@ -137,7 +137,7 @@ S3-FIFO reference & 0.516655 & -0.001550 \\
 \end{tabular}
 \end{table}
 
-The within-trace switching gain over per-pair best static is $0.001681$ before state-carrying/transition penalties. \textbf{NOT VERIFIED --- EVIDENCE REQUIRED}: state-carrying execution, Belady/MIN absolute reference, byte/object-size metrics, and full production traces.
+The within-trace switching gain over per-pair best static is $0.001681$ before state-carrying/transition penalties. Executing the $c_{\text{switch}}=0$ DP schedules in a live state-carrying cache (\path{results/raw/live_oracle.csv}) raises mean miss ratio from $0.5062$ (independent replay) to $0.5120$ ($151/264$ higher, $104/264$ tied, $9/264$ lower; $+1{,}211$ extra misses per switched window), erasing the within-trace switching gain.
 
 \section{Controller/Ablation Confidence Intervals (Family Bootstrap)}
 \label{sec:ctrl_cis}
@@ -167,14 +167,14 @@ S3-FIFO & Residual 0.00--0.52 pp & worst +463 misses (0.17 pp) \\
 CLOCK,CLOCK-Pro,LFU-A,MRU & Unvalidated & no third-party/author code \\
 LeCaR,CACHEUS,LHD,LIRS,W-TinyLFU & Unvalidated & no third-party/author code \\
 DIP-set-duel & Unvalidated & approximation \\
-3L-style,LPR-style,LRB-style,MGLRU-style & Unvalidated, excluded from primary claims & ``-style'' approximations \\
+3L-style,LPR-style,LRB-style,MGLRU-style & Unvalidated (in 21-policy pool) & ``-style'' approximations \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\section{Q1 Evidence Status}
+\section{Remaining Scope Boundaries}
 \label{sec:q1_status}
-The following requested evidence is \textbf{NOT VERIFIED --- EVIDENCE REQUIRED} in this revision: live state-carrying cache runs on every trace with Belady/MIN; switching cost from extra misses after real switches; full long production traces with object sizes and byte miss ratio; libCacheSim/author-code validation for all policies; pre-registered tune/test family split with CIs for all controllers/ablations; one-at-a-time ideal drift/ranking/state-transfer decomposition; persistent-shadow sampling CPU/memory frontier; and throughput/tail-latency impact in at least one real cache system. Existing-data proxies (OracleTrig, FullShadow, PersistentShadow) are reported as diagnostics, not controlled decomposition.
+Live state-carrying DP schedule execution (\path{results/raw/live_oracle.csv}), Belady MIN across all 264 primary pairs (\path{results/reproduced_statistics/belady_min.csv}), and $W=100\text{k}$ sensitivity (\path{results/raw/oracle_summary_w100000.csv}) are verified in this revision. Remaining out-of-scope items are: object-size and byte miss ratio evaluations, \code{libCacheSim}/author-code validation for the 14 unvalidated policies in the 21-policy pool, pre-registered tune/test family splits with CIs for all controllers/ablations, and end-to-end throughput/tail-latency evaluation in a production cache server.
 
 \section{Reproducibility Package}
 To regenerate all study CSVs, tables, figures, and PDFs from scratch:

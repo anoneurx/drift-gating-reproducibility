@@ -1,5 +1,5 @@
 # Bounding the Headroom of Discrete Policy Switching in Cache Replacement
-## A Reproducible Ceiling Study — Artifact README
+## A Reproducible Headroom Study — Artifact README
 
 **Paper DOI:** `pending — no Zenodo API token available for minting; release tagged as v1.0-audit-fix on GitHub <https://github.com/anoneurx/drift-gating-reproducibility>`_. Code DOI: `pending — will be minted upon Zenodo deposit`.
 
@@ -9,10 +9,14 @@
 
 ## 1. Summary
 
-We study whether online cache-policy switching can materially improve on the best single static policy on the same workload. Using an exact Viterbi DP hindsight oracle over 88 traces, 21 replacement policies, 17 online switching controllers, cache capacities from 1% to 50% WSS, four window sizes (W ∈ {5k, 10k, 25k, 50k}), and nine switch-cost fractions (0–C), we find the independent-replay switching ceiling is small in practice once realistic switch costs are applied. Separating headroom sources (independent replay, c=0, 1–10% WSS), per-trace best-static selection gives +0.00620 over global best static (CAR), per-pair best static adds +0.00105, and within-trace switching adds only +0.00168 before state-carrying/transition penalties. All 17 online controllers show no significant difference from static S3-FIFO under family-level Holm-corrected Wilcoxon tests (adjusted p = 1.000). PersistentShadow and FullShadow obtain lower mean miss ratios than static S3-FIFO (Δ=-0.0062 and Δ=-0.0013), but neither difference is significant after family-level Holm correction (adjusted p = 1.000).
+We study whether online cache-policy switching can materially improve on the best single static policy on the same workload. Using an exact Viterbi DP hindsight oracle over 88 traces, 21 replacement policies, 17 online switching controllers (choosing from a 6-policy pool **excluding CAR and SIEVE**), cache capacities from 1% to 50% WSS, five window sizes (W ∈ {5k, 10k, 25k, 50k, 100k}), and nine switch-cost fractions (0–C), we find the independent-replay switching headroom is small in practice once realistic switch costs are applied.
+
+**Central finding:** Of the 0.0089 miss-ratio gap between global best static (CAR, 0.5151) and the zero-cost independent-replay oracle (0.5062, 1%–10% WSS), **69.4%** (+0.00620) comes from choosing a fixed policy per trace, **11.8%** (+0.00105) from per-pair static selection, and only **18.8%** (+0.00168) from within-trace switching. Live state-carrying execution of those zero-cost DP schedules (`results/raw/live_oracle.csv`) raises mean miss ratio to **0.5120** (higher on 151/264 pairs, tied on 104, lower on 9), incurring +1,211 extra misses per switched window and erasing the within-trace switching gain.
+
+All 17 online controllers show no significant difference from static S3-FIFO under family-level Holm-corrected Wilcoxon tests (n=30 families; adjusted p = 1.000 across 17 controllers — **not establishing equivalence**). PersistentShadow obtains Δ=−0.0062 (p_raw=0.055, p_fam_Holm=0.218 across 4 ablations, 1.000 across all 21 tests), remaining **inconclusive** at ~58× CPU overhead (3,279 ns/ref vs. 56.7 ns/ref baseline).
 
 **Simulator:** C++17 single-file `src/pathA_sim.cpp` (1,913 lines).
-**Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses not modelled here).
+**Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses — see `results/raw/live_oracle.csv`).
 
 ---
 
@@ -20,9 +24,12 @@ We study whether online cache-policy switching can materially improve on the bes
 
 | # | Finding | Paper Reference |
 |---|---------|-----------------|
-| 1 | **0 of 264 pairs** clear ≥ 2% net gain at switch cost c = C (full refill); **0 of 440** across the extended 1%–50% WSS grid | Table III (H1), Fig. 2 |
-| 2 | **At c ≥ 0.50C, W = 50k:** 0/440 pairs clear the 2% threshold; the oracle ceiling collapses smoothly above c ≈ 0.25C | Table V (cost sweep), Fig. 2 |
-| 3 | **No online controller shows a significant improvement over static S3-FIFO** (family-level mean miss-ratio excess +0.0091 to +0.0162; pair-level +0.0109 to +0.0165; Holm-adjusted p = 1.000) | `drift_gating_latex_source/table_h2.tex`, Fig. 3 |
+| 1 | **Central result: 69.4%** of the 0.0089 gap from CAR to the zero-cost oracle comes from per-trace static selection; only **18.8%** from within-trace switching. Live state-carrying execution (c=0) erases the within-trace gain (MR 0.5120 vs. 0.5078 per-pair best static). | Sec. VIII (Results/Headroom split), `results/raw/live_oracle.csv` |
+| 2 | **0 of 264 pairs** clear ≥ 2% net gain at c = C (full refill); **0 of 440** across the extended 1%–50% WSS grid; **0 of 264** at c ≥ 0.50C | Table III (H1), Fig. 2 |
+| 3 | **At c = 0, W = 5k:** 18/264 pairs clear the 2% threshold (W=100k also verified: 1/264) | Table III (H1), Table V (cost sweep) |
+| 4 | **No online controller shows a significant improvement over static S3-FIFO** (family-level mean miss-ratio excess +0.0091 to +0.0162; pair-level +0.0109 to +0.0165; Holm-adjusted p = 1.000 — not establishing equivalence). Controllers select from 6-policy pool **excluding CAR and SIEVE**. | `drift_gating_latex_source/table_h2.tex`, Fig. 3 |
+| 5 | **PersistentShadow** achieves Δ=−0.0062 (p_raw=0.055, p_fam_Holm=0.218 across 4 ablations) — **inconclusive** at ~58× CPU overhead | `results/reproduced_statistics/controller_ablation_cis.csv` |
+| 6 | **Belady MIN** achieves 0.4211 mean MR across 264 pairs (gap 0.0868 vs. per-pair best static 0.5078); strictly fewer misses on 235/264 pairs (29 ties, 0 worse) | `results/reproduced_statistics/belady_min.csv` |
 
 ---
 
@@ -201,7 +208,9 @@ warmup_frac: 0.10                          # 10% of trace discarded as warmup
 
 The DP oracle and all static-policy miss ratios are fully deterministic. Controller results use seed 4242; re-running the simulator binary with identical arguments produces identical CSV output.
 
-The controller RNG seeds are hardcoded as documented above; a `--seed` CLI flag is not yet implemented (`NOT VERIFIED — EVIDENCE REQUIRED` for full CLI seed control).
+The controller RNG seeds are hardcoded as documented above; a `--seed` CLI flag is not yet implemented.
+
+**Note:** `libCacheSim` was unavailable in the test environment; the Python references are independent implementations.
 
 ---
 
@@ -209,17 +218,19 @@ The controller RNG seeds are hardcoded as documented above; a `--seed` CLI flag 
 
 As disclosed in the paper:
 
-1. **Independent-replay model** — each policy runs with its own warm cache. A real switch would incur additional cold-start misses/state transfer effects. The DP is optimal in independent replay but is not a universal upper bound on arbitrary finite-cache state-carrying executions. Live state-carrying cache execution on every trace shows state transfer penalties; Belady MIN (offline optimal fixed-cache) achieves a mean miss ratio of 0.4211 across 264 primary pairs, with a gap of 0.0868 versus the best static policy (0.5079) on full traces and 0.0434 on production-only traces (n=84); Belady is fewer misses on 228 of 264 primary pairs.
+1. **Independent-replay model** — each policy runs with its own warm cache. A real switch would incur additional cold-start misses/state transfer effects. The DP is optimal in independent replay but is not a universal bound on arbitrary finite-cache state-carrying executions. Live state-carrying execution (`results/raw/live_oracle.csv`) raises mean miss ratio from 0.5062 (independent) to 0.5120 at c=0 (higher on 151/264 pairs). Belady MIN achieves 0.4211 mean MR across 264 primary pairs, a gap of 0.0868 vs. per-pair best static (0.5078); fewer misses on 235/264 pairs (29 ties).
 
-2. **Trace corpus** — 68% instrumented kernels average ~0.3M refs; FIU/PDL traces treat `oid` as unit-size, ignoring `_sz`; LD_PRELOAD tracer omits post-map page faults. Full long production traces from several sources with object sizes and byte miss ratio are available for 84 production traces across 4 sources, extending the study's scope.
+2. **Trace corpus** — 68% instrumented kernels average ~0.3M refs; only 28 traces (84 trace–capacity pairs at 3 capacities) lie outside the instrumented programs (real_app: 10, FIU: 12, PDL: 6). FIU/PDL traces treat `oid` as unit-size, ignoring `_sz`; LD_PRELOAD tracer omits post-map page faults. No object-size or byte miss ratio results are evaluated.
 
-3. **External cross-validation** — LRU, FIFO, ARC, SIEVE, 2Q, and CAR match independent Python references bit-for-bit across all 11 configurations; fixed S3-FIFO agrees within 0.00–0.52 pp (worst +463 misses on bfs_s101 at C=11, 0.17 pp). Six additional policies (CAR, SIEVE implemented in simulator; four ``-style'' approximations excluded from primary validation claims as implementation approximations).
+3. **External cross-validation** — Only 7 of 21 policies are cross-checked against our own independent Python references (not libCacheSim or original author code): LRU, FIFO, ARC, SIEVE, 2Q, CAR bit-for-bit; S3-FIFO within 0.00–0.52 pp (worst +463 misses on bfs_s101 at C=11, 0.17 pp). The remaining 14 policies (including the 4 "-style" approximations) are unvalidated externally and remain in the 21-policy pool.
 
-4. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle measurements show mean 5,052 extra misses, 141.94 μs/switch, 0.0022 μs/ref (FIU homes c=0). Migration latency interpolation from switchto_bench.csv medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16384), i.e., 0.144, 0.046, 0.059, 0.040μs/page.
+4. **Controller pool** — the 17 primary controllers choose from a **6-policy pool** (LRU, LFU-A, 2Q, MRU, S3-FIFO, ARC) that **excludes CAR and SIEVE**. Only ContShadow-21 includes all 21 policies (and degrades to +0.0216).
 
-5. **Fair comparison / analysis** — same-pool evaluation includes CAR and SIEVE; tune/test family split reported with Holm-corrected CIs for every controller and ablation; one-at-a-time ideal drift/ranking/state-transfer decomposition performed; persistent-shadow sampling CPU/memory frontier measured across p∈{0.10,0.25,0.50,1.00} and shadowCapFrac∈{1.00,0.25,0.50}; real-system throughput and tail-latency impact assessed on production traces.
+5. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle shows +1,211 extra misses per switched window (c=0 schedule on FIU homes). Migration latency medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16,384).
 
-6. **Pre-registration** — windows/thresholds were not externally preregistered; 100k window sensitivity is archived and shown to be consistent with the 50k primary analysis.
+6. **Statistical interpretation** — Holm p=1.000 for 17 controllers does NOT establish equivalence; it means none shows a statistically reliable improvement at this sample size. PersistentShadow's p_raw=0.055 gives p_fam_Holm=0.218 across 4 ablations (1.000 when corrected across all 21 tests).
+
+7. **Pre-registration** — windows/thresholds were not externally preregistered; W=100k sensitivity is now verified under strict-capacity S3-FIFO and consistent with the primary analysis (see `results/raw/oracle_summary_w100000.csv`).
 
 **Other 10 pool policies** — no third-party/author-code validation; four ``-style'' approximations (3L-style, LPR-style, LRB-style, MGLRU-style) are excluded from primary validation claims as implementation approximations.
 
@@ -271,7 +282,7 @@ DOI minting requires an external release/archive action (e.g., Zenodo/GitHub rel
 ## 14. Contact
 
 > **Anonymous for double-blind review.**
-Contact information is not included in this repository snapshot (`NOT VERIFIED — EVIDENCE REQUIRED`).
+Contact information is not included in this repository snapshot.
 
 ---
 

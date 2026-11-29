@@ -365,9 +365,19 @@ def main():
     px = [np.mean(pol_ns[p]) for p in key_pols]
     py = [np.mean(pol_mr[p]) for p in key_pols]
     ax.scatter(px, py, s=40, color="#1f77b4", marker="s", label="Static policies", zorder=4)
+    offsets = {
+        "SIEVE": (2, 0.0022),
+        "LRU": (2, -0.0035),
+        "CAR": (-15, -0.0038),
+        "S3-FIFO": (3, -0.0038),
+        "2Q": (-12, 0.0028),
+        "ARC": (4, 0.0022),
+        "W-TinyLFU": (-8, 0.0028),
+        "CLOCK": (2, 0.0020),
+    }
     for p, x, y in zip(key_pols, px, py):
-        dy = -0.0035 if p in ("S3-FIFO", "CAR", "LRU") else 0.002
-        ax.annotate(p, (x, y), xytext=(x + 2, y + dy), fontsize=6.5)
+        dx, dy = offsets.get(p, (2, 0.002))
+        ax.annotate(p, (x, y), xytext=(x + dx, y + dy), fontsize=6.5)
 
     cx = [s[7] for s in ctrl_stats]
     cy = [s3_mr_mean + s[2] for s in ctrl_stats]
@@ -470,8 +480,8 @@ def main():
     ax.axvline(0.50, color="#555555", linestyle="--", linewidth=1.0, label="0.50C zero-clearing point")
     ax.set_xlabel("Switch penalty fraction (c_switch / C)", labelpad=4)
     ax.set_ylabel("Pairs clearing >= 0.02 (%)", labelpad=4)
-    ax.set_xticks([0.00, 0.10, 0.20, 0.25, 0.50, 1.00])
-    ax.set_xticklabels(["0", "0.10C", "0.20C", "0.25C", "0.50C", "1.00C"], fontsize=7)
+    ax.set_xticks([0.00, 0.10, 0.25, 0.50, 1.00])
+    ax.set_xticklabels(["0", "0.10C", "0.25C", "0.50C", "1.00C"], fontsize=7)
     ax.set_ylim(-0.3, 8.6)
     ax.legend(fontsize=6.5, frameon=False, loc="upper right")
     ax.grid(True, linestyle=":", alpha=0.5)
