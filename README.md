@@ -4,7 +4,6 @@
 **Paper DOI:** `pending — no Zenodo API token available for minting; release tagged as v1.0-audit-fix on GitHub <https://github.com/anoneurx/drift-gating-reproducibility>`_. Code DOI: `pending — will be minted upon Zenodo deposit`.
 
 > **Anonymous for review** — author information omitted per double-blind policy.
-
 ---
 
 ## 1. Summary
