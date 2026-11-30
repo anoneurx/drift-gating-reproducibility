@@ -2,7 +2,6 @@
 ## A Reproducible Headroom Study — Artifact README
 
 > **Anonymous for review** — author information omitted per double-blind policy.
-
 ---
 
 ## 1. Summary
@@ -16,7 +15,6 @@ All 17 online controllers show no significant difference from static S3-FIFO und
 **Simulator:** C++17 single-file `src/pathA_sim.cpp` (2,040 lines).
 **Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses — see `results/raw/live_oracle.csv`).
 
----
 
 ## 2. Key Results
 
