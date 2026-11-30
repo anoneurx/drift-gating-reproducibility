@@ -1,0 +1,65 @@
+# Part 2 pre-registered configuration. Frozen before running test-split experiments.
+# Change only on the training split during development.
+
+corpus:
+  page_size_bytes: 4096
+  primary: real_applications          # generated/synthetic = controls only
+  min_independent_applications: 10
+  # Capture backends (see tracer/capture_app_traces.py)
+  backends:
+    - ld_preload_pagecache            # sqlite3, git, python, tar, grep, build, ...
+    - vm_tsan_load_store              # library / C++ workloads
+  keep_manifest_sha256: true
+
+capacities:
+  fractions_of_wss: [0.01, 0.05, 0.10, 0.25, 0.50]
+  absolute_pages:   [512, 4096, 16384, 65536]
+
+windows: [5000, 10000, 25000, 50000]   # 100000 = sensitivity only
+cost_fractions: [0.0, 0.02, 0.05, 0.10, 0.25, 0.50, 1.00]
+
+split:                                 # whole-application holdout (no window leakage)
+  method: by_family
+  fractions: {train: 0.60, val: 0.20, test: 0.20}
+  stratify_by: source
+  seed: 42
+
+controller_v2:
+  detector: cusum_two_sided
+  adaptive_drift: {enabled: true, c: 0.5, d_min: 0.02}
+  alarm_threshold_h: 5.0               # calibrated on val to target_false_alarm_rate
+  target_false_alarm_rate_per_1k: 1.0
+  hysteresis_windows: 2
+  min_dwell_windows: 2
+  cost_aware_switch: {enabled: true, measured: true}
+  shadow: {sample_fraction: 0.2, warmup_fraction: 0.4, lcb_z: 1.28, sub_blocks: 4}
+  monitoring_cap_evals_per_1k: 8
+
+trigger_necessity:                     # equal shadow-eval budget
+  triggers: [cusum_v2, periodic, random, oracle_boundary, none_static]
+  equalize_shadow_evals: true
+
+statistics:
+  independent_unit: family             # application/source
+  alpha: 0.05
+  correction: holm
+  bootstrap_resamples: 10000
+  bootstrap_seed: 20261130
+  test: wilcoxon_two_sided
+  mug: 0.02                            # minimum useful gain (absolute miss ratio)
+  mug_sensitivity: 0.01
+
+detection_eval:
+  scenarios: [abrupt, gradual, recurring, composite]
+  phase_jitter: uniform_0_epoch        # do NOT align drift onsets to decision epochs
+  delay_tolerance_refs: 20000
+  report: [precision, recall, delay_median, delay_mean, false_alarms_per_1k]
+
+reversal_metric:
+  k_windows: 2                         # A->B->A inside K counts as a reversal
+  report: [reversal_rate, harmful_switch_rate]
+
+system_prototype:
+  conditions: [static_s3fifo, static_lru, mglru_linux, controller_v2]
+  repetitions: 5
+  metrics: [minflt, majflt, throughput_ops_s, p50_us, p95_us, p99_us, cpu_ns_per_ref, rss_mb, metadata_bytes]
