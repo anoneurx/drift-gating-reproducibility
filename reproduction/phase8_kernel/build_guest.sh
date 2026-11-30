@@ -27,6 +27,11 @@ for opt in LRU_GEN LRU_GEN_ENABLED MEMCG CGROUP_MEMORY FTRACE FUNCTION_TRACER FU
   scripts/config --enable "$opt" || true
 done
 make "CC=$KCC" "HOSTCC=$KCC" olddefconfig
+# Apply the opt-in switchable-MGLRU prototype once; fail rather than fuzzing
+# if the patch no longer matches the pinned kernel source.
+if ! grep -q 'lru_gen_switch_work' mm/vmscan.c; then
+  patch --batch --forward --fuzz=0 -p1 -i "$HERE/lru_gen_switch.patch"
+fi
 make "CC=$KCC" "HOSTCC=$KCC" "-j$(nproc)" bzImage
 cp arch/x86/boot/bzImage "$HERE/bzImage"
 cp .config "$HERE/kernel.config"
@@ -62,5 +67,9 @@ bison --version | head -1 > "$HERE/bison_version.txt"
   printf 'controller_h,5\n'
   printf 'controller_delta,0.5\n'
   printf 'controller_edelay,10\n'
+  printf 'kernel_switch_patch,lru_gen_switch.patch\n'
+  printf 'kernel_switch_boot_parameter,vmscan.lru_gen_switch=1\n'
+  printf 'kernel_switch_default,disabled\n'
+  printf 'kernel_image_sha256,%s\n' "$(sha256sum "$HERE/bzImage" | awk '{print $1}')"
 } > "$HERE/manifest.csv"
 echo "guest kernel build complete: $HERE/bzImage"

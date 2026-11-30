@@ -1,7 +1,7 @@
 kernel,6.6.1
 url,https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.1.tar.xz
 build_root,/home/kashie/opencode_kernel_build
-build_utc,2026-11-24T15:40:16Z
+build_utc,2026-11-30T20:22:04Z
 kernel_compiler,gcc-15 -std=gnu11
 guest_compiler,gcc (Debian 16.2.0-3) 16.2.0
 bison,bison (GNU Bison) 3.8.2
@@ -11,3 +11,7 @@ controller_interval_ms,10
 controller_h,5
 controller_delta,0.5
 controller_edelay,10
+kernel_switch_patch,lru_gen_switch.patch
+kernel_switch_boot_parameter,vmscan.lru_gen_switch=1
+kernel_switch_default,disabled
+kernel_image_sha256,0ac0df83c9bc6740dc5e4090f34bc975843cbf7d3d47c24c3f699b9b25c543e3

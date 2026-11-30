@@ -88,7 +88,28 @@ sha256sum src/pathA_sim.cpp configs/study.yaml results/raw/oracle_summary.csv re
 
 ---
 
-## 5. Zenodo Archival Notes
+## 5. Linux Guest-Kernel Prototype (Not Evaluated)
+
+`reproduction/phase8_kernel/lru_gen_switch.patch` adds an experimental,
+opt-in MGLRU switcher to the pinned Linux 6.6.1 guest kernel. The supplied
+`bzImage` includes this patch, but the prototype has not been booted or
+benchmarked and is not part of the paper's results. It is disabled by default;
+to enable it in a boot command line, pass `vmscan.lru_gen_switch=1`.
+
+The local build script expects the Linux source tree and toolchain described
+in `reproduction/phase8_kernel/build_guest.sh` and rebuilds the guest kernel
+and initramfs:
+
+```bash
+./reproduction/phase8_kernel/build_guest.sh
+```
+
+Treat the prototype as experimental and unvalidated; do not interpret the
+userspace-managed resident-set measurements as measurements of this kernel
+switcher. Kernel boot validation and controlled comparative evaluation remain
+open work.
+
+## 6. Zenodo Archival Notes
 
 Before minting a Zenodo DOI:
 1. Exclude upstream CMU PDL/FIU `.bin` files (keep `traces/SHA256SUMS`, `results/raw/manifest.csv`, and `convert_pdl_prefix.py`).
