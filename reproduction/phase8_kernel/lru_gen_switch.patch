@@ -1,0 +1,117 @@
+--- a/mm/vmscan.c
++++ b/mm/vmscan.c
+@@ -60,0 +61,3 @@
++#include <linux/math.h>
++#include <linux/math64.h>
++#include <linux/workqueue.h>
+@@ -5735,0 +5736,110 @@
++
++#define LRU_GEN_SWITCH_INTERVAL_MS	10
++#define LRU_GEN_SWITCH_BASE_SAMPLES	8
++#define LRU_GEN_SWITCH_SCALE		1000000ULL
++#define LRU_GEN_SWITCH_Z_SCALE		1000
++#define LRU_GEN_SWITCH_H		5000
++#define LRU_GEN_SWITCH_DELTA		500
++#define LRU_GEN_SWITCH_EDELAY		10
++
++static bool lru_gen_switch_enable;
++module_param_named(lru_gen_switch, lru_gen_switch_enable, bool, 0444);
++MODULE_PARM_DESC(lru_gen_switch,
++		 "Enable the experimental refault-driven MGLRU switcher");
++
++struct lru_gen_switch_gov {
++	unsigned int baseline_count;
++	unsigned int cooldown;
++	unsigned long prev_fault;
++	unsigned long prev_refault;
++	u64 baseline[LRU_GEN_SWITCH_BASE_SAMPLES];
++	u64 baseline_mean;
++	u64 baseline_sd;
++	s64 positive_cusum;
++	s64 negative_cusum;
++	struct delayed_work work;
++};
++
++static struct lru_gen_switch_gov lru_gen_switch_gov;
++
++static void lru_gen_switch_work(struct work_struct *work)
++{
++	struct delayed_work *dwork = to_delayed_work(work);
++	struct lru_gen_switch_gov *gov =
++		container_of(dwork, struct lru_gen_switch_gov, work);
++	unsigned long events[NR_VM_EVENT_ITEMS];
++	unsigned long fault, refault, dfault, drefault;
++	u64 signal, sum = 0, variance = 0;
++	unsigned int i;
++
++	all_vm_events(events);
++	fault = events[PGFAULT];
++	refault = global_node_page_state(WORKINGSET_REFAULT_ANON);
++	dfault = fault - gov->prev_fault;
++	drefault = refault - gov->prev_refault;
++	gov->prev_fault = fault;
++	gov->prev_refault = refault;
++
++	signal = min_t(u64, div64_u64((u64)drefault * LRU_GEN_SWITCH_SCALE,
++					    max_t(unsigned long, dfault, 1)),
++		       LRU_GEN_SWITCH_SCALE);
++
++	if (gov->baseline_count < LRU_GEN_SWITCH_BASE_SAMPLES) {
++		gov->baseline[gov->baseline_count++] = signal;
++		if (gov->baseline_count == LRU_GEN_SWITCH_BASE_SAMPLES) {
++			for (i = 0; i < LRU_GEN_SWITCH_BASE_SAMPLES; i++)
++				sum += gov->baseline[i];
++			gov->baseline_mean = div64_u64(sum,
++						       LRU_GEN_SWITCH_BASE_SAMPLES);
++			for (i = 0; i < LRU_GEN_SWITCH_BASE_SAMPLES; i++) {
++				s64 diff = (s64)gov->baseline[i] -
++					   (s64)gov->baseline_mean;
++
++				variance += diff * diff;
++			}
++			gov->baseline_sd = int_sqrt64(div64_u64(variance,
++						LRU_GEN_SWITCH_BASE_SAMPLES - 1));
++		}
++	} else if (gov->cooldown) {
++		if (!--gov->cooldown) {
++			bool enabled = !lru_gen_enabled();
++
++			lru_gen_change_state(enabled);
++			gov->positive_cusum = 0;
++			gov->negative_cusum = 0;
++		}
++	} else {
++		s64 diff = (s64)signal - (s64)gov->baseline_mean;
++		s32 sd = (s32)max_t(u64, gov->baseline_sd, 1);
++		s64 z = div_s64(diff * LRU_GEN_SWITCH_Z_SCALE, sd);
++
++		gov->positive_cusum = max_t(s64, 0,
++			gov->positive_cusum + z - LRU_GEN_SWITCH_DELTA);
++		gov->negative_cusum = max_t(s64, 0,
++			gov->negative_cusum - z - LRU_GEN_SWITCH_DELTA);
++		if (gov->positive_cusum > LRU_GEN_SWITCH_H ||
++		    gov->negative_cusum > LRU_GEN_SWITCH_H)
++			gov->cooldown = LRU_GEN_SWITCH_EDELAY;
++	}
++
++	queue_delayed_work(system_wq, &gov->work,
++			   msecs_to_jiffies(LRU_GEN_SWITCH_INTERVAL_MS));
++}
++
++static int __init lru_gen_switch_init(void)
++{
++	unsigned long events[NR_VM_EVENT_ITEMS];
++
++	if (!lru_gen_switch_enable)
++		return 0;
++
++	all_vm_events(events);
++	lru_gen_switch_gov.prev_fault = events[PGFAULT];
++	lru_gen_switch_gov.prev_refault =
++		global_node_page_state(WORKINGSET_REFAULT_ANON);
++	INIT_DELAYED_WORK(&lru_gen_switch_gov.work, lru_gen_switch_work);
++	queue_delayed_work(system_wq, &lru_gen_switch_gov.work,
++			   msecs_to_jiffies(LRU_GEN_SWITCH_INTERVAL_MS));
++	return 0;
++}
++late_initcall(lru_gen_switch_init);

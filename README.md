@@ -1,8 +1,6 @@
 # When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study
 ## A Reproducible Headroom Study — Artifact README
 
-**Paper DOI:** `pending — no Zenodo API token available for minting; release tagged as v1.0-audit-fix on GitHub <https://github.com/anoneurx/drift-gating-reproducibility>`_. Code DOI: `pending — will be minted upon Zenodo deposit`.
-
 > **Anonymous for review** — author information omitted per double-blind policy.
 
 ---
@@ -251,6 +249,8 @@ As disclosed in the paper:
 
 **Other 10 pool policies** — no third-party/author-code validation; four ``-style'' approximations (3L-style, LPR-style, LRB-style, MGLRU-style) are excluded from primary validation claims as implementation approximations.
 
+**Kernel-level MGLRU switcher status** — an opt-in Linux 6.6.1 prototype is now included in `reproduction/phase8_kernel/lru_gen_switch.patch` and builds into the supplied `bzImage`. It is disabled by default; enabling it requires the `vmscan.lru_gen_switch=1` kernel parameter. The prototype samples anonymous working-set refaults relative to page faults and uses a CUSUM trigger to switch the MGLRU core. It has not been run or benchmarked, and it is not part of the reported Part-2 results; those system measurements remain the userspace-managed resident-set experiment.
+
 Run the cross-validation with:
 
 ```bash
@@ -275,10 +275,8 @@ python3 tests/run_tests.py
 @article{anon2025driftgating,
   title   = {When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study},
   author  = {Anonymous Authors},
-  note    = {Manuscript under review; venue not assigned},
   year    = {2025},
-  doi     = {pending — no Zenodo API token available for minting; release tagged as v1.0-audit-fix on GitHub <https://github.com/anoneurx/drift-gating-reproducibility>},
-  note    = {Artifact: \url{https://github.com/anoneurx/drift-gating-reproducibility}}
+  note    = {Manuscript under review; no archival DOI minted. Artifact: \url{https://github.com/anoneurx/drift-gating-reproducibility}}
 }
 ```
 
@@ -286,13 +284,7 @@ python3 tests/run_tests.py
 
 ## 13. Archive / DOI Status
 
-A public DOI-tagged archive is pending; no Zenodo API token/credentials are available for minting. The repository can be locally tagged (no DOI minted):
-
-```bash
-git tag -a v1.0-audit-fix -m "Audit-fix manuscript/repro artifacts (no DOI)"
-```
-
-DOI minting requires an external release/archive action (e.g., Zenodo/GitHub release) and must not be fabricated.
+No archival DOI has been minted. The local `v1.0-audit-fix` tag exists, but no public GitHub release or Zenodo deposit has been created. Minting the DOI requires publishing an archive; update this section and `CITATION.cff` only after the archive returns a DOI.
 
 ---
 
