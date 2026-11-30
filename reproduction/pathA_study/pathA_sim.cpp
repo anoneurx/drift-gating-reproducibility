@@ -1241,6 +1241,7 @@ struct CtrlCfg {
     int contEvery = 10;
     int evalDelay = 10, cooldown = 4, dwell = 10, hyst = 30;
     double z = 1.28, H = 50000.0, Kfrac = 0.0;
+    double ewmaAlpha = 0.3;  // smoothing for the ewma_cusum gradual-drift trigger
     bool persistentShadow = false;
     bool useAll21 = false;
     double shadowCapFrac = 1.0;  // persistent-shadow capacity as a fraction of C
@@ -1276,6 +1277,7 @@ struct SwitchingController {
     double mu = 0, sg = 0.02, Sp = 0, Sn = 0;
     double phMean = 0, phSum = 0, phMin = 0;
     long long phN = 0;
+    double ewma = -1.0;  // EWMA of per-epoch miss ratio; <0 means uninitialised
     vector<double> adwinWin;
     vector<u32> last;
     vector<uint16_t> cnt;
@@ -1453,6 +1455,16 @@ struct SwitchingController {
                 Sp = max(0.0, Sp + z - cfg.cusumDelta);
                 Sn = max(0.0, Sn - z - cfg.cusumDelta);
                 if (Sp > cfg.cusumH || Sn > cfg.cusumH) fired = true;
+            } else if (cfg.trigger == "ewma_cusum") {
+                // Gradual-drift variant: smooth the noisy per-epoch series
+                // before accumulating, so slow regime shifts are detected
+                // without the high false-alarm rate of a raw-ratio CUSUM.
+                double a = (cfg.ewmaAlpha > 0.0 && cfg.ewmaAlpha < 1.0) ? cfg.ewmaAlpha : 0.3;
+                ewma = (ewma < 0.0) ? m : a * m + (1.0 - a) * ewma;
+                double z = (ewma - mu) / sg;
+                Sp = max(0.0, Sp + z - cfg.cusumDelta);
+                Sn = max(0.0, Sn - z - cfg.cusumDelta);
+                if (Sp > cfg.cusumH || Sn > cfg.cusumH) fired = true;
             } else if (cfg.trigger == "ph") {
                 phN++;
                 phMean += (m - phMean) / (double)phN;
@@ -1584,6 +1596,16 @@ static vector<CtrlCfg> buildControllerSuite() {
 
     add("OracleTrig", "oracle_window", "oracle", [](CtrlCfg&){});
     add("ContShadow", "contshadow", "cont", [](CtrlCfg& c){ c.contEvery = 10; });
+
+    // Controller v2: gradual-drift trigger (EWMA-smoothed CUSUM) + the existing
+    // hysteresis/dwell logic (fewer false alarms) + optional switch-cost term.
+    add("V2-gradual", "ewma_cusum", "med",
+        [](CtrlCfg& c){ c.cusumH = 5.0; c.ewmaAlpha = 0.3; });
+    add("V2-gradual-cost", "ewma_cusum", "med",
+        [](CtrlCfg& c){ c.cusumH = 5.0; c.ewmaAlpha = 0.3; c.Kfrac = 1.0; });
+    add("V2-gradual-cost-persist", "ewma_cusum", "med",
+        [](CtrlCfg& c){ c.cusumH = 5.0; c.ewmaAlpha = 0.3; c.Kfrac = 1.0;
+                        c.persistentShadow = true; });
     return v;
 }
 

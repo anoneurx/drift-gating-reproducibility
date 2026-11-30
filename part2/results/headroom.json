@@ -1,0 +1,40 @@
+{
+  "n_pairs": 190,
+  "n_traces": 38,
+  "n_families": 17,
+  "mean_miss_ratio": {
+    "global_best_static": 0.5683017903684211,
+    "global_best_static_name": "LIRS",
+    "per_trace_best": 0.5296467076210526,
+    "per_pair_best": 0.5233430203210526,
+    "oracle_c0": 0.5175403866105264,
+    "oracle_cC": 0.5229825817210526,
+    "s3fifo": 0.6137568971789473,
+    "best_static_per_pair": 0.5233430203210526
+  },
+  "gap_global_to_oracle0": 0.05076140375789473,
+  "decomposition": {
+    "per_trace_selection": 0.03865508274736851,
+    "per_trace_selection_pct": 76.15053935807799,
+    "per_pair_selection": 0.006303687299999972,
+    "per_pair_selection_pct": 12.418268277341685,
+    "within_trace_switching": 0.00580263371052625,
+    "within_trace_switching_pct": 11.43119236458032
+  },
+  "gain_vs_best_c0": {
+    "mean": 0.005802633694736843,
+    "median": 0.0004016665,
+    "max": 0.058086512,
+    "min": 0.0,
+    "frac_ge_0.02": 0.12105263157894737,
+    "frac_ge_0.01": 0.15789473684210525,
+    "frac_gt_0": 0.6421052631578947,
+    "n": 190
+  },
+  "gain_vs_best_cC": {
+    "net_gain_vs_best": 0.00015297542631578946,
+    "net_gain_vs_s3fifo": 0.09056685225263159
+  },
+  "cC_net_gain_frac_ge_0.02": 0.0,
+  "c0_net_gain_frac_ge_0.02": 0.12105263157894737
+}
