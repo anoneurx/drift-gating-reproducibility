@@ -243,6 +243,37 @@ Cap. & S3-FIFO & Per-Pair Best & Oracle($0$) & Oracle($C$) & $g(0)$ & $g(C)$ \\
 
 \textbf{Headroom split \& live state-carrying execution ($W=50\text{k}$, $1\%$--$10\%$ WSS, $n=264$).} Separating policy selection from within-trace switching reveals our central result: of the $0.0089$ miss-ratio gap from global best static (\code{CAR}, $0.5151$) to the zero-cost independent-replay oracle ($0.5062$), \textbf{69.4\%} ($+0.00620$) comes from choosing a fixed policy per trace ($0.5089$), $11.8\%$ ($+0.00105$) from per-pair static selection ($0.5078$), and only \textbf{18.8\%} ($+0.00168$) from within-trace switching. Moreover, executing those $c_{\text{switch}}=0$ DP schedules in a live state-carrying cache (\code{results/raw/live\_oracle.csv}) yields a mean miss ratio of $0.5120$ (higher than independent replay on $151/264$ pairs, tied on $104/264$, lower on $9/264$), incurring $+1{,}211$ extra misses per switched window and erasing the within-trace switching gain relative to per-pair best static ($0.5078$). At $c_{\text{switch}}=C$, live and independent-replay execution agree ($0.5078$ vs.\ $0.5078$, tied on $245/264$ pairs).
 
+\textbf{Real-workload validation (Part~2).} We next re-ran the full headroom
+analysis on a captured real corpus of \textbf{38} traces over \textbf{17}
+independent application families (SQLite, Git, Python, TAR, GZIP, GREP, AWK,
+OpenSSL, Perl, BZip2, Zstd, PHP, Ruby, and the instrumented VM workloads), with
+capacities at $1\%$, $5\%$, $10\%$, $25\%$, and $50\%$ of working-set size
+($W=50{,}000$, live state-carrying execution; $n=190$ trace--capacity pairs).
+
+The re-measured numbers are: global best static miss ratio $0.5683$ (LIRS),
+oracle at $c=0$ $0.5175$, oracle at $c=C$ $0.5230$; attainable gain vs.\ best
+static at $c=0$ has mean $+0.0058$ (max $+0.0581$) and clears $0.02$ on $12.1\%$
+of pairs; at $c=C$ no pair clears $0.02$ ($0.0\%$). The headroom split is again
+dominated by per-trace static selection ($76.2\%$), with per-pair selection at
+$12.4\%$ and within-trace switching at $11.4\%$.
+
+\textbf{Controller verdict.} Against the best static policy ($\text{LIRS}$,
+$0.5683$) on this corpus, all online switching controllers---including the
+improved controller with gradual-drift detection, false-alarm control, and
+switch-cost-awareness---have higher mean miss ratios ($+0.011$ to $+0.045$),
+with family-clustered bootstrap 95\% CIs crossing zero and Holm-adjusted
+$p\approx 1.0$; none clears the $0.02$ minimum-useful-gain bar. The Linux-MGLRU-style
+static baseline (mean miss ratio $0.6163$) is likewise beaten, but by less than
+the best static policy does. Strong static baselines are therefore sufficient on
+this corpus.
+
+\textbf{Detection and system impact.} Composite real-app splices show small
+observable regime-change shifts (mean $|\Delta|\approx 0.024$--$0.029$,
+Cohen's $d\approx 0.3$); at a $\sim 10$ false-alarm-per-$1{,}000$-window budget,
+online detectors reach only $\approx 0.15$ recall. The userspace-managed
+resident-set prototype reports mean fault miss ratio $0.573$, fault latency
+$p99\approx 4\mu s$/$p99.9\approx 8.5\mu s$, and CPU cost under $5\mu s$/ref.
+
 % =====================================================================
 \section{Statistical Analysis}
 \label{sec:stats}
