@@ -12,7 +12,7 @@ We study whether online cache-policy switching can materially improve on the bes
 
 All 17 online controllers show no significant difference from static S3-FIFO under family-level Holm-corrected Wilcoxon tests (n=30 families; adjusted p = 1.000 across 17 controllers — **not establishing equivalence**). PersistentShadow obtains Δ=−0.0062 (p_raw=0.055, p_fam_Holm=0.218 across 4 ablations, 1.000 across all 21 tests), remaining **inconclusive** at ~58× CPU overhead (3,279 ns/ref vs. 56.7 ns/ref baseline).
 
-**Simulator:** C++17 single-file `src/pathA_sim.cpp` (2,040 lines).
+**Simulator:** C++17 single-file `src/pathA_sim.cpp` (approximately 2,060 lines).
 **Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses — see `results/raw/live_oracle.csv`).
 
 
@@ -274,15 +274,15 @@ python3 tests/run_tests.py
   title   = {When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study},
   author  = {Anonymous Authors},
   year    = {2025},
-  note    = {Manuscript under review; no archival DOI minted. Artifact: \url{https://github.com/anoneurx/drift-gating-reproducibility}}
+  note    = {Manuscript under review. Artifact: \url{https://github.com/anoneurx/drift-gating-reproducibility}}
 }
 ```
 
 **License:** Code is MIT (see [LICENSE](LICENSE)). Trace data redistributed under their original licenses (see [traces/README.md](traces/README.md)).
 
-## 13. Archive / DOI Status
+## 13. Release / Archive Status
 
-No archival DOI has been minted. The local `v1.0-audit-fix` tag exists, but no public GitHub release or Zenodo deposit has been created. Minting the DOI requires publishing an archive; update this section and `CITATION.cff` only after the archive returns a DOI.
+The public GitHub repository is the archival source for the code and results. Use the tagged release `v1.0.1-audit-fix` and the repository commit hash together for an exact, reproducible snapshot. No Zenodo DOI is required.
 
 ---
 

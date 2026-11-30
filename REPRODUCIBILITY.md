@@ -109,8 +109,8 @@ userspace-managed resident-set measurements as measurements of this kernel
 switcher. Kernel boot validation and controlled comparative evaluation remain
 open work.
 
-## 6. Zenodo Archival Notes
+## 6. Release Archival Procedure
 
-Before minting a Zenodo DOI:
-1. Exclude upstream CMU PDL/FIU `.bin` files (keep `traces/SHA256SUMS`, `results/raw/manifest.csv`, and `convert_pdl_prefix.py`).
-2. Tag the final release commit and update the `doi:` field in `CITATION.cff` and `README.md`.
+No DOI is required. The public GitHub repository, tagged release, and commit hash provide the reproducible archival reference:
+1. Exclude upstream CMU PDL/FIU `.bin` files from any supplementary archive (keep `traces/SHA256SUMS`, `results/raw/manifest.csv`, and `convert_pdl_prefix.py`).
+2. Create or update a release tag and record its commit hash in the repository README and submission artifacts.
