@@ -1,744 +1,633 @@
- When Does Drift Gating Pay Off? A Reproducible Measurement Study of
-                    Drift-Aware Page Replacement
+When Does Policy Switching Beat the Best Static Policy? A Reproducible
+                          Headroom Study
                   Muhammad Qasim, Hunain Tahir, Hussain Ahmad, and Mohsin Ghaffar Ghouri
-             University of Management and Technology (UMT), Lahore, Pakistan. M. Qasim is also with the Anoneurx Research Lab, Anoneurx.
-                                          Corresponding author: M. Qasim (e-mail: itskashie@anoneurx.com)
+                                         University of Management and Technology (UMT), Lahore, Pakistan.
+                                                  M. Qasim is also with the Anoneurx Research Lab.
+                                         Corresponding author: M. Qasim (e-mail: itskashie@anoneurx.com)
 
 
-Abstract—Drift-triggered policy switching is often proposed to               policy is best, but whether a system can recognize that reference
-make adaptive page replacement cheaper, but it is unclear when               behavior has changed and respond at an acceptable cost.
-the saving is worth any loss in accuracy. We report a reproducible               The stakes have grown. Containerized multi-tenant servers
-measurement study of a controller that combines a CUSUM drift
-                                                                             interleave unrelated workloads on shared memory, accelera-
-trigger, sampled shadow evaluation of candidate policies, and a
-cost-margin switching rule. A Kolmogorov–Smirnov (KS) confir-
-                                                                             tor memory is oversubscribed by multitasking and large-model
-mation stage had only a small ablation effect and is not treated             serving, and tiered memory makes a wrong eviction more ex-
-as a validated gate. On 80 non-stable generated traces, gating cut           pensive [6–8]. Recent work shows that adaptive and learned
-shadow evaluations by 76% relative to continuous evaluation (6.47            policies can reduce misses substantially [9–11], but also that
-vs. 27.39 per trace) but raised the mean miss ratio (0.453 vs. 0.423),       LRU remains competitive in some settings [8] and that policy
-and it was not significantly different from S3-FIFO (0.468; Holm-            rankings depend on the workload [12]. A principled account
-adjusted p = 0.09). On six public FIU block traces the controller            of when adaptation pays for itself is therefore needed, not only
-never switched, because the shadow cache was larger than the sam-            another adaptive algorithm.
-pled working set and could not rank policies (Cs /Dw ≥ 1); a later
-                                                                                 We use workload drift to mean a statistically meaningful
-post hoc check confirmed a sharp rankability boundary at this ratio.
-At matched evaluation budgets CUSUM beat periodic and random
-                                                                             change over time in the distribution or temporal structure of
-triggers, while an oracle trigger and continuous evaluation exposed          page references. Two research lines address related problems.
-an accuracy ceiling that Page–Hinkley and simplified ADWIN de-               Adaptive replacement algorithms infer from feedback which
-tectors did not close. A user-space minor-fault calibration places the       behavior to favor: ARC shifts capacity between recency and
-DA–ContShadow crossover near 2.2 µs (95% CI 1.44–4.06 µs), but               frequency lists, LeCaR and CACHEUS reweight expert policies
-total-time accounting that includes CLOCK and S3-FIFO shows                  by regret, and recent learned designs reduce the cost of learning
-DA is never the cheapest policy on the measured means: CLOCK                 on the eviction path [9,11,13,14]. Concept-drift research instead
-is cheapest below 0.22 µs, S3-FIFO between 0.22 and 2.30 µs, and             provides formal change detectors with controllable error rates,
-continuous evaluation above 2.30 µs, with DA at least 3.2 ns per             such as adaptive windowing and sequential tests [15–20]. A de-
-reference above the best alternative at every miss cost. DA is never         tector built for a machine-learning pipeline may be too expensive,
-best in these measurements: gating reduces shadow work but is not
-                                                                             or may rely on labels or prediction errors that a page-reference
-the cheapest total-time choice.
-                                                                             stream does not have; a continuously adapting replacement algo-
-Index Terms—page replacement, workload drift, CUSUM, shadow                  rithm, conversely, may switch behavior without any control over
-evaluation, cache eviction, negative results, reproducibility.               the rate of unnecessary switches. The closest precedent outside
-                                                                             paging is Acme [21], which keeps a shadow cache of the alter-
-                         I. I NTRODUCTION                                    native query-caching mode and switches when a significance
-Physical memory is finite. When a process references a page                  test favors it. Statistically guided cache adaptation is therefore
-that is not resident and no free frame is available, the mem-                not new. What remains open is whether drift-gated selection
-ory manager must evict a resident page. The rule that makes                  among page-replacement policies is effective once the costs of
-this choice, the page-replacement policy, affects page-fault fre-            monitoring, shadow evaluation and policy-state migration are
-quency, storage traffic, tail latency and application throughput.            counted, and how it compares with strong existing algorithms.
-Recency-based policies such as least recently used (LRU) and its                 Four constraints make drift-aware replacement hard. (a) Rate:
-CLOCK approximation remain the practical default in operating                references arrive at memory speed, so per-reference statistical
-systems, while the research literature offers frequency-aware,               work is prohibitive and monitoring must be sampled or summa-
-scan-resistant and self-tuning alternatives, including ARC [1],              rized by epoch. (b) Missing labels and policy-dependent signals:
-CAR [2], LIRS [3], 2Q [4] and S3-FIFO [5].                                   there is no ground truth for “the workload changed,” and the
-   No single policy is best for every access pattern. A sequential           miss ratio depends on the active policy, so a switch can itself
-scan can flush a cache tuned for repeated reuse, a loop slightly             create an apparent change. (c) State: policies keep different
-larger than memory makes LRU miss on every reference, and a                  metadata, and a switch must rebuild it from the resident pages.
-policy that protects a previously hot working set can retain pages           (d) Error control: false alarms waste work and cause oscillation,
-that are useless after a phase change. Real workloads move                   while missed changes leave a mismatched policy in place.
-between such regimes: a database alternates between index                        Research questions. RQ1: How does a drift-gated controller
-lookups and table scans, and a multitasking system between                   with sampled shadow evaluation compare, in miss ratio, with
-applications. The question studied here is therefore not which               continuous shadow evaluation and with strong static policies
-
+Abstract—Discrete policy switching is a recurring design pattern             CACHEUS [5], and recent learning-augmented policies [6–8].
+in adaptive cache and page replacement: monitor a workload                       A recurring architecture in this literature is discrete policy
+for drift, rank candidate policies in shadow caches, and switch              switching: monitor the miss stream for workload drift, evaluate
+when a candidate appears better than the incumbent. Across                   a pool of candidate policies via sampled shadow caches, and
+88 traces (30 workload families), 21 baseline policies, and cache
+                                                                             switch the active policy when a candidate appears better than the
+capacities from 1% to 50% of working-set size (WSS), we mea-
+                                                                             incumbent. Each transition incurs metadata migration or cache
+sure the achievable headroom of discrete switching using an ex-
+act Viterbi dynamic-programming (DP) hindsight oracle under                  warm-up overhead, while the hoped-for benefit is a lower miss
+an independent-replay model and live state-carrying execution of             ratio in the new regime. Whether that benefit exceeds transition
+those schedules. Our central finding is that of the 0.0089 miss-             costs—especially against modern scan-resistant static baselines
+ratio gap between the global best static policy (CAR, 0.5151) and            such as S3-FIFO [9] and SIEVE [10]—is rarely bounded explic-
+the zero-cost independent-replay oracle (0.5062) across 1%–10%               itly.
+WSS (W = 50,000), 69.4% (+0.00620) comes from choosing a                         We ask one concrete question: when, if ever, does discrete
+fixed policy per trace, 11.8% (+0.00105) from per-pair static se-            policy switching beat the best static policy once switching costs
+lection, and only 18.8% (+0.00168) from within-trace switching—              are counted? Rather than proposing a new switching controller,
+and live state-carrying execution of the cswitch = 0 DP schedules            we compute a Viterbi dynamic-programming (DP) hindsight
+raises mean miss ratio to 0.5120, erasing the within-trace switch-
+                                                                             oracle under an independent-replay model across 88 traces and
+ing gain. At a full-refill penalty (cswitch = C, W = 50,000), 0 of 90
+family–capacity groups (1%–10% WSS) and 0 of 440 pairs (1%–50%
+                                                                             compare it against both the per-pair best static policy and the
+WSS) clear a 0.02 net miss-ratio reduction (trace-weighted mean              global best static policy. We also evaluate 17 online switch-
+0.0000, max 0.0021). Even on fine windows (W = 5,000), 18/264                ing controllers, diagnose shadow-ranking failures, test whether
+pairs (6.8%) clear 0.02 at cswitch = 0, 13/264 (4.9%) at each of             workload features predict rare switching headroom, and report a
+cswitch ∈ {0.02C, 0.05C, 0.10C}, and 0/264 once cswitch ≥ 0.50C. We          complete independent simulator validation audit.
+evaluate 17 online switching controllers (choosing from 6 policies ex-           Contributions.
+cluding CAR/SIEVE) and 4 shadow ablations against static S3-FIFO              1. Model-Relative Oracle & Live-Execution Headroom:
+(0.5167). All 17 online controllers have higher mean miss ratios                 An exact Viterbi DP benchmark under independent replay
+(+0.0109 to +0.0165), with no statistically significant difference                across 88 traces (1%–50% WSS), 9 normalized switch-
+after family-level Holm correction (pfam,Holm = 1.000, which does
+                                                                                  cost fractions (cswitch ∈ [0,C]), and 5 window sizes (W ∈
+not establish equivalence). PersistentShadow achieves a lower
+mean miss ratio (∆ = −0.0062, praw = 0.055), but remains inconclu-
+                                                                                  {5k, 10k, 25k, 50k, 100k}), plus live state-carrying execution
+sive after Holm correction (pfam,Holm = 0.218 across the 4 ablations;             of the DP schedules across all 264 primary pairs and Belady
+1.000 across all 21 controller/ablation tests) at ∼58× CPU overhead.              MIN offline comparisons.
+Sampled cold-window shadow evaluation (ContShadow-0.2C) mis-                  2. Mathematical Characterization & Counterexample: A
+ranks the top-1 policy in 54.9% of 4,770 windows (47.2% of 4,794                  DP optimality argument for the independent-replay model
+windows for cold FullShadow-1.0C). Only 7 of 21 policies (LRU,                   (Viterbi shortest path over the time-expanded policy graph;
+FIFO, ARC, SIEVE, 2Q, CAR bit-for-bit; S3-FIFO within 0.00–0.52 pp)               brute-force verified in tests/validate_simulator.cpp)
+are cross-checked against our own independent Python references;                  alongside a constructive C = 2 counterexample demonstrat-
+the remaining 14 policies (including 4 “-style” approximations)                   ing that independent replay is not a universal bound on arbi-
+remain in the 21-policy results.                                                  trary finite-cache state-carrying executions.
+Index Terms—page replacement, cache replacement, drift detection,             3. Simulator Validation: Bit-for-bit cross-validation of LRU,
+policy switching, hindsight oracle, measurement study                             FIFO, ARC, SIEVE, 2Q, and CAR against our own independent
+                                                                                  Python reference implementations (0 miss difference across
+                                                                                 11 configurations), and strict-capacity S3-FIFO validation
+                         I. I NTRODUCTION
+                                                                                 with a documented residual of 0.00–0.52 percentage points
+Page and cache replacement determines which blocks remain                        (leaving 14 of 21 policies unvalidated by external references).
+resident when memory is constrained. Because real workloads                   4. Cluster-Aware Controller Evaluation & Failure Diag-
+alternate among sequential scans, hot-object reuse, and random                    nosis: A matched comparison of 17 online controllers
+I/O, no single static eviction rule is optimal in every interval.                 plus 4 shadow ablations and a 21-policy expansion
+This observation has motivated decades of adaptive replacement                   (ContShadow-21) using family-level (n = 30) cluster in-
+designs, from SEQ [1] and EELRU [2] to ARC [3], LeCaR [4],                        ference, direct shadow-ranking accuracy across 9,564 total
 
                                                                          1
-under controlled phase changes? RQ2: How much shadow                                   II. BACKGROUND AND R ELATED W ORK
-work does gating save, and at what miss cost does the saving              A. Adaptive replacement and drift detection in context
-outweigh any loss in accuracy? RQ3: Do the findings hold on               Prior work spans adaptive replacement [1–5,9–11,13,14,22–27],
-external traces, and what limits shadow evaluation there?                 explicit change detectors [15–20, 28–30], and sampled or
-   Contributions.                                                         shadow-based policy evaluation [21,31,32]; system studies cover
-                                                                          GPU multitasking and tiered caches [6–8, 12]. The supplemen-
-1. A controlled measurement of drift gating against continuous            tary literature table (Table S.I) maps the closest prior work to this
-   shadow evaluation and strong static baselines, on freshly gen-         study. Four gaps follow: generic detectors are rarely evaluated
-   erated phase traces, six public block traces, and instrumented         on page-reference feature streams at memory-management rates
-   real programs with whole programs held out. We report the              (Gap 1, inferred from the cited scopes), statistical change confir-
-   null and negative outcomes.                                            mation is not compared with heuristic adaptation in a controlled
-2. A cost break-even model that turns the accuracy–cost trade-            experiment (Gap 2), transition costs are not reported together
-   off into a condition on miss cost, calibrated with a measured          with accuracy (Gap 3), and studies are not comparable across
-   user-space minor-fault latency, plus a total-time envelope             workloads and metrics (Gap 4). This is a focused narrative re-
-   analysis showing that DA is never the cheapest policy in               view rather than a systematic one; the full discussion, scope and
-   these measurements (Section V).                                        caveats are in the supplement.
-3. A rankability diagnostic (Cs /Dw ) that explains why sampled
-   shadow evaluation fails on the public traces, and a fully repro-              III. C ONTROLLER AND E XPERIMENTAL P ROTOCOL
-   ducible negative-result protocol: released simulator, seeds,           Reproducibility. Every experimental number is produced by
-   configurations, per-trace CSVs, selection sweep, ablations,            released code in the accompanying package: the trace generator,
-   and scripts that regenerate every table and figure.                    all baselines, the controller, seeds and raw per-trace output,
-We do not claim a new replacement algorithm or a validated                the parameter-selection sweep (sweep_selection.py), the
-statistical gate; the effective mechanism is a CUSUM trigger              primary-study driver (run_main_study.sh), the table builder
-with sampled shadow evaluation.                                           (analyze_main_study.py), the appendix interval script
-                                                                          (appendix_intervals.py), the cost model (cost_model.
-    Summary of findings. On 80 fresh non-stable traces the                py), the public-trace converter (convert_public_traces.py)
-gated controller (DA) reduced the mean miss ratio by 20.5% rel-           and the fault-latency microbenchmark (prototype_fault_
-ative to LRU, but was not significantly different from S3-FIFO            latency.cpp).
-and was significantly worse than continuous shadow evaluation
-                                                                          A. Simulator, Workloads and Baselines
-(ContShadow) by 0.030 miss ratio, while saving 76% of shadow
-evaluations. On six public block traces the frozen controller             We implemented a single-threaded trace-driven simulator in
-never switched and was Pareto-dominated by S3-FIFO. On 15                 C++ with capacity C = 1,000 frames, excluding the first 20,000
-instrumented programs with whole programs held out it tied                references (cold fill) from reported miss ratios. All policies
-S3-FIFO at higher cost, and no comparison survived Holm cor-              see identical traces; sanity checks include LRU missing every
-rection. In total-time terms DA was never the cheapest: CLOCK,            reference of a loop larger than memory and MRU matching the
-S3-FIFO and ContShadow each occupy part of the lower enve-                offline optimum on that loop. Generated workloads combine
-lope, and DA remained at least 3.2 ns/reference above the best            five access primitives into stable, abrupt, gradual, recurring and
-alternative at every miss cost. The DA–ContShadow crossover               composite scenarios (110 traces per round: 30 stable and 20 per
-is about 2.2 µs, but S3-FIFO is cheaper than DA below 2.52 µs             non-stable scenario); full workload definitions are in Table S.II
-and CLOCK below 0.22 µs.                                                  of the supplement.
-                                                                              Methods compared. We evaluate fixed policies (LRU, FIFO,
-   Scope. The main experiments use generated traces, not traces           CLOCK, LFU-A, MRU, 2Q, ARC, S3-FIFO), adaptive compara-
-collected from running systems. The public traces are stor-               tors (LeCaR, an LPR-style re-implementation, and ContShadow,
-age/cache traces, not virtual-memory paging traces, and serve             an Acme-style control without a drift gate), the proposed DA
-only as an external check. A faithful kernel multi-generation             controller, five ablations, and OPT as a reference. Table V re-
-LRU (MGLRU) baseline is not possible in page-level trace re-              ports eleven non-proposed baselines; the paired comparison in
-play. A nine-boot QEMU guest observation later measured real              Table S.IV covers ten of them (MRU omitted). Further imple-
-in-kernel fault-path durations, but reached no reclaim function           mentation detail, including count aging and omitted baselines,
-and built no in-kernel DA policy. The simulator measures al-              is in the supplement.
-gorithmic behavior and relative cost, not kernel performance.             B. Controller Under Test
-Sections VII, IV-H and VIII state these limits in detail.
-                                                                          A fast path serves every reference with the active policy; hash-
-   The remainder of the paper is organized as follows. Section II         based sampling (probability p) feeds reuse-time and window
-gives background and related work, Section III the controller             buffers, and epoch-level work runs every W references. A two-
-and protocol, Section IV the results, Section V the cost model,           sided CUSUM on the standardized epoch miss ratio triggers
-Section VI a synthesis of when gating pays off, and Section VII           a KS confirmation on sampled reuse times; ten epochs later
-threats to validity and limitations.                                      each candidate is simulated on a sampled shadow cache, and
-
-
-                                                                      2
-                                                                  TABLE I
-                                C LOSEST PRIOR WORK AND ITS RELATION TO THIS STUDY ( ALSO IN THE SUPPLEMENT )
-
- Work                            Mechanism                                                      Relation to this study
- Acme [21]                       Shadow entries for the alternative query-cache mode; switch    Closest precedent for statistical switching; selects a caching
-                                 on a one-tailed t-test                                         mode, not a page-replacement policy
- LPR [26]                        Re-access feedback; runtime switching, e.g. LRU↔MRU            Heuristic, not statistical, switching signal; the LPR-style base-
-                                                                                                line re-implements its principle
- ARC [1],       LeCaR [13],      Capacity shifted between lists; regret-weighted experts        Continuous adaptation without explicit control of the switch
- CACHEUS [14]                                                                                   rate
- 3L-Cache [9], S4-FIFO [11]      Learning moved off the critical path; learned parameters for   Reduce the cost of learning; 3L-Cache overhead remains
-                                 a FIFO-family heuristic                                        above LRU
- Clock2Q+ [10]                   Targets correlated metadata references in vSAN                 Static, workload-specific design; not implemented here
- Set dueling (DIP/DRRIP) [33]    Sampler sets choose between two insertion policies             Low-overhead sampled selection; principle-level version in
-                                                                                                the simulator
- Multi-gen LRU [34]              Generations aged incrementally in the kernel                   Deployed comparator; only a page-level abstraction is possi-
-                                                                                                ble in trace replay
- Miniature simulation [31],      Spatially sampled emulation and MRC estimation                 Basis of sampled shadow evaluation; sampling can distort
- SHARDS [32]                                                                                    rankings
- ADWIN [16], ADWIN-U [20],       Windowed mean tests; cumulative deviation from a reference     Candidate detectors; not evaluated on page-reference streams
- CUSUM/PH [28]                                                                                  at memory rates
-
-
-                             TABLE II                                                                       TABLE III
-          W ORKLOAD DEFINITIONS ( ALSO IN THE SUPPLEMENT )                           C ONTROLLER PARAMETERS FIXED AFTER TRAINING ( ALSO IN THE
-                                                                                                          SUPPLEMENT )
-
-Component        Definition
-                                                                                  Parameter                              Value
-LOOP             Cyclic scan over 1,200 pages (larger than C)
-ZIPF             Zipf(0.9) over 8,000 pages, randomly permuted page ids           Capacity C; epoch W                    1,000 frames; 2,000 references
-HOTSCAN          70% uniform over 600 hot pages, 30% sequential scan over         Sampling rate p                        0.2 (hash-based, spatial)
-                 20,000 pages                                                     CUSUM δ , h; baseline B                0.5, 5; 8 epochs (σ0 ≥ 0.02)
-WINDOW           Uniform over a 700-page window sliding one page per 40           KS level α; window                     10−3 ; last 3 epochs, ≥ 100 samples
-                 references                                                       Evaluation delay; cooldown             10 epochs; 4 epochs
-UNIFORM          Uniform random over 4,000 pages                                  Shadow capacity;       warm-up;        round(pC) = 200; 40%; 4
-                                                                                  blocks
-Stable           One primitive, 300,000 references (6 traces each)
-                                                                                  LCB z; horizon H; margin K             1.28; 50,000 refs; K = 0 (design default
-Abrupt           Six phases of 100,000 references; no immediate repetition
-                                                                                                                         0.1C = 100)
-                 of a type
-                                                                                  Dwell D; hysteresis window             10 epochs; 30 epochs
-Gradual          As abrupt, with linear mixture ramps of 40,000 references
-                                                                                  Migration purge age                    20,000 references
-                 at boundaries
-                                                                                  Count aging                            halved every 50 epochs
-Recurring        Two primitives alternating, 6 × 80,000 references
-Composite        Five kernel models in random order, 5 × 100,000 references
-                                                                                  D. Metrics and Statistical Analysis
-                                                                                  The primary metric is post-warm-up miss ratio. Detection uses
-a lower-confidence-bound margin rule (frozen margin K = 0)                        380 true boundaries over the 80 non-stable traces (alarm within
-selects a switch after a dwell period. The candidate set {LRU,                    30,000 references); uncertainty is a 10,000-resample percentile
-LFU-A, 2Q, MRU, S3-FIFO} was selected on training traces, so                      interval over traces, with Wilcoxon signed-rank tests and Holm
-S3-FIFO is inside DA’s candidate set and DA is nevertheless not                   correction across ten baseline comparisons. Clustered resam-
-significantly better than it. The architecture (Fig. S.I), equations,             pling has only 35 distinct resamples and is a sensitivity note, not
-all frozen parameters (Table S.III) and the KS/switching details                  the headline interval. Full definitions, activations and caveats
-are in the supplement.                                                            are in the supplement.
-
-                                                                                                               IV. R ESULTS
-C. Selection Protocol and Evaluation History                                      All numbers in Sections IV-A–IV-D come from the frozen con-
-                                                                                  figuration and the fresh test traces; raw per-trace CSVs are in
-The configuration was selected by a 48-configuration sweep on                     the reproduction package.
-47 training traces (seed 100) and frozen for the fresh test traces
-(seed 5001; 30 stable and 80 non-stable); no parameter was                        A. Replacement Quality
-changed afterwards. One earlier round (seeds 1001+) informed                      On the 80 non-stable traces the controller’s mean miss ratio
-amendment A1 before the single fresh evaluation, so these results                 was 0.453 (95% CI 0.423–0.484), 20.5% below LRU (0.570);
-reflect one round of test feedback. The full sweep, training                      the offline optimum reached 0.302 (Table V; per-trace plots in
-grid and non-retained Round-1 history are in the supplement                       Figs. S.III and S.IV of the supplement). DA was better than
-(Section S2.3, Fig. S.II).                                                        S3-FIFO (0.468) on the mean, but the paired difference was not
-
-
-                                                                              3
-          Per-reference fast path
-                                            Active policy                        On miss: evict;
-                                                                                                                       Hash sample (p = 0.2):
-             Page reference              (LRU / LFU-A / 2Q /                    update last-access
-                                           MRU / S3-FIFO)                        and aged count                    reuse-time and window buffers
-
-
-
-
-                           Per-epoch control path (every W = 2,000 references)
-
-               Stage 1: CUSUM on                 Stage 2: KS test on                  Sampled shadow
-                                                                                                                    Switch rule: LCB margin > K,
-                 epoch miss ratio               sampled reuse times                   evaluation of five             dwell and hysteresis guards
-                 (h = 5, δ = 0.5)                   (α = 10−3)                      candidates (Cs = 200)
-
-
-                                                  Policy switch: rebuild metadata from resident pages, dropping pages unreferenced in the last
-                                                                   20,000 references; the new policy then serves the fast path
-
-
-Fig. 1. Architecture of the evaluated controller: per-reference fast path (blue), sampled monitoring (yellow), shadow evaluation and switching (green), and policy
-migration (red). Only the CUSUM trigger and the sampled shadow evaluation mattered in the ablation.
-
-
-                            TABLE IV
-PAIRED DIFFERENCES , DA MINUS BASELINE ( NON - STABLE , N = 80; ALSO
-                                                                                     drift-handling claim.
-                       IN THE SUPPLEMENT )
-                                                                                     B. Ablation
-    Baseline             Mean diff. [95% CI]         W/L/T       Holm p
-                                                                                     Removing shadow evaluation raised the non-stable miss ratio
-    LRU              −0.1171 [−0.140, −0.094]         75/5/0     < 0.001             from 0.453 to 0.619, worse than LRU; all other ablations scored
-    FIFO             −0.1472 [−0.171, −0.124]         75/5/0     < 0.001
-                                                                                     0.453–0.456 (supplementary Table S.V). The KS stage fired on
-    CLOCK            −0.1065 [−0.130, −0.084]         75/5/0     < 0.001
-    LFU-A            −0.0933 [−0.116, −0.071]         74/6/0     < 0.001
-                                                                                     643 alarms and rejected 173, but changed the miss ratio little; the
-    2Q               −0.0691 [−0.090, −0.048]         71/9/0     < 0.001             cost margin and dwell rule were inactive under K = 0 and cannot
-    ARC              −0.0758 [−0.099, −0.053]         71/9/0     < 0.001             be evaluated from this ablation. The recency filter acted at 47 of
-    S3-FIFO          −0.0154 [−0.035, +0.004]        42/38/0      0.090              213 switches. Full itemized diagnostics are in the supplement.
-    LeCaR            −0.0980 [−0.121, −0.076]         72/8/0     < 0.001             S3-FIFO costs less than DA (28.5 vs. 67.4 ns per reference) but
-    LPR-style        −0.0800 [−0.098, −0.061]        70/10/0     < 0.001
-                                                                                     is less accurate, whereas ContShadow is both more accurate and
-    ContShadow       +0.0301 [+0.016, +0.045]       15/54/11     < 0.001
-                                                                                     more expensive; gating saved 76.4% of shadow evaluations (6.47
-                                                                                     vs. 27.39 per trace) without matching ContShadow’s accuracy.
-significant (Holm-adjusted p = 0.09; supplementary Table S.IV).
-It was significantly worse than continuous shadow evaluation                         C. Detection and Switching
-(ContShadow, 0.423) by 0.030 miss ratio (adjusted p < 0.001).
-DA was significantly better than eight of the ten paired baselines                   The CUSUM trigger detected 278 of 380 phase boundaries
-(all adjusted p < 0.001). The exceptions are S3-FIFO, where                          (73.2%) with a median confirmation delay of 2,000 references
-the evidence for an improvement over the strongest fixed policy                      (supplementary Table S.VI); detection was strong for abrupt and
-is weak, and ContShadow, where the difference is unfavorable:                        recurring changes and weak for gradual ones, which also pro-
-continuous evaluation was more accurate than drift-gated evalu-                      duced most false alarms. The controller switched 2.36 times per
-ation in this study.                                                                 non-stable trace against 3.15 for ContShadow; on stable traces
-                                                                                     23 spurious confirmations occurred, 22 before reference 100,000.
-    By scenario, DA was close to ContShadow on abrupt (0.370
-                                                                                     Shifted-boundary checks (seven offsets, including 333 and 1,501
-vs. 0.365) and recurring (0.398 vs. 0.384) traces but clearly
-                                                                                     references) gave 274–281 detections and 169–173 spurious con-
-behind on gradual drift (0.439 vs. 0.401) and composite traces
-                                                                                     firmations, so the sharp-change premise holds but gradual drift
-(0.604 vs. 0.541). The gradual-drift gap matters because the
-                                                                                     is not reliably detected (supplementary Table S.VII).
-premise of the paper is the detection of slow change; the CUSUM
-trigger usually reacts only after the mixture has moved.
-                                                                                     D. Simulated Cost
-    Stable-trace gain is not drift-handling gain. On the 30
-stable traces DA scored 0.3071, with 0.80 switches and 1.73                          Simulated time per reference was 25.1 ns for LRU, 8.9 for
-shadow evaluations per trace, against LRU 0.5186, S3-FIFO                            CLOCK, 28.5 for S3-FIFO, 36.8 for 2Q, 50.2 for LPR-style, 67.4
-0.3301 and ContShadow 0.3065. A stable trace contains no                             for DA and 133.4 for ContShadow (supplementary Fig. S.V):
-phase change, so this advantage comes from the initial shadow                        DA cost 2.7 times LRU and 2.4 times S3-FIFO. These are rela-
-evaluation that chooses a start policy and from continued re-                        tive simulator figures, not kernel latency; no configuration beat
-evaluation, not from responding to drift. We do not add it to the                    the best static policy on both cost and quality.
-
-
-                                                                                4
-                                                                 TABLE V
-                  M EAN MISS RATIO BY SCENARIO AND OVERALL ( FRESH TEST TRACES ; BEST NON -OPT VALUE PER COLUMN IN BOLD )
-
-                                    Method                Abrupt   Gradual   Recurring        Composite      Non-stable [95% CI]
-                                    LRU                    0.500    0.572        0.527          0.682         0.570 [0.540, 0.598]
-                                    FIFO                   0.536    0.609        0.560          0.696         0.600 [0.573, 0.627]
-                                    CLOCK                  0.487    0.558        0.515          0.677         0.559 [0.530, 0.589]
-                                    LFU-A                  0.474    0.535        0.505          0.671         0.546 [0.515, 0.576]
-                                    MRU                    0.943    0.928        0.902          0.968         0.935 [0.918, 0.949]
-                                    2Q                     0.457    0.504        0.479          0.648         0.522 [0.493, 0.551]
-                                    ARC                    0.465    0.520        0.496          0.634         0.529 [0.499, 0.557]
-                                    S3-FIFO                0.406    0.441        0.412          0.615         0.468 [0.435, 0.501]
-                                    LeCaR                  0.476    0.545        0.503          0.680         0.551 [0.520, 0.582]
-                                    LPR-style              0.477    0.535        0.474          0.646         0.533 [0.509, 0.556]
-                                    ContShadow             0.365    0.401        0.384          0.541         0.423 [0.400, 0.446]
-                                    DA                     0.370    0.439        0.398          0.604         0.453 [0.423, 0.484]
-                                    OPT (reference)        0.244    0.269        0.242          0.452         0.302 [0.281, 0.324]
-
-
-
-
-                          Trace generation (seeded)                                            OPT                           0.302
-                        5 primitives, 5 kernel models                                                                                0.423
-                                                                                         ContShadow
-                                                                                                DA                                    0.453
-
-                             Training (seed 100)                                            S3-FIFO                                    0.468
-                       15 stable + 32 non-stable traces                                          2Q                                           0.522
-                           48-configuration sweep                                                                                             0.529
-                                                                                               ARC
-                                                                                           LPR-style                                          0.533
-                           Frozen configuration A0                                           LFU-A                                             0.546
-                          lowest training miss ratio,
-                                                                                             LeCaR                                                 0.551
-                      0 stable-trace false confirmations
-                                                                                            CLOCK                                                  0.559
-                                                                                               LRU                                                  0.570
-                   Round 1 test (110 traces, seeds 1001+)                                      FIFO                                                   0.600
-                   DA worse than S3-FIFO and LPR-style
-                                                                                              MRU                                                             0.935
-
-
-                                                                                                       0.0       0.2         0.4             0.6              0.8     1.0
-                               Amendment A1
-                         recency-filtered migration;                                                     Mean miss ratio, 80 non-stable traces (95% bootstrap CI)
-                       validated on training traces only
-
-                                                                                     Fig. 3. Mean miss ratio on the 80 non-stable traces with 95% bootstrap intervals
-                            Round 2 held-out test                                    (C = 1,000).
-                         110 fresh traces (seed 5001)
-                         evaluated once, no re-tuning
-                                                                                     raw-table pointers are in the supplement.
-                 Analysis: Wilcoxon + Holm, bootstrap CIs,
-                      ablation, sensitivity, cost model
-                                                                                     F. Public Block-Trace Check
-                   blue = training stages, orange = test rounds
-                                                                                     On six FIU web/block traces from the CMU PDL collection [35],
-Fig. 2. Experimental workflow. Blue boxes are training stages and orange boxes       the frozen controller (capacity selected on an independent pilot
-are held-out test rounds.                                                            trace) made zero switches on every trace: DA, ContShadow and
-                                                                                     LRU all had mean miss 0.6753, while S3-FIFO had both lower
-E. Trigger Variants and Detector Alternatives (Post Hoc)                             miss (0.5772) and lower simulated time (31.7 vs. 82.5 ns per ref-
-These measurements were specified after the frozen main study                        erence), so DA is Pareto-dominated (supplementary Table S.XI).
-and are reported as post hoc. With matched evaluation budgets                        Gating saved 72% of shadow evaluations without an accuracy
-CUSUM beat periodic and random triggers, but an oracle trigger                       gain. The cause is a capacity–sampling fault: Cs = pC = 4,000
-(0.4335) and continuous evaluation (0.4228) mark an accuracy                         exceeded the roughly 1,100–1,800 distinct pages in a sampled
-ceiling that CUSUM (0.4529) does not reach (supplementary                            window, so all five candidates tied on compulsory misses (sup-
-Table S.VIII). On the six FIU traces the trigger variants showed                     plementary Table S.XII) and no policy could be ranked. Re-
-no benefit. One-at-a-time sweeps (supplementary Table S.IX)                          selection on training prefixes and a diagnostic cap reproduced
-are flat in δ and h, degrade at W = 4,000, and improve at p = 0.4                    the same zero-switch means; these are failed external valida-
-(0.4472), pointing to sampling noise in shadow evaluation; all                       tions, not tuned results. Converter details, pilot capacities and
-are local sensitivity checks, not re-selections. Full tables and                     re-selection numbers are in the supplement.
-
-
-                                                                                 5
-                          (a) Miss ratio by scenario                                                                                              (b) Paired differences (95% CI)
-
-                                 OPT         2Q                LPR-style          ContShadow                                FIFO
-                   0.7
-                                 LRU         S3-FIFO           DA                                                               LRU
-                   0.6                                                                                       CLOCK
-                                                                                                              LeCaR
-
-
-
-
- Mean miss ratio
-                   0.5
-                                                                                                              LFU-A
-                   0.4                                                                                     LPR-style
-                                                                                                                               ARC
-                   0.3
-                                                                                                                                             2Q
-                   0.2                                                                                      S3-FIFO
-
-                   0.1                                                                                 ContShadow
-                                                                                                                                                      ← favors DA                                      favors baseline →
-                   0.0
-                                 Abrupt             Gradual           Recurring         Composite                                                        −0.15       −0.10          −0.05       0.00          0.05
-                                                                                                                                                     DA minus baseline, mean paired miss-ratio difference
-
-
-Fig. 4. (a) Mean miss ratio by scenario. (b) Paired differences between DA and each baseline; negative values favor DA. Intervals are not corrected for multiplicity or
-clustering.
-
-
-                            TABLE VI
-A BLATION ON THE FRESH TEST TRACES ( NON - STABLE MEAN ; ALSO IN THE                                                                         0.600
-                          SUPPLEMENT )
-                                                                                                                                             0.575             LRU
-
-
-
-
-                                                                                                              Mean miss ratio (non-stable)
-                                                                                                                                                           CLOCK
-               Variant                    Miss ratio     Switches        Shadow evals         ns/ref                                         0.550
-                                                                                                                                                                              LPR-style
-               DA                           0.453             2.36               6.47          67.4                                          0.525                     2Q
-               DA-noPurge                   0.453             2.36               6.47          68.5
-               DA-noS2                      0.456             2.27               6.76          67.9                                          0.500
-               DA-noShadow                  0.619             5.05               0.00          77.3                                          0.475
-               DA-noCost                    0.453             2.36               6.47          66.9
-                                                                                                                                                                    S3-FIFO          DA
-               DA-noDwell                   0.453             2.36               6.47          67.9                                          0.450
-               S3-FIFO (static)             0.468             0.00               0.00          28.5                                                                                              ContShadow
-               ContShadow                   0.423             3.15              27.39         133.4                                          0.425
-
-                                                                                                                                             0.400
-                                                    TABLE VII
-                                                                                                                                                     0      20        40       60         80   100     120     140
-CUSUM DETECTION AND FALSE ALARMS ON NON - STABLE TRACES ( ALSO
-                   IN THE SUPPLEMENT )
-                                                                                                                                                                    Simulated time per reference (ns)
-
-
-                         Scenario      True boundaries               Detected       Spurious               Fig. 5. Miss ratio against simulated time per reference (indicative, single-
-                                                                                                           threaded simulator).
-                         Abrupt                100                     97               16
-                         Gradual               100                     24               109
-                         Recurring             100                     96               14                 H. Additional measured checks: six PDL families and asynchronous
-                         Composite              80                     61               30                    shadow evaluation
-                         Total                 380               278 (73.2%)            169                On the six-family CMU PDL check (18 family×capacity points
-                                                                                                           from 1M-reference prefixes), DA is worse than S3-FIFO on
-G. Post Hoc Follow-Up Measurements                                                                         the measured means: 0.4742 versus 0.4683, with a paired
-The post hoc follow-ups in supplementary Table S.XIII test                                                 DA−S3-FIFO difference of +0.0059 that is significant after
-repairs suggested by the negative main result; PROTOCOL.md has                                             Holm correction (p = 0.0192). Table XIII reports selected
-no independently timestamped pre-run version history (first git                                            methods; the full nine-method table is in the supplement (Ta-
-commit 2026-11-24), so all follow-ups are reported as post hoc.                                            ble S.XVII), together with the paired comparisons. The real
-The sharp rankability boundary at Cs /Dw = 1 gave 0 of 1,514                                               userspace asynchronous-shadow prototype is also a negative
-rankable evaluations above it and no FIU repair gain (0.6621                                               result: mean miss ratios of 0.5611, 0.5676 and 0.5599 in three
-at C = 20,000). CUSUM beat periodic and random triggers at                                                 repetitions, with paired async−sync gaps of +0.1082, +0.1147
-matched budgets; Page–Hinkley (0.4552), simplified ADWIN                                                   and +0.1070 (Table XIV); its 240 timing rows include 15,066
-(0.4991), SIEVE (0.5557), W-TinyLFU (0.4913), LHD (0.6736)                                                 stale decisions, 1,192 applied results and zero dropped results.
-and the t-quantile robustness check (0.4586 vs. 0.4529) did not                                            Moving shadow evaluation off the critical path therefore widened
-change the conclusion: null and negative outcomes throughout.                                              the accuracy gap, and neither check reveals a regime in which
-Full Phase 1–5 detail is in the supplement.                                                                DA is best.
-
-
-                                                                                                       6
-                                                                TABLE VIII
-   T RIGGER VARIANTS ON THE 80 NON - STABLE TEST TRACES ( PAIRED DIFFERENCE = DA MINUS VARIANT; SEED 0, 10,000 BOOTSTRAP RESAMPLES ;
-                                       W ILCOXON WITH H OLM CORRECTION ; ALSO IN THE SUPPLEMENT )
-
-                            Variant             Miss      Sw.    Evals        Paired diff. [95% CI]        W/L/T; Holm p
-                            DA (CUSUM)          0.4529    2.36    6.47                —                    —
-                            Oracle              0.4335    2.19    5.74     +0.0194 [+0.0061, +0.0347]      8/22/50; 0.0177
-                            Periodic (p40)      0.4687    2.52    7.22     −0.0158 [−0.0297, −0.0008]      36/26/18; 0.0177
-                            Random (r04)        0.4906    2.60    6.50     −0.0377 [−0.0585, −0.0163]      47/19/14; 0.0004
-                            ContShadow          0.4228    3.15   27.39     +0.0301 [+0.0167, +0.0454]      15/54/11; 2.5×10−5
-
-
-                                  TABLE IX                                                                   TABLE XI
- O NE - AT- A - TIME PARAMETER SENSITIVITY ( MEAN MISS RATIO ; FROZEN             S HADOW- EVALUATION MISS COUNTS ON WEBRESEARCH AT REFERENCE
-                  VALUE IN BOLD ; ALSO IN THE SUPPLEMENT )                                       16,000 ( ALSO IN THE SUPPLEMENT )
-
-           Parameter        Values and mean miss ratio                            Setting                   LRU     LFU-A        2Q      MRU     S3-FIFO
-           W            1000 2000 4000                                            C = 20,000, Cs = 4,000    1,120    1,120      1,120    1,120    1,120
-                       0.4614 0.4529 0.5001                                       C = 1,000, Cs = 200       1,141    1,137      1,139    1,885    1,135
-           δ             0.1    0.3    0.5    0.7    1.0
-                       0.4579 0.4551 0.4529 0.4544 0.4537                        no comparison survived Holm correction (smallest adjusted p =
-           h              2      3      5      7     10
-                                                                                 0.096). DA and ContShadow tied on miss ratio, and DA cost
-                       0.4563 0.4538 0.4529 0.4547 0.4569
-           p            0.05    0.1    0.2    0.4                                59.5 ns per reference against 24.7 for S3-FIFO. Full program
-                       0.4810 0.4696 0.4529 0.4472                               list, holdout protocol and paired table are in the supplement.
-
-                             TABLE X                                                   V. C OST B REAK -E VEN AND T OTAL -T IME E NVELOPE
-  P UBLIC FIU BLOCK TRACES : MEANS OVER SIX TRACES ( ALSO IN THE
-                          SUPPLEMENT )
-                                                                                 The measured trade-off is a 0.030 miss-ratio penalty for DA
-                                                                                 against a 66.0 ns per reference time saving and 20.9 fewer
-  Method         Mean miss ratio      Mean ns/ref      Mean shadow evals         shadow evaluations per trace. Let cm be the cost of one miss and
-                                                                                 ce the cost of one shadow evaluation. With the same fast path,
-  OPT                  0.4595             0.0                 0.00
-  S3-FIFO              0.5772            31.7                 0.00
-                                                                                 total time per trace is
-  2Q                   0.6209            38.3                 0.00
-  ARC                  0.6580            37.0                 0.00                                      T = Nt0 + Nm cm + E ce ,                      (1)
-  LRU                  0.6753            25.5                 0.00
-  DA                   0.6753            82.5                13.50               where N is trace length, m the miss ratio, E shadow evaluations
-  ContShadow           0.6753           180.1                48.33               and t0 the per-reference cost excluding shadow work. DA beats
-  FIFO                 0.6808            17.6                 0.00               ContShadow iff
-                                                                                                                                      ce
-I. QEMU guest-kernel observation                                                                (mDA − mCS ) cm + (EDA − ECS )           < 0,         (2)
-                                                                                                                                      N
-A post hoc Linux 6.6.1 QEMU guest replayed three conditions
-in three fresh boots each: fixed LRU (lru_gen/enabled=                           i.e. ce > R cm with R = N(mDA − mCS )/(ECS − EDA ), so the
-0x0000), fixed MGLRU (0x0007) and a userspace CUSUM                              crossover is
-controller coupled to the same sysfs knob. Function-graph                                                c∗m = ce /R.                    (3)
-tracing was restricted to five recorded fault/reclaim functions
-present in the guest; 191,370 durations were parsed. Ta-                         The frozen means give R = 783.28 (95% CI [426, 1187]) and a
-ble XV reports the measured fault-path durations and vm-                         measured-time crossover of about 2.2 µs (95% CI 1.44–4.06 µs);
-stat deltas. The observation is null: all nine runs show                         a direct timing build shifts it to about 3.1 µs, and the user-space
-131,138 minor faults, zero workingset_refault_anon, zero                         minor-fault calibration is 1.98–2.06 µs. DA is never the cheap-
-pgscan_anon/pgsteal_anon deltas, and zero controller tog-                        est policy on the measured means: CLOCK is cheapest below
-gles. Only handle_mm_fault and do_wp_page produced sam-                          0.216 µs, S3-FIFO between 0.216 and 2.305 µs, and ContShadow
-ples; no reclaim function was reached. The captured cgroup                       above 2.305 µs. DA is never on the envelope, with a minimum
-memory.max/memory.peak files were empty, so memory pres-                         excess of 3.27 ns/reference at 2.305 µs(bootstrap minimum-gap
-sure was not demonstrated. These are real in-kernel fault-path                   interval [−28.6, 40.2] ns). At the measured minor-fault cost
-timings under an MGLRU-enabled guest, not a kernel DA policy                     S3-FIFO is cheapest. The full derivation, direct-cost check, cali-
-or a reclaim-latency result.                                                     bration discussion and bootstrap intervals are in the supplement.
-
-J. Exploratory Real-Program Evidence                                                        VI. D ISCUSSION : W HEN D OES G ATING PAY O FF ?
-On 15 instrumented programs with whole programs held out, DA                     Hypotheses. H1 (DA beats S3-FIFO in miss ratio) and H2 (a
-scored 0.3304 against 0.3291 for S3-FIFO and 0.3540 for LRU;                     two-stage gate improves on CUSUM alone) are not supported,
-
-
-                                                                             7
-                                                                  TABLE XII
-                            P OST HOC FOLLOW- UPS : OUTCOMES AND REPRESENTATIVE NUMBERS ( ALSO IN THE SUPPLEMENT )
-
- Follow-up                           Outcome (key numbers)
- Phase 1: rankability                Cs /Dw ≥ 1 gave 0 of 1,514 rankable evaluations (a sharp boundary at Cs /Dw < 1); no FIU repair gain (mean miss 0.6621 at
-                                     C = 20,000)
- Phase 2: budget frontier            CUSUM better than periodic and random triggers at 6.2–7.0 evaluations per trace; oracle (0.4335) and ContShadow (0.4228)
-                                     mark an accuracy ceiling
- Phase 3: detectors                  Page–Hinkley 0.4552 and simplified ADWIN 0.4991 vs. CUSUM 0.4529; neither closes the oracle gap
- Phase 4: baselines and traces       SIEVE 0.5557, W-TinyLFU 0.4913, LHD 0.6736 on synthetic traces; no DA advantage on real traces; S3-FIFO best on
-                                     original FIU (0.6188) and DA 0.6280
- Phase 5: robustness                 2.2 µs break-even is a calibration only; using the t-quantile for the LCB gave DA 0.4586 [0.4282, 0.4888] vs. 0.4529 [0.4224,
-                                     0.4834] (negative)
-
-
-                          TABLE XIII                                                                            TABLE XV
-  P HASE 6: SELECTED METHODS ACROSS SIX CMU PDL FAMILIES (18                            P HASE 8: REAL GUEST- KERNEL OBSERVATIONS ; FTRACE ROW IS
-                            POINTS )                                                                       HANDLE _ MM _ FAULT
-
-
-          Method         Mean miss     Shadow evals/trace     ns/ref                      Condition     Minor faults Refaults Toggles Median/p95 fault ns
-          CLOCK             0.4973             0.00             9.5                       fixed_lru      131,138         0        0        761.0/1593.0
-          LRU               0.4987             0.00            41.0                       fixed_lru      131,138         0        0        671.0/1522.0
-          S3-FIFO           0.4683            0.00            43.4                        fixed_lru      131,138         0        0        752.0/1643.9
-          DA                0.4742             2.67            94.4                       fixed_mglru    131,138         0        0        641.0/1532.0
-          ContShadow        0.4739            13.11           147.5                       fixed_mglru    131,138         0        0        711.5/1573.0
-                                                                                          fixed_mglru    131,138         0        0        741.0/1643.0
-                         TABLE XIV                                                        coupled        131,138         0        0        731.0/1673.0
-P HASE 7: REAL ASYNCHRONOUS - SHADOW PROTOTYPE , 80 NON - STABLE                          coupled        131,138         0        0        741.0/1693.0
-                         TRACES PER REPETITION                                            coupled        131,138         0        0        701.0/1583.0
-
-   Rep.      Mean miss           DA−sync [95% CI]           Win/Tie/Loss                accurate still (0.4335), so gating is a cost-saving mechanism,
-   1          0.5611        +0.1082 [+0.0726,+0.1471]         12/0/68                   not an accuracy mechanism, in these measurements.
-   2          0.5676        +0.1147 [+0.0793,+0.1537]          9/0/71                   Design lessons. Shadow evaluation is the component that
-   3          0.5599        +0.1070 [+0.0743,+0.1430]          8/0/72               matters (without it the controller is worse than LRU); CUSUM
-                                                                                    with sampled shadows cut shadow work by 76% at a 0.030 miss-
-and H3 (competitive per-reference cost) is not met: ContShadow                      ratio cost; the KS stage, cost margin and dwell rule were inactive
-was more accurate, KS changed the miss ratio little (0.456 with-                    or small-effect; and on 15 programs DA tied ContShadow but
-out vs. 0.453 with), and DA is 2.7× LRU per reference. Full                         not S3-FIFO. The effective mechanism is a CUSUM trigger with
-hypothesis table and post hoc scope caveats are in the supple-                      sampled shadow evaluation, not a validated two-stage gate.
-ment (Table S.XVI).
-    When gating pays off. Taken together, the measurements                                    VII. T HREATS TO VALIDITY AND L IMITATIONS
-identify where gating saves shadow work and where it sits in                        Construct validity. Generated phases have clean epoch-aligned
-total time.                                                                         boundaries and overrepresent loops larger than memory, so the
- 1. Gating is never the cheapest option in these measurements.                      73.2% detection rate and 2,000-reference delay are conditional
-    On the measured means, CLOCK is cheapest below 0.22 µs,                         and likely optimistic; miss ratio also depends on the active policy,
-    S3-FIFO between 0.22 and 2.30 µs, and ContShadow above                          and KS (active on 643 alarms) had only a small effect.
-    2.30 µs. DA beats ContShadow only below 2.20 µs, but S3-                           Internal validity. Training-only selection was followed by
-    FIFO is cheaper than DA below 2.52 µs, so no miss-cost                          one round of test feedback, the FIU capacity was selected
-    regime makes gating the best total-time choice. At the mea-                     on an independent pilot trace, and several baselines are re-
-    sured minor-fault cost, S3-FIFO is cheapest and DA is about                     implementations that may differ from reference code; seeds
-    5 ns/reference above it.                                                        and sampling are deterministic.
- 2. Drift is abrupt or recurring. CUSUM detected 97% of abrupt                         External validity. A single-threaded simulator omits con-
-    and 96% of recurring boundaries, but only 24% of gradual                        currency, reclaim, writeback, I/O queueing and NUMA effects;
-    ones, where it also produced most of the false alarms.                          cost figures are from an unoptimized simulator. Results at one
- 3. Shadow caches are rankable. Sampled shadow evaluation                           capacity and trace length may not transfer, public traces are stor-
-    can rank policies only when Cs /Dw < 1; otherwise all can-                      age traces rather than paging traces, and only 15 program-level
-    didates tie on compulsory misses and the controller never                       clusters are available.
-    switches.                                                                          Statistical conclusion validity. Four autocorrelated blocks
- 4. Accuracy is not the benefit. Continuous evaluation was more                     with a normal LCB (z = 1.28) are optimistic; a t-quantile gave
-    accurate (0.423 vs. 0.453), and an oracle trigger was more                      DA 0.4586 [0.4282,0.4888] vs. 0.4529 [0.4224,0.4834]. KS
-
-
-                                                                                8
-                                                                 TABLE XVI
-T OTAL TIME PER REFERENCE BY MISS COST, USING THE MEASURED PER - REFERENCE TIMES AND MEAN MISS RATIOS OF THE 80 NON - STABLE TEST TRACES .
-  PANEL ( A ): BOLD MARKS THE LOWEST TOTAL IN EACH ROW; DA IS NEVER THE LOWEST, AND THE LAST COLUMN GIVES ITS EXCESS OVER THE BEST
-POLICY. PANEL ( B ): PAIRWISE CROSSING MISS COSTS ; THE DA/S3-FIFO INTERVAL IS UNSTABLE BECAUSE THE MISS - RATIO DIFFERENCE IS SMALL . A LL
-                                     VALUES ARE POINT ESTIMATES ; BOOTSTRAP INTERVALS ARE IN THE TEXT.
-
-                                                                  (a) Total time per reference (µs)
-               Miss-cost scenario                    cm (µs)    CLOCK S3-FIFO ContShadow                  DA            Cheapest         DA−best (ns)
-               DRAM (illustrative)                   0.1    0.065   0.075                    0.176       0.113       CLOCK                   47.8
-               CLOCK/S3-FIFO crossing             0.215539 0.129    0.129                    0.224       0.165   CLOCK/S3-FIFO                35.5
-               Minor-fault calibration (measured)    2.2    1.240   1.059                    1.064       1.064       S3-FIFO                   4.9
-               S3-FIFO/ContShadow crossing        2.304942 1.298    1.108                    1.108       1.111 S3-FIFO/ContShadow              3.3
-               Remote/RDMA (illustrative low)          5    2.806   2.370                    2.248       2.332     ContShadow                 84.3
-               Remote/RDMA (illustrative high)        10    5.603   4.712                    4.362       4.596     ContShadow                234.5
-               NVMe SSD (illustrative low)            20   11.197   9.395                    8.590       9.125     ContShadow                535.1
-               NVMe SSD (illustrative high)          100   55.950 46.860                    42.417      45.356     ContShadow               2939.5
-               Swap/page fault (illustrative)       1000   559.417 468.339                  422.966     452.955    ContShadow               29989.5
-
-                                                               (b) Pairwise crossing miss costs (µs)
-                                                        Pair                         Crossing         95% CI
-                                                        CLOCK / S3-FIFO                  0.216    [0.171, 0.274]
-                                                        S3-FIFO / ContShadow             2.305    [1.660, 3.678]
-                                                        DA / ContShadow                  2.196    [1.449, 4.105]
-                                                        DA / S3-FIFO                     2.517   [1.086, 22.051]
-DA/S3-FIFO interval uses 9394/10,000 positive bootstrap replicates. Minimum DA excess over the best policy: 3.27 ns/ref [-28.6, 40.2] at cm ≈ 2.30 µs; the interval
-                                                   includes zero, so the crossing is not statistically resolved.
-
-
-                           TABLE XVII
-  H YPOTHESIS OUTCOMES ( REPRODUCIBLE MAIN STUDY; ALSO IN THE
-                                                                                          and simplified ADWIN did not close the gap. The cost model,
-                          SUPPLEMENT )                                                    calibrated by a user-space minor-fault measurement, gives a
-                                                                                          DA–ContShadow crossover at about 2.2–3.1 µs, but a total-time
-         Outcome             Evidence                                                     comparison that includes CLOCK and S3-FIFO shows DA is
-                                                                                          never the cheapest policy on the measured means: CLOCK,
-H1       Not supported       DA 0.453 vs. S3-FIFO 0.468 (−0.015, adjusted
-                             p = 0.09); better than LRU and seven other base-             S3-FIFO and ContShadow each occupy part of the lower enve-
-                             lines                                                        lope, and DA remains at least 3.2 ns/reference above the best
-H2       Not supported       ContShadow had a lower miss ratio; KS was ac-                alternative at every miss cost. The measurements therefore do
-                             tive on all 643 alarms but changed the miss ratio            not identify a regime in which drift gating pays off in total time;
-                             little (0.456 without vs. 0.453 with); detection rate
-                             73.2%                                                        DA is never best in these measurements, and they identify only
-H3       Not met             2.7× LRU per reference; DA is never on the lower             a regime in which it is cheaper than continuous evaluation. A
-                             total-time envelope (minimum excess 3.27 ns/ref              nine-boot QEMU guest observation produced real fault-path du-
-                             at cm ≈ 2.30 µs)                                             rations but no reclaim event, no controller toggle and no kernel
-                                                                                          DA policy; stronger claims require additional production traces
-p-values are not calibrated error rates, clustered traces limit                           and kernel-level replacement measurements.
-power, and small non-significant differences should not be read
-as no effect. Full threats and scope-of-claims discussion is in the                                                   D ECLARATIONS
-supplement.
-                                                                                          Data and code availability, funding, conflicts of interest and use
-                           VIII. C ONCLUSION                                              of AI-assisted tools are declared in the supplementary material;
-This paper asked when drift gating pays off in page replace-                              the QEMU guest build and controller sources are released, but
-ment and answered it as a reproducible measurement study. A                               no in-kernel DA replacement prototype was built.
-CUSUM-triggered controller with sampled shadow evaluation
-                                                                                                                        R EFERENCES
-saved 76% of shadow evaluations relative to continuous evalu-
-ation on 80 non-stable generated traces, but had a higher miss                              [1] N. Megiddo and D. S. Modha, “ARC: A self-tuning, low overhead replace-
-                                                                                                ment cache,” in Proc. 2nd USENIX Conf. File Storage Technol. (FAST),
-ratio (0.453 vs. 0.423) and was not significantly different from                                2003, pp. 115–130.
-S3-FIFO (Holm-adjusted p = 0.09). On public FIU traces it
-                                                                                            [2] S. Bansal and D. S. Modha, “CAR: Clock with adaptive replacement,” in
-never switched, because the shadow cache exceeded the sam-                                      Proc. 3rd USENIX Conf. File Storage Technol. (FAST), 2004, pp. 187–
-pled working set; follow-ups located a sharp rankability bound-                                 200.
-ary at Cs /Dw = 1 without a meaningful repair gain. CUSUM                                   [3] S. Jiang and X. Zhang, “LIRS: An efficient low inter-reference recency
-beat periodic and random triggers at matched budgets but not                                    set replacement policy to improve buffer cache performance,” in Proc.
-an oracle trigger or continuous evaluation, and Page–Hinkley                                    ACM SIGMETRICS, 2002, pp. 31–42.
-
-
-                                                                                     9
-                                 3500               lower envelope
-                                                                                                                      [16] A. Bifet and R. Gavaldà, “Learning from time-changing data with adaptive
-                                                                                                                           windowing,” in Proc. SIAM Int. Conf. Data Mining (SDM), 2007, pp. 443–
-                                                    CLOCK
-
-
-
-
- Total time per reference (ns)
-                                 3000               S3-FIFO
-                                                    ContShadow
-                                                                                                                           448.
-                                                                                                                      [17] P. Lu, J. Lu, A. Liu, and G. Zhang, “Early concept drift detection
-                                                    DA (gated)
-                                 2500               measured minor fault                                                   via prediction uncertainty,” in Proc. AAAI Conf. Artif. Intell., 2025;
-                                                                                                                           arXiv:2412.11158.
-
-                                 2000                                                                                 [18] N. Tan, Y.-C. Shih, D. Yang, and A. Salunkhe, “Flexible and efficient
-                                                                                                                           drift detection without labels,” arXiv:2506.08734, 2025.
-
-                                 1500                                                zoom: CLOCK/S3                   [19] P. Lu, J. Lu, A. Liu, E. Yu, and G. Zhang, “Autonomous concept drift
-                                                                                                                           threshold determination,” arXiv:2511.09953, 2025.
-                                                                            200
-                                 1000                                       100
-                                                                                                                      [20] D. N. Assis and V. M. A. Souza, “ADWIN-U: Adaptive windowing for
-                                                                                                                           unsupervised drift detection on data streams,” Knowl. Inf. Syst., 2025, doi:
-
-                                  500       0.216                   2.305     0
-                                                                              0.00         0.20       0.35
-                                                                                                                           10.1007/s10115-025-02523-1.
-                                                                                                                      [21] T. Azim, A. Nadeem, and A. Ailamaki, “Adaptive cache mode selec-
-                                    0                                                                                      tion for queries over raw data,” in Proc. 9th Int. Workshop Accelerating
-                                        0              1        2      3     4                    5          6             Analytics Data Manag. Syst. Using Modern Processor Storage Archit.
-                                                                                                                           (ADMS@VLDB), 2018, pp. 51–65.
-                                                               Miss cost cm ( s)                                      [22] G. Glass and P. Cao, “Adaptive page replacement based on memory
-                                                                                                                           reference behavior,” in Proc. ACM SIGMETRICS, 1997, pp. 115–126.
-Fig. 6. Total time per reference versus miss cost for CLOCK, S3-FIFO, Con-                                            [23] Y. Smaragdakis, S. Kaplan, and P. Wilson, “EELRU: Simple and effective
-tShadow and DA, with the lower envelope of the three comparators (black                                                    adaptive page replacement,” in Proc. ACM SIGMETRICS, 1999, pp. 122–
-dashed). CLOCK is cheapest below 0.216 µs, S3-FIFO between 0.216 and                                                       133.
-2.305 µs, and ContShadow above 2.305 µs; DA is never on the envelope, with
-a minimum excess of 3.27 ns/reference at 2.305 µs. The orange band is the                                             [24] S. Jiang, F. Chen, and X. Zhang, “CLOCK-Pro: An effective improvement
-measured minor-fault cost. The inset zooms the CLOCK/S3-FIFO crossing.                                                     of the CLOCK replacement,” in Proc. USENIX Annu. Tech. Conf. (ATC),
-                                                                                                                           2005, pp. 323–336.
-   [4] T. Johnson and D. Shasha, “2Q: A low overhead high performance buffer                                          [25] I. Ari, A. Amer, R. Gramacy, E. L. Miller, S. A. Brandt, and D. D. E. Long,
-       management replacement algorithm,” in Proc. 20th Int. Conf. Very Large                                              “ACME: Adaptive caching using multiple experts,” in Proc. Workshop
-       Data Bases (VLDB), 1994, pp. 439–450.                                                                               Distrib. Data Struct. (WDAS), 2002.
-   [5] J. Yang, Y. Zhang, Z. Qiu, Y. Yue, and K. V. Rashmi, “FIFO queues are                                          [26] H. Kim, “Learning-based page replacement scheme for efficient I/O
-       all you need for cache eviction,” in Proc. 29th ACM Symp. Oper. Syst.                                               processing,” Sci. Rep., vol. 15, 2025, doi: 10.1038/s41598-025-88736-4.
-       Princ. (SOSP), 2023, pp. 130–149.
-                                                                                                                      [27] G. Yuan, X. Li, S. Wu, Y. Zhu, D. Yang, C. Yao, X. Tang, and G. Chen,
-   [6] W. Shen, Y. Chen, R. Chen, and H. Chen, “Towards fully-fledged GPU                                                  “EACLOCK: An efficient and adaptive page replacement algorithm to
-       multitasking via proactive memory scheduling,” arXiv:2512.24637, 2025.                                              understand your workload,” IEEE Trans. Knowl. Data Eng., vol. 38,
-   [7] Y. Zheng et al., “gpu_ext: Extensible OS policies for GPUs via eBPF,”                                               no. 11, pp. 7387–7401, Nov. 2026, doi: 10.1109/TKDE.2026.3724159.
-       arXiv:2512.12615, 2025.                                                                                             [Online]. Available: https://doi.org/10.1109/TKDE.2026.3724159.
-   [8] Y. Liu, M. Yu, and J. Yang, “When fancy eviction fails: Rethinking                                             [28] E. S. Page, “Continuous inspection schemes,” Biometrika, vol. 41, no.
-       cache replacement for LLM prefix reuse,” arXiv:2609.28870, 2026, doi:                                               1–2, pp. 100–115, 1954.
-       10.48550/arXiv.2609.28870.
-                                                                                                                      [29] N. Harshit and K. Mounvik, “Improving real-time concept drift detection
-   [9] W. Zhou, Z. Niu, Y. Xiong, J. Fang, and Q. Wang, “3L-Cache: Low                                                     using a hybrid transformer-autoencoder framework,” arXiv:2508.07085,
-       overhead and precise learning-based eviction policy for caches,” in Proc.                                           2025.
-       23rd USENIX Conf. File Storage Technol. (FAST), 2025, pp. 237–254.
-                                                                                                                      [30] S. Bandyopadhyay, J. Bose, and S. Roy Chowdhury, “A hybrid framework
-[10] Y. Zhai et al., “Clock2Q+: A simple and efficient replacement algorithm                                               for real-time data drift and anomaly identification using hierarchical
-     for metadata cache in VMware vSAN,” Proc. VLDB Endow., vol. 19, no.                                                   temporal memory and statistical tests,” Int. J. Math. Eng. Manag. Sci.,
-     12, pp. 3874–3887, 2026, doi: 10.14778/3827998.3828002.                                                               vol. 10, no. 3, pp. 777–796, 2025, doi: 10.33889/ijmems.2025.10.3.039.
-[11] H. Xia, W. Nixon, B. D. Marthen, P. Bhandari, and J. Yang, “Learning-
-                                                                                                                      [31] C. Waldspurger, T. Saemundsson, I. Ahmad, and N. Park, “Cache mod-
-     augmented heuristics: Simple yet smart, robust and interpretable cache
-                                                                                                                           eling and optimization using miniature simulations,” in Proc. USENIX
-     eviction,” in Proc. 20th USENIX Symp. Oper. Syst. Design Implement.
-                                                                                                                           Annu. Tech. Conf. (ATC), 2017, pp. 487–498.
-     (OSDI), 2026, pp. 2241–2259.
-[12] N. Patel and H. Maniar, “Comparative evaluation of cache re-               [32] C. A. Waldspurger, N. Park, A. Garthwaite, and I. Ahmad, “Efficient
-     placement algorithms for time-bounded stale-tolerant data                       MRC construction with SHARDS,” in Proc. 13th USENIX Conf. File
-     workloads,” Int. J. Sci. Res. Technol., vol. 3, no. 6, pp. 556–                 Storage Technol. (FAST), 2015, pp. 95–110.
-     564, 2026, doi: 10.5281/zenodo.20576370. [Online]. Available:              [33] M. K. Qureshi, A. Jaleel, Y. N. Patt, S. C. Steely Jr., and J. Emer,
-     https://doi.org/10.5281/zenodo.20576370; https://ijsrtjournal.com/article/      “Adaptive insertion policies for high performance caching,” in Proc.
-     comparative-evaluation-of-cache-replacement-algorithms-for-time-bounded-stale-tolerant-data-workloads.
-                                                                                     34th Int. Symp. Comput. Archit. (ISCA), 2007, pp. 381–391, doi:
-[13] K. Vietri et al., “Driving cache replacement with ML-based LeCaR,” in           10.1145/1250662.1250709.
-     Proc. 10th USENIX Workshop Hot Topics Storage File Syst. (HotStorage),     [34] Linux Kernel Organization, “Multi-gen LRU,” Linux kernel documenta-
-     2018.                                                                           tion, 2026. [Online]. Available: https://docs.kernel.org/mm/multigen_lru.
-[14] L. V. Rodriguez et al., “Learning cache replacement with CACHEUS,”              html
-     in Proc. 19th USENIX Conf. File Storage Technol. (FAST), 2021, pp.         [35] CMU Parallel Data Laboratory, “Cache eviction tactics: cache-
-     341–354.                                                                        Datasets trace collection,” online data repository and format
-[15] J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy, and A. Bouchachia, “A                                               README, accessed Nov. 24, 2026. The project page links
-     survey on concept drift adaptation,” ACM Comput. Surv., vol. 46, no. 4,                                               to the cacheDatasets repository; its FIU directory contains
-     Art. no. 44, 2014.                                                                                                    fiu_madmax-110108-112108.oracleGeneral.zst. The README
-
-
-                                                                                                                 10
-specifies zstd-compressed 24-byte request records and citation re-
-quirements, but no dataset-specific licence; PDL’s site-wide copy-
-right notice says materials distributed by the server are pro-
-vided on a non-commercial basis. [Online]. Available: https://
-pdl.cmu.edu/CacheEviction/index.shtml; https://ftp.pdl.cmu.edu/pub/
-datasets/twemcacheWorkload/cacheDatasets/; https://ftp.pdl.cmu.edu/
-pub/datasets/twemcacheWorkload/cacheDatasets/README; https://pdl.
-cmu.edu/Publications/copyright.shtml.
-
-
-
-
-                                                                      11
+   windows (4,770 sampled + 4,794 full cold), and 50-trial                  • Independent-Replay Hindsight Oracle: The minimum-
+   switchTo() migration latency measurements.                                 cost schedule (p1 , . . . , pT ) ∈ P T computed over indepen-
+5. Exploratory Screening & Reproducible Artifact: A leak-                     dently replayed per-window miss counts mt,p with fixed tran-
+   free leave-one-family-out (LOFO) screening analysis sep-                   sition penalty cswitch .
+   arating ranking (AUC = 0.927) from binary classification                 • State-Carrying Switching Execution: Executing a sched-
+   (F1 = 0.125), together with a public artifact and full audit               ule (p1 , . . . , pT ) in a single live cache where switching at
+   reports.                                                                   window boundaries transfers resident page IDs and coarse
+                                                                              recency/frequency metadata via switchTo().
+             II. BACKGROUND AND R ELATED W ORK
+                                                                              Our primary hypotheses, recorded locally in git before run-
+Adaptive cache replacement spans three paradigms: (i) continu-             ning the study but without external third-party preregistration,
+ous internal adaptation, such as ARC [3], CAR [11], and DIP                were: H1, whether the oracle clears a 0.02 net miss-ratio gain
+set-dueling [12]; (ii) online expert weighting (Hedge [13]) over           on ≥ 2/3 of traces in any family–capacity group; H2, whether
+two policies, as in ACME [14], LeCaR [4], and CACHEUS [5];                 any online controller beats the best static baseline; and H3 (ex-
+and (iii) epoch-based discrete policy switching driven by drift            ploratory), whether trace features predict zero-cost headroom on
+detectors (CUSUM [15], Page–Hinkley [15], ADWIN [16],                      unseen families.
+Gama et al. [17]) and sampled shadow caches (SHARDS [18],
+miniature simulations [19]). Recent learned and learning-                                      IV. M ATHEMATICAL M ODEL
+augmented policies—including Hawkeye [20], LRB [6], 3L-                    Under the independent-replay model, each policy p ∈ P
+Cache [7], LPR [21], EACLOCK [22], Clock2Q+ [23], and                      processes the full trace [1, Nwarm + TW ] with its own warm
+S4FIFO [8]—target single-policy robustness, while S3-FIFO [9]              cache state, producing integer per-window miss counts mt,p ∈
+and SIEVE [10] demonstrate that lightweight FIFO-based scan                {0, . . . ,W } for t = 1, . . . , T . Given normalized switch penalty
+resistance rivals complex adaptive structures. Large-scale stud-           cswitch = βC (β ∈ [0, 1], measured in miss-equivalents), the
+ies such as Twitter’s cache analysis [24] motivate evaluating              Viterbi dynamic program solves:
+across diverse workload regimes, and emerging GPU/eBPF
+memory schedulers [25, 26] revive interest in runtime policy se-              dp[1][p] = m1,p ,                                          (1)
+lection. This problem is related to metrical task systems [27] and
+                                                                                                   (︂                                 )︂
+                                                                              dp[t][p] = mt,p + min dp[t − 1][q] + cswitch · 1[p ̸= q] , (2)
+expert-tracking/combination algorithms [13, 28], which bound                                      q∈P
+switching/regret over arbitrary request sequences; in contrast,
+cache-policy switching has stateful policies, large switching              for t = 2, . . . , T . Initial policy selection at t = 1 is free. Ties in
+costs, and miss-ratio objectives. Prior adaptive caching stud-             stay ≤ switch break in favor of staying (1[p ̸= q] = 0) to avoid
+ies (ARC/CAR [3, 11], ACME/LeCaR/CACHEUS [4, 5, 14],                       zero-gain switches. Using running best and second-best prede-
+SHARDS/mini-sim [18, 19]) propose or evaluate adaptation                   cessors (q1 , q2 ) per window, (2) runs in O(T P) time and O(T P)
+mechanisms; our contribution is an empirical headroom and                  space. Defining S = ∑t=2     T
+                                                                                                           1[pt∗ ̸= pt−1
+                                                                                                                     ∗ ], the oracle objective ratio
+                                                                               ∗       T
+                                                                           is J = (∑t=1 mt,pt∗ + S · cswitch )/(TW ), and the net gain over the
+failure-mode measurement under an explicit independent-replay
+oracle, not a new adaptive policy.                                         per-pair best static policy is g(cswitch ) = MR(p∗i, f ) − J ∗ .
+                                                                               Necessary break-even condition (Proposition 1). Suppose a
+                  III. P ROBLEM F ORMULATION                               switch enters a dwell segment of L ∈ {1, . . . , T − 1} consecutive
+Let a trace be a sequence of page references r1 , . . . , rN               windows (L · W references) and pays cswitch miss-equivalents.
+with working-set size WSS = |{r1 , . . . , rN }| and cache ca-             Let ∆M = ∑t∈dwell (mt,p∗ − mt,pt∗ ) be the cumulative miss re-
+pacity C = max(1, round( f · WSS)) for capacity fraction                   duction over the dwell and ∆m = ∆M/(L · W ) be the mean
+ f ∈ {0.01, 0.05, 0.10, 0.25, 0.50}. After a warm-up prefix                per-window miss-ratio reduction. Positive net gain requires
+of Nwarm = min(100,000, ⌊0.1N⌋) references, the remaining                  ∆M > cswitch , i.e.:
+Neval = N − Nwarm references are partitioned into T = ⌊Neval /W ⌋
+                                                                                                          cswitch   βC
+complete windows of length W (trailing incomplete references                                      ∆m >            =      .                      (3)
+Neval mod W are omitted so every window has equal weight).                                                W ·L      W ·L
+    We use static to mean that the policy class is fixed for the           Across S switches over T windows, positive trace-wide net
+entire trace/capacity evaluation; policies that adapt internal state                       T
+                                                                           gain requires ∑t=1 (mt,p∗ − mt,pt∗ ) > S · cswitch . For cswitch = C =
+(e.g., ARC, CAR, LeCaR, S3-FIFO) are static in this sense                  5,000, W = 50,000, and L = 1, breaking even requires > 10%
+because no policy-class switch occurs. We distinguish four                 miss-ratio reduction in a single window.
+quantities across a policy pool P (|P| = 21):                                 What the model does and does not establish (and coun-
+  • Best Global Static Policy: The single policy p∗glob ∈ P                terexample). Within the independent-replay model (where every
+    minimizing mean miss ratio across all (i, f ) pairs (here CAR          candidate maintains an un-sampled warm cache and switching
+    at 0.5151, closely followed by S3-FIFO at 0.5167, which                transfers that warm state at cost cswitch ), (1)–(2) is exact. How-
+    serves as the fixed-capacity controller baseline).                     ever, independent replay at cswitch = 0 is not a universal mathe-
+  • Per-Pair Best Static Policy: p∗i, f = arg min p∈P MRi, f ,p ,          matical bound on misses for arbitrary finite-cache state-carrying
+    chosen ex post for each trace–capacity pair. By Jensen’s               executions. Because finite-cache policies are non-additive un-
+    inequality, E[min p MRi, f ,p ] ≤ min p E[MRi, f ,p ].                 der state perturbations, consider C = 2 with r(1) = (1, 2, 3, 4)
+
+                                                                       2
+                                                                                                          TABLE I
+and r(2) = (1, 4, 5, 4, 5): independent-replay DP(c = 0) over                         T RACE C ORPUS S UMMARY (88 T RACES , 30 FAMILIES )
+{MRU, LRU} incurs min(4, 4) + min(5, 3) = 7 misses, whereas
+state-carrying MRU → LRU inherits {1, 4} from r(1) and incurs              Source                                       Families   Traces   Refs (mean)   WSS (median)
+4 + 1 = 5 misses. On realistic phase-shifting workloads, ghost-            Real-app page traces (SQLite, git, Python)         3       10         0.80M           6,092
+state loss causes state-carrying execution of the c = 0 DP sched-          Instrumented programs (15 kernels)
+                                                                           Public FIU block-I/O traces
+                                                                                                                             15
+                                                                                                                              6
+                                                                                                                                      60
+                                                                                                                                      12
+                                                                                                                                                 0.30M
+                                                                                                                                                 0.49M
+                                                                                                                                                                 3,907
+                                                                                                                                                               156,736
+ule to incur more misses than independent replay on 151 of 264             Public PDL cache/storage traces                    6        6         1.00M         171,824
+primary pairs (fewer on 9, tied on 104; Section VIII). Thus,               Total                                             30       88         0.43M           4,128
+g(cswitch ) is an exact model-relative benchmark rather than a
+universal bound.                                                          public FIU block-I/O traces [36, 37] (0.42M–0.50M refs, me-
+                                                                          dian WSS 156,736); and (iv) 6 public PDL storage/cache
+              V. E XPERIMENTAL M ETHODOLOGY                               traces [24, 37, 38] (1.00M-reference prefixes, median WSS
+                                                                          171,823). The primary evaluation uses W = 50k across 1%–
+All experiments run in a single-file C++17 simulator
+                                                                          50% WSS, while the window and switch-cost sensitivity analysis
+(src/pathA_sim.cpp, approximately 2,060 lines) implement-
+                                                                          (Section X) evaluates W ∈ {5k, 10k, 25k, 50k, 100k}.
+ing 21 policies: S3-FIFO [9], SIEVE [10], ARC [3], CAR [11],
+                                                                              Trace conversion & comparability. All sources are nor-
+LIRS [29], W-TinyLFU [30], 2Q [31], CLOCK-Pro [32],
+                                                                          malized to dense uint32_t IDs in first-touch order. For fiu_
+LeCaR [4], CACHEUS [5], LHD [33], DIP-set-duel [12],
+                                                                          public and pdl_public (oracleGeneral 24-byte <IQIq
+LPR-style [21], 3L-style [7], MGLRU-style [34],
+                                                                          records), each record emits one reference to ids[oid], dis-
+LRB-style (online SGD [6], seed 4242), LRU, FIFO,
+                                                                          carding request size (_sz) and read/write flags; fiu_*_test
+CLOCK, LFU-A, and MRU. Belady’s MIN algorithm [35] gives
+                                                                          retains global train/test IDs (max_id>wss). Two structural limi-
+the offline optimal miss ratio for a fixed cache capacity and is
+                                                                          tations are audited directly: (1) instrumented kernels comprise
+computed across all 264 primary (trace,capacity) pairs
+                                                                          68.2% of traces and yield only 2–5 windows at W = 50k–100k;
+(results/reproduced_statistics/belady_min.csv).
+                                                                          and (2) FIU traces exhibit ≥ 31% compulsory first-touch misses.
+   We evaluate 17 online switching controllers over a 6-policy
+                                                                          Section VIII therefore reports trace-weighted, 30-family macro-
+pool (LRU, LFU-A, 2Q, MRU, S3-FIFO, ARC; note that CAR
+                                                                          averaged, 4-source equal-weighted, and non-stationary-only
+and SIEVE are excluded from this primary 6-policy pool):
+                                                                          (g(0) > 0.001, n = 37 traces, 68 pairs) aggregates.
+3 budgets (low/med/high) each for CUSUM (h ∈ {8, 5, 3}),
+Page-Hinkley (λ ∈ {9, 5, 2}), ADWIN (δ ∈ {2 × 10−4 , 2 ×                                 VII. S IMULATOR AND O RACLE VALIDATION
+10−3 , 2 × 10−2 }), Periodic (40, 20, 10 epochs), and Random              We implemented both internal validation (tests/validate_
+(ptrig ∈ {0.025, 0.05, 0.10}, seed 99), plus OracleTrig (oracle           simulator.cpp, tests/run_tests.py) and independent
+switch boundaries) and ContShadow (every 10 epochs). Epoch                cross-validation (tests/external_validation/):
+length is 2,000 references; shadow caches sample 20% by page               • Hand-worked & invariant checks: Exact hit/miss matches
+hash with Cs = min(⌊0.2C⌉, max(8, ⌊0.5Dw ⌉)), 40% shadow                     for LRU (10 misses), FIFO (9 misses), and MRU (7 misses)
+warm-up, and z = 1.28 lower-confidence-bound selection over 4                on {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5} (C = 3), repeated-reference
+sub-blocks. In switchTo(), resident page IDs sorted by last ac-              checks (C = 1, 2), scan resistance, and capacity monotonicity.
+cess timestamp and access counts are loaded into the new policy;           • Viterbi DP vs. brute force: Exhaustive PT enumeration
+policy-specific ghost lists (S3-FIFO ghost, ARC B1 /B2 , 2Q A1out )          (P = 4, T = 5, 1,024 schedules) matched solveDPOracle()
+cannot be preserved across heterogeneous policies. We also test              to 10−12 across cswitch ∈ {0, 15, 35, 100}.
+4 shadow ablations (FullShadow, FullShadow-CostAware,                      • State-carrying vs. independent replay (two-sided non-
+PersistentShadow, PersistentShadow-CostAware with                            additivity): The relation is not one-directional. On a C = 2
+p = 1.0,Cs = C) and ContShadow-21 (all 21 policies, including                two-segment trace, independent replay costs 7 misses while
+CAR and SIEVE).                                                              a state-carrying MRU→LRU schedule costs 5 (state-carrying
+   Switch-cost modeling. We treat cswitch = βC across β ∈                    beats the oracle, so independent replay is not a lower bound).
+{0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 1.00} as assumed nor-          On a C = 6 four-window trace, independent replay costs
+malized miss-equivalent cost scenarios rather than empirically               39 misses while executing the same DP-optimal schedule
+calibrated hardware penalties, and separately measure actual                 state-carrying costs 63 (the oracle is not an upper bound);
+in-memory switchTo() migration latency in C++.                               at cswitch = C the two agree (43 = 43). On a 3-phase
+                                                                             trace (3 × 2,000 refs, C = 10: hot {0..9} → cyclic scan
+    VI. DATASET AND T RACE C ONVERSION M ETHODOLOGY
+                                                                             {100..115} → hot {0..9}), both independent replay and the
+We evaluate 88 traces spanning 30 workload families and                      state-carrying execution of its DP schedule cost 62 misses,
+four sources (Table I): (i) 10 real-application page traces                  whereas a deliberately bad LRU→MRU→LRU schedule costs
+captured via LD_PRELOAD (tracer/pc_trace.c interpos-                         2,011; the 2,011-miss gap therefore reflected a poor sched-
+ing read/pread/write/pwrite/fread/fwrite/mmap on regu-                       ule, not an optimistic oracle. All values are asserted in
+lar files, mapping 4 KiB file-page keys; SQLite, git, Python                 tests/validate\_oracle\_bound.cpp.
+ETL; 0.31M–2.29M refs); (ii) 60 instrumented-program page                  • Independent reference cross-validation (Table II): We
+traces across 15 kernels (real_traces.cpp, logging 4 KiB vir-                cross-checked 7 of 21 policies (LRU, FIFO, ARC, SIEVE, 2Q,
+tual addresses, 0.30M refs each, median WSS 3,907); (iii) 12                 CAR, and S3-FIFO) against our own independent Python
+
+                                                                      3
+                             TABLE II                                                                                                          TABLE III
+I NDEPENDENT C ROSS -VALIDATION (pathA_sim VS . P YTHON R EFERENCE )                                                 H1 I NDEPENDENT-R EPLAY O RACLE G AIN BY S OURCE AND W INDOW
+
+ Trace                 C         pathA\_sim EvalM         Ref EvalM        Diff     |∆MR| (pp)                  Source                        Cost          n    Mean g     p90 g   Max g       ≥ 0.02
+ LRU , FIFO , ARC , SIEVE , 2Q , CAR : 0 miss difference in all 11 configurations
+                                                                                                                Real-app                      c=C          30     0.0001   0.0000   0.0015        0/30
+ synth\_zipf           10                       2,136          2,043      +93             0.52                  Real-app                      c=0          30     0.0023   0.0090   0.0149        0/30
+ synth\_zipf           50                         588            585       +3             0.02
+ btree\_s101           113                    133,839        133,761      +78             0.03
+                                                                                                                Prog.                         c=C         180     0.0000   0.0000   0.0021       0/180
+ btree\_s101           565                     86,879         86,811      +68             0.03                  Prog.                         c=0         180     0.0003   0.0010   0.0030       0/180
+ btree\_s101           1,130                   66,532         66,508      +24             0.01                  FIU                           c=C          36     0.0000   0.0000   0.0002        0/36
+ hashjoin\_s101        10                     267,030        266,997      +33             0.01                  FIU                           c=0          36     0.0077   0.0196   0.0587        4/36
+ hashjoin\_s101        50                     254,748        254,714      +34             0.01
+                                                                                                                PDL                           c=C          18     0.0000   0.0000   0.0000        0/18
+ hashjoin\_s101        101                    239,322        239,245      +77             0.03
+ bfs\_s101             11                      62,847         62,384     +463             0.17                  PDL                           c=0          18     0.0024   0.0064   0.0104        0/18
+ bfs\_s101             53                      11,165         11,161       +4             0.00
+                                                                                                                All (W = 50k, c = C)                      264     0.0000   0.0000   0.0021       0/264
+ bfs\_s101             106                      9,090          9,090        0             0.00
+                                                                                                                All (W = 100k, c = C)                     264     0.0000   0.0000   0.0014       0/264
+                                                                                                                All (W = 50k, c = 0)                      264     0.0017   0.0035   0.0587       4/264
+   reference implementations across synthetic Zipfian (α =                                                      All (W = 100k, c = 0)                     264     0.0010   0.0019   0.0445       1/264
+   1.8, C = 10, 50) and three traces_real/ traces (btree_
+   s101, hashjoin_s101, bfs_s101 at 1%, 5%, 10% WSS).
+   LRU, FIFO, ARC, SIEVE, 2Q, and CAR matched bit-for-bit (0                                                                           0.06
+                                                                                                                                                                                        c=0
+                                                                                                                                                                                        c=C
+
+
+
+
+                                                                                                     Net oracle gain vs. best static
+   miss difference) across all 11 configurations. The remaining                                                                                                                         0.02 threshold
+   14 policies (including the 4 “-style” approximations) are                                                                           0.05
+   not externally cross-validated and remain in the 21-policy                                                                          0.04
+   simulator pool.
+ • S3-FIFO strict-capacity validation: The S3-FIFO im-                                                                                 0.03
+   plementation enforces |S| + |M| ≤ C (verified by adversar-                                                                          0.02
+   ial stress tests). Cross-validation against our independent
+   Python reference agrees within 0.00–0.52 percentage points                                                                          0.01
+   across 11 configurations (Table II), with the largest absolute                                                                      0.00
+   gap +463 misses on bfs_s101 at C = 11 (0.17 pp, 0.74%                                                                                       Real-app         FIU         PDL         Prog.
+   relative) and the largest relative gap 4.6% on synth\_zipf
+   at C = 10. The residual is attributable to a one-slot M-                                          Fig. 1. Independent-replay oracle gain (W = 50k) across trace sources at c = C
+   capacity rule at very small C and does not affect the large-                                      and c = 0.
+   capacity conclusions.
+                                                                                                     (+0.00620) comes from choosing a fixed policy per trace
+                                    VIII. R ESULTS                                                   (0.5089), 11.8% (+0.00105) from per-pair static selection
+H1: Oracle Switching Ceiling. Across 264 primary pairs (1%–                                          (0.5078), and only 18.8% (+0.00168) from within-trace switch-
+10% WSS, W = 50k), 0 of 90 family–capacity groups clear                                              ing. Moreover, executing those cswitch = 0 DP schedules in a
+g(C) ≥ 0.02 on ≥ 2/3 of traces (Table III). At cswitch = C, trace-                                   live state-carrying cache (results/raw/live\_oracle.csv)
+weighted mean g(C) = 0.0000 (0.000038, max 0.0021); even                                             yields a mean miss ratio of 0.5120 (higher than independent
+at cswitch = 0, only 4/264 pairs (1.5%) clear 0.02. Across the                                       replay on 151/264 pairs, tied on 104/264, lower on 9/264), in-
+30 independent families, family-macro mean g(C) = 0.0000                                             curring +1,211 extra misses per switched window and erasing
+(g(0) = 0.0025); across 4 equal-weighted sources, g(C) =                                             the within-trace switching gain relative to per-pair best static
+0.0000 (g(0) = 0.0032); and restricting strictly to the 37 non-                                      (0.5078). At cswitch = C, live and independent-replay execution
+stationary traces (68 pairs) with g(0) > 0.001, mean g(C) =                                          agree (0.5078 vs. 0.5078, tied on 245/264 pairs).
+0.0001 (max 0.0021) and mean g(0) = 0.0060 (max 0.0587).                                                Real-workload validation (Part 2). We next re-ran the full
+   Capacity Scaling (1%–50% WSS) & Best-Static Clarifica-                                            headroom analysis on a captured real corpus of 38 traces over
+tion. Table IV distinguishes S3-FIFO (0.5167 mean MR across                                          17 independent application families (SQLite, Git, Python, TAR,
+1%–10% WSS, winning 19/264 primary pairs; global #1 is CAR                                           GZIP, GREP, AWK, OpenSSL, Perl, BZip2, Zstd, PHP, Ruby,
+at 0.5151, winning 35/264) from Per-PairBestStatic (ex-                                              and the instrumented VM workloads), with capacities at 1%,
+post minimum of 21 policies per pair). At 25% WSS (W = 50k),                                         5%, 10%, 25%, and 50% of working-set size (W = 50,000, live
+0/88 pairs clear g(C) ≥ 0.02 (6/88 at c = 0); at 50% WSS, 0/88                                       state-carrying execution; n = 190 trace–capacity pairs).
+clear at c = C (8/88 at c = 0). Across all 440 pairs (1%–50%                                            The re-measured numbers are: global best static miss ratio
+WSS), 0 of 440 (0.0%) clear 0.02 at c = C.                                                           0.5683 (LIRS), oracle at c = 0 0.5175, oracle at c = C 0.5230;
+   Headroom split & live state-carrying execution (W =                                               attainable gain vs. best static at c = 0 has mean +0.0058 (max
+50k, 1%–10% WSS, n = 264). Separating policy selection                                               +0.0581) and clears 0.02 on 12.1% of pairs; at c = C no pair
+from within-trace switching reveals our central result: of the                                       clears 0.02 (0.0%). The headroom split is again dominated
+0.0089 miss-ratio gap from global best static (CAR, 0.5151)                                          by per-trace static selection (76.2%), with per-pair selection at
+to the zero-cost independent-replay oracle (0.5062), 69.4%                                           12.4% and within-trace switching at 11.4%.
+
+                                                                                                 4
+                              TABLE IV                                                                         TABLE V
+    M EAN M ISS R ATIOS AND O RACLE G AINS ACROSS 1%–50% WSS                     H2 O NLINE C ONTROLLERS VS . F IXED -C APACITY S3-FIFO (n = 264 PAIRS ,
+                        (W = 50K , n = 88/ ROW )                                                            30 FAMILIES )
+
+ Cap.   S3-FIFO    Per-Pair Best   Oracle(0)   Oracle(C)     g(0)    g(C)                Controller                    ∆ MR [95% Cluster CI]          pfam,Holm       rb    Sw.       Evals     ns/ref
+                                                                                         S3-FIFO (static)              0.0000 [—]                            —        —     0.00        0.0      56.7
+ 1%       0.5920         0.5818      0.5811      0.5817    0.0007   0.0000
+ 5%       0.4934         0.4863      0.4847      0.4862    0.0016   0.0000               CUSUM-high                    +0.0109 [-0.003, +0.034]           1.000    +0.11    0.99        3.9     125.7
+ 10%      0.4646         0.4555      0.4528      0.4554    0.0027   0.0001               Periodic-med                  +0.0114 [-0.003, +0.035]           1.000    +0.21    1.27        5.5     133.7
+ 25%      0.3932         0.3762      0.3713      0.3762    0.0049   0.0000               CUSUM-low                     +0.0120 [-0.003, +0.036]           1.000    +0.27    0.92        3.0     120.6
+                                                                                         CUSUM-med                     +0.0121 [-0.003, +0.036]           1.000    +0.29    0.95        3.3     120.3
+ 50%      0.2834         0.2510      0.2464      0.2510    0.0046   0.0000
+                                                                                         Periodic-low                  +0.0121 [-0.003, +0.036]           1.000    +0.25    1.34        5.6     132.2
+                                                                                         OracleTrig                    +0.0128 [-0.002, +0.036]           1.000    +0.32    1.22        4.0     126.6
+                                                                                         Random-med                    +0.0128 [-0.003, +0.036]           1.000    +0.24    1.25        5.5     129.2
+                                                                                         PH-med                        +0.0137 [-0.002, +0.036]           1.000    +0.32    0.71        1.5     112.1
+   Controller verdict. Against the best static policy (LIRS,                             Random-low                    +0.0137 [-0.001, +0.036]           1.000    +0.33    1.23        4.7     127.8
+0.5683) on this corpus, all online switching controllers—                                ContShadow                    +0.0140 [-0.002, +0.038]           1.000    +0.19    3.07       21.0     208.8
+                                                                                         ADWIN-med                     +0.0141 [-0.002, +0.039]           1.000    +0.30    0.70        1.1     112.3
+including the improved controller with gradual-drift detection,                          ADWIN-low                     +0.0147 [-0.001, +0.040]           1.000    +0.34    0.70        1.1     111.8
+false-alarm control, and switch-cost-awareness—have higher                               PH-low                        +0.0149 [-0.001, +0.038]           1.000    +0.34    0.73        1.2     111.4
+                                                                                         ADWIN-high                    +0.0154 [-0.001, +0.038]           1.000    +0.32    0.69        1.1     113.2
+mean miss ratios (+0.011 to +0.045), with family-clustered                               Periodic-high                 +0.0158 [-0.001, +0.040]           1.000    +0.19    1.63        7.7     137.7
+bootstrap 95% CIs crossing zero and Holm-adjusted p ≈ 1.0;                               Random-high                   +0.0158 [-0.000, +0.040]           1.000    +0.38    1.44        6.9     136.6
+                                                                                         PH-high                       +0.0165 [+0.000, +0.042]           1.000    +0.39    0.75        1.9     114.1
+none clears the 0.02 minimum-useful-gain bar. The Linux-
+MGLRU-style static baseline (mean miss ratio 0.6163) is like-
+wise beaten, but by less than the best static policy does. Strong
+                                                                                                                                                                                   ContShadow
+
+
+
+
+                                                                                 Mean miss ratio (264 pairs)
+static baselines are therefore sufficient on this corpus.                                                                      SIEVE
+                                                                                                               0.530
+   Detection and system impact. Composite real-app splices                                                                                   LRU
+show small observable regime-change shifts (mean |∆| ≈ 0.024–                                                  0.525
+0.029, Cohen’s d ≈ 0.3); at a ∼ 10 false-alarm-per-1,000-                                                                                                                          W-TinyLFU
+window budget, online detectors reach only ≈ 0.15 recall. The                                                  0.520                                2QARC
+userspace-managed resident-set prototype reports mean fault
+                                                                                                               0.515                               S3-FIFO
+miss ratio 0.573, fault latency p99 ≈ 4µs/p99.9 ≈ 8.5µs, and                                                                           CAR
+CPU cost under 5µs/ref. Separately, an opt-in Linux 6.6.1                                                                                          102
+MGLRU switcher prototype compiles, but has not been booted                                                                  Simulator CPU cost (ns / reference, log scale)
+or evaluated; it contributes no measurements to these results.
+                                                                                                                             Static policies                      S3-FIFO mean MR (0.5167)
+                                                                                                                             Switching controllers (17)
+
+                    IX. S TATISTICAL A NALYSIS                                   Fig. 2. Pareto view on a log-scale CPU axis: static baselines vs. 17 switching
+                                                                                 controllers. The dashed line is the fixed-capacity S3-FIFO mean miss ratio
+Cluster-Valid Inference. Because the 264 (trace,capacity)                        (0.5167); every evaluated controller sits above it (higher miss ratio) at higher
+                                                                                 CPU cost.
+pairs come from only 30 independent workload families, treat-
+ing n = 264 as i.i.d. inflates test power. Table V reports family-
+level means (n = 30 per controller, 27 of 30 non-zero), two-                                                                 X. S ENSITIVITY A NALYSIS
+sided Wilcoxon signed-rank tests [39] with Holm correction [40]
+across the 17 primary controllers, matched-pair rank-biserial cor-               Table VI and Fig. 3 sweep cswitch ∈ [0,C] across 9 points and W ∈
+relation rb , and 3,000-resample family-cluster bootstrap 95%                    {5k, 10k, 25k, 50k} (264 pairs at 1%–10% WSS); W = 100k is
+CIs. Against the fixed-capacity S3-FIFO baseline (0.5167),                       verified under the same strict-capacity S3-FIFO run in Table III
+all 17 controllers have higher mean miss ratios (+0.0109 to                      and results/raw/oracle_summary_w100000.csv (0/264
++0.0165 pair mean ∆ MR; family-macro +0.0091 to +0.0162),                        clear 0.02 at cswitch = C, max 0.0014; 1/264 at cswitch = 0,
+with no statistically significant difference after family-level                  max 0.0445). Net gains decline smoothly as cost rises: at
+Holm correction (pfam,Holm = 1.000; rb ∈ [+0.11, +0.39]; CIs                     W = 5k, 18/264 (6.8%) clear 0.02 at c = 0, 13/264 (4.9%)
+crossing zero). Failure to reject the null does not establish equiv-             at each of cswitch ∈ {0.02C, 0.05C, 0.10C}, 7/264 at 0.25C, and
+alence; rather, none of the 17 online controllers demonstrates a                 0/264 once cswitch ≥ 0.50C across all five evaluated window
+statistically reliable improvement over static S3-FIFO (0.5167)                  sizes.
+or CAR (0.5151). We also note that the 17 configurations are not                    Exploratory feature screening. We evaluated leak-free
+17 independent controllers: the three ADWIN budgets collapse                     LOFO prediction of zero-cost headroom (g(0) ≥ 0.005, 13/88
+to near-identical behaviour (0.69–0.70 switches per pair) and the                positives). The model obtained AUC 0.927/PR-AUC 0.573 but
+three Page–Hinkley budgets likewise (0.71–0.75), whereas the                     only 0.525 balanced accuracy and F1 = 0.125 at τ = 0.50, be-
+CUSUM, Periodic and Random budgets do differ (0.92–0.99,                         low the majority-class baseline for accuracy; a single feature
+1.27–1.63, 1.23–1.44). We therefore treat trigger family (six                    (window\_reuse\_cv) exceeded the 11-feature PR-AUC. Be-
+kinds) as the effective unit of comparison and report all budget                 cause this screening is not a useful binary classifier, full details
+variants only for transparency, not to inflate the controller count.             are moved to Supplementary Material.
+
+                                                                             5
+                              TABLE VI
+     S WITCH -C OST × W INDOW S ENSITIVITY (n = 264, 1%–10% WSS)                                                               8                                                              W = 5k refs
+                                                                                                                                                                                              W = 10k refs
+                                                                                                                               7                                                              W = 25k refs
+
+
+
+
+                                                                                                  Pairs clearing >= 0.02 (%)
+                                                                                                                                                                                              W = 50k refs
+ W        csw          Mean g        Max g      ≥ .005      ≥ .01         ≥ .02       Sw.                                      6                                                              0.50C zero-clearing point
+ 5k       0            0.0073       0.14816         82           38         18       33.75                                     5
+ 5k       0.02C        0.0060       0.13424         65           26         13       20.77                                     4
+ 5k       0.05C        0.0050       0.11741         43           20         13       16.19                                     3
+ 5k       0.10C        0.0039       0.09554         30           16         13       11.99
+                                                                                                                               2
+ 5k       0.25C        0.0017       0.04351         17           12          7        6.11
+ 5k       0.50C        0.0004       0.01221          6            1          0        2.29                                     1
+ 5k       C            0.0001       0.00358          0            0          0        0.59                                     0
+                                                                                                                                            0   0.10C     0.25C            0.50C                                 1.00C
+ 10k      0            0.0056       0.13533         53           28         16       17.69                                                                 Switch penalty fraction (c_switch / C)
+ 10k      0.02C        0.0048       0.12315         41           20         13       11.80
+ 10k      0.05C        0.0040       0.10849         32           18         13        9.63
+                                                                                                       Fig. 3. Share of 264 pairs clearing ≥ 0.02 net gain across normalized switch-cost
+ 10k      0.10C        0.0030       0.08877         24           16         12        7.58             fractions.
+ 10k      0.25C        0.0013       0.03801         16           10          3        4.13
+ 10k      0.50C        0.0004       0.01017          5            1          0        1.51
+ 10k      C            0.0001       0.00272          0            0          0        0.42                                             80                                              ContShadow-0.2C (sampled)
+
+
+
+
+                                                                                                           Share of eval windows (%)
+                                                                                                                                                                                       FullShadow-1.0C (cold 20k)
+ 25k      0            0.0031       0.08408         32           18         10        6.67
+ 25k      0.02C        0.0026       0.07442         27           13         10        5.08                                             60               52.8%
+ 25k      0.05C        0.0022       0.06267         22           12         10        4.35                                                      45.1%
+ 25k      0.10C        0.0016       0.05034         17           11          7        3.54
+                                                                                                                                       40
+ 25k      0.25C        0.0007       0.02843          9            4          1        2.02
+                                                                                                                                                                                                 26.2% 26.0%
+ 25k      0.50C        0.0003       0.01116          3            1          0        0.81                                                                              22.6% 19.9%
+ 25k      C            0.0001       0.00212          0            0          0        0.23                                             20
+ 50k      0            0.0017       0.05868         22           11          4        3.03
+ 50k      0.02C        0.0014       0.05450         17            8          3        2.31                                              0
+                                                                                                                                                 Top-1 policy           Shadow picks             True window
+ 50k      0.05C        0.0012       0.04932         15            6          1        1.94                                                        agreement               S3-FIFO               best is S3-FIFO
+ 50k      0.10C        0.0009       0.04162         11            3          1        1.63
+ 50k      0.25C        0.0004       0.02228          5            2          1        1.00
+ 50k      0.50C        0.0002       0.00502          1            0          0        0.37             Fig. 4. Shadow-cache top-1 ranking accuracy across 9,564 evaluation windows.
+ 50k      C            0.0000       0.00212          0            0          0        0.12             The two modes have slightly different evaluation totals (4,770 vs. 4,794) because
+                                                                                                       evaluation windows are emitted per trace–capacity run; the “True window best
+                                                                                                       is S3-FIFO” shares are 26.2% and 26.0%, respectively.
+                              TABLE VII
+     C ONTROLLER P OLICY T IME -S HARES AND E XCESS M ISS R ATIO VS .
+                                S3-FIFO                                                            +0.0011, 777.3 ns/ref, praw = 0.981) do not significantly im-
+                                                                                                   prove on S3-FIFO at ∼14× CPU cost. PersistentShadow
+ Controller / Source       ∆ MR       S3-FIFO   LRU        2Q     ARC       LFU-A     MRU          obtains the lowest mean miss ratio (pair ∆ = −0.0062,
+ ContShadow (all)         +0.0140       0.247   0.266    0.186    0.052      0.107    0.142        family ∆ = −0.0060, 3,279.1 ns/ref, praw = 0.055), and
+ CUSUM-med (all)
+ OracleTrig (all)
+                          +0.0121
+                          +0.0128
+                                        0.187
+                                        0.187
+                                                0.288
+                                                0.302
+                                                         0.191
+                                                         0.191
+                                                                  0.047
+                                                                  0.049
+                                                                             0.129
+                                                                             0.143
+                                                                                      0.157
+                                                                                      0.128
+                                                                                                   PersistentShadow-CostAware shows pair ∆ = −0.0039
+ ContShadow (Real-app)    +0.0090       0.195   0.282    0.202    0.067      0.096    0.157
+                                                                                                   (3,298.8 ns/ref, praw = 0.755), both at ∼58× CPU overhead.
+ ContShadow (FIU)         +0.0059       0.452   0.166    0.006    0.000      0.325    0.051        Holm-correcting across the 4 shadow ablations alone yields
+ ContShadow (PDL)
+ ContShadow (Prog.)
+                          +0.0074
+                          +0.0171
+                                        0.554
+                                        0.184
+                                                0.211
+                                                0.289
+                                                         0.000
+                                                         0.238
+                                                                  0.025
+                                                                  0.062
+                                                                             0.210
+                                                                             0.055
+                                                                                      0.000
+                                                                                      0.172
+                                                                                                   pfam,Holm = 0.218 for PersistentShadow (1.000 when cor-
+                                                                                                   rected across all 21 controller and ablation tests together), so
+              XI. C ONTROLLER FAILURE -M ODE A NALYSIS
+                                                                                                   PersistentShadow’s potential gain remains statistically incon-
+                                                                                                   clusive. Expanding the pool to all 21 policies including CAR
+Direct measurement across 9,564 total evaluation windows                                           and SIEVE (ContShadow-21: ∆ = +0.0216) degrades perfor-
+(4,770 in ContShadow-0.2C + 4,794 in FullShadow-1.0C;                                              mance.
+Fig. 4) shows that sampled ContShadow-0.2C agrees with                                                 Migration & Syscall Microbenchmarks. On an AMD
+the true full-cache window winner in only 45.1% of windows                                         Ryzen 5 3500U (Linux 7.1.5, g++16.2.0-O2), switchTo()
+(54.9% mis-ranked), while noise-free cold FullShadow-1.0C                                          (S3-FIFO → ARC, NP=100,000, 5 warm-up trials, 50 timed
+agrees in 52.8% (47.2% mis-ranked). Table VII reports exact                                        trials interleaved across capacities to remove thermal bias)
+policy time-shares: across all 264 pairs, ContShadow spends                                        separates state transfer from policy construction. The state-
+24.7% of references in S3-FIFO (45.2% on FIU traces), 26.6%                                        transfer component (resident set, recency sort, access-count
+in LRU, 18.6% in 2Q, 14.2% in MRU, 10.7% in LFU-A, and 5.2%                                        copy, and load()) has stable medians of 9.22 µs (C = 64),
+in ARC, losing by +0.0140 overall because mis-timed switches                                       23.68 µs (C = 512), 241.82 µs (C = 4,096), and 648.90 µs
+discard resident/ghost state.                                                                      (C = 16,384), i.e., 0.144, 0.046, 0.059, and 0.040 µs/page.
+   Shadow ablations (n = 264 pairs, 30 families, Wilcoxon                                          End-to-end switchTo() additionally allocates a fresh pol-
+vs. S3-FIFO at 56.7 ns/ref) show that FullShadow (pair ∆ =                                         icy whose O(NP) metadata arrays cost 79–472 µs and vary
+−0.0013, family ∆ = +0.0004, 797.5 ns/ref, praw = 0.755)                                           widely run-to-run(tests/bench\_switchto.cpp, results/
+and FullShadow-CostAware (pair ∆ = −0.0009, family ∆ =                                             raw/switchto\_bench.csv). Separately, an OS page-cache
+
+                                                                                              6
+pread microbenchmark (real_io_bench, p50 = 1.47–4.82 µs,                  supplementary material (supplement/supplement.pdf), and
+p99 = 4.75–21.86 µs) reflects kernel syscall/DRAM-cache over-             REPRODUCIBILITY.md are publicly available at https://github.
+head rather than NVMe storage or migration cost, and shows                com/anoneurx/drift-gating-reproducibility. The repository also
+PersistentShadow cutting throughput from 332.9 kops/s to                  contains an opt-in Linux 6.6.1 MGLRU switcher patch and com-
+167.4 kops/s on sqlite\_join\_agg\_s101.                                  piled kernel image; the prototype is disabled by default and has
+                                                                          not been booted or benchmarked.
+  XII. D ISCUSSION , T HREATS TO VALIDITY, AND L IMITATIONS
+                                                                              Conclusion. Of the 0.0089 miss-ratio gap from global best
+Design implication. Under the independent-replay bench-                   static (CAR, 0.5151) to the zero-cost independent-replay oracle
+mark, 69.4% of the 0.0089 gap from CAR to the zero-cost or-               (0.5062) across 88 traces (1%–10% WSS, W = 50k), 69.4%
+acle comes from choosing a fixed policy per trace and only                (+0.00620) comes from per-trace static policy selection and
+18.8% from within-trace switching; discrete policy switching              only 18.8% (+0.00168) from within-trace switching; live state-
+never clears a 0.02 net gain once transition costs reach 0.50C,           carrying execution of those schedules raises mean miss ratio to
+live state-carrying execution erases the zero-cost within-trace           0.5120, erasing the within-trace gain. Across 1%–50% WSS
+gain (0.5120 vs. 0.5078 per-pair best static), and sampled cold-          (440 pairs), 0/440 clear 0.02 net gain at cswitch = C, 4.9%
+window shadow ranking mis-identifies the top-1 policy in 54.9%            (13/264) at each of cswitch ∈ {0.02C, 0.05C, 0.10C} (W = 5k),
+of evaluation windows while heterogeneous switchTo() dis-                 6.8% (18/264) at cswitch = 0 (W = 5k), and 0/264 once cswitch ≥
+cards ghost state.                                                        0.50C. Static CAR (0.5151) and S3-FIFO (0.5167) achieve
+    Threats to validity & limitations. (1) Independent-replay             the lowest global mean miss ratios; all 17 online controllers
+model & Belady MIN: Independent replay does not universally               (which cannot select CAR or SIEVE) show higher mean miss
+bound state-carrying misses (Section IV counterexample), and              ratios (+0.0109 to +0.0165) and no significant difference from
+live state-carrying execution of the cswitch = 0 DP schedules             S3-FIFO after family-level Holm correction (pfam,Holm = 1.000,
+incurs more misses than independent replay on 151/264 pairs               not establishing equivalence). PersistentShadow obtains
+(0.5120 vs. 0.5062). Belady’s MIN (offline optimal fixed-cache            ∆ = −0.0062 (praw = 0.055, pfam,Holm = 0.218 across 4 abla-
+eviction) achieves a mean miss ratio of 0.4211 across 264 pri-            tions, 1.000 across all 21 tests), remaining inconclusive at ∼58×
+mary pairs—a gap of 0.0868 versus the per-pair best static                CPU overhead. Sampled cold-window shadow ranking mis-
+policy (0.5078; global best static CAR is 0.5151) and 0.0516              ranks the top-1 policy in 54.9% of 4,770 windows (47.2% of
+across the 28 non-program traces (84 pairs: 0.4740 vs. 0.5256).           4,794 for cold FullShadow-1.0C), and heterogeneous switches
+Belady’s MIN has strictly fewer misses on 235 of 264 pairs,               discard ghost metadata. Across 30 families, Belady’s MIN
+exact ties on 29 (compulsory-miss-dominated or working-set-               achieves 0.4211 mean MR—a 0.0868 gap versus per-pair best
+fitting traces), and more misses on 0. (2) Trace corpus: 68%              static (0.5078) and 0.0516 on the 28 non-program traces (84
+instrumented kernels average 0.30M refs; only 28 traces (84               pairs), with strictly fewer misses on 235/264 pairs (29 ties, 0
+trace–capacity pairs across 3 capacities) lie outside the instru-         worse).
+mented programs (real_app_pageref: 10, fiu_public: 12,                        Competing interests. The authors declare no competing
+pdl_public: 6). FIU/PDL traces treat each oid as unit-size                interests.
+ignoring _sz, LD_PRELOAD omits post-map page faults, and no
+object-size or byte miss ratio results are evaluated in this study.                                   F UNDING
+(3) External cross-validation: Only 7 of 21 policies (LRU, FIFO,          This research received no external funding.
+ARC, SIEVE, 2Q, CAR bit-for-bit; S3-FIFO within 0.00–0.52 pp)
+are checked against our own independent Python references                                     AUTHOR CONTRIBUTIONS
+(not libCacheSim or original author code). The remaining 14               M.Q. conceived the study, formulated the independent-replay
+policies—including the 4 “-style” approximations (LPR-style,              oracle, implemented the simulator, and drafted the manuscript.
+3L-style, MGLRU-style, LRB-style)—are unvalidated ex-                     H.T. ran the controller and ablation experiments and validated
+ternally and remain in the 21-policy results. (4) Controller pool         the baselines. H.A. performed the statistical analysis, cross-
+fairness & scope: The 17 primary controllers select from 6 poli-          validation, and Belady comparisons. M.G.G. supervised the
+cies excluding CAR and SIEVE (only ContShadow-21 includes                 project and reviewed and edited the manuscript. All authors read
+them, and degrades to +0.0216). Windows < 5k, real-system                 and approved the final manuscript.
+throughput/tail-latency impact, tune/test family splits, and exter-
+nal preregistration extend beyond the current study. The opt-in                                  DATA AVAILABILITY
+kernel MGLRU switcher is an unvalidated prototype, not part of            The simulator source, raw CSVs, analysis scripts, configurations,
+the measured study; kernel boot, safety under load, and compar-           and compiled manuscript are available from the project reposi-
+ative performance remain future work.                                     tory at https://github.com/anoneurx/drift-gating-reproducibility
+          XIII. R EPRODUCIBILITY AND C ONCLUSION                          under the MIT licence (see the Reproducibility section for com-
+                                                                          mands).
+Reproducibility and data availability.     All simulator
+code (src/pathA_sim.cpp), validation tests (maketest,                                               R EFERENCES
+makeverify, tests/external_validation/), raw CSVs,                         [1] G. Glass and P. Cao, “Adaptive page replacement based on memory
+reproduced statistics (results/reproduced_statistics/),                        reference behavior,” in Proc. ACM SIGMETRICS, 1997, pp. 115–126.
+
+
+                                                                      7
+ [2] Y. Smaragdakis, S. Kaplan, and P. Wilson, “EELRU: Simple and effective              [22] G. Yuan, X. Li, S. Wu, Y. Zhu, D. Yang, C. Yao, X. Tang, and G. Chen,
+     adaptive page replacement,” in Proc. ACM SIGMETRICS, 1999, pp. 122–                      “EACLOCK: An efficient and adaptive page replacement algorithm to
+     133.                                                                                     understand your workload,” IEEE Trans. Knowl. Data Eng., vol. 38,
+                                                                                              no. 11, pp. 7387–7401, Nov. 2026, doi: 10.1109/TKDE.2026.3724159.
+ [3] N. Megiddo and D. S. Modha, “ARC: A self-tuning, low overhead replace-
+                                                                                              [Online]. Available: https://doi.org/10.1109/TKDE.2026.3724159.
+     ment cache,” in Proc. 2nd USENIX Conf. File Storage Technol. (FAST),
+     2003, pp. 115–130.                                                                  [23] Y. Zhai et al., “Clock2Q+: A simple and efficient replacement algorithm
+                                                                                              for metadata cache in VMware vSAN,” Proc. VLDB Endow., vol. 19, no.
+ [4] K. Vietri et al., “Driving cache replacement with ML-based LeCaR,” in                    12, pp. 3874–3887, 2026, doi: 10.14778/3827998.3828002.
+     Proc. 10th USENIX Workshop Hot Topics Storage File Syst. (HotStorage),
+     2018.                                                                               [24] J. Yang, Y. Yue, and K. V. Rashmi, “A large scale analysis of hundreds of
+                                                                                              in-memory cache clusters at Twitter,” in Proc. 14th USENIX Symp. Oper.
+ [5] L. V. Rodriguez et al., “Learning cache replacement with CACHEUS,”                       Syst. Design Implement. (OSDI), 2020, pp. 191–208.
+     in Proc. 19th USENIX Conf. File Storage Technol. (FAST), 2021, pp.
+     341–354.                                                                            [25] W. Shen, Y. Chen, R. Chen, and H. Chen, “Towards fully-fledged GPU
+                                                                                              multitasking via proactive memory scheduling,” arXiv:2512.24637, 2025.
+ [6] Z. Song, D. S. Berger, K. Li, and W. Lloyd, “Learning relaxed Belady
+                                                                                         [26] Y. Zheng et al., “gpu_ext: Extensible OS policies for GPUs via eBPF,”
+     for content distribution network caching,” in Proc. 17th USENIX Symp.
+                                                                                              arXiv:2512.12615, 2025.
+     Networked Syst. Design Implement. (NSDI), 2020, pp. 529–544.
+                                                                                         [27] A. Borodin, N. Linial, and M. E. Saks, “An optimal on-line algorithm for
+ [7] W. Zhou, Z. Niu, Y. Xiong, J. Fang, and Q. Wang, “3L-Cache: Low                          metrical task system,” J. ACM, vol. 39, no. 4, pp. 745–763, 1992.
+     overhead and precise learning-based eviction policy for caches,” in Proc.
+     23rd USENIX Conf. File Storage Technol. (FAST), 2025, pp. 237–254.                  [28] A. Blum and C. Burch, “On-line learning and the metrical task system
+                                                                                              problem,” Mach. Learn., vol. 39, no. 1, pp. 35–58, 2000.
+ [8] H. Xia, W. Nixon, B. D. Marthen, P. Bhandari, and J. Yang, “Learning-
+     augmented heuristics: Simple yet smart, robust and interpretable cache              [29] S. Jiang and X. Zhang, “LIRS: An efficient low inter-reference recency
+     eviction,” in Proc. 20th USENIX Symp. Oper. Syst. Design Implement.                      set replacement policy to improve buffer cache performance,” in Proc.
+     (OSDI), 2026, pp. 2241–2259.                                                             ACM SIGMETRICS, 2002, pp. 31–42.
+                                                                                         [30] G. Einziger, R. Friedman, and B. Manes, “TinyLFU: A highly efficient
+ [9] J. Yang, Y. Zhang, Z. Qiu, Y. Yue, and K. V. Rashmi, “FIFO queues are
+                                                                                              cache admission policy,” ACM Trans. Storage, vol. 13, no. 4, Art. no. 35,
+     all you need for cache eviction,” in Proc. 29th ACM Symp. Oper. Syst.
+                                                                                              2017.
+     Princ. (SOSP), 2023, pp. 130–149.
+                                                                                         [31] T. Johnson and D. Shasha, “2Q: A low overhead high performance buffer
+[10] Y. Zhang, J. Yang, Y. Yue, Y. Vigfusson, and K. V. Rashmi, “SIEVE                        management replacement algorithm,” in Proc. 20th Int. Conf. Very Large
+     is simpler than LRU: An efficient turn-key eviction algorithm for web                    Data Bases (VLDB), 1994, pp. 439–450.
+     caches,” in Proc. 21st USENIX Symp. Networked Syst. Design Implement.
+     (NSDI), 2024.                                                                       [32] S. Jiang, F. Chen, and X. Zhang, “CLOCK-Pro: An effective improvement
+                                                                                              of the CLOCK replacement,” in Proc. USENIX Annu. Tech. Conf. (ATC),
+[11] S. Bansal and D. S. Modha, “CAR: Clock with adaptive replacement,” in                    2005, pp. 323–336.
+     Proc. 3rd USENIX Conf. File Storage Technol. (FAST), 2004, pp. 187–
+     200.                                                                                [33] N. Beckmann, H. Chen, and A. Cidon, “LHD: Improving cache hit rate
+                                                                                              by maximizing hit density,” in Proc. 15th USENIX Symp. Networked Syst.
+[12] M. K. Qureshi, A. Jaleel, Y. N. Patt, S. C. Steely Jr., and J. Emer,                     Design Implement. (NSDI), 2018.
+     “Adaptive insertion policies for high performance caching,” in Proc.
+                                                                                         [34] Linux Kernel Organization, “Multi-gen LRU,” Linux kernel documenta-
+     34th Int. Symp. Comput. Archit. (ISCA), 2007, pp. 381–391, doi:
+                                                                                              tion, 2026. [Online]. Available: https://docs.kernel.org/mm/multigen_lru.
+     10.1145/1250662.1250709.
+                                                                                              html
+[13] Y. Freund and R. E. Schapire, “A decision-theoretic generalization of               [35] L. A. Belady, “A study of replacement algorithms for a virtual-storage
+     on-line learning and an application to boosting,” J. Comput. Syst. Sci., vol.            computer,” IBM Syst. J., vol. 5, no. 2, pp. 78–101, 1966.
+     55, no. 1, pp. 119–139, 1997.
+                                                                                         [36] R. Koller and R. Rangaswami, “I/O deduplication: Utilizing content
+[14] I. Ari, A. Amer, R. Gramacy, E. L. Miller, S. A. Brandt, and D. D. E. Long,              similarity to improve I/O performance,” ACM Trans. Storage, vol. 6, no.
+     “ACME: Adaptive caching using multiple experts,” in Proc. Workshop                       3, Art. no. 13, 2010.
+     Distrib. Data Struct. (WDAS), 2002.
+                                                                                         [37] CMU Parallel Data Laboratory, “Cache eviction tactics: cacheDatasets
+[15] E. S. Page, “Continuous inspection schemes,” Biometrika, vol. 41, no.                    trace collection,” accessed Nov. 24, 2026. [Online]. Available: https:
+     1–2, pp. 100–115, 1954.                                                                  //pdl.cmu.edu/CacheEviction/index.shtml.
+[16] A. Bifet and R. Gavaldà, “Learning from time-changing data with adaptive            [38] D. Narayanan, A. Donnelly, and A. Rowstron, “Write off-loading: Practi-
+     windowing,” in Proc. SIAM Int. Conf. Data Mining (SDM), 2007, pp. 443–                   cal power management for enterprise storage,” ACM Trans. Storage, vol.
+     448.                                                                                     4, no. 3, Art. no. 10, 2008.
+[17] J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy, and A. Bouchachia, “A             [39] F. Wilcoxon, “Individual comparisons by ranking methods,” Biometrics
+     survey on concept drift adaptation,” ACM Comput. Surv., vol. 46, no. 4,                  Bull., vol. 1, no. 6, pp. 80–83, 1945.
+     Art. no. 44, 2014.                                                                  [40] S. Holm, “A simple sequentially rejective multiple test procedure,” Scand.
+[18] C. A. Waldspurger, N. Park, A. Garthwaite, and I. Ahmad, “Efficient                      J. Stat., vol. 6, no. 2, pp. 65–70, 1979.
+     MRC construction with SHARDS,” in Proc. 13th USENIX Conf. File
+     Storage Technol. (FAST), 2015, pp. 95–110.
+[19] C. Waldspurger, T. Saemundsson, I. Ahmad, and N. Park, “Cache mod-
+     eling and optimization using miniature simulations,” in Proc. USENIX
+     Annu. Tech. Conf. (ATC), 2017, pp. 487–498.
+[20] A. Jain and C. Lin, “Back to the future: Leveraging Belady’s algorithm
+     for improved cache replacement,” in Proc. 43rd Int. Symp. Comput. Archit.
+     (ISCA), 2016, pp. 78–89.
+[21] H. Kim, “Learning-based page replacement scheme for efficient I/O
+     processing,” Sci. Rep., vol. 15, 2025, doi: 10.1038/s41598-025-88736-4.
+
+
+                                                                                     8
 

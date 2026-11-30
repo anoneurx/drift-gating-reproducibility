@@ -102,7 +102,12 @@ This runs, in order:
 | `results/raw/*.csv` | Raw simulation data (22 CSV files) |
 | `drift_gating_latex_source/table_*.tex` | LaTeX tables |
 | `drift_gating_latex_source/figs/*.pdf` | Figures |
-| `Drift_Gating_Final_IEEE.pdf` | Final compiled paper |
+| `drift_gating_latex_source/main.pdf` | Canonical compiled manuscript |
+| `drift_gating_latex_source/main.docx` | Word copy of the canonical manuscript |
+| `artifact_anonymous/drift_gating_latex_source/main.pdf` | Anonymized manuscript for double-blind submission (`make anon`) |
+| `artifact_anonymous/drift_gating_latex_source/main.docx` | Word copy of the anonymized manuscript (`make anon`) |
+
+Run `make documents` to rebuild the canonical manuscript and supplement PDFs, the named Word copy, and the blind-review PDF/DOCX package. The anonymous package is generated locally in the ignored `artifact_anonymous/` directory; review it before uploading to a journal portal.
 
 Verify that regenerated tables match stored baselines:
 
@@ -282,7 +287,7 @@ python3 tests/run_tests.py
 
 ## 13. Release / Archive Status
 
-The public GitHub repository is the archival source for the code and results. Use the submission tag `v1.0.2-submission` and the repository commit hash together for an exact, reproducible snapshot. No Zenodo DOI is required.
+The public GitHub repository is the archival source for the code and results. Use submission tag `v1.0.3-submission` and its commit hash for an exact, reproducible snapshot. No Zenodo DOI is required.
 
 ---
 

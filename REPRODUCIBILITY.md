@@ -70,14 +70,14 @@ make ablation     # python3 reproduction/pathA_study/run_ablation.py
 make reviewer     # python3 reproduction/pathA_study/run_reviewer_fixes.py
 ```
 
-### Reproduce Statistics, Tables, Figures, PDF, and DOCX (From `results/raw/`)
+### Reproduce Statistics, Tables, Figures, and Submission Documents (From `results/raw/`)
 ```bash
 python3 reproduction/pathA_study/reproduce_statistics.py
 python3 reproduction/pathA_study/audit_h3_ml.py
 make tables       # regenerates LaTeX tables + PDF figures
-make verify       # 10/10 baseline checks
-make pdf          # compiles drift_gating_latex_source/main.pdf
-python3 reproduction/pathA_study/update_ieee_docs.py
+make verify       # 13 baseline metric checks
+make pdf          # builds the canonical manuscript and supplement PDFs
+make documents    # refreshes the named and double-blind PDF/DOCX copies
 ```
 
 ### Artifact Checksums (Critical Files)
