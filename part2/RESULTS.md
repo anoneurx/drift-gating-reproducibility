@@ -86,6 +86,20 @@ policy by +0.0111** and does not clear the MUG.
 The oracle remains optimal; the switching controllers simply fail to reach the
 per-trace selection structure that policy optimisation discovers.
 
+Strong static baselines on the same real corpus (mean miss ratio over all
+trace-capacity pairs):
+
+| policy | mean miss ratio |
+|---|---:|
+| best static (`LIRS`) | **0.5683** |
+| Linux-MGLRU-style (`MGLRU-style`) | **0.6163** |
+| S3-FIFO | 0.6138 |
+| LRU | 0.6179 |
+
+Every switching controller beats the MGLRU-style baseline by a mean delta of
+−0.03…−0.037, but the meaningful comparison is against the *best static*
+policy, which none reaches.
+
 ## 4. Controller-component ablation (real corpus, 190 pairs)
 
 Baseline `FullShadow` (continuous shadow evaluation):
@@ -118,11 +132,11 @@ test halves; alarms debounced to the controller minimum dwell (20 windows).
 
 | detector | precision | recall | delay (median windows) | FAR / 1k windows |
 |---|---:|---:|---:|---:|
-| CUSUM | 0.046 | 0.146 | 0 | 11.2 |
-| Page-Hinkley | 0.030 | 0.083 | 0 | 10.1 |
-| Two-window mean shift | 0.007 | 0.021 | 2 | 10.9 |
-| Periodic-50 | 0.034 | 0.167 | 1 | 17.3 |
-| Random-5 % | 0.007 | 0.125 | 1 | 64.9 |
+| CUSUM | 0.046 | 0.146 | 0 | 11.224 |
+| Page-Hinkley | 0.030 | 0.083 | 0 | 10.071 |
+| Two-window mean shift | 0.007 | 0.021 | 2 | 10.916 |
+| Periodic-50 | 0.034 | 0.167 | 1 | 17.297 |
+| Random-5 % | 0.007 | 0.125 | 1 | 64.883 |
 | Oracle boundary | 1.000 | 1.000 | 0 | 0 |
 
 The oracle boundary is a *theoretical* upper bound, not an online detector.
@@ -141,7 +155,7 @@ per 1k window budget, recall is only ≈ 0.1–0.17.
 | harmful switches vs. best static | 0.000 (by construction) |
 | harmful switches vs. S3-FIFO | 0.000 |
 
-## 8. Real system impact (userspace mmap prototype)
+## 8. Real system impact (measured, userspace-managed resident set)
 
 `src/mem_policy_bench.cpp` replays real traces under LRU / CLOCK with a managed
 resident set (MADV_DONTNEED + mmap) and, with `--switch-every`, alternating the
