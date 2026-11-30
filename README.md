@@ -282,7 +282,7 @@ python3 tests/run_tests.py
 
 ## 13. Release / Archive Status
 
-The public GitHub repository is the archival source for the code and results. Use the tagged release `v1.0.1-audit-fix` and the repository commit hash together for an exact, reproducible snapshot. No Zenodo DOI is required.
+The public GitHub repository is the archival source for the code and results. Use the submission tag `v1.0.2-submission` and the repository commit hash together for an exact, reproducible snapshot. No Zenodo DOI is required.
 
 ---
 
