@@ -8,7 +8,8 @@
 # Outputs land in:
 #   results/raw/          (CSV per step)
 #   drift_gating_latex_source/  (table .tex + figure .pdf)
-#   Drift_Gating_Final_IEEE.pdf
+#   drift_gating_latex_source/main.pdf
+#   supplement/supplement.pdf
 # =============================================================================
 set -euo pipefail
 
@@ -51,7 +52,8 @@ echo "[PDF] Building LaTeX PDF ..."
 echo ""
 echo "================================================================"
 echo " Done.  Key outputs:"
-echo "   PDF:    Drift_Gating_Final_IEEE.pdf"
+echo "   PDF:    drift_gating_latex_source/main.pdf"
+echo "   Supp:   supplement/supplement.pdf"
 echo "   Tables: drift_gating_latex_source/table_*.tex"
 echo "   Figs:   drift_gating_latex_source/figs/*.pdf"
 echo "   CSVs:   results/raw/"

@@ -32,6 +32,12 @@ def main():
         sys.exit(__doc__)
     pdf, docx_path = sys.argv[1:]
     w_pt, h_pt = page_size_pdf(pdf)
+    pdf_info = subprocess.check_output(["pdfinfo", pdf], text=True)
+    metadata = {}
+    for line in pdf_info.splitlines():
+        key, separator, value = line.partition(":")
+        if separator and key in {"Title", "Author", "Subject"}:
+            metadata[key] = value.strip()
     with tempfile.TemporaryDirectory(prefix="pdf2docx_") as tmp:
         prefix = os.path.join(tmp, "page")
         subprocess.run(["pdftoppm", "-r", "150", "-png", pdf, prefix], check=True)
@@ -39,6 +45,9 @@ def main():
             os.path.join(tmp, f) for f in os.listdir(tmp) if f.startswith("page-")
         )
         doc = Document()
+        doc.core_properties.title = metadata.get("Title", "")
+        doc.core_properties.author = metadata.get("Author", "")
+        doc.core_properties.subject = metadata.get("Subject", "")
         sec = doc.sections[0]
         sec.page_width = Pt(w_pt)
         sec.page_height = Pt(h_pt)

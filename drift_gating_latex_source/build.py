@@ -57,6 +57,16 @@ unused = [k for k in REFS if k not in order]
 assert not missing, missing
 print("cited:", len(order), "unused:", unused)
 
+for _ in range(2):
+    r = subprocess.run(
+        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "supplement.tex"],
+        cwd="../supplement",
+        capture_output=True,
+    )
+    if r.returncode != 0:
+        print(r.stdout[-3000:].decode("utf8", "replace"))
+        sys.exit(1)
+
 bib = "\\begin{thebibliography}{%d}\n\\footnotesize\n\\setlength{\\itemsep}{0pt}\n" % len(order)
 for k in order:
     bib += "\\bibitem{%s} %s\n" % (k, REFS[k])

@@ -39,7 +39,7 @@ CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
 .PHONY: all build test traces oracle controllers study ablation reviewer \
-        sensitivity realio stats tables figures switchbench pdf verify anon clean \
+        sensitivity realio stats tables figures switchbench pdf documents verify anon clean \
         part2-full part2-selftest part2-studies part2-ablation part2-system
 
 # ---------------------------------------------------------------------------
@@ -136,6 +136,14 @@ switchbench:
 # ---------------------------------------------------------------------------
 pdf:
 	cd $(LATEX_DIR) && $(PYTHON) build.py
+
+# ---------------------------------------------------------------------------
+# documents  (canonical PDF/DOCX + blind-review PDF/DOCX)
+# ---------------------------------------------------------------------------
+documents: pdf
+	$(PYTHON) reproduction/make_docx_from_pdf.py \
+		$(LATEX_DIR)/main.pdf $(LATEX_DIR)/main.docx
+	bash scripts/make_anon.sh
 
 # ---------------------------------------------------------------------------
 # all
