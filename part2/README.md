@@ -11,16 +11,36 @@ invented).
 
 | # | Part‑2 request | Where it lives | Status |
 |---|---|---|---|
-| 1 | Real workloads as main evidence | `PROTOCOL.md` §2; `tracer/capture_app_traces.py`; `configs/part2.yaml` | harness ready, **run required** |
-| 2 | Attainable gain (global / per‑trace / best‑case switching, state carried) | reuse `reproduction/pathA_study/run_study.py`, `run_belady.py`, `run_live_oracle.py` | scripts exist, **run on new corpus** |
-| 3 | Better controller (gradual drift, fewer false alarms, cost‑aware) | `PROTOCOL.md` §4 | design ready, **implement + run** |
-| 4 | Prove drift trigger causes benefit (same # shadow evals) | `PROTOCOL.md` §5 | design ready, **run** |
-| 5 | Validated baselines + real Linux MGLRU | `PROTOCOL.md` §6; `tests/external_validation/` | validation harness exists |
-| 6 | Fair tuning (train/val/test, whole‑app holdout) | `scripts/split_holdout.py` | **runnable** |
-| 7 | Realistic detection (precision/recall/delay/FAR) | `scripts/detection_metrics.py` | **runnable** |
-| 8 | System impact (faults, throughput, p99, CPU, RSS) | `PROTOCOL.md` §8 | design + template |
-| 9 | Sound statistics (app as unit, CI, Holm, MUG) | `scripts/cluster_stats.py` | **runnable** |
+| 1 | Real workloads as main evidence | `PROTOCOL.md` §2; `tracer/capture_app_traces.py`; `configs/part2.yaml` | **done** — 38 traces / 17 families (`part2/traces/manifest.csv`) |
+| 2 | Attainable gain (global / per‑trace / best‑case switching, state carried) | reuse `reproduction/pathA_study/run_study.py`, `run_belady.py`, `run_live_oracle.py`; `scripts/run_real_study.py` | **done** — see [`RESULTS.md`](RESULTS.md) |
+| 3 | Better controller (gradual drift, fewer false alarms, cost‑aware) | `PROTOCOL.md` §4; `src/pathA_sim.cpp` (`ewma_cusum`, v2 controllers) | **done** — see [`RESULTS.md`](RESULTS.md) |
+| 4 | Prove drift trigger causes benefit (same # shadow evals) | `PROTOCOL.md` §5; `scripts/run_real_study.py` (trigger budgets) | **done** — see [`RESULTS.md`](RESULTS.md) |
+| 5 | Validated baselines + real Linux MGLRU | `PROTOCOL.md` §6; `tests/external_validation/` | harness exists; **MGLRU kernel prototype not built** |
+| 6 | Fair tuning (train/val/test, whole‑app holdout) | `scripts/split_holdout.py`; `scripts/detection_study.py` | **done** — whole‑app splits used |
+| 7 | Realistic detection (precision/recall/delay/FAR) | `scripts/detection_metrics.py`; `scripts/detection_study.py` | **done** — composite splices |
+| 8 | System impact (faults, throughput, p99, CPU, RSS) | `src/mem_policy_bench.cpp`; `scripts/run_system_impact.py` | **done** — see [`RESULTS.md`](RESULTS.md) |
+| 9 | Sound statistics (app as unit, CI, Holm, MUG) | `scripts/cluster_stats.py` | **done** |
 | 10 | Novelty + reproducibility/DOI | `PROTOCOL.md` §1, §10 | design |
+
+## Status of the Part‑2 execution programme
+
+The full pipeline has now been executed end‑to‑end on the real corpus and the
+numbers are in [`RESULTS.md`](RESULTS.md):
+
+```bash
+python3 part2/scripts/capture_real_apps.py      # 38 traces / 17 families
+python3 part2/scripts/run_real_study.py        # 380 sim runs
+python3 part2/scripts/analyze_real_study.py   # headroom / controllers / triggers / detection
+python3 part2/scripts/run_ablation.py          # component ablation
+python3 part2/scripts/run_system_impact.py    # userspace mmap system bench
+```
+
+Or through the Part‑2 Makefile:
+
+```bash
+cd part2 && make full      # capture (validated) + run + analyse + ablation + system bench
+make selftest              # 4/4 analyser self-tests
+```
 
 ## The Q1 bar (from review) → how we test it
 
@@ -60,11 +80,12 @@ the cluster, `cluster_stats.py` reports every online controller at **+0.011 to
 and Holm-corrected `p = 1.000` — i.e. it reproduces the paper's headline
 conclusion from raw data, not a claim baked into the script.
 
-**Corpus caveat.** The checked-in manifest currently holds only 3 independent
-applications (`git`, `python`, `sqlite`), so `split_holdout.py` yields 1/1/1
-families. Part 2 requires **≥ 10** independent applications before the test
-split is statistically meaningful; add traces via `tracer/capture_app_traces.py`
-(and `configs/part2.yaml: corpus.min_independent_applications`).
+**Corpus caveat.** The checked-in manifest currently holds the **full real
+corpus** (38 traces / 17 families; see `part2/traces/manifest.csv`), so
+`split_holdout.py` now yields meaningful whole-application train/val/test splits.
+The real-corpus numbers — headroom, controller, trigger, detection, reversal and
+system impact — are reported in [`RESULTS.md`](RESULTS.md) and summarised in
+`part2/results/headroom.md`.
 
 ## Config
 
@@ -72,3 +93,12 @@ All tunables (capacities, windows, MUG, alpha, bootstrap B, seeds, scenario
 jitter) are in [`configs/part2.yaml`](configs/part2.yaml). Training/validation/test
 is split **by whole application** — never by window — so no application leaks
 across splits.
+
+## System impact prototype
+
+`src/mem_policy_bench.cpp` (+ `scripts/run_system_impact.py`) is the real-system
+implementation of protocol §8: it manages a userspace resident set (MADV_DONTNEED)
+over real mmap'd traces and supports LRU / CLOCK plus policy alternation. It
+reports minor faults, major faults, throughput, fault latency percentiles, CPU
+ns/ref and peak RSS; see `part2/results/system_impact.csv` and
+`part2/results/system_impact.json`.

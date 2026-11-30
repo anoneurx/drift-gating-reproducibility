@@ -25,8 +25,10 @@
 
 SIM        = src/pathA_sim
 BENCH      = src/real_io_bench
+MEMBENCH   = src/mem_policy_bench
 SIMCPP     = src/pathA_sim.cpp
 BENCHCPP   = src/real_io_bench.cpp
+MEMBENCHCPP = src/mem_policy_bench.cpp
 PYTHON     = python3
 STUDY      = reproduction/pathA_study
 RAW        = results/raw
@@ -37,17 +39,21 @@ CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
 .PHONY: all build test traces oracle controllers study ablation reviewer \
-        sensitivity realio stats tables figures switchbench pdf verify anon clean
+        sensitivity realio stats tables figures switchbench pdf verify anon clean \
+        part2-full part2-selftest part2-studies part2-ablation part2-system
 
 # ---------------------------------------------------------------------------
 # build
 # ---------------------------------------------------------------------------
-build: $(SIM) $(BENCH)
+build: $(SIM) $(BENCH) $(MEMBENCH)
 
 $(SIM): $(SIMCPP)
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
 $(BENCH): $(BENCHCPP) $(SIMCPP)
+	$(CXX) $(CXXFLAGS) -o $@ $<
+
+$(MEMBENCH): $(MEMBENCHCPP)
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
 # ---------------------------------------------------------------------------
@@ -153,3 +159,18 @@ anon:
 # ---------------------------------------------------------------------------
 clean:
 	rm -f $(SIM) $(BENCH)
+
+# ---------------------------------------------------------------------------
+# Part-2 strengthened-study convenience targets (see part2/)
+# ---------------------------------------------------------------------------
+part2-full:
+	$(MAKE) -C part2 full
+
+part2-selftest:
+	$(PY) part2/tests/run_selftests.py
+
+part2-studies:
+	$(PY) part2/scripts/run_real_study.py --workers 8
+	$(PY) part2/scripts/analyze_real_study.py
+	$(PY) part2/scripts/run_ablation.py --workers 8
+	$(PY) part2/scripts/run_system_impact.py

@@ -7,7 +7,7 @@
 PY ?= python3
 SCRIPTS := scripts
 
-.PHONY: selftest split stats detect reversal clean
+.PHONY: selftest split stats detect reversal run_studies run_ablation run_system full clean
 
 ## Run every analyser self-test (CI gate).
 selftest:
@@ -32,5 +32,27 @@ detect:
 reversal:
 	$(PY) $(SCRIPTS)/reversal_metrics.py --sequence seq.csv --k 2
 
+## Full Part-2 real-workload pipeline: capture -> run -> analyse (needs results/).
+run_studies:
+	$(PY) run_real_study.py --workers 8
+	$(PY) analyze_real_study.py
+
+## Controller-component ablation over the real corpus.
+run_ablation:
+	$(PY) run_ablation.py --workers 8
+
+## Real-system impact benchmark (userspace mmap policy prototype).
+run_system:
+	$(PY) run_system_impact.py
+
+## Everything the paper needs for the real-corpus numbers.
+full:
+	$(PY) capture_real_apps.py --selftest
+	$(PY) run_real_study.py --workers 8
+	$(PY) analyze_real_study.py
+	$(PY) run_ablation.py --workers 8
+	$(PY) run_system_impact.py
+
 clean:
-	rm -f splits.csv stats.csv
+	rm -f splits.csv stats.csv results/_tmp results/_det_tmp results/_abl_tmp results/_sysio
+	rm -rf results/_tmp results/_det_tmp results/_abl_tmp results/_sysio

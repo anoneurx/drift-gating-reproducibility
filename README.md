@@ -114,6 +114,23 @@ Verify that regenerated tables match stored baselines:
 make verify   # prints PASS/FAIL for each key metric
 ```
 
+### Part 2 — real-workload / strengthened-study pipeline
+
+The strengthened study (real corpora + controller v2 + detection + system impact)
+lives in [`part2/`](part2/):
+
+```bash
+cd part2
+make full            # capture_real_apps -> run_real_study -> analyze -> ablation -> system bench
+make selftest        # 4/4 analyser self-tests
+make run_ablation   # controller-component ablation
+make run_system     # userspace mmap policy system bench
+```
+
+Real-corpus results: [`part2/RESULTS.md`](part2/RESULTS.md) and
+[`part2/results/`](part2/results/) (oracle/policy/controllers/windows/ablation/
+detection/reversal/system-impact CSVs).
+
 ---
 
 ## 6. Paper → Script → Output Mapping

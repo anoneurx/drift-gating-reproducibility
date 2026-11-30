@@ -1,0 +1,28 @@
+{
+  "cusum_h": 40,
+  "ph_lambda": 30,
+  "twowindow_thresh": 1.25,
+  "window": 1000,
+  "cap_frac": 0.05,
+  "n_train": 48,
+  "n_test": 48,
+  "n_cases": 96,
+  "scenarios": [
+    "abrupt",
+    "gradual"
+  ],
+  "signal_effect": {
+    "abrupt": {
+      "n": 48,
+      "mean_abs_raw_shift": 0.023485416666666672,
+      "mean_abs_cohens_d": 0.3097025477509703,
+      "frac_abs_d_ge_0.8": 0.1875
+    },
+    "gradual": {
+      "n": 48,
+      "mean_abs_raw_shift": 0.029143750000000006,
+      "mean_abs_cohens_d": 0.2787471615798663,
+      "frac_abs_d_ge_0.8": 0.14583333333333334
+    }
+  }
+}

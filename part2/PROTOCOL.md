@@ -1,7 +1,9 @@
 # Part 2 — Experimental Protocol (pre‑registration draft)
 
-> Status: **design + harness**. No result in this file is claimed; it defines what
-> must be executed. Fill the `RESULT:` fields only after running.
+> Status: **design + harness** → **harness executed, results in `RESULTS.md`**.
+
+> No result in this file is claimed before running; the outcome of the executed
+> runs is recorded in [`RESULTS.md`](RESULTS.md).
 
 ## 0. Hypotheses
 
@@ -106,12 +108,22 @@ the prototype harness (§8).
 
 ## 8. System impact (prototype)
 
-- Userspace prototype (or kernel module) that (a) samples access behaviour,
-  (b) runs a shadow policy, (c) triggers a switch on the page‑fault path.
+- **Implemented**: `src/mem_policy_bench.cpp` (+ `scripts/run_system_impact.py`).
+- The userspace prototype manages a resident set via `mmap` + `MADV_DONTNEED` over
+  real page traces, supports **LRU** and **CLOCK** (second chance), and can
+  alternate the policy (`--switch-every`). Backing mode `anon` (minor faults) and
+  `file` (real file + page-cache eviction → major faults, up to ~4 ms page reads).
 - Measure per run: **minor faults, major faults, throughput (ops/s), p50/p95/p99
   latency, CPU %/ns‑per‑ref, RSS/metadata bytes**, versus static S3‑FIFO, LRU, and
   MGLRU. ≥ 5 repetitions; report mean ± CI.
-- This is the only way to satisfy "real‑system results"; it must be built and run.
+- **Executed (real corpus)**: results in `part2/RESULTS.md` §8 and
+  `part2/results/system_impact.{csv,json}`. Userspace‑managed residency costs
+  ~4.5 µs/ref CPU (mostly eviction syscalls); fault miss rate measured mean 0.573;
+  fault latency p99 ≈ 4 µs / p99.9 ≈ 8.5 µs; real major‑fault page reads up to ~4 ms.
+- **Not built**: switchable Linux kernel page‑cache policy (MGLRU is present in the
+  running kernel, `/sys/kernel/mm/lru_gen/enabled = 0x0007`, but a patch is needed
+  for switchability). The userspace prototype stands in for this and is reported
+  as such.
 
 ## 9. Statistics (application as the unit)
 
@@ -137,3 +149,16 @@ Write the contribution as *"switching attains ≤ X on real workloads and a
 cost‑aware controller captures Y% of it on unseen apps (Holm‑corrected, MUG)."*
 If H1–H4 fail, report the null result honestly — that is still publishable and is
 the current paper's strength.
+
+**Execution status (updated after the real-workload runs).** With the real corpus
+the decision rule was applied and the honest outcome recorded in
+`part2/RESULTS.md`:
+- H1 (attainable gain ≥ MUG) — *partially supported*: only **12.1 %** of real
+  trace-capacity pairs reach the 0.02 MUG at the live oracle, and the switch-cost
+  collapse at c = C leaves ~0.
+- H2 (controller captures a share) — *not supported*: no controller, including the
+  controller v2, cleared the MUG (holm‑corrected p ≈ 1.0 on the main cluster).
+- H3 (trigger necessity) — *not supported at the pre‑registered bar*: drift triggers
+  did not beat periodic/random by a Holm‑surviving margin at equal budget.
+- H4 (system impact) — *supported qualitatively*: managed residency is real, with
+  measurable faults/latency/CPU/RSS and a cross‑validated fault rate.
