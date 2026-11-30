@@ -136,7 +136,7 @@ Across $S$ switches over $T$ windows, positive trace-wide net gain requires $\su
 \label{sec:method}
 % =====================================================================
 
-All experiments run in a single-file C++17 simulator (\code{src/pathA_sim.cpp}, 1,913 lines) implementing 21 policies: \code{S3-FIFO}~\cite{s3fifo}, \code{SIEVE}~\cite{sieve}, \code{ARC}~\cite{arc}, \code{CAR}~\cite{car}, \code{LIRS}~\cite{lirs}, \code{W-TinyLFU}~\cite{wtinylfu}, \code{2Q}~\cite{twoq}, \code{CLOCK-Pro}~\cite{clockpro}, \code{LeCaR}~\cite{lecar}, \code{CACHEUS}~\cite{cacheus}, \code{LHD}~\cite{lhd}, \code{DIP-set-duel}~\cite{dip}, \code{LPR-style}~\cite{lpr}, \code{3L-style}~\cite{l3cache}, \code{MGLRU-style}~\cite{mglru}, \code{LRB-style} (online SGD~\cite{lrb}, seed \code{4242}), \code{LRU}, \code{FIFO}, \code{CLOCK}, \code{LFU-A}, and \code{MRU}. Belady's MIN algorithm~\cite{belady} gives the offline optimal miss ratio for a fixed cache capacity and is computed across all 264 primary \code{(trace, capacity)} pairs (\code{results/reproduced_statistics/belady_min.csv}).
+All experiments run in a single-file C++17 simulator (\code{src/pathA_sim.cpp}, 2,040 lines) implementing 21 policies: \code{S3-FIFO}~\cite{s3fifo}, \code{SIEVE}~\cite{sieve}, \code{ARC}~\cite{arc}, \code{CAR}~\cite{car}, \code{LIRS}~\cite{lirs}, \code{W-TinyLFU}~\cite{wtinylfu}, \code{2Q}~\cite{twoq}, \code{CLOCK-Pro}~\cite{clockpro}, \code{LeCaR}~\cite{lecar}, \code{CACHEUS}~\cite{cacheus}, \code{LHD}~\cite{lhd}, \code{DIP-set-duel}~\cite{dip}, \code{LPR-style}~\cite{lpr}, \code{3L-style}~\cite{l3cache}, \code{MGLRU-style}~\cite{mglru}, \code{LRB-style} (online SGD~\cite{lrb}, seed \code{4242}), \code{LRU}, \code{FIFO}, \code{CLOCK}, \code{LFU-A}, and \code{MRU}. Belady's MIN algorithm~\cite{belady} gives the offline optimal miss ratio for a fixed cache capacity and is computed across all 264 primary \code{(trace, capacity)} pairs (\code{results/reproduced_statistics/belady_min.csv}).
 
 We evaluate 17 online switching controllers over a 6-policy pool (\code{LRU}, \code{LFU-A}, \code{2Q}, \code{MRU}, \code{S3-FIFO}, \code{ARC}; note that \code{CAR} and \code{SIEVE} are excluded from this primary 6-policy pool): 3 budgets (low/med/high) each for \code{CUSUM} ($h\in\{8,5,3\}$), \code{Page-Hinkley} ($\lambda\in\{9,5,2\}$), \code{ADWIN} ($\delta\in\{2\times 10^{-4},2\times 10^{-3},2\times 10^{-2}\}$), \code{Periodic} ($40,20,10$ epochs), and \code{Random} ($p_{\text{trig}}\in\{0.025,0.05,0.10\}$, seed \code{99}), plus \code{OracleTrig} (oracle switch boundaries) and \code{ContShadow} (every 10 epochs). Epoch length is $2{,}000$ references; shadow caches sample $20\%$ by page hash with $\Cs = \min(\lfloor 0.2C\rceil, \max(8,\lfloor 0.5\Dw\rceil))$, $40\%$ shadow warm-up, and $z=1.28$ lower-confidence-bound selection over 4 sub-blocks. In \code{switchTo()}, resident page IDs sorted by last access timestamp and access counts are loaded into the new policy; policy-specific ghost lists (\code{S3-FIFO} ghost, \code{ARC} $B_1/B_2$, \code{2Q} $A_{1\text{out}}$) cannot be preserved across heterogeneous policies. We also test 4 shadow ablations (\code{FullShadow}, \code{FullShadow-CostAware}, \code{PersistentShadow}, \code{PersistentShadow-CostAware} with $p=1.0, \Cs=C$) and \code{ContShadow-21} (all 21 policies, including \code{CAR} and \code{SIEVE}).
 
@@ -248,7 +248,7 @@ Cap. & S3-FIFO & Per-Pair Best & Oracle($0$) & Oracle($C$) & $g(0)$ & $g(C)$ \\
 \label{sec:stats}
 % =====================================================================
 
-\textbf{Cluster-Valid Inference.} Because the 264 \code{(trace, capacity)} pairs come from only \textbf{30 independent workload families}, treating $n=264$ as i.i.d.\ inflates test power. Table~\ref{tab:h2} reports family-level means ($n=30$ per controller, 27 of 30 non-zero), two-sided Wilcoxon signed-rank tests~\cite{wilcoxon} with Holm correction~\cite{holm} across the 17 primary controllers, matched-pair rank-biserial correlation $r_b$, and 3,000-resample family-cluster bootstrap 95\% CIs. Against the fixed-capacity \code{S3-FIFO} baseline ($0.5167$), all 17 controllers have higher mean miss ratios ($+0.0109$ to $+0.0165$ pair mean $\Delta$ MR; family-macro $+0.0091$ to $+0.0162$), with no statistically significant difference after family-level Holm correction ($p_{\text{fam,Holm}}=1.000$; $r_b \in [+0.11,+0.39]$; CIs crossing zero). Failure to reject the null does not establish equivalence; rather, none of the 17 online controllers demonstrates a statistically reliable improvement over static \code{S3-FIFO} ($0.5167$) or \code{CAR} ($0.5151$).
+\textbf{Cluster-Valid Inference.} Because the 264 \code{(trace, capacity)} pairs come from only \textbf{30 independent workload families}, treating $n=264$ as i.i.d.\ inflates test power. Table~\ref{tab:h2} reports family-level means ($n=30$ per controller, 27 of 30 non-zero), two-sided Wilcoxon signed-rank tests~\cite{wilcoxon} with Holm correction~\cite{holm} across the 17 primary controllers, matched-pair rank-biserial correlation $r_b$, and 3,000-resample family-cluster bootstrap 95\% CIs. Against the fixed-capacity \code{S3-FIFO} baseline ($0.5167$), all 17 controllers have higher mean miss ratios ($+0.0109$ to $+0.0165$ pair mean $\Delta$ MR; family-macro $+0.0091$ to $+0.0162$), with no statistically significant difference after family-level Holm correction ($p_{\text{fam,Holm}}=1.000$; $r_b \in [+0.11,+0.39]$; CIs crossing zero). Failure to reject the null does not establish equivalence; rather, none of the 17 online controllers demonstrates a statistically reliable improvement over static \code{S3-FIFO} ($0.5167$) or \code{CAR} ($0.5151$). We also note that the 17 configurations are not 17 independent controllers: the three ADWIN budgets collapse to near-identical behaviour ($0.69$--$0.70$ switches per pair) and the three Page--Hinkley budgets likewise ($0.71$--$0.75$), whereas the CUSUM, Periodic and Random budgets do differ ($0.92$--$0.99$, $1.27$--$1.63$, $1.23$--$1.44$). We therefore treat trigger \emph{family} (six kinds) as the effective unit of comparison and report all budget variants only for transparency, not to inflate the controller count.
 
 \begin{table}[t]
 \centering
@@ -261,7 +261,7 @@ Cap. & S3-FIFO & Per-Pair Best & Oracle($0$) & Oracle($C$) & $g(0)$ & $g(C)$ \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_controllers_vs_s3fifo.pdf}
-\caption{Miss ratio vs.\ CPU cost (ns/ref): static baselines vs.\ 17 switching controllers.}
+\caption{Pareto view on a log-scale CPU axis: static baselines vs.\ 17 switching controllers. The dashed line is the fixed-capacity \texttt{S3-FIFO} mean miss ratio ($0.5167$); every evaluated controller sits above it (higher miss ratio) at higher CPU cost.}
 \label{fig:pareto}
 \end{figure}
 
@@ -337,6 +337,16 @@ Shadow ablations ($n=264$ pairs, $30$ families, Wilcoxon vs.\ \code{S3-FIFO} at 
 
 \section*{Funding}
 This research received no external funding.
+
+\section*{Author contributions}
+M.Q.\ conceived the study, formulated the independent-replay oracle, implemented the simulator, and drafted the manuscript.
+H.T.\ ran the controller and ablation experiments and validated the baselines.
+H.A.\ performed the statistical analysis, cross-validation, and Belady comparisons.
+M.G.G.\ supervised the project and reviewed and edited the manuscript.
+All authors read and approved the final manuscript.
+
+\section*{Data availability}
+The simulator source, raw CSVs, analysis scripts, configurations, and the compiled manuscript are openly available at \url{https://github.com/anoneurx/drift-gating-reproducibility} under the MIT licence (see the Reproducibility section for commands). No archival DOI has been minted yet.
 
 %%BIBLIOGRAPHY%%
 \end{document}

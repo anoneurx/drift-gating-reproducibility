@@ -334,66 +334,80 @@ def main():
     # ── 7. Figures ─────────────────────────────────────────────────────────
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 9})
 
-    # Fig 1: Oracle gain distribution (cost=C vs cost=0)
-    fig, ax = plt.subplots(figsize=(4.4, 2.4))
+    # Fig 1: Distribution of per-pair net oracle gain, c=0 vs c=C, by source.
+    # Boxplots (not mean bars) so the reader sees the real spread: medians sit
+    # at ~0 and only a few c=0 pairs cross the 0.02 "worthwhile" threshold.
+    # A mean-bar chart scaled to the largest outlier makes the means invisible
+    # and visually overstates the attainable gain.
+    fig, ax = plt.subplots(figsize=(4.4, 2.6))
     srcs_order = ["real_app_pageref", "fiu_public", "pdl_public", "instrumented_program"]
     short = ["Real-app", "FIU", "PDL", "Prog."]
     pos = np.arange(len(srcs_order))
-    c_means = [np.max([float(r["net_gain_vs_best"]) for r in c_rows if r["source"] == s]) for s in srcs_order]
-    z_means = [np.max([float(r["net_gain_vs_best"]) for r in z_rows if r["source"] == s]) for s in srcs_order]
-    c_avg = [np.mean([float(r["net_gain_vs_best"]) for r in c_rows if r["source"] == s]) for s in srcs_order]
-    z_avg = [np.mean([float(r["net_gain_vs_best"]) for r in z_rows if r["source"] == s]) for s in srcs_order]
-    w_bar = 0.35
-    ax.bar(pos - w_bar/2, c_avg, w_bar, label="Mean (c=C)", color="#2b5c8f")
-    ax.bar(pos + w_bar/2, z_avg, w_bar, label="Mean (c=0)", color="#7aa6d6")
-    ax.scatter(pos - w_bar/2, c_means, marker="^", s=28, color="#b22222", zorder=5, label="Max (c=C)")
-    ax.scatter(pos + w_bar/2, z_means, marker="o", s=24, color="#d97706", zorder=5, label="Max (c=0)")
-    ax.axhline(0.02, color="#b22222", linestyle="--", linewidth=1.0, label="Worthwhile threshold (0.02)")
+    zdata = [[float(r["net_gain_vs_best"]) for r in z_rows if r["source"] == s] for s in srcs_order]
+    cdata = [[float(r["net_gain_vs_best"]) for r in c_rows if r["source"] == s] for s in srcs_order]
+    common = dict(patch_artist=True, widths=0.32, whis=1.5,
+                  medianprops=dict(color="#111111", linewidth=1.0))
+    ax.boxplot(zdata, positions=pos - 0.19, **common,
+               boxprops=dict(facecolor="#9ecae1", edgecolor="#2b5c8f"),
+               whiskerprops=dict(color="#2b5c8f"), capprops=dict(color="#2b5c8f"),
+               flierprops=dict(marker="o", markersize=2.2, markerfacecolor="#2b5c8f",
+                               markeredgecolor="none", alpha=0.55))
+    ax.boxplot(cdata, positions=pos + 0.19, **common,
+               boxprops=dict(facecolor="#f4a582", edgecolor="#b22222"),
+               whiskerprops=dict(color="#b22222"), capprops=dict(color="#b22222"),
+               flierprops=dict(marker="o", markersize=2.2, markerfacecolor="#b22222",
+                               markeredgecolor="none", alpha=0.55))
+    ax.axhline(0.02, color="#b22222", linestyle="--", linewidth=1.0)
     ax.set_xticks(pos)
     ax.set_xticklabels(short)
     ax.set_ylabel("Net oracle gain vs. best static")
-    ax.set_ylim(-0.002, 0.088)
-    ax.legend(fontsize=6.5, ncol=2, frameon=False, loc="upper right")
+    allvals = [v for d in (zdata + cdata) for v in d]
+    ax.set_ylim(-0.004, min(0.12, max(0.03, max(allvals) + 0.008)))
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(facecolor="#9ecae1", edgecolor="#2b5c8f", label="$c=0$"),
+                       Patch(facecolor="#f4a582", edgecolor="#b22222", label="$c=C$"),
+                       plt.Line2D([0], [0], color="#b22222", linestyle="--", label="0.02 threshold")],
+              fontsize=6.5, frameon=False, loc="upper right")
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig_oracle_ceiling.pdf")
     plt.close(fig)
 
-    # Fig 2: Pareto frontier (Miss ratio vs CPU ns/ref)
-    fig, ax = plt.subplots(figsize=(4.4, 2.5))
+    # Fig 2: Pareto frontier of miss ratio vs CPU cost. Log-scale x so the
+    # tight controller cluster and the cheaper static policies are both
+    # legible; label offsets are in points (no manual misplacement) and the
+    # S3-FIFO fixed-capacity baseline is drawn as a reference line.
+    fig, ax = plt.subplots(figsize=(4.6, 3.05))
     key_pols = ["S3-FIFO", "CAR", "ARC", "2Q", "W-TinyLFU", "LRU", "CLOCK", "SIEVE"]
     px = [np.mean(pol_ns[p]) for p in key_pols]
     py = [np.mean(pol_mr[p]) for p in key_pols]
-    ax.scatter(px, py, s=40, color="#1f77b4", marker="s", label="Static policies", zorder=4)
-    offsets = {
-        "SIEVE": (2, 0.0022),
-        "LRU": (2, -0.0035),
-        "CAR": (-15, -0.0038),
-        "S3-FIFO": (3, -0.0038),
-        "2Q": (-12, 0.0028),
-        "ARC": (4, 0.0022),
-        "W-TinyLFU": (-8, 0.0028),
-        "CLOCK": (2, 0.0020),
-    }
+    ax.scatter(px, py, s=42, color="#1f77b4", marker="s", label="Static policies", zorder=4)
+    label_off = {"S3-FIFO": (7, -8), "CAR": (-20, -11), "ARC": (7, 2), "2Q": (7, 4),
+                 "W-TinyLFU": (7, 2), "LRU": (7, 3), "CLOCK": (7, 3), "SIEVE": (7, 3)}
     for p, x, y in zip(key_pols, px, py):
-        dx, dy = offsets.get(p, (2, 0.002))
-        ax.annotate(p, (x, y), xytext=(x + dx, y + dy), fontsize=6.5)
+        dx, dy = label_off.get(p, (4, 3))
+        ax.annotate(p, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=6.3)
 
     cx = [s[7] for s in ctrl_stats]
     cy = [s3_mr_mean + s[2] for s in ctrl_stats]
-    ax.scatter(cx, cy, s=26, color="#d62728", marker="o", alpha=0.85, label="Switching controllers (17)", zorder=3)
-    ax.annotate("ContShadow", (cx[ctrl_names.index("ContShadow")], cy[ctrl_names.index("ContShadow")]),
-                xytext=(142, 0.534), arrowprops=dict(arrowstyle="-", color="#d62728", lw=0.6), fontsize=6.5, color="#d62728")
-    ax.annotate("CUSUM-high", (cx[ctrl_names.index("CUSUM-high")], cy[ctrl_names.index("CUSUM-high")]),
-                xytext=(114, 0.525), fontsize=6.5, color="#d62728")
-    ax.set_xlabel("Simulator CPU cost (ns / reference)")
-    ax.set_ylabel("Mean miss ratio (264 trace-cap pairs)")
-    ax.set_xlim(20, 240)
-    ax.set_ylim(0.480, 0.542)
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
-    ax.grid(True, linestyle=":", alpha=0.5)
+    ax.scatter(cx, cy, s=26, color="#d62728", marker="o", alpha=0.85,
+               label="Switching controllers (17)", zorder=3)
+    ax.axhline(s3_mr_mean, color="#555555", linestyle="--", linewidth=0.9,
+               label=f"S3-FIFO mean MR ({s3_mr_mean:.4f})")
+    ci_i = ctrl_names.index("ContShadow")
+    ax.annotate("ContShadow", (cx[ci_i], cy[ci_i]), xytext=(6, 6),
+                textcoords="offset points", fontsize=6.3, color="#d62728")
+    ax.set_xscale("log")
+    ax.set_xlim(16, 480)
+    ax.set_ylim(0.5128, 0.5348)
+    ax.set_xlabel("Simulator CPU cost (ns / reference, log scale)")
+    ax.set_ylabel("Mean miss ratio (264 pairs)")
+    h, l = ax.get_legend_handles_labels()
+    ax.legend(h, l, fontsize=6.3, frameon=False, loc="upper center",
+              bbox_to_anchor=(0.5, -0.30), ncol=2)
+    ax.grid(True, which="both", linestyle=":", alpha=0.4)
     fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig_controllers_vs_s3fifo.pdf")
+    fig.savefig(FIG_DIR / "fig_controllers_vs_s3fifo.pdf", bbox_inches="tight")
     plt.close(fig)
 
     # Fig 3: Exploratory LOFO ROC curve
@@ -468,7 +482,7 @@ def main():
     lines += [r"\bottomrule", r"\end{tabular}"]
     (TEX_DIR / "table_ctrl_diag.tex").write_text("\n".join(lines) + "\n")
 
-    # ── 10. Fig 4: Fine Switch-Cost x Window Sensitivity Curve ─────────────
+    # ── 10. Fig 3: Fine Switch-Cost x Window Sensitivity Curve ─────────────
     fig, ax = plt.subplots(figsize=(4.6, 2.5))
     cfs = [0.00, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 1.00]
     for w, col, mk in [(5000, "#9467bd", "D"), (10000, "#d62728", "o"), (25000, "#1f77b4", "s"), (50000, "#2ca02c", "^")]:
@@ -489,7 +503,7 @@ def main():
     fig.savefig(FIG_DIR / "fig_cost_sweep.pdf")
     plt.close(fig)
 
-    # ── 11. Fig 5b: Shadow Ranking Accuracy (from shadow_ranking.csv) ──────
+    # ── 11. Fig 4: Shadow Ranking Accuracy (from shadow_ranking.csv) ──────
     sr = load_csv("shadow_ranking.csv")
     modes = ["ContShadow-0.2C", "FullShadow-1.0C"]
     metrics = []

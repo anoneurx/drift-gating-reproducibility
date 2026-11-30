@@ -1,4 +1,4 @@
-# Bounding the Headroom of Discrete Policy Switching in Cache Replacement
+# When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study
 ## A Reproducible Headroom Study — Artifact README
 
 **Paper DOI:** `pending — no Zenodo API token available for minting; release tagged as v1.0-audit-fix on GitHub <https://github.com/anoneurx/drift-gating-reproducibility>`_. Code DOI: `pending — will be minted upon Zenodo deposit`.
@@ -15,7 +15,7 @@ We study whether online cache-policy switching can materially improve on the bes
 
 All 17 online controllers show no significant difference from static S3-FIFO under family-level Holm-corrected Wilcoxon tests (n=30 families; adjusted p = 1.000 across 17 controllers — **not establishing equivalence**). PersistentShadow obtains Δ=−0.0062 (p_raw=0.055, p_fam_Holm=0.218 across 4 ablations, 1.000 across all 21 tests), remaining **inconclusive** at ~58× CPU overhead (3,279 ns/ref vs. 56.7 ns/ref baseline).
 
-**Simulator:** C++17 single-file `src/pathA_sim.cpp` (1,913 lines).
+**Simulator:** C++17 single-file `src/pathA_sim.cpp` (2,040 lines).
 **Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses — see `results/raw/live_oracle.csv`).
 
 ---
@@ -226,7 +226,7 @@ As disclosed in the paper:
 
 4. **Controller pool** — the 17 primary controllers choose from a **6-policy pool** (LRU, LFU-A, 2Q, MRU, S3-FIFO, ARC) that **excludes CAR and SIEVE**. Only ContShadow-21 includes all 21 policies (and degrades to +0.0216).
 
-5. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle shows +1,211 extra misses per switched window (c=0 schedule on FIU homes). Migration latency medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16,384).
+5. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle shows +1,211 extra misses per switched window (global mean across the 264 primary pairs at c=0; FIU-homes alone gives 1,213 extra-total / 1,163 after-switch). Migration latency medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16,384).
 
 6. **Statistical interpretation** — Holm p=1.000 for 17 controllers does NOT establish equivalence; it means none shows a statistically reliable improvement at this sample size. PersistentShadow's p_raw=0.055 gives p_fam_Holm=0.218 across 4 ablations (1.000 when corrected across all 21 tests).
 
@@ -256,7 +256,7 @@ python3 tests/run_tests.py
 
 ```bibtex
 @article{anon2025driftgating,
-  title   = {Bounding the Headroom of Discrete Policy Switching in Cache Replacement},
+  title   = {When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study},
   author  = {Anonymous Authors},
   note    = {Manuscript under review; venue not assigned},
   year    = {2025},
