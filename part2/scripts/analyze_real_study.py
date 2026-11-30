@@ -151,6 +151,11 @@ def controller_stats(ctrl, policy):
                   "method": "BEST_STATIC", "miss_ratio": r["miss_ratio"]}
                  for r in policy if r["policy"] == best]
     out_best = cluster_stats.analyze(rows + best_rows, reference="BEST_STATIC", mug=MUG)
+    # reference 3: strong real-corpus baseline (Linux-MGLRU-style static policy)
+    mglru_rows = [{"trace": f"{r['trace']}@{r['cap_frac']}", "family": r["family"],
+                   "method": "MGLRU-style", "miss_ratio": r["miss_ratio"]}
+                  for r in policy if r["policy"] == "MGLRU-style"]
+    out_mglru = cluster_stats.analyze(rows + mglru_rows, reference="MGLRU-style", mug=MUG)
 
     agg = defaultdict(lambda: defaultdict(list))
     for r in ctrl:
@@ -159,13 +164,15 @@ def controller_stats(ctrl, policy):
         a["switches"].append(fnum(r["switches"]))
         a["budget"].append(1000.0 * fnum(r["shadow_evals"]) / max(1.0, fnum(r["eval_refs"])))
         a["ns"].append(fnum(r["ns_per_ref"]))
-    for out in (out_s3, out_best):
+    for out in (out_s3, out_best, out_mglru):
         for rec in out:
             a = agg[rec["method"]]
             rec["mean_switches"] = float(np.mean(a["switches"])) if a["switches"] else 0.0
             rec["shadow_evals_per_1k_ref"] = float(np.mean(a["budget"])) if a["budget"] else 0.0
             rec["ns_per_ref"] = float(np.mean(a["ns"])) if a["ns"] else 0.0
-    return out_s3, out_best, best
+    mglru_mr = float(np.mean([fnum(r["miss_ratio"])
+        for r in policy if r["policy"] == "MGLRU-style"]))
+    return out_s3, out_best, out_mglru, best, mglru_mr
 
 
 # ── 2b. controller-component ablation ───────────────────────────────────────
@@ -552,13 +559,14 @@ def main():
               f"- c=C: mean {hr['gain_vs_best_cC']['net_gain_vs_best']:+.4f}, "
               f"frac>=0.02 **{hr['cC_net_gain_frac_ge_0.02']*100:.1f}%**"]
 
-    stats_s3, stats_best, best_name = controller_stats(ctrl, policy)
+    stats_s3, stats_best, stats_mglru, best_name, mglru_mr = controller_stats(ctrl, policy)
     for fname, st in (("controller_stats_vs_s3fifo.csv", stats_s3),
-                      ("controller_stats_vs_best.csv", stats_best)):
+                      ("controller_stats_vs_best.csv", stats_best),
+                      ("controller_stats_vs_mglru.csv", stats_mglru)):
         with open(RES / fname, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(st[0].keys()))
             w.writeheader(); w.writerows(st)
-    # keep a convenience copy under the old name
+    # keep convenience copies under the short names
     with open(RES / "controller_stats.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(stats_s3[0].keys()))
         w.writeheader(); w.writerows(stats_s3)
@@ -568,6 +576,19 @@ def main():
               "| controller | mean delta | 95% CI | p_Holm | MUG | switches | evals/1k |",
               "|---|---:|---|---:|---|---:|---:|"]
     for rec in sorted(stats_best, key=lambda x: x["mean_delta"]):
+        ci = f"[{rec['ci_lo']:+.4f}, {rec['ci_hi']:+.4f}]"
+        lines.append(f"| {rec['method']} | {rec['mean_delta']:+.4f} | {ci} | "
+                     f"{rec['p_holm']:.3f} | {rec['captures_mug']} | "
+                     f"{rec['mean_switches']:.2f} | {rec['shadow_evals_per_1k_ref']:.2f} |")
+    lines += ["", "## Controller vs Linux-MGLRU-style static baseline", "",
+              "delta = controller - MGLRU-style; negative is better.",
+              f"MGLRU-style mean miss ratio = {mglru_mr:.4f} "
+              f"(best static {best_name} = {best_name}).", "",
+              "| controller | mean delta | 95% CI | p_Holm | MUG | switches | evals/1k |",
+              "|---|---:|---|---:|---|---:|---:|---:|"]
+    for rec in sorted(stats_mglru, key=lambda x: x["mean_delta"]):
+        if rec["method"] == "MGLRU-style":
+            continue
         ci = f"[{rec['ci_lo']:+.4f}, {rec['ci_hi']:+.4f}]"
         lines.append(f"| {rec['method']} | {rec['mean_delta']:+.4f} | {ci} | "
                      f"{rec['p_holm']:.3f} | {rec['captures_mug']} | "

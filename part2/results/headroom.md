@@ -55,6 +55,35 @@ delta = controller - best static; negative is better.
 | V2-gradual-cost-persist | +0.0431 | [+0.0184, +0.0724] | 0.225 | False | 0.26 | 0.01 |
 | S3-FIFO | +0.0455 | [+0.0194, +0.0768] | 0.203 | False | 0.00 | 0.00 |
 
+## Controller vs Linux-MGLRU-style static baseline
+
+delta = controller - MGLRU-style; negative is better.
+MGLRU-style mean miss ratio = 0.6163 (best static LIRS = LIRS).
+
+| controller | mean delta | 95% CI | p_Holm | MUG | switches | evals/1k |
+|---|---:|---|---:|---|---:|---:|---:|
+| CUSUM-low | -0.0373 | [-0.0681, -0.0143] | 0.078 | False | 0.69 | 0.01 |
+| V2-gradual-cost | -0.0369 | [-0.0676, -0.0132] | 0.145 | False | 0.61 | 0.01 |
+| CUSUM-med | -0.0363 | [-0.0675, -0.0123] | 0.164 | False | 0.78 | 0.01 |
+| Periodic-med | -0.0362 | [-0.0676, -0.0126] | 0.121 | False | 1.13 | 0.02 |
+| V2-gradual | -0.0361 | [-0.0678, -0.0120] | 0.145 | False | 0.85 | 0.01 |
+| PH-low | -0.0344 | [-0.0653, -0.0108] | 0.279 | False | 0.57 | 0.00 |
+| ADWIN-low | -0.0343 | [-0.0653, -0.0103] | 0.279 | False | 0.54 | 0.00 |
+| PH-med | -0.0343 | [-0.0661, -0.0110] | 0.279 | False | 0.53 | 0.00 |
+| CUSUM-high | -0.0342 | [-0.0673, -0.0091] | 0.240 | False | 0.90 | 0.01 |
+| ADWIN-med | -0.0339 | [-0.0653, -0.0103] | 0.279 | False | 0.54 | 0.00 |
+| Periodic-low | -0.0332 | [-0.0656, -0.0082] | 0.279 | False | 1.18 | 0.01 |
+| Random-med | -0.0329 | [-0.0656, -0.0075] | 0.279 | False | 1.12 | 0.02 |
+| ADWIN-high | -0.0328 | [-0.0659, -0.0077] | 0.279 | False | 0.53 | 0.00 |
+| OracleTrig | -0.0320 | [-0.0639, -0.0065] | 0.279 | False | 1.10 | 0.01 |
+| ContShadow | -0.0319 | [-0.0662, -0.0051] | 0.279 | False | 2.61 | 0.06 |
+| Random-low | -0.0319 | [-0.0651, -0.0068] | 0.279 | False | 0.99 | 0.02 |
+| PH-high | -0.0317 | [-0.0632, -0.0080] | 0.279 | False | 0.56 | 0.00 |
+| Random-high | -0.0305 | [-0.0668, -0.0025] | 0.279 | False | 1.39 | 0.02 |
+| Periodic-high | -0.0297 | [-0.0650, -0.0022] | 0.279 | False | 1.27 | 0.02 |
+| V2-gradual-cost-persist | -0.0049 | [-0.0113, +0.0020] | 0.544 | False | 0.26 | 0.01 |
+| S3-FIFO | -0.0025 | [-0.0129, +0.0082] | 0.875 | False | 0.00 | 0.00 |
+
 ## Trigger necessity (matched shadow-eval budget)
 
 | trigger | n | mean budget | drift delta vs S3-FIFO | matched periodic/random | drift better |
