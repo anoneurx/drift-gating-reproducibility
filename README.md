@@ -17,7 +17,6 @@ All 17 online controllers show no significant difference from static S3-FIFO und
 **Simulator:** C++17 single-file `src/pathA_sim.cpp` (1,913 lines).
 **Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses — see `results/raw/live_oracle.csv`).
 
----
 
 ## 2. Key Results
 
