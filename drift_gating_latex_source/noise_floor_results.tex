@@ -1,0 +1,9 @@
+\textbf{Noise-floor controls.} Figure~\ref{fig:noise-floor-correction} compares two corrections. One uses three iid Zipf controls; the other uses three exact-support Zipf surrogates. Both panels also include the same two block shuffles. The support-matched surrogates enforce coverage and are not iid. Uncertainty is a paired family-cluster bootstrap (3,000 resamples; 30 families).
+\textbf{Noise-floor controls.} At $W=50{,}000$ and $\beta=0$, the real-trace family-macro gain was $0.0025$. Subtracting iid-Zipf-plus-shuffle controls gave $0.0012$ (95\% CI $[0.0004, 0.0023]$); subtracting support-matched Zipf-plus-shuffle controls gave $0.0011$ (95\% CI $[0.0003, 0.0023]$). At $\beta=1$, corrected gains were $-0.000085$ (iid controls) and $-0.000081$ (support-matched controls).  Median realized WSS in the iid Zipf controls was 4126 at $\alpha=1.1$, 3951 at $\alpha=1.3$, 2975 at $\alpha=1.5$; exact-support controls preserve the real WSS. Capacities use real-trace WSS. The control distribution across all window sizes and costs is reported in Table~\ref{tab:noise-floor-controls}; corrected gains are shown in Fig.~\ref{fig:noise-floor-correction}.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{../supplement/fig_noise_floor.pdf}
+\caption{Observed oracle gain, pooled control gain, and family-macro noise-corrected gain over switch-cost fractions. Shading is the 95\% family-cluster bootstrap interval. The dashed line marks the 0.02 practical-gain threshold.}
+\label{fig:noise-floor-correction}
+\end{figure*}
+\input{../supplement/noise_floor_table.tex}

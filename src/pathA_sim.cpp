@@ -29,6 +29,7 @@
 #include <numeric>
 #include <random>
 #include <set>
+#include <sstream>
 #include <string>
 #include <time.h>
 #include <unordered_map>
@@ -1140,6 +1141,7 @@ static const vector<string>& allPolicyNames() {
 struct PolicyRun {
     string name;
     vector<size_t> winMiss;
+    vector<size_t> evalMissOffsets;
     size_t totalMiss = 0;
     double missRatio = 0.0;
     double nsPerRef = 0.0;
@@ -1610,11 +1612,12 @@ static vector<CtrlCfg> buildControllerSuite() {
 }
 
 int main(int argc, char** argv) {
-    string mode = "all"; // oracle | controllers | all
+    string mode = "all"; // oracle | controllers | all | finesweep | multifinesweep
     string tracePath, label = "trace", family = "", source = "", capFrac = "";
     string outPrefix;
     int C = 1000, np = 1 << 20;
     size_t window = 50000;
+    vector<size_t> sweepWindows{5000, 10000, 25000, 50000, 100000};
 
     for (int i = 1; i < argc; i++) {
         string a = argv[i];
@@ -1628,6 +1631,18 @@ int main(int argc, char** argv) {
         else if (a == "--C") C = stoi(nx());
         else if (a == "--np") np = stoi(nx());
         else if (a == "--window") window = stoull(nx());
+        else if (a == "--windows") {
+            sweepWindows.clear();
+            string values = nx();
+            stringstream ss(values);
+            string value;
+            while (getline(ss, value, ',')) {
+                size_t parsed = stoull(value);
+                if (parsed == 0) { fprintf(stderr, "window sizes must be positive\n"); return 2; }
+                sweepWindows.push_back(parsed);
+            }
+            if (sweepWindows.empty()) { fprintf(stderr, "--windows requires at least one size\n"); return 2; }
+        }
         else if (a == "--out-prefix") outPrefix = nx();
         else { fprintf(stderr, "unknown arg: %s\n", a.c_str()); return 2; }
     }
@@ -1669,16 +1684,70 @@ int main(int argc, char** argv) {
         PolicyRun pr;
         pr.name = pname;
         pr.winMiss.assign(nWin, 0);
+        if (mode == "multifinesweep") pr.evalMissOffsets.reserve(evalRefs / 2);
         u64 t0 = cpu_ns();
         for (size_t i = 0; i < evalEnd; i++) {
             bool hit = p->access(refs[i]);
-            if (i >= warm && !hit) pr.winMiss[(i - warm) / window]++;
+            if (i >= warm && !hit) {
+                pr.winMiss[(i - warm) / window]++;
+                if (mode == "multifinesweep") pr.evalMissOffsets.push_back(i - warm);
+            }
         }
         u64 elapsed = cpu_ns() - t0;
         for (size_t m : pr.winMiss) pr.totalMiss += m;
         pr.missRatio = (double)pr.totalMiss / (double)evalRefs;
         pr.nsPerRef = (double)elapsed / (double)evalEnd;
         pruns.push_back(std::move(pr));
+    }
+
+    if (mode == "multifinesweep") {
+        ofstream fsw(outPrefix + "_finesweep.csv");
+        fsw << "trace,family,source,cap_frac,C,window,nwin,cost_frac,switch_cost,"
+               "best_static,best_static_miss_ratio,s3fifo_miss_ratio,"
+               "oracle_miss_ratio,oracle_switches,oracle_objective_ratio,net_gain_vs_best,net_gain_vs_s3fifo\n";
+        for (size_t sweepWindow : sweepWindows) {
+            size_t sweepNWin = nEval / sweepWindow;
+            if (sweepNWin == 0) {
+                fprintf(stderr, "trace too short for window %zu\n", sweepWindow);
+                return 1;
+            }
+            size_t sweepEvalRefs = sweepNWin * sweepWindow;
+            vector<PolicyRun> sweepRuns;
+            sweepRuns.reserve(pruns.size());
+            size_t sweepBestIdx = 0, sweepS3Idx = 0;
+            for (size_t p = 0; p < pruns.size(); p++) {
+                PolicyRun run;
+                run.name = pruns[p].name;
+                run.winMiss.assign(sweepNWin, 0);
+                for (size_t offset : pruns[p].evalMissOffsets) {
+                    if (offset >= sweepEvalRefs) break;
+                    run.winMiss[offset / sweepWindow]++;
+                    run.totalMiss++;
+                }
+                run.missRatio = (double)run.totalMiss / (double)sweepEvalRefs;
+                if (run.name == "S3-FIFO") sweepS3Idx = p;
+                if (run.totalMiss < (p == 0 ? numeric_limits<size_t>::max() : sweepRuns[sweepBestIdx].totalMiss) ||
+                    (p > 0 && run.totalMiss == sweepRuns[sweepBestIdx].totalMiss &&
+                     run.name < sweepRuns[sweepBestIdx].name)) {
+                    sweepBestIdx = p;
+                }
+                sweepRuns.push_back(std::move(run));
+            }
+            const double sweepBestRatio = sweepRuns[sweepBestIdx].missRatio;
+            const double sweepS3Ratio = sweepRuns[sweepS3Idx].missRatio;
+            for (double cf : {0.0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 1.00}) {
+                double sc = cf * (double)C;
+                DPOracle dpc = solveDPOracle(sweepRuns, sc, sweepWindow, sweepNWin);
+                fsw << label << ',' << family << ',' << source << ',' << capFrac << ','
+                    << C << ',' << sweepWindow << ',' << sweepNWin << ',' << fixed << setprecision(2) << cf << ','
+                    << setprecision(1) << sc << ',' << sweepRuns[sweepBestIdx].name << ','
+                    << setprecision(9) << sweepBestRatio << ',' << sweepS3Ratio << ','
+                    << dpc.missRatio << ',' << dpc.switches << ',' << dpc.objectiveRatio << ','
+                    << (sweepBestRatio - dpc.objectiveRatio) << ','
+                    << (sweepS3Ratio - dpc.objectiveRatio) << '\n';
+            }
+        }
+        return 0;
     }
 
     size_t bestIdx = 0, s3Idx = 0;

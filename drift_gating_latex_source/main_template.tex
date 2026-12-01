@@ -1,6 +1,6 @@
 % =====================================================================
 %  When Does Policy Switching Beat the Best Static Policy?
-%  A Reproducible Headroom Study (IEEE Q1 Journal Revision)
+%  A Reproducible Headroom Study (Journal Submission Manuscript)
 %  Build: python3 build.py   (fills bibliography, then pdflatex x2)
 % =====================================================================
 \documentclass[10pt,twocolumn]{article}
@@ -141,6 +141,7 @@ All experiments run in a single-file C++17 simulator (\code{src/pathA_sim.cpp}, 
 We evaluate 17 online switching controllers over a 6-policy pool (\code{LRU}, \code{LFU-A}, \code{2Q}, \code{MRU}, \code{S3-FIFO}, \code{ARC}; note that \code{CAR} and \code{SIEVE} are excluded from this primary 6-policy pool): 3 budgets (low/med/high) each for \code{CUSUM} ($h\in\{8,5,3\}$), \code{Page-Hinkley} ($\lambda\in\{9,5,2\}$), \code{ADWIN} ($\delta\in\{2\times 10^{-4},2\times 10^{-3},2\times 10^{-2}\}$), \code{Periodic} ($40,20,10$ epochs), and \code{Random} ($p_{\text{trig}}\in\{0.025,0.05,0.10\}$, seed \code{99}), plus \code{OracleTrig} (oracle switch boundaries) and \code{ContShadow} (every 10 epochs). Epoch length is $2{,}000$ references; shadow caches sample $20\%$ by page hash with $\Cs = \min(\lfloor 0.2C\rceil, \max(8,\lfloor 0.5\Dw\rceil))$, $40\%$ shadow warm-up, and $z=1.28$ lower-confidence-bound selection over 4 sub-blocks. In \code{switchTo()}, resident page IDs sorted by last access timestamp and access counts are loaded into the new policy; policy-specific ghost lists (\code{S3-FIFO} ghost, \code{ARC} $B_1/B_2$, \code{2Q} $A_{1\text{out}}$) cannot be preserved across heterogeneous policies. We also test 4 shadow ablations (\code{FullShadow}, \code{FullShadow-CostAware}, \code{PersistentShadow}, \code{PersistentShadow-CostAware} with $p=1.0, \Cs=C$) and \code{ContShadow-21} (all 21 policies, including \code{CAR} and \code{SIEVE}).
 
 \textbf{Switch-cost modeling.} We treat $c_{\text{switch}} = \beta C$ across $\beta \in \{0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 1.00\}$ as \emph{assumed normalized miss-equivalent cost scenarios} rather than empirically calibrated hardware penalties, and separately measure actual in-memory \code{switchTo()} migration latency in C++.
+\input{noise_floor_method}
 
 % =====================================================================
 \section{Dataset and Trace Conversion Methodology}
@@ -205,6 +206,7 @@ Trace & $C$ & \code{pathA\_sim} EvalM & Ref EvalM & Diff & $|\Delta\text{MR}|$ (
 % =====================================================================
 
 \textbf{H1: Oracle Switching Ceiling.} Across 264 primary pairs ($1\%$--$10\%$ WSS, $W=50\text{k}$), \textbf{0 of 90} family--capacity groups clear $g(C) \ge 0.02$ on $\ge 2/3$ of traces (Table~\ref{tab:h1}). At $c_{\text{switch}}=C$, trace-weighted mean $g(C)=0.0000$ ($0.000038$, max $0.0021$); even at $c_{\text{switch}}=0$, only $4/264$ pairs ($1.5\%$) clear $0.02$. Across the 30 independent families, family-macro mean $g(C)=0.0000$ ($g(0)=0.0025$); across 4 equal-weighted sources, $g(C)=0.0000$ ($g(0)=0.0032$); and restricting strictly to the $37$ non-stationary traces ($68$ pairs) with $g(0)>0.001$, mean $g(C)=0.0001$ (max $0.0021$) and mean $g(0)=0.0060$ (max $0.0587$).
+\input{noise_floor_results}
 
 \begin{table}[t]
 \centering
