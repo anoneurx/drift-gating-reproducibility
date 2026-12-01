@@ -38,7 +38,7 @@ LATEX_DIR  = drift_gating_latex_source
 CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
-.PHONY: all build test traces oracle controllers study ablation reviewer \
+.PHONY: all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
         sensitivity realio stats tables figures switchbench pdf documents verify anon clean \
         part2-full part2-selftest part2-studies part2-ablation part2-system
 
@@ -64,6 +64,7 @@ test: build
 	$(CXX) $(CXXFLAGS) -o /tmp/validate_oracle_bound tests/validate_oracle_bound.cpp && /tmp/validate_oracle_bound
 	cmp $(SIMCPP) $(STUDY)/pathA_sim.cpp
 	$(PYTHON) tests/run_tests.py
+	$(PYTHON) tests/test_noise_floor.py
 
 # ---------------------------------------------------------------------------
 # traces  (download + SHA-256 verify)
@@ -102,6 +103,13 @@ reviewer: build
 # ---------------------------------------------------------------------------
 sensitivity: build
 	$(PYTHON) $(STUDY)/run_sensitivity.py --results-dir $(RAW)
+
+# Phase-1 iid Zipf and shuffled controls (long-running experiment)
+noise-floor: build
+	$(PYTHON) $(STUDY)/run_noise_floor.py --workers 4
+
+noise-floor-assets:
+	$(PYTHON) $(STUDY)/run_noise_floor.py --assets-from-existing
 
 # ---------------------------------------------------------------------------
 # realio  (OS page-cache pread microbenchmark)

@@ -1,0 +1,13 @@
+{
+  "seed": 20261201,
+  "bootstrap_resamples": 3000,
+  "window_sizes": [5000, 10000, 25000, 50000, 100000],
+  "switch_cost_fractions": [0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 1.0],
+  "capacity_fractions": [0.01, 0.05, 0.1],
+  "stationary_zipf_exponents": [1.1, 1.3, 1.5],
+  "zipf_control": "iid draws from a truncated Zipf distribution over the real trace's WSS-sized support domain; realized WSS is recorded per control",
+  "support_matched_zipf_control": "one forced occurrence per rank, iid Zipf draws for remaining references, then uniform shuffle; analyzed separately from iid controls",
+  "shuffle_block_size": 50000,
+  "figure_cost_fractions": [0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 1.0],
+  "thresholds": [0.005, 0.01, 0.02]
+}

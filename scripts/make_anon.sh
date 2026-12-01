@@ -119,6 +119,102 @@ sed -i 's|https://github.com/anoneurx/drift-gating-reproducibility|repository li
 sed -i '/note    = {Manuscript under review\./c\  note    = {Manuscript under double-blind review; artifact link withheld.}' "$DST/README.md"
 sed -i 's|https://github.com/anoneurx/drift-gating-reproducibility|repository link withheld for double-blind review|' "$DST/REPRODUCIBILITY.md"
 
+# Keep the extracted anonymous artifact's document targets self-contained.
+cp "$SRC/reproduction/make_docx_from_pdf.py" "$DST/reproduction/make_docx_from_pdf.py"
+python3 - "$DST/Makefile" "$DST/README.md" <<'PY'
+from pathlib import Path
+import sys
+
+makefile_path, readme_path = map(Path, sys.argv[1:])
+makefile = makefile_path.read_text(encoding="utf-8")
+makefile = makefile.replace("\tbash scripts/make_anon.sh\n", "", 1)
+makefile = makefile.replace(
+    "\tbash scripts/make_anon.sh\n",
+    '\t@echo "This extracted artifact is already anonymized."\n',
+    1,
+)
+makefile_path.write_text(makefile, encoding="utf-8")
+
+readme = readme_path.read_text(encoding="utf-8")
+readme = readme.replace(
+    "artifact_anonymous/drift_gating_latex_source/main.pdf",
+    "drift_gating_latex_source/main.pdf",
+)
+readme = readme.replace(
+    "artifact_anonymous/drift_gating_latex_source/main.docx",
+    "drift_gating_latex_source/main.docx",
+)
+readme = readme.replace(
+    "Run `make documents` to rebuild the canonical manuscript and supplement PDFs, the named Word copy, and the blind-review PDF/DOCX package. The anonymous package is generated locally in the ignored `artifact_anonymous/` directory; review it before uploading to a journal portal.",
+    "Run `make documents` to rebuild the anonymous manuscript PDF and DOCX, along with the supplementary PDF. This extracted package is already anonymized.",
+)
+readme_path.write_text(readme, encoding="utf-8")
+PY
+
+# The packaging script contains the redaction rules themselves and is not
+# required to reproduce the study, so do not include it in the blind artifact.
+rm -f "$DST/scripts/make_anon.sh"
+
+# Remove identifying metadata from copied source files, including legacy
+# generators and license headers that are not part of the compiled PDFs.
+python3 - "$DST" <<'PY'
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+replacements = (
+    ("Muhammad Qasim, Hunain Tahir, Hussain Ahmad, and Mohsin Ghaffar Ghouri", "Anonymous Authors"),
+    ("Muhammad Qasim", "Anonymous Author"),
+    ("Hunain Tahir", "Anonymous Author"),
+    ("Hussain Ahmad", "Anonymous Author"),
+    ("Mohsin Ghaffar Ghouri", "Anonymous Author"),
+    ("University of Management and Technology (UMT), Lahore, Pakistan.", "Anonymous Institution"),
+    ("University of Management and Technology", "Anonymous Institution"),
+    ("Anoneurx Research Lab", "Anonymous Research Lab"),
+    ("Anoneurx", "Anonymous"),
+    ("anoneurx.com", "review.blind"),
+    ("anoneurx", "anonymous"),
+    ("https://github.com/anonymous/drift-gating-reproducibility", "repository link withheld for double-blind review"),
+)
+
+for path in root.rglob("*"):
+    if not path.is_file():
+        continue
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        continue
+    sanitized = text
+    for source, replacement in replacements:
+        sanitized = sanitized.replace(source, replacement)
+    if sanitized != text:
+        path.write_text(sanitized, encoding="utf-8")
+
+forbidden = (
+    "Muhammad Qasim",
+    "Hunain Tahir",
+    "Hussain Ahmad",
+    "Mohsin Ghaffar Ghouri",
+    "Anoneurx",
+    "anoneurx",
+    "itskashie",
+)
+leaks = []
+for path in root.rglob("*"):
+    if not path.is_file():
+        continue
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        continue
+    if any(term.lower() in text.lower() for term in forbidden):
+        leaks.append(str(path.relative_to(root)))
+
+if leaks:
+    print("Identifying text remains in the anonymized artifact:", *leaks, sep="\n  ")
+    sys.exit(1)
+PY
+
 echo "Done.  Anonymised artifact is in: $DST"
 echo "Verify before upload:"
-echo "  grep -rn 'kashie\|anoneurx\|@' $DST --include='*.md' --include='*.py' --include='*.yaml'"
+echo "  rg -n -i 'kashie|anoneurx|Muhammad Qasim|Hunain Tahir|Hussain Ahmad|Mohsin Ghaffar Ghouri' $DST --glob '!*.pdf' --glob '!*.docx'"

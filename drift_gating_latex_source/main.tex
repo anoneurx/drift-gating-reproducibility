@@ -1,6 +1,6 @@
 % =====================================================================
 %  When Does Policy Switching Beat the Best Static Policy?
-%  A Reproducible Headroom Study (IEEE Q1 Journal Revision)
+%  A Reproducible Headroom Study (Journal Submission Manuscript)
 %  Build: python3 build.py   (fills bibliography, then pdflatex x2)
 % =====================================================================
 \documentclass[10pt,twocolumn]{article}
@@ -141,6 +141,7 @@ All experiments run in a single-file C++17 simulator (\code{src/pathA_sim.cpp}, 
 We evaluate 17 online switching controllers over a 6-policy pool (\code{LRU}, \code{LFU-A}, \code{2Q}, \code{MRU}, \code{S3-FIFO}, \code{ARC}; note that \code{CAR} and \code{SIEVE} are excluded from this primary 6-policy pool): 3 budgets (low/med/high) each for \code{CUSUM} ($h\in\{8,5,3\}$), \code{Page-Hinkley} ($\lambda\in\{9,5,2\}$), \code{ADWIN} ($\delta\in\{2\times 10^{-4},2\times 10^{-3},2\times 10^{-2}\}$), \code{Periodic} ($40,20,10$ epochs), and \code{Random} ($p_{\text{trig}}\in\{0.025,0.05,0.10\}$, seed \code{99}), plus \code{OracleTrig} (oracle switch boundaries) and \code{ContShadow} (every 10 epochs). Epoch length is $2{,}000$ references; shadow caches sample $20\%$ by page hash with $\Cs = \min(\lfloor 0.2C\rceil, \max(8,\lfloor 0.5\Dw\rceil))$, $40\%$ shadow warm-up, and $z=1.28$ lower-confidence-bound selection over 4 sub-blocks. In \code{switchTo()}, resident page IDs sorted by last access timestamp and access counts are loaded into the new policy; policy-specific ghost lists (\code{S3-FIFO} ghost, \code{ARC} $B_1/B_2$, \code{2Q} $A_{1\text{out}}$) cannot be preserved across heterogeneous policies. We also test 4 shadow ablations (\code{FullShadow}, \code{FullShadow-CostAware}, \code{PersistentShadow}, \code{PersistentShadow-CostAware} with $p=1.0, \Cs=C$) and \code{ContShadow-21} (all 21 policies, including \code{CAR} and \code{SIEVE}).
 
 \textbf{Switch-cost modeling.} We treat $c_{\text{switch}} = \beta C$ across $\beta \in \{0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 1.00\}$ as \emph{assumed normalized miss-equivalent cost scenarios} rather than empirically calibrated hardware penalties, and separately measure actual in-memory \code{switchTo()} migration latency in C++.
+\input{noise_floor_method}
 
 % =====================================================================
 \section{Dataset and Trace Conversion Methodology}
@@ -205,6 +206,7 @@ Trace & $C$ & \code{pathA\_sim} EvalM & Ref EvalM & Diff & $|\Delta\text{MR}|$ (
 % =====================================================================
 
 \textbf{H1: Oracle Switching Ceiling.} Across 264 primary pairs ($1\%$--$10\%$ WSS, $W=50\text{k}$), \textbf{0 of 90} family--capacity groups clear $g(C) \ge 0.02$ on $\ge 2/3$ of traces (Table~\ref{tab:h1}). At $c_{\text{switch}}=C$, trace-weighted mean $g(C)=0.0000$ ($0.000038$, max $0.0021$); even at $c_{\text{switch}}=0$, only $4/264$ pairs ($1.5\%$) clear $0.02$. Across the 30 independent families, family-macro mean $g(C)=0.0000$ ($g(0)=0.0025$); across 4 equal-weighted sources, $g(C)=0.0000$ ($g(0)=0.0032$); and restricting strictly to the $37$ non-stationary traces ($68$ pairs) with $g(0)>0.001$, mean $g(C)=0.0001$ (max $0.0021$) and mean $g(0)=0.0060$ (max $0.0587$).
+\input{noise_floor_results}
 
 \begin{table}[t]
 \centering
@@ -393,7 +395,7 @@ The simulator source, raw CSVs, analysis scripts, configurations, and compiled m
 \bibitem{l3cache} W. Zhou, Z. Niu, Y. Xiong, J. Fang, and Q. Wang, ``3L-Cache: Low overhead and precise learning-based eviction policy for caches,'' in \emph{Proc. 23rd USENIX Conf. File Storage Technol. (FAST)}, 2025, pp. 237--254.
 \bibitem{s4fifo} H. Xia, W. Nixon, B. D. Marthen, P. Bhandari, and J. Yang, ``Learning-augmented heuristics: Simple yet smart, robust and interpretable cache eviction,'' in \emph{Proc. 20th USENIX Symp. Oper. Syst. Design Implement. (OSDI)}, 2026, pp. 2241--2259.
 \bibitem{s3fifo} J. Yang, Y. Zhang, Z. Qiu, Y. Yue, and K. V. Rashmi, ``FIFO queues are all you need for cache eviction,'' in \emph{Proc. 29th ACM Symp. Oper. Syst. Princ. (SOSP)}, 2023, pp. 130--149.
-\bibitem{sieve} Y. Zhang, J. Yang, Y. Yue, Y. Vigfusson, and K. V. Rashmi, ``SIEVE is simpler than LRU: An efficient turn-key eviction algorithm for web caches,'' in \emph{Proc. 21st USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2024.
+\bibitem{sieve} Y. Zhang, J. Yang, Y. Yue, Y. Vigfusson, and K. V. Rashmi, ``SIEVE is simpler than LRU: An efficient turn-key eviction algorithm for web caches,'' in \emph{Proc. 21st USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2024, pp. 1229--1246.
 \bibitem{car} S. Bansal and D. S. Modha, ``CAR: Clock with adaptive replacement,'' in \emph{Proc. 3rd USENIX Conf. File Storage Technol. (FAST)}, 2004, pp. 187--200.
 \bibitem{dip} M. K. Qureshi, A. Jaleel, Y. N. Patt, S. C. Steely Jr., and J. Emer, ``Adaptive insertion policies for high performance caching,'' in \emph{Proc. 34th Int. Symp. Comput. Archit. (ISCA)}, 2007, pp. 381--391, doi: 10.1145/1250662.1250709.
 \bibitem{hedge} Y. Freund and R. E. Schapire, ``A decision-theoretic generalization of on-line learning and an application to boosting,'' \emph{J. Comput. Syst. Sci.}, vol. 55, no. 1, pp. 119--139, 1997.
@@ -413,10 +415,10 @@ The simulator source, raw CSVs, analysis scripts, configurations, and compiled m
 \bibitem{mts} A. Borodin, N. Linial, and M. E. Saks, ``An optimal on-line algorithm for metrical task system,'' \emph{J. ACM}, vol. 39, no. 4, pp. 745--763, 1992.
 \bibitem{blumburch} A. Blum and C. Burch, ``On-line learning and the metrical task system problem,'' \emph{Mach. Learn.}, vol. 39, no. 1, pp. 35--58, 2000.
 \bibitem{lirs} S. Jiang and X. Zhang, ``LIRS: An efficient low inter-reference recency set replacement policy to improve buffer cache performance,'' in \emph{Proc. ACM SIGMETRICS}, 2002, pp. 31--42.
-\bibitem{wtinylfu} G. Einziger, R. Friedman, and B. Manes, ``TinyLFU: A highly efficient cache admission policy,'' \emph{ACM Trans. Storage}, vol. 13, no. 4, Art. no. 35, 2017.
+\bibitem{wtinylfu} G. Einziger, R. Friedman, and B. Manes, ``TinyLFU: A highly efficient cache admission policy,'' \emph{ACM Trans. Storage}, vol. 13, no. 4, pp. 1--31, 2017, doi: 10.1145/3149371.
 \bibitem{twoq} T. Johnson and D. Shasha, ``2Q: A low overhead high performance buffer management replacement algorithm,'' in \emph{Proc. 20th Int. Conf. Very Large Data Bases (VLDB)}, 1994, pp. 439--450.
 \bibitem{clockpro} S. Jiang, F. Chen, and X. Zhang, ``CLOCK-Pro: An effective improvement of the CLOCK replacement,'' in \emph{Proc. USENIX Annu. Tech. Conf. (ATC)}, 2005, pp. 323--336.
-\bibitem{lhd} N. Beckmann, H. Chen, and A. Cidon, ``LHD: Improving cache hit rate by maximizing hit density,'' in \emph{Proc. 15th USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2018.
+\bibitem{lhd} N. Beckmann, H. Chen, and A. Cidon, ``LHD: Improving cache hit rate by maximizing hit density,'' in \emph{Proc. 15th USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2018, pp. 389--403.
 \bibitem{mglru} Linux Kernel Organization, ``Multi-gen LRU,'' Linux kernel documentation, 2026. [Online]. Available: \url{https://docs.kernel.org/mm/multigen_lru.html}
 \bibitem{belady} L. A. Belady, ``A study of replacement algorithms for a virtual-storage computer,'' \emph{IBM Syst. J.}, vol. 5, no. 2, pp. 78--101, 1966.
 \bibitem{fiu} R. Koller and R. Rangaswami, ``I/O deduplication: Utilizing content similarity to improve I/O performance,'' \emph{ACM Trans. Storage}, vol. 6, no. 3, Art. no. 13, 2010.
