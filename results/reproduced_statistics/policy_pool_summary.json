@@ -1,0 +1,877 @@
+{
+  "input_static": "results/raw/policy_pool_static.csv",
+  "input_oracle": "results/raw/policy_pool_oracle.csv",
+  "pair_count": 264,
+  "window_size": 50000,
+  "pool_definitions": {
+    "controller6": [
+      "LRU",
+      "LFU-A",
+      "2Q",
+      "MRU",
+      "S3-FIFO",
+      "ARC"
+    ],
+    "modern6": [
+      "LRU",
+      "2Q",
+      "S3-FIFO",
+      "ARC",
+      "CAR",
+      "SIEVE"
+    ],
+    "all21": [
+      "LRU",
+      "FIFO",
+      "CLOCK",
+      "LFU-A",
+      "MRU",
+      "2Q",
+      "ARC",
+      "S3-FIFO",
+      "LeCaR",
+      "LPR-style",
+      "SIEVE",
+      "W-TinyLFU",
+      "LHD",
+      "CAR",
+      "LIRS",
+      "CLOCK-Pro",
+      "CACHEUS",
+      "3L-style",
+      "MGLRU-style",
+      "DIP-set-duel",
+      "LRB-style"
+    ]
+  },
+  "aggregation": "equal-weight trace-capacity pairs; family-cluster bootstrap for intervals",
+  "global_best_static_by_pool": {
+    "controller6": {
+      "policy": "S3-FIFO",
+      "mean_miss_ratio": 0.5166551699174243,
+      "mean_by_policy": {
+        "LRU": 0.5273928530681818,
+        "LFU-A": 0.5272559555291666,
+        "2Q": 0.5192405293810606,
+        "MRU": 0.8314231687651515,
+        "S3-FIFO": 0.5166551699174243,
+        "ARC": 0.518912228344697
+      }
+    },
+    "modern6": {
+      "policy": "CAR",
+      "mean_miss_ratio": 0.5151046014337122,
+      "mean_by_policy": {
+        "LRU": 0.5273928530681818,
+        "2Q": 0.5192405293810606,
+        "S3-FIFO": 0.5166551699174243,
+        "ARC": 0.518912228344697,
+        "CAR": 0.5151046014337122,
+        "SIEVE": 0.5304668582424243
+      }
+    },
+    "all21": {
+      "policy": "CAR",
+      "mean_miss_ratio": 0.5151046014337122,
+      "mean_by_policy": {
+        "LRU": 0.5273928530681818,
+        "FIFO": 0.537535955048106,
+        "CLOCK": 0.5269122718799243,
+        "LFU-A": 0.5272559555291666,
+        "MRU": 0.8314231687651515,
+        "2Q": 0.5192405293810606,
+        "ARC": 0.518912228344697,
+        "S3-FIFO": 0.5166551699174243,
+        "LeCaR": 0.5234256529454546,
+        "LPR-style": 0.5374853989999999,
+        "SIEVE": 0.5304668582424243,
+        "W-TinyLFU": 0.520901066040909,
+        "LHD": 0.6975294667147727,
+        "CAR": 0.5151046014337122,
+        "LIRS": 0.5232036088193182,
+        "CLOCK-Pro": 0.5587666256325757,
+        "CACHEUS": 0.5273928530681818,
+        "3L-style": 0.5294088904746213,
+        "MGLRU-style": 0.5292528738935606,
+        "DIP-set-duel": 0.5426056611818182,
+        "LRB-style": 0.5333474517727272
+      }
+    }
+  },
+  "by_pool_and_cost": {
+    "all21|0.00": {
+      "pool": "all21",
+      "beta": 0.0,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5078478780189394,
+      "oracle_mean_objective_ratio": 0.5061666523409091,
+      "mean_gain_vs_global_static": 0.008937949092803085,
+      "mean_selection_headroom": 0.007256723414772789,
+      "mean_switching_headroom": 0.0016812256553030303,
+      "selection_share_of_total_headroom": 0.8119002848892892,
+      "switching_share_of_total_headroom": 0.18809971256792768,
+      "pair_count_with_gain_at_least": {
+        "0.005": 22,
+        "0.010": 11,
+        "0.020": 4
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.01117717920517672,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13269930129278962,
+          0.14047948623586576
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013684674390361898,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1344917886151156,
+          0.1390961481408202
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.002507495164814815,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.0007586273256673881,
+          0.0031065459279166667
+        ]
+      }
+    },
+    "all21|0.02": {
+      "pool": "all21",
+      "beta": 0.02,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5078478780189394,
+      "oracle_mean_objective_ratio": 0.5064443215303029,
+      "mean_gain_vs_global_static": 0.008660279903409146,
+      "mean_selection_headroom": 0.007256723414772789,
+      "mean_switching_headroom": 0.0014035564659090909,
+      "selection_share_of_total_headroom": 0.8379317407415616,
+      "switching_share_of_total_headroom": 0.16206825663412755,
+      "pair_count_with_gain_at_least": {
+        "0.005": 17,
+        "0.010": 8,
+        "0.020": 3
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.011636028597769302,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1329665447249599,
+          0.14024588677877642
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013684674390361898,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1344917886151156,
+          0.1390961481408202
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.0020486457500000005,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.0006095546505896184,
+          0.0026334167969929833
+        ]
+      }
+    },
+    "all21|0.05": {
+      "pool": "all21",
+      "beta": 0.05,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5078478780189394,
+      "oracle_mean_objective_ratio": 0.5066864332348486,
+      "mean_gain_vs_global_static": 0.008418168198863688,
+      "mean_selection_headroom": 0.007256723414772789,
+      "mean_switching_headroom": 0.0011614447613636362,
+      "selection_share_of_total_headroom": 0.8620311739259766,
+      "switching_share_of_total_headroom": 0.1379688233742362,
+      "pair_count_with_gain_at_least": {
+        "0.005": 15,
+        "0.010": 6,
+        "0.020": 1
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.012009939895917457,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1332088612666341,
+          0.1400828635257417
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013684674390361898,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1344917886151156,
+          0.1390961481408202
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.0016747344648148147,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.0004994614661333997,
+          0.0022204237414376747
+        ]
+      }
+    },
+    "all21|0.10": {
+      "pool": "all21",
+      "beta": 0.1,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5078478780189394,
+      "oracle_mean_objective_ratio": 0.5069638531439393,
+      "mean_gain_vs_global_static": 0.008140748289772784,
+      "mean_selection_headroom": 0.007256723414772789,
+      "mean_switching_headroom": 0.0008840248598484849,
+      "selection_share_of_total_headroom": 0.8914074181472242,
+      "switching_share_of_total_headroom": 0.10859257999158195,
+      "pair_count_with_gain_at_least": {
+        "0.005": 11,
+        "0.010": 3,
+        "0.020": 1
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.012435791436658194,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13350475893394817,
+          0.1399248140245683
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013684674390361898,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1344917886151156,
+          0.1390961481408202
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.0012488829222222222,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.0003761935831813576,
+          0.0017152147485576925
+        ]
+      }
+    },
+    "all21|0.25": {
+      "pool": "all21",
+      "beta": 0.25,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5078478780189394,
+      "oracle_mean_objective_ratio": 0.507421853625,
+      "mean_gain_vs_global_static": 0.00768274780871218,
+      "mean_selection_headroom": 0.007256723414772789,
+      "mean_switching_headroom": 0.0004260243825757576,
+      "selection_share_of_total_headroom": 0.9445479137742511,
+      "switching_share_of_total_headroom": 0.05545208474663831,
+      "pair_count_with_gain_at_least": {
+        "0.005": 5,
+        "0.010": 2,
+        "0.020": 1
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013124247038510036,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13402113076032202,
+          0.1393933010727747
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013684674390361898,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1344917886151156,
+          0.1390961481408202
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.000560427325925926,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.00017584814589225592,
+          0.0008444995667823442
+        ]
+      }
+    },
+    "all21|1.00": {
+      "pool": "all21",
+      "beta": 1.0,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5078478780189394,
+      "oracle_mean_objective_ratio": 0.507809913375,
+      "mean_gain_vs_global_static": 0.007294688058712177,
+      "mean_selection_headroom": 0.007256723414772789,
+      "mean_switching_headroom": 3.796464393939394e-05,
+      "selection_share_of_total_headroom": 0.994795576776714,
+      "switching_share_of_total_headroom": 0.005204423223286715,
+      "pair_count_with_gain_at_least": {
+        "0.005": 0,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013658486738510053,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13446329031650453,
+          0.13909950332899443
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013684674390361898,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1344917886151156,
+          0.1390961481408202
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 2.6187651851851853e-05,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          4.461856918896322e-06,
+          8.58749248044375e-05
+        ]
+      }
+    },
+    "controller6|0.00": {
+      "pool": "controller6",
+      "beta": 0.0,
+      "pair_count": 264,
+      "global_best_static_policy": "S3-FIFO",
+      "global_best_static_mean_miss_ratio": 0.5166551699174243,
+      "per_pair_best_static_mean_miss_ratio": 0.5107361790454544,
+      "oracle_mean_objective_ratio": 0.5099865769583334,
+      "mean_gain_vs_global_static": 0.006668592959090992,
+      "mean_selection_headroom": 0.0059189908719697905,
+      "mean_switching_headroom": 0.0007496020757575758,
+      "selection_share_of_total_headroom": 0.8875921664855398,
+      "switching_share_of_total_headroom": 0.1124078318104087,
+      "pair_count_with_gain_at_least": {
+        "0.005": 9,
+        "0.010": 5,
+        "0.020": 1
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013450548702946024,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13550306743653479,
+          0.13859413727217673
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014538784443686777,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1360742597589131,
+          0.1380040113546632
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.0010882357203703702,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.0003352009687241201,
+          0.0014050222867343651
+        ]
+      }
+    },
+    "controller6|0.02": {
+      "pool": "controller6",
+      "beta": 0.02,
+      "pair_count": 264,
+      "global_best_static_policy": "S3-FIFO",
+      "global_best_static_mean_miss_ratio": 0.5166551699174243,
+      "per_pair_best_static_mean_miss_ratio": 0.5107361790454544,
+      "oracle_mean_objective_ratio": 0.5101248916212121,
+      "mean_gain_vs_global_static": 0.006530278296212204,
+      "mean_selection_headroom": 0.0059189908719697905,
+      "mean_switching_headroom": 0.0006112874053030304,
+      "selection_share_of_total_headroom": 0.9063918264253789,
+      "switching_share_of_total_headroom": 0.09360817067437985,
+      "pair_count_with_gain_at_least": {
+        "0.005": 8,
+        "0.010": 3,
+        "0.020": 1
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013676622588131232,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13562909142325966,
+          0.1384577495721632
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014538784443686777,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1360742597589131,
+          0.1380040113546632
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.000862161825925926,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.000248908358419244,
+          0.0011931871867206791
+        ]
+      }
+    },
+    "controller6|0.05": {
+      "pool": "controller6",
+      "beta": 0.05,
+      "pair_count": 264,
+      "global_best_static_policy": "S3-FIFO",
+      "global_best_static_mean_miss_ratio": 0.5166551699174243,
+      "per_pair_best_static_mean_miss_ratio": 0.5107361790454544,
+      "oracle_mean_objective_ratio": 0.5102414264696971,
+      "mean_gain_vs_global_static": 0.006413743447727357,
+      "mean_selection_headroom": 0.0059189908719697905,
+      "mean_switching_headroom": 0.0004947525492424243,
+      "selection_share_of_total_headroom": 0.9228605603280129,
+      "switching_share_of_total_headroom": 0.07713943553787371,
+      "pair_count_with_gain_at_least": {
+        "0.005": 8,
+        "0.010": 2,
+        "0.020": 1
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013848302165908991,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13571445420730605,
+          0.13835074399274477
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014538784443686777,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1360742597589131,
+          0.1380040113546632
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.000690482235185185,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.00018568156376568102,
+          0.000984228266505275
+        ]
+      }
+    },
+    "controller6|0.10": {
+      "pool": "controller6",
+      "beta": 0.1,
+      "pair_count": 264,
+      "global_best_static_policy": "S3-FIFO",
+      "global_best_static_mean_miss_ratio": 0.5166551699174243,
+      "per_pair_best_static_mean_miss_ratio": 0.5107361790454544,
+      "oracle_mean_objective_ratio": 0.5103709392196969,
+      "mean_gain_vs_global_static": 0.006284230697727363,
+      "mean_selection_headroom": 0.0059189908719697905,
+      "mean_switching_headroom": 0.00036523981818181814,
+      "selection_share_of_total_headroom": 0.9418799462773291,
+      "switching_share_of_total_headroom": 0.058120052517152805,
+      "pair_count_with_gain_at_least": {
+        "0.005": 6,
+        "0.010": 2,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014040218175168255,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1358006919374678,
+          0.13822818283957478
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014538784443686777,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1360742597589131,
+          0.1380040113546632
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.0004985662611111111,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.00011927478468034129,
+          0.0007434588371174805
+        ]
+      }
+    },
+    "controller6|0.25": {
+      "pool": "controller6",
+      "beta": 0.25,
+      "pair_count": 264,
+      "global_best_static_policy": "S3-FIFO",
+      "global_best_static_mean_miss_ratio": 0.5166551699174243,
+      "per_pair_best_static_mean_miss_ratio": 0.5107361790454544,
+      "oracle_mean_objective_ratio": 0.5105585833712122,
+      "mean_gain_vs_global_static": 0.006096586546212214,
+      "mean_selection_headroom": 0.0059189908719697905,
+      "mean_switching_headroom": 0.00017759566666666668,
+      "selection_share_of_total_headroom": 0.9708696542079334,
+      "switching_share_of_total_headroom": 0.029130344549444017,
+      "pair_count_with_gain_at_least": {
+        "0.005": 2,
+        "0.010": 1,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014307708319612691,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13591910883346967,
+          0.1380715367250471
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014538784443686777,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1360742597589131,
+          0.1380040113546632
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.00023107612037037036,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          4.371736419627059e-05,
+          0.0003868878043290045
+        ]
+      }
+    },
+    "controller6|1.00": {
+      "pool": "controller6",
+      "beta": 1.0,
+      "pair_count": 264,
+      "global_best_static_policy": "S3-FIFO",
+      "global_best_static_mean_miss_ratio": 0.5166551699174243,
+      "per_pair_best_static_mean_miss_ratio": 0.5107361790454544,
+      "oracle_mean_objective_ratio": 0.5106792257613636,
+      "mean_gain_vs_global_static": 0.005975944156060697,
+      "mean_selection_headroom": 0.0059189908719697905,
+      "mean_switching_headroom": 5.695328409090909e-05,
+      "selection_share_of_total_headroom": 0.9904695755844463,
+      "switching_share_of_total_headroom": 0.009530424415554165,
+      "pair_count_with_gain_at_least": {
+        "0.005": 2,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014462199875168254,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13602153095587638,
+          0.13801664723724746
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014538784443686777,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1360742597589131,
+          0.1380040113546632
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 7.658456851851853e-05,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          7.539023841655422e-07,
+          0.000171925223357383
+        ]
+      }
+    },
+    "modern6|0.00": {
+      "pool": "modern6",
+      "beta": 0.0,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5090081306022728,
+      "oracle_mean_objective_ratio": 0.5084739745151515,
+      "mean_gain_vs_global_static": 0.006630626918560659,
+      "mean_selection_headroom": 0.0060964708314394525,
+      "mean_switching_headroom": 0.0005341561098484847,
+      "selection_share_of_total_headroom": 0.9194410885000964,
+      "switching_share_of_total_headroom": 0.08055891492752491,
+      "pair_count_with_gain_at_least": {
+        "0.005": 5,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.013956585868139668,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1347804205474884,
+          0.13873840495695997
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014769163773695226,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1353813857110296,
+          0.13833274312757526
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.0008125779333333332,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.00032122433292572464,
+          0.0008011273502852854
+        ]
+      }
+    },
+    "modern6|0.02": {
+      "pool": "modern6",
+      "beta": 0.02,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5090081306022728,
+      "oracle_mean_objective_ratio": 0.5086021866401516,
+      "mean_gain_vs_global_static": 0.006502414793560668,
+      "mean_selection_headroom": 0.0060964708314394525,
+      "mean_switching_headroom": 0.00040594393939393934,
+      "selection_share_of_total_headroom": 0.9375702758114999,
+      "switching_share_of_total_headroom": 0.062429720693294596,
+      "pair_count_with_gain_at_least": {
+        "0.005": 3,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014175588953324873,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13491428058695928,
+          0.1386126006479443
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014769163773695226,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1353813857110296,
+          0.13833274312757526
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.0005935747851851851,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.0002464804615907653,
+          0.0006061445114111347
+        ]
+      }
+    },
+    "modern6|0.05": {
+      "pool": "modern6",
+      "beta": 0.05,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5090081306022728,
+      "oracle_mean_objective_ratio": 0.5086967285151516,
+      "mean_gain_vs_global_static": 0.006407872918560662,
+      "mean_selection_headroom": 0.0060964708314394525,
+      "mean_switching_headroom": 0.0003114020833333333,
+      "selection_share_of_total_headroom": 0.9514032049201193,
+      "switching_share_of_total_headroom": 0.04859679448875221,
+      "pair_count_with_gain_at_least": {
+        "0.005": 2,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014322335718139675,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1350195538975811,
+          0.13853723211013136
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014769163773695226,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1353813857110296,
+          0.13833274312757526
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.00044682805370370373,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.00018604617842232811,
+          0.0004676268317086182
+        ]
+      }
+    },
+    "modern6|0.10": {
+      "pool": "modern6",
+      "beta": 0.1,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5090081306022728,
+      "oracle_mean_objective_ratio": 0.5087839613787878,
+      "mean_gain_vs_global_static": 0.006320640054924299,
+      "mean_selection_headroom": 0.0060964708314394525,
+      "mean_switching_headroom": 0.00022416920454545452,
+      "selection_share_of_total_headroom": 0.9645337779818358,
+      "switching_share_of_total_headroom": 0.03546621902172838,
+      "pair_count_with_gain_at_least": {
+        "0.005": 1,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014457876981102635,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13512719043452778,
+          0.13847191796665798
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014769163773695226,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1353813857110296,
+          0.13833274312757526
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.00031128676296296296,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          0.00012706378743607748,
+          0.0003451309620931093
+        ]
+      }
+    },
+    "modern6|0.25": {
+      "pool": "modern6",
+      "beta": 0.25,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5090081306022728,
+      "oracle_mean_objective_ratio": 0.5089076268143938,
+      "mean_gain_vs_global_static": 0.006196974619318235,
+      "mean_selection_headroom": 0.0060964708314394525,
+      "mean_switching_headroom": 0.00010050378030303032,
+      "selection_share_of_total_headroom": 0.9837817977234448,
+      "switching_share_of_total_headroom": 0.01621820105406327,
+      "pair_count_with_gain_at_least": {
+        "0.005": 0,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.0146520215866582,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13527435867760967,
+          0.13837340576473206
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014769163773695226,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1353813857110296,
+          0.13833274312757526
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 0.00011714217407407408,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          4.4613131912370216e-05,
+          0.00016851970692391898
+        ]
+      }
+    },
+    "modern6|1.00": {
+      "pool": "modern6",
+      "beta": 1.0,
+      "pair_count": 264,
+      "global_best_static_policy": "CAR",
+      "global_best_static_mean_miss_ratio": 0.5151046014337122,
+      "per_pair_best_static_mean_miss_ratio": 0.5090081306022728,
+      "oracle_mean_objective_ratio": 0.5089811280757576,
+      "mean_gain_vs_global_static": 0.006123473357954601,
+      "mean_selection_headroom": 0.0060964708314394525,
+      "mean_switching_headroom": 2.7002526515151516e-05,
+      "selection_share_of_total_headroom": 0.9955903251411927,
+      "switching_share_of_total_headroom": 0.004409674858807757,
+      "pair_count_with_gain_at_least": {
+        "0.005": 0,
+        "0.010": 0,
+        "0.020": 0
+      },
+      "gain_vs_global_static_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.01475120327925078,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.13536302354601903,
+          0.13833513552373564
+        ]
+      },
+      "selection_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": -0.014769163773695226,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          -0.1353813857110296,
+          0.13833274312757526
+        ]
+      },
+      "switching_headroom_cluster_bootstrap": {
+        "family_count": 30,
+        "family_macro_mean": 1.7960494444444444e-05,
+        "pair_weighted_cluster_bootstrap_95ci": [
+          1.6730025839793285e-06,
+          6.120011228956232e-05
+        ]
+      }
+    }
+  }
+}

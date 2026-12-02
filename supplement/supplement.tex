@@ -98,11 +98,11 @@ Table~\ref{tab:all_families} reports the mean net oracle gain at both $c_{\text{
 \end{center}
 \twocolumn
 
-\section{DP Optimality in the Independent-Replay Model}
+\section{Standard Offline Tracking DP}
 \label{sec:dp_proof}
-We prove that the Viterbi DP returns an optimal switching schedule under the independent-replay model.
+For completeness, we state the standard dynamic program for offline tracking of the best expert with a switching cost. In this study, the experts are cache policies and their losses are the observed per-window miss counts. This recurrence is not a new algorithmic result.
 
-\textbf{Model.} Let $\mathcal{P}$ be the policy pool, $|\mathcal{P}|=P$, and $T$ windows. Let $m_{t,p}\ge 0$ be the miss count of policy $p\in\mathcal{P}$ on window $t$ when replayed independently, and let $c\ge 0$ be the switch penalty. A schedule is $\pi=(p_1,\ldots,p_T)\in\mathcal{P}^T$ with cost
+\textbf{Model.} Let $\mathcal{P}$ be the policy pool, $|\mathcal{P}|=P$, and $T$ windows. Let $m_{t,p}\ge 0$ be the miss count of policy $p\in\mathcal{P}$ on window $t$, measured by replaying the complete trace continuously with a separate warm cache for each policy. Thus, every policy retains its own state across window boundaries; no state transfer is simulated in this objective. Let $c\ge 0$ be the switch penalty. A schedule is $\pi=(p_1,\ldots,p_T)\in\mathcal{P}^T$ with cost
 \[
 J(\pi)=m_{1,p_1}+\sum_{t=2}^{T}\left(m_{t,p_t}+c\cdot \mathbf{1}[p_t\neq p_{t-1}]\right).
 \]
@@ -112,7 +112,7 @@ J(\pi)=m_{1,p_1}+\sum_{t=2}^{T}\left(m_{t,p_t}+c\cdot \mathbf{1}[p_t\neq p_{t-1}
 V(t,p)=m_{t,p}+\min_{q\in\mathcal{P}}\left(V(t-1,q)+c\cdot \mathbf{1}[p\neq q]\right),\quad t\ge 2.
 \]
 
-\textbf{Claim.} $V(t,p)=\min_{\pi:\pi_t=p}J_t(\pi)$, where $J_t$ is the cost of the first $t$ windows, and $\min_p V(T,p)=\min_{\pi\in\mathcal{P}^T}J(\pi)$.
+\textbf{Optimality of the recurrence.} $V(t,p)=\min_{\pi:\pi_t=p}J_t(\pi)$, where $J_t$ is the cost of the first $t$ windows, and $\min_p V(T,p)=\min_{\pi\in\mathcal{P}^T}J(\pi)$.
 
 \textbf{Proof.} Base case $t=1$ holds by definition. Assume the claim holds at $t-1$. For any schedule with $\pi_t=p$, $J_t(\pi)=J_{t-1}(\pi_{1:t-1})+m_{t,p}+c\cdot\mathbf{1}[p\neq \pi_{t-1}] \ge m_{t,p}+\min_q (V(t-1,q)+c\cdot\mathbf{1}[p\neq q])=V(t,p)$ by the induction hypothesis. Conversely, let $q^*$ attain the minimum in the recurrence and let $\pi^*$ be an optimal $(t-1)$-prefix ending in $q^*$; extending by $p$ gives $J_t=V(t,p)$. Thus the recurrence is exact. Taking $\min_p V(T,p)$ over the terminal state gives the global optimum. $\square$
 

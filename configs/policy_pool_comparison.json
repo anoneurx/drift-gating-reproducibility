@@ -1,0 +1,18 @@
+{
+  "window_size": 50000,
+  "capacity_fractions": [0.01, 0.05, 0.1],
+  "switch_cost_fractions": [0.0, 0.02, 0.05, 0.1, 0.25, 1.0],
+  "pools": {
+    "controller6": ["LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"],
+    "modern6": ["LRU", "2Q", "S3-FIFO", "ARC", "CAR", "SIEVE"],
+    "all21": [
+      "LRU", "FIFO", "CLOCK", "LFU-A", "MRU", "2Q", "ARC",
+      "S3-FIFO", "LeCaR", "LPR-style", "SIEVE", "W-TinyLFU",
+      "LHD", "CAR", "LIRS", "CLOCK-Pro", "CACHEUS", "3L-style",
+      "MGLRU-style", "DIP-set-duel", "LRB-style"
+    ]
+  },
+  "bootstrap_resamples": 3000,
+  "seed": 20261201,
+  "aggregation": "equal-weight trace-capacity pairs; family-cluster bootstrap for intervals"
+}

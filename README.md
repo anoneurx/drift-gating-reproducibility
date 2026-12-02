@@ -252,7 +252,7 @@ As disclosed in the paper:
 
 **Other 10 pool policies** — no third-party/author-code validation; four ``-style'' approximations (3L-style, LPR-style, LRB-style, MGLRU-style) are excluded from primary validation claims as implementation approximations.
 
-**Kernel-level MGLRU switcher status** — an opt-in Linux 6.6.1 prototype is now included in `reproduction/phase8_kernel/lru_gen_switch.patch` and builds into the supplied `bzImage`. It is disabled by default; enabling it requires the `vmscan.lru_gen_switch=1` kernel parameter. The prototype samples anonymous working-set refaults relative to page faults and uses a CUSUM trigger to switch the MGLRU core. It has not been run or benchmarked, and it is not part of the reported Part-2 results; those system measurements remain the userspace-managed resident-set experiment.
+**Kernel-level MGLRU switcher status** — an experimental, opt-in Linux 6.6.1 patch is retained in `reproduction/phase8_kernel/lru_gen_switch.patch`; no compiled kernel image is distributed. The prototype has not been validated for boot or benchmarking and is not part of the paper's results. Rebuild steps and limitations are documented in `REPRODUCIBILITY.md`.
 
 Run the cross-validation with:
 

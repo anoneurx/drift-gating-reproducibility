@@ -70,6 +70,91 @@ make ablation     # python3 reproduction/pathA_study/run_ablation.py
 make reviewer     # python3 reproduction/pathA_study/run_reviewer_fixes.py
 ```
 
+### Calibrate Post-Switch Miss Costs
+The Phase 2 command runs the live state-carrying DP schedule at five evaluation
+window sizes, derives pair-level post-switch miss-divergence estimates, fits a
+descriptive log-linear model against capacity and window size, and evaluates
+the independent-replay DP oracle using the observed and per-window 90th
+percentile costs:
+```bash
+make live-cost-calibration
+```
+The run uses `configs/switch_cost_calibration.json` and writes new files:
+`results/raw/live_oracle_calibration.csv`,
+`results/raw/switch_cost_calibration.csv`,
+`results/raw/calibrated_oracle.csv`, and
+`results/reproduced_statistics/switch_cost_model.json`,
+`results/reproduced_statistics/calibrated_oracle_summary.json`, and the
+generated manuscript table `drift_gating_latex_source/switch_cost_calibrated_results.tex`.
+Existing outputs are not overwritten. The empirical cost is the positive part of signed
+post-boundary miss divergence per switch on the zero-cost schedule. It is an
+observational proxy for state-carrying schedule divergence, not an isolated
+causal estimate of metadata-migration cost. For a pair whose zero-cost schedule
+made no switch, the empirical-cost input is set to zero with an explicit
+`no_switch_at_zero_cost` status. This is not treated as a measured penalty:
+with nonnegative switching costs, the zero-cost-optimal no-switch schedule
+remains optimal. Costs at least as large as the evaluation-window length are
+flagged as unable to pay back within one window.
+
+### Compare Matched Oracle Policy Pools
+Phase 3 evaluates the same trace-capacity pairs and per-window miss records
+under three candidate pools: the six policies used by the online controllers;
+a six-policy pool sharing LRU, 2Q, S3-FIFO, and ARC while adding CAR and SIEVE;
+and all 21 policies. The simulator replays all 21 policies once per pair and
+solves each pool's DP against those same per-window losses. It reports each
+pool's per-pair best static policy and cost-penalized oracle result at
+`beta = {0, 0.02, 0.05, 0.10, 0.25, 1}`.
+```bash
+make policy-pool-comparison
+```
+The config is `configs/policy_pool_comparison.json`. New raw files are
+`results/raw/policy_pool_static.csv` and
+`results/raw/policy_pool_oracle.csv`; the aggregation writes
+`results/reproduced_statistics/policy_pool_summary.json` and the generated
+table `drift_gating_latex_source/policy_pool_results.tex`. Existing results are
+not overwritten. The primary comparison uses `W=50,000`, equal weight per
+trace-capacity pair, and family-cluster bootstrap intervals.
+
+### Evaluate Idealized Parallel Policy State
+The Phase 4 experiment compares lossy `switchTo()` switching with an
+idealized counterfactual. Every candidate policy owns a separate full-capacity
+cache and processes every reference. The selected candidate supplies the miss
+outcome. This retains each policy's private state, but it does **not** model
+one shared physical resident set or implement a realizable metadata migration.
+The controller trigger and shadow-ranking settings match their established
+configurations; only the full-capacity cache used for active outcomes is
+replaced by the parallel candidate states.
+The DP schedules are evaluated for `beta=0` and `beta=1`; the controller
+comparison uses CUSUM-high and Periodic-med plus OracleTrig. CPU time and
+process RSS changes are reported separately.
+```bash
+make ideal-migration
+```
+The fixed configuration is `configs/ideal_migration.json`. The runner creates
+`results/raw/ideal_migration.csv`; the analyzer creates
+`results/reproduced_statistics/ideal_migration_summary.json` and
+`drift_gating_latex_source/ideal_migration_results.tex`. Raw and derived
+outputs are never overwritten. The analysis pairs rows with the existing
+lossy/live results and reports family-cluster bootstrap intervals.
+
+### Verify Oracle Counterexamples
+Phase 5 recomputes the C=2 example with each policy replayed over the complete
+trace, preserving that policy's own cache state across the two segments. The
+test now reports 6 independent-DP misses and 5 state-carrying MRU-to-LRU
+misses. It also reproduces the C=6 (39 vs. 63 and 43 vs. 43) and three-phase
+(62 vs. 62) examples from the same asserted C++ test source.
+```bash
+make oracle-counterexamples
+```
+The deterministic scenarios and expected values are described in
+`configs/oracle_counterexamples.json`. The command runs and asserts
+`tests/validate_oracle_bound.cpp`, then writes
+`results/raw/oracle_counterexamples.csv` and generates
+`drift_gating_latex_source/oracle_counterexamples.tex`. Existing outputs are
+not overwritten. The related-work paragraph uses a `[REF-TODO]` placeholder
+until the author supplies verified DOI/URL details; no new references have
+been added.
+
 ### Reproduce Statistics, Tables, Figures, and Submission Documents (From `results/raw/`)
 ```bash
 python3 reproduction/pathA_study/reproduce_statistics.py
@@ -91,9 +176,9 @@ sha256sum src/pathA_sim.cpp configs/study.yaml results/raw/oracle_summary.csv re
 ## 5. Linux Guest-Kernel Prototype (Not Evaluated)
 
 `reproduction/phase8_kernel/lru_gen_switch.patch` adds an experimental,
-opt-in MGLRU switcher to the pinned Linux 6.6.1 guest kernel. The supplied
-`bzImage` includes this patch, but the prototype has not been booted or
-benchmarked and is not part of the paper's results. It is disabled by default;
+opt-in MGLRU switcher to the pinned Linux 6.6.1 guest kernel. No compiled
+`bzImage` is distributed. The prototype has not been validated for boot or
+benchmarking and is not part of the paper's results. It is disabled by default;
 to enable it in a boot command line, pass `vmscan.lru_gen_switch=1`.
 
 The local build script expects the Linux source tree and toolchain described

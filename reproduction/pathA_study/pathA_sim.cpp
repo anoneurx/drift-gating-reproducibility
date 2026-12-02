@@ -26,12 +26,14 @@
 #include <limits>
 #include <list>
 #include <memory>
+#include <malloc.h>
 #include <numeric>
 #include <random>
 #include <set>
 #include <sstream>
 #include <string>
 #include <time.h>
+#include <unistd.h>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -41,12 +43,27 @@ using u32 = uint32_t;
 using u64 = uint64_t;
 
 static int NP = 1 << 20;
+static u64 RNG_SEED = 99;
 static const u32 NONE = 0xFFFFFFFFu;
 
 static inline u64 cpu_ns() {
     struct timespec ts;
     clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts);
     return (u64)ts.tv_sec * 1000000000ULL + (u64)ts.tv_nsec;
+}
+
+static bool current_rss_bytes(size_t& bytes) {
+    ifstream statm("/proc/self/statm");
+    size_t virtualPages = 0, residentPages = 0;
+    if (!(statm >> virtualPages >> residentPages)) return false;
+    long pageSize = sysconf(_SC_PAGESIZE);
+    if (pageSize <= 0) return false;
+    bytes = residentPages * static_cast<size_t>(pageSize);
+    return true;
+}
+
+static void release_unused_heap() {
+    malloc_trim(0);
 }
 
 // Measured S3-FIFO -> ARC state-transfer medians from tests/bench_switchto.cpp
@@ -1137,6 +1154,20 @@ static const vector<string>& allPolicyNames() {
     return v;
 }
 
+static const vector<pair<string, vector<string>>>& oraclePolicyPools() {
+    static const vector<pair<string, vector<string>>> pools = {
+        {"controller6", {"LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"}},
+        {"modern6", {"LRU", "2Q", "S3-FIFO", "ARC", "CAR", "SIEVE"}},
+        {"all21", allPolicyNames()},
+    };
+    return pools;
+}
+
+static const vector<double>& poolOracleBetas() {
+    static const vector<double> betas{0.0, 0.02, 0.05, 0.10, 0.25, 1.0};
+    return betas;
+}
+
 // ------------------------------------------------------------ Exact DP Oracle
 struct PolicyRun {
     string name;
@@ -1156,6 +1187,64 @@ struct DPOracle {
     vector<size_t> chosenMiss;
     vector<char> didSwitch;
 };
+
+struct IdealExecution {
+    size_t selectedMisses = 0;
+    size_t policyAccesses = 0;
+    u64 cpuNanoseconds = 0;
+    size_t rssBeforeBytes = 0;
+    size_t rssAfterBytes = 0;
+    vector<size_t> selectedMissesByWindow;
+};
+
+static IdealExecution runIdealSchedule(
+    const vector<string>& policyNames, const vector<size_t>& schedule,
+    const vector<u32>& refs, const vector<pair<size_t, size_t>>& intervals, int C) {
+    if (policyNames.empty() || schedule.size() != intervals.size()) {
+        throw invalid_argument("ideal schedule and interval counts must match");
+    }
+    release_unused_heap();
+    IdealExecution result;
+    if (!current_rss_bytes(result.rssBeforeBytes)) {
+        throw runtime_error("cannot read current RSS from /proc/self/statm");
+    }
+    const u64 start = cpu_ns();
+    vector<unique_ptr<Policy>> candidates;
+    candidates.reserve(policyNames.size());
+    for (const string& name : policyNames) candidates.push_back(mkPolicy(name, C));
+    const size_t evalStart = intervals.front().first;
+    for (size_t i = 0; i < evalStart; ++i) {
+        for (auto& candidate : candidates) {
+            candidate->access(refs[i]);
+            result.policyAccesses++;
+        }
+    }
+    result.selectedMissesByWindow.reserve(intervals.size());
+    size_t previousEnd = evalStart;
+    for (size_t windowIndex = 0; windowIndex < intervals.size(); ++windowIndex) {
+        const auto [begin, end] = intervals[windowIndex];
+        if (begin != previousEnd || begin > end || end > refs.size() ||
+            schedule[windowIndex] >= candidates.size()) {
+            throw invalid_argument("invalid ideal-schedule interval or policy index");
+        }
+        size_t windowMisses = 0;
+        for (size_t i = begin; i < end; ++i) {
+            for (size_t policyIndex = 0; policyIndex < candidates.size(); ++policyIndex) {
+                const bool hit = candidates[policyIndex]->access(refs[i]);
+                result.policyAccesses++;
+                if (policyIndex == schedule[windowIndex] && !hit) windowMisses++;
+            }
+        }
+        result.selectedMisses += windowMisses;
+        result.selectedMissesByWindow.push_back(windowMisses);
+        previousEnd = end;
+    }
+    result.cpuNanoseconds = cpu_ns() - start;
+    if (!current_rss_bytes(result.rssAfterBytes)) {
+        throw runtime_error("cannot read current RSS from /proc/self/statm");
+    }
+    return result;
+}
 
 static DPOracle solveDPOracle(const vector<PolicyRun>& ps, double switchCost,
                               size_t window, size_t nWin) {
@@ -1245,6 +1334,7 @@ struct CtrlCfg {
     double z = 1.28, H = 50000.0, Kfrac = 0.0;
     double ewmaAlpha = 0.3;  // smoothing for the ewma_cusum gradual-drift trigger
     bool persistentShadow = false;
+    bool idealMigration = false;
     bool useAll21 = false;
     double shadowCapFrac = 1.0;  // persistent-shadow capacity as a fraction of C
 };
@@ -1292,6 +1382,7 @@ struct SwitchingController {
     array<u64, 21> activeRefs{};
     const vector<size_t>* oracleSwitchRefs = nullptr;
     size_t nextOracleIdx = 0;
+    vector<unique_ptr<Policy>> idealState;
     vector<unique_ptr<Policy>> pShad;
     vector<array<double, 4>> pBlk;
     int pEpInWin = 0;
@@ -1299,10 +1390,14 @@ struct SwitchingController {
     const vector<string>& cands() const { return cfg.useAll21 ? allPolicyNames() : ctrlCands(); }
 
     SwitchingController(int c, const CtrlCfg& cfg_, const vector<size_t>* oRefs = nullptr)
-        : C(max(1, c)), cfg(cfg_), act(mkPolicy(cands()[0], C)), actId(0),
+        : C(max(1, c)), cfg(cfg_),
+          act(cfg_.idealMigration ? nullptr : mkPolicy(cands()[0], max(1, c))), actId(0),
           ageRefs((u64)50 * cfg_.W), last(NP, 0), cnt(NP, 0),
-          trigRng(99), oracleSwitchRefs(oRefs) {
+          trigRng(RNG_SEED), oracleSwitchRefs(oRefs) {
         thr = (cfg.p >= 1.0) ? 0xFFFFFFFFFFFFFFFFULL : (u64)(cfg.p * 18446744073709551615.0);
+        if (cfg.idealMigration) {
+            for (const auto& nm : cands()) idealState.push_back(mkPolicy(nm, C));
+        }
         if (cfg.persistentShadow) {
             int cs = max(8, (int)lround(cfg.shadowCapFrac * (double)C));
             for (const auto& nm : cands()) pShad.push_back(mkPolicy(nm, cs));
@@ -1405,6 +1500,13 @@ struct SwitchingController {
 
     void switchTo(int id) {
         if (id == actId) return;
+        if (cfg.idealMigration) {
+            prevId = actId;
+            actId = id;
+            lastSwitchEp = ep;
+            switches++;
+            return;
+        }
         auto pg = act->resident();
         sort(pg.begin(), pg.end(), [&](u32 a, u32 b) { return last[a] < last[b]; });
         vector<uint16_t> c;
@@ -1542,19 +1644,27 @@ struct SwitchingController {
         last[p] = (u32)min<u64>(t, 0xFFFFFFFFu);
         if (cnt[p] < 65535) cnt[p]++;
         if (ageRefs && t % ageRefs == 0) for (int i = 0; i < NP; i++) cnt[i] >>= 1;
-        bool hit = act->access(p);
-        if (!hit) epochMiss++;
-        if (cfg.persistentShadow) {
-            if (cfg.p >= 1.0 || hsh(p) < thr) {
-                int totWinRefs = max(1, cfg.contEvery * cfg.W);
-                int curPos = pEpInWin * cfg.W + epochRefs;
-                int b = min(3, (int)((long long)curPos * 4 / totWinRefs));
-                u64 ts0 = cpu_ns();
-                for (size_t c = 0; c < pShad.size(); c++) {
-                    if (!pShad[c]->access(p)) pBlk[c][b]++;
-                }
-                shadowCpuNs += (cpu_ns() - ts0);
+        bool hit;
+        if (cfg.idealMigration) {
+            if (idealState.empty()) throw logic_error("ideal migration requires full-capacity candidate caches");
+            hit = false;
+            for (size_t c = 0; c < idealState.size(); c++) {
+                const bool candidateHit = idealState[c]->access(p);
+                if ((int)c == actId) hit = candidateHit;
             }
+        } else {
+            hit = act->access(p);
+        }
+        if (!hit) epochMiss++;
+        if (cfg.persistentShadow && (cfg.p >= 1.0 || hsh(p) < thr)) {
+            int totWinRefs = max(1, cfg.contEvery * cfg.W);
+            int curPos = pEpInWin * cfg.W + epochRefs;
+            int b = min(3, (int)((long long)curPos * 4 / totWinRefs));
+            u64 ts0 = cpu_ns();
+            for (size_t c = 0; c < pShad.size(); c++) {
+                if (!pShad[c]->access(p)) pBlk[c][b]++;
+            }
+            shadowCpuNs += (cpu_ns() - ts0);
         } else if (cfg.p >= 1.0 || hsh(p) < thr) {
             win.push_back({p, ep});
         }
@@ -1612,9 +1722,11 @@ static vector<CtrlCfg> buildControllerSuite() {
 }
 
 int main(int argc, char** argv) {
-    string mode = "all"; // oracle | controllers | all | finesweep | multifinesweep
+    string mode = "all"; // oracle | controllers | all | finesweep | multifinesweep | live | ideal | calibrated | pool-oracle
     string tracePath, label = "trace", family = "", source = "", capFrac = "";
     string outPrefix;
+    double empiricalSwitchCost = -1.0, upperSwitchCost = -1.0;
+    u64 seed = 99;
     int C = 1000, np = 1 << 20;
     size_t window = 50000;
     vector<size_t> sweepWindows{5000, 10000, 25000, 50000, 100000};
@@ -1631,6 +1743,9 @@ int main(int argc, char** argv) {
         else if (a == "--C") C = stoi(nx());
         else if (a == "--np") np = stoi(nx());
         else if (a == "--window") window = stoull(nx());
+        else if (a == "--empirical-switch-cost") empiricalSwitchCost = stod(nx());
+        else if (a == "--upper-switch-cost") upperSwitchCost = stod(nx());
+        else if (a == "--seed") seed = stoull(nx());
         else if (a == "--windows") {
             sweepWindows.clear();
             string values = nx();
@@ -1647,10 +1762,17 @@ int main(int argc, char** argv) {
         else { fprintf(stderr, "unknown arg: %s\n", a.c_str()); return 2; }
     }
     if (tracePath.empty() || outPrefix.empty()) {
-        fprintf(stderr, "usage: pathA_sim --trace FILE --label NAME --family FAM --source SRC --cap-frac F --C N --np N --window N --out-prefix PREFIX [--mode oracle|controllers|all]\n");
+        fprintf(stderr, "usage: pathA_sim --trace FILE --label NAME --family FAM --source SRC --cap-frac F --C N --np N --window N --out-prefix PREFIX [--mode oracle|controllers|all|live|ideal|calibrated|pool-oracle]\n");
+        return 2;
+    }
+    if (mode == "calibrated" &&
+        (!isfinite(empiricalSwitchCost) || !isfinite(upperSwitchCost) ||
+         empiricalSwitchCost < 0.0 || upperSwitchCost < 0.0)) {
+        fprintf(stderr, "calibrated mode requires finite, nonnegative empirical and upper switch costs\n");
         return 2;
     }
     NP = np;
+    RNG_SEED = seed;
 
     vector<u32> refs;
     {
@@ -1675,7 +1797,8 @@ int main(int argc, char** argv) {
     size_t evalRefs = nWin * window;
     size_t evalEnd = warm + evalRefs;
 
-    // 1. Always run all 21 static/adaptive/learned policies for oracle & oracle switch points
+    // Pool comparisons reuse one replay of all policies, then solve each
+    // candidate pool against the same per-window miss observations.
     const auto& polNames = allPolicyNames();
     vector<PolicyRun> pruns;
     pruns.reserve(polNames.size());
@@ -1761,9 +1884,160 @@ int main(int argc, char** argv) {
     double bestRatio = pruns[bestIdx].missRatio;
     double s3Ratio = pruns[s3Idx].missRatio;
 
+    if (mode == "pool-oracle") {
+        ofstream fs(outPrefix + "_pool_static.csv");
+        ofstream fo(outPrefix + "_pool_oracle.csv");
+        if (!fs || !fo) {
+            fprintf(stderr, "cannot open pool-oracle output files\n");
+            return 1;
+        }
+        fs << "trace,family,source,cap_frac,C,wss,window,nwin,pool,policy,total_miss,miss_ratio\n";
+        fo << "trace,family,source,cap_frac,C,wss,window,nwin,pool,cost_frac,switch_cost,"
+               "per_pair_best_static,per_pair_best_static_miss_ratio,oracle_miss_ratio,"
+               "oracle_switches,oracle_objective_ratio,gain_vs_per_pair_best\n";
+        for (const auto& pool : oraclePolicyPools()) {
+            vector<PolicyRun> selected;
+            selected.reserve(pool.second.size());
+            size_t poolBest = 0;
+            for (const string& name : pool.second) {
+                auto it = find_if(pruns.begin(), pruns.end(),
+                    [&](const PolicyRun& run) { return run.name == name; });
+                if (it == pruns.end()) {
+                    fprintf(stderr, "pool %s references unknown policy %s\n",
+                            pool.first.c_str(), name.c_str());
+                    return 1;
+                }
+                selected.push_back(*it);
+                const PolicyRun& candidate = selected.back();
+                if (selected.size() == 1 ||
+                    candidate.totalMiss < selected[poolBest].totalMiss ||
+                    (candidate.totalMiss == selected[poolBest].totalMiss &&
+                     candidate.name < selected[poolBest].name)) {
+                    poolBest = selected.size() - 1;
+                }
+                fs << label << ',' << family << ',' << source << ',' << capFrac << ','
+                   << C << ',' << wss << ',' << window << ',' << nWin << ','
+                   << pool.first << ',' << candidate.name << ','
+                   << candidate.totalMiss << ',' << setprecision(9)
+                   << candidate.missRatio << '\n';
+            }
+            const double poolBestRatio = selected[poolBest].missRatio;
+            for (double beta : poolOracleBetas()) {
+                const double cost = beta * static_cast<double>(C);
+                const DPOracle dp = solveDPOracle(selected, cost, window, nWin);
+                fo << label << ',' << family << ',' << source << ',' << capFrac << ','
+                   << C << ',' << wss << ',' << window << ',' << nWin << ','
+                   << pool.first << ',' << fixed << setprecision(2) << beta << ','
+                   << setprecision(9) << cost << ',' << selected[poolBest].name << ','
+                   << setprecision(9) << poolBestRatio << ',' << dp.missRatio << ','
+                   << dp.switches << ',' << dp.objectiveRatio << ','
+                   << (poolBestRatio - dp.objectiveRatio) << '\n';
+            }
+        }
+        return 0;
+    }
+
+    if (mode == "calibrated") {
+        ofstream fc(outPrefix + "_calibrated.csv");
+        if (!fc) {
+            fprintf(stderr, "cannot open calibrated output %s\n", (outPrefix + "_calibrated.csv").c_str());
+            return 1;
+        }
+        fc << "trace,family,source,cap_frac,C,wss,window,nwin,cost_model,switch_cost,"
+              "switching_impossible_by_window,best_static,best_static_miss_ratio,"
+              "oracle_miss_ratio,oracle_switches,oracle_objective_ratio,net_gain_vs_best\n";
+        for (const auto& cost : vector<pair<string, double>>{
+                 {"empirical", empiricalSwitchCost},
+                 {"upper_p90", upperSwitchCost}}) {
+            DPOracle dp = solveDPOracle(pruns, cost.second, window, nWin);
+            fc << label << ',' << family << ',' << source << ',' << capFrac << ','
+               << C << ',' << wss << ',' << window << ',' << nWin << ','
+               << cost.first << ',' << fixed << setprecision(9) << cost.second << ','
+               << (cost.second >= static_cast<double>(window) ? 1 : 0) << ','
+               << pruns[bestIdx].name << ',' << setprecision(9) << bestRatio << ','
+               << dp.missRatio << ',' << dp.switches << ',' << dp.objectiveRatio << ','
+               << (bestRatio - dp.objectiveRatio) << '\n';
+        }
+        return 0;
+    }
+
     // Solve exact DP oracle for zero cost and full-cache-refill cost C
     DPOracle dpZero = solveDPOracle(pruns, 0.0, window, nWin);
     DPOracle dpCharged = solveDPOracle(pruns, (double)C, window, nWin);
+
+    if (mode == "ideal") {
+        ofstream fi(outPrefix + "_ideal.csv");
+        if (!fi) {
+            fprintf(stderr, "cannot open ideal-migration output %s\n",
+                    (outPrefix + "_ideal.csv").c_str());
+            return 1;
+        }
+        fi << "trace,family,source,cap_frac,C,wss,window,nwin,model,candidate_pool,"
+              "selected_miss,total_miss,miss_ratio,switches,full_state_candidate_accesses,"
+              "candidate_accesses_per_ref,cpu_ns,cpu_ns_per_ref,rss_before_bytes,"
+              "rss_after_bytes,rss_delta_bytes\n";
+        vector<pair<size_t, size_t>> intervals;
+        intervals.reserve(nWin);
+        for (size_t w = 0; w < nWin; w++) {
+            intervals.emplace_back(warm + w * window, warm + (w + 1) * window);
+        }
+        auto writeSchedule = [&](const string& model, const DPOracle& dp) {
+            IdealExecution run = runIdealSchedule(polNames, dp.chosen, refs, intervals, C);
+            if (run.selectedMisses != dp.totalMiss) {
+                throw runtime_error("ideal parallel-state execution disagrees with DP schedule loss");
+            }
+            const long long rssDelta = static_cast<long long>(run.rssAfterBytes) -
+                                       static_cast<long long>(run.rssBeforeBytes);
+            fi << label << ',' << family << ',' << source << ',' << capFrac << ','
+               << C << ',' << wss << ',' << window << ',' << nWin << ','
+               << model << ",all21," << run.selectedMisses << ',' << run.selectedMisses << ','
+               << fixed << setprecision(9) << (double)run.selectedMisses / evalRefs << ','
+               << dp.switches << ',' << run.policyAccesses << ','
+               << setprecision(3) << (double)run.policyAccesses / evalEnd << ','
+               << run.cpuNanoseconds << ',' << (double)run.cpuNanoseconds / evalEnd << ','
+               << run.rssBeforeBytes << ',' << run.rssAfterBytes << ',' << rssDelta << '\n';
+        };
+        writeSchedule("DP-beta0", dpZero);
+        writeSchedule("DP-beta1", dpCharged);
+
+        vector<size_t> oracleSwitchRefs;
+        for (size_t w = 1; w < nWin; w++) {
+            if (dpZero.didSwitch[w]) oracleSwitchRefs.push_back(warm + w * window);
+        }
+        for (CtrlCfg cfg : buildControllerSuite()) {
+            if (cfg.name != "OracleTrig" && cfg.name != "CUSUM-high" &&
+                cfg.name != "Periodic-med") continue;
+            cfg.idealMigration = true;
+            release_unused_heap();
+            size_t rssBefore = 0, rssAfter = 0;
+            if (!current_rss_bytes(rssBefore)) {
+                throw runtime_error("cannot read current RSS from /proc/self/statm");
+            }
+            const u64 start = cpu_ns();
+            SwitchingController ctrl(C, cfg, &oracleSwitchRefs);
+            size_t miss = 0;
+            for (size_t i = 0; i < evalEnd; i++) {
+                const bool hit = ctrl.access(refs[i], i >= warm);
+                if (i >= warm && !hit) miss++;
+            }
+            const u64 elapsed = cpu_ns() - start;
+            if (!current_rss_bytes(rssAfter)) {
+                throw runtime_error("cannot read current RSS from /proc/self/statm");
+            }
+            const long long rssDelta = static_cast<long long>(rssAfter) -
+                                       static_cast<long long>(rssBefore);
+            const size_t policyAccesses = evalEnd * ctrl.cands().size();
+            fi << label << ',' << family << ',' << source << ',' << capFrac << ','
+               << C << ',' << wss << ',' << window << ',' << nWin << ','
+               << cfg.name << ",controller6," << miss << ',' << miss << ','
+               << fixed << setprecision(9) << (double)miss / evalRefs << ','
+               << ctrl.switches << ',' << policyAccesses << ','
+               << setprecision(3) << (double)policyAccesses / evalEnd << ','
+               << elapsed << ',' << (double)elapsed / evalEnd << ','
+               << rssBefore << ',' << rssAfter << ',' << rssDelta << '\n';
+        }
+        return 0;
+    }
 
     if (mode == "live") {
         // Execute the independent-replay DP schedule in a single state-carrying

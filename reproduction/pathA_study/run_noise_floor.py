@@ -216,7 +216,10 @@ def _write_output(rows, output):
     temp_output = output.with_name(output.name + ".tmp")
     try:
         with open(temp_output, "x", newline="", encoding="utf-8") as stream:
-            writer = csv.DictWriter(stream, fieldnames=OBSERVATION_FIELDS, extrasaction="ignore")
+            writer = csv.DictWriter(
+                stream, fieldnames=OBSERVATION_FIELDS,
+                extrasaction="ignore", lineterminator="\n",
+            )
             writer.writeheader()
             writer.writerows(rows)
         os.replace(temp_output, output)
@@ -239,8 +242,12 @@ def analyze(real_rows, control_rows, config):
         control_by_key[key][row["control_type"]].append(float(row["net_gain_vs_best"]))
 
     panels = {
-        "iid_zipf": ("iid_zipf", "window_order_shuffle", "within_block_shuffle"),
-        "support_matched_zipf": (
+        "iid_zipf": ("iid_zipf",),
+        "support_matched_zipf": ("support_matched_zipf",),
+        "iid_zipf_plus_shuffle": (
+            "iid_zipf", "window_order_shuffle", "within_block_shuffle",
+        ),
+        "support_matched_zipf_plus_shuffle": (
             "support_matched_zipf", "window_order_shuffle", "within_block_shuffle",
         ),
     }
@@ -251,13 +258,23 @@ def analyze(real_rows, control_rows, config):
     for key, real in real_by_key.items():
         controls_by_type = control_by_key.get(key, {})
         gain = float(real["net_gain_vs_best"])
-        for panel, kinds in panels.items():
+        window_size = int(real["window"])
+        applicable_panels = {
+            panel: kinds for panel, kinds in panels.items()
+            if not panel.endswith("_plus_shuffle")
+            or window_size >= int(config["shuffle_block_size"])
+        }
+        for panel, kinds in applicable_panels.items():
             controls = [
                 value for kind in kinds for value in controls_by_type.get(kind, [])
             ]
-            if len(controls) != 5:
+            expected_controls = sum(
+                3 if kind in {"iid_zipf", "support_matched_zipf"} else 1
+                for kind in kinds
+            )
+            if len(controls) != expected_controls or not controls:
                 raise ValueError(
-                    f"expected five {panel} controls paired to {key}, found {len(controls)}"
+                    f"invalid {panel} controls paired to {key}: {len(controls)}"
                 )
             control_mean = float(np.mean(controls))
             group_key = (panel, real["window"], real["cost_frac"])
@@ -340,6 +357,8 @@ def analyze(real_rows, control_rows, config):
 
             for panel in panels:
                 group_key = (panel, w, c)
+                if group_key not in corrected:
+                    continue
                 families = corrected[group_key]
                 low, high, macro_mean = _family_bootstrap_ci(
                     families, int(config["bootstrap_resamples"]),
@@ -402,7 +421,7 @@ def analyze(real_rows, control_rows, config):
         if out["record_type"] != "observation" or out["control_type"] != "real":
             continue
         key = (out["trace"], out["cap_frac"], out["window"], out["cost_frac"])
-        for panel in panels:
+        for panel in ("iid_zipf", "support_matched_zipf"):
             pair = correction_map[(panel, key)]
             summary = summary_map[(panel, pair["window"], pair["cost_frac"])]
             if panel == "iid_zipf":
@@ -447,29 +466,54 @@ def write_paper_assets(rows, config):
         (r["correction_panel"], int(r["window"]), float(r["cost_frac"])): r
         for r in summary if r["record_type"] == "noise_corrected_summary"
     }
+    control_family_values = defaultdict(lambda: defaultdict(list))
+    for row in rows:
+        if row["record_type"] != "observation" or row["control_type"] == "real":
+            continue
+        key = (
+            row["control_type"], int(row["window"]),
+            round(float(row["cost_frac"]), 2),
+        )
+        control_family_values[key][row["family"]].append(
+            float(row["net_gain_vs_best"])
+        )
     windows = config["window_sizes"]
     costs = config["figure_cost_fractions"]
+    control_labels = (
+        ("iid_zipf", "iid Zipf"),
+        ("support_matched_zipf", "support-matched Zipf"),
+        ("window_order_shuffle", "window-order shuffle"),
+        ("within_block_shuffle", "within-block shuffle"),
+    )
     tex_lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\scriptsize",
-        r"\caption{Oracle gain under iid Zipf, support-matched Zipf, and block-shuffled controls. Counts pool all eight control observations per trace/capacity pair.}",
+        r"\tiny",
+        r"\caption{Oracle gain by control type. Each control is summarized separately; the count is observations with per-pair $g\ge .02$ out of $n$. Shuffles preserve original 50,000-reference blocks, so they are not stationary nulls for $W<50{,}000$.}",
         r"\label{tab:noise-floor-controls}",
-        r"\begin{tabular}{rrrrrrrrr}",
+        r"\resizebox{\textwidth}{!}{%",
+        r"\begin{tabular}{rr|rrrr|rrrr|rrrr|rrrr}",
         r"\toprule",
-        r"$W$ & $\beta$ & Mean $g$ & $p_{90}$ & Max $g$ & $\ge .005$ & $\ge .01$ & $\ge .02$ & $n$ \\",
+        r"$W$ & $\beta$ & \multicolumn{4}{c|}{iid Zipf} & \multicolumn{4}{c|}{Support-matched Zipf} & \multicolumn{4}{c|}{Window-order shuffle} & \multicolumn{4}{c}{Within-block shuffle} \\",
+        r" & & Mean & $p_{90}$ & Max & $\ge .02/n$ & Mean & $p_{90}$ & Max & $\ge .02/n$ & Mean & $p_{90}$ & Max & $\ge .02/n$ & Mean & $p_{90}$ & Max & $\ge .02/n$ \\",
         r"\midrule",
     ]
     for w in windows:
         for beta in config["switch_cost_fractions"]:
-            row = control_summary[("pooled_controls", int(w), round(float(beta), 2))]
-            tex_lines.append(
-                f"{w:,} & {beta:.2f} & {float(row['mean_gain']):.4f} & "
-                f"{float(row['p90_gain']):.4f} & {float(row['max_gain']):.4f} & "
-                f"{row['count_ge_0_005']} & {row['count_ge_0_01']} & "
-                f"{row['count_ge_0_02']} & {row['n_pairs']} \\\\"
-            )
-    tex_lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+            values = []
+            for kind, _label in control_labels:
+                row = control_summary[(kind, int(w), round(float(beta), 2))]
+                values.extend([
+                    f"{float(row['mean_gain']):.4f}",
+                    f"{float(row['p90_gain']):.4f}",
+                    f"{float(row['max_gain']):.4f}",
+                    f"{row['count_ge_0_02']}/{row['n_pairs']}",
+                ])
+            tex_lines.append(f"{w:,} & {beta:.2f} & " + " & ".join(values) + r" \\")
+    tex_lines += [
+        r"\bottomrule", r"\end{tabular}%",
+        r"}", r"\end{table*}",
+    ]
     (ROOT / "supplement" / "noise_floor_table.tex").write_text(
         "\n".join(tex_lines) + "\n", encoding="utf-8"
     )
@@ -477,8 +521,9 @@ def write_paper_assets(rows, config):
     fig, axes = plt.subplots(2, 3, figsize=(11, 6.5), sharex=True, sharey=True)
     for ax, w in zip(axes.flat, windows):
         x = np.asarray(costs, dtype=float)
-        real, iid_control, matched_control = [], [], []
+        real = []
         iid_corrected, matched_corrected = [], []
+        control_macro_curves = {kind: [] for kind, _ in control_labels}
         iid_lo, iid_hi, matched_lo, matched_hi = [], [], [], []
         for beta in costs:
             iid = corrected_summary[("iid_zipf", int(w), round(float(beta), 2))]
@@ -486,17 +531,25 @@ def write_paper_assets(rows, config):
                 ("support_matched_zipf", int(w), round(float(beta), 2))
             ]
             real.append(float(iid["real_family_macro_mean"]))
-            iid_control.append(float(iid["control_family_macro_mean"]))
-            matched_control.append(float(matched["control_family_macro_mean"]))
             iid_corrected.append(float(iid["noise_corrected_family_macro_mean"]))
             matched_corrected.append(float(matched["noise_corrected_family_macro_mean"]))
             iid_lo.append(float(iid["bootstrap_ci_low"]))
             iid_hi.append(float(iid["bootstrap_ci_high"]))
             matched_lo.append(float(matched["bootstrap_ci_low"]))
             matched_hi.append(float(matched["bootstrap_ci_high"]))
+            for kind, _label in control_labels:
+                family_values = control_family_values[
+                    (kind, int(w), round(float(beta), 2))
+                ]
+                control_macro_curves[kind].append(float(np.mean([
+                    np.mean(values) for values in family_values.values()
+                ])))
         ax.plot(x, real, marker="o", label="Real traces")
-        ax.plot(x, iid_control, marker="s", label="IID + shuffle controls")
-        ax.plot(x, matched_control, marker="D", label="Support-matched + shuffle")
+        for kind, label in control_labels:
+            ax.plot(
+                x, control_macro_curves[kind],
+                marker="s", label=label,
+            )
         ax.plot(x, iid_corrected, marker="^", label="Corrected (IID controls)")
         ax.plot(x, matched_corrected, marker="v", label="Corrected (matched controls)")
         ax.fill_between(x, iid_lo, iid_hi, alpha=0.12)
@@ -534,35 +587,74 @@ def write_paper_assets(rows, config):
     )
     primary_iid = corrected_summary[("iid_zipf", 50000, 0.0)]
     primary_matched = corrected_summary[("support_matched_zipf", 50000, 0.0)]
+    primary_iid_shuffled = corrected_summary[
+        ("iid_zipf_plus_shuffle", 50000, 0.0)
+    ]
+    primary_matched_shuffled = corrected_summary[
+        ("support_matched_zipf_plus_shuffle", 50000, 0.0)
+    ]
     high_iid = corrected_summary[("iid_zipf", 50000, 1.0)]
     high_matched = corrected_summary[("support_matched_zipf", 50000, 1.0)]
+    max_control = max(
+        (r for r in rows if r["record_type"] == "observation"
+         and r["control_type"] != "real"),
+        key=lambda r: float(r["net_gain_vs_best"]),
+    )
+    max_control_label = dict(control_labels)[max_control["control_type"]]
+    iid_5k = control_summary[("iid_zipf", 5000, 0.0)]
+    matched_5k = control_summary[("support_matched_zipf", 5000, 0.0)]
+    window_shuffle_5k = control_summary[("window_order_shuffle", 5000, 0.0)]
+    within_shuffle_5k = control_summary[("within_block_shuffle", 5000, 0.0)]
+    real_5k_zero = [
+        r for r in rows if r["record_type"] == "observation"
+        and r["control_type"] == "real" and int(r["window"]) == 5000
+        and float(r["cost_frac"]) == 0.0
+        and float(r["cap_frac"]) <= 0.10
+    ]
+    real_5k_ge_002 = sum(
+        float(r["net_gain_vs_best"]) >= 0.02 for r in real_5k_zero
+    )
     corrected_results = (
-        r"\textbf{Noise-floor controls.} At $W=50{,}000$ and $\beta=0$, the real-trace "
-        f"family-macro gain was ${primary_iid['real_family_macro_mean']:.4f}$. Subtracting "
-        f"iid-Zipf-plus-shuffle controls gave "
-        f"${primary_iid['noise_corrected_family_macro_mean']:.4f}$ "
-        f"(95\\% CI $[{float(primary_iid['bootstrap_ci_low']):.4f}, "
-        f"{float(primary_iid['bootstrap_ci_high']):.4f}]$); subtracting support-matched "
-        f"Zipf-plus-shuffle controls gave "
-        f"${primary_matched['noise_corrected_family_macro_mean']:.4f}$ "
-        f"(95\\% CI $[{float(primary_matched['bootstrap_ci_low']):.4f}, "
-        f"{float(primary_matched['bootstrap_ci_high']):.4f}]$). At $\\beta=1$, corrected "
-        f"gains were ${high_iid['noise_corrected_family_macro_mean']:.6f}$ (iid controls) "
-        f"and ${high_matched['noise_corrected_family_macro_mean']:.6f}$ (support-matched "
-        "controls). "
-        f"{wss_sentence} "
-        "The control distribution across all window sizes and costs is reported in "
-        "Table~\\ref{tab:noise-floor-controls}; corrected gains are shown in "
+        r"\textbf{Noise-floor controls.} Table~\ref{tab:noise-floor-controls} reports "
+        "the four control types separately. The shuffled controls preserve original "
+        "$50{,}000$-reference blocks, so they are not stationary nulls when "
+        "$W<50{,}000$; below that window size, the primary correction uses only the "
+        "three stationary Zipf controls. At $W=50{,}000$ and $\\beta=0$, the real-trace "
+        f"family-macro gain was ${primary_iid['real_family_macro_mean']:.4f}$. "
+        f"Stationary iid Zipf and support-matched Zipf controls alone leave "
+        f"${primary_iid['noise_corrected_family_macro_mean']:.4f}$ and "
+        f"${primary_matched['noise_corrected_family_macro_mean']:.4f}$, respectively. "
+        "Including the two shuffle controls changes those estimates to "
+        f"${primary_iid_shuffled['noise_corrected_family_macro_mean']:.4f}$ and "
+        f"${primary_matched_shuffled['noise_corrected_family_macro_mean']:.4f}$. "
+        "The controls therefore do not support a single correction that is robust to "
+        "null construction; the shuffle-inclusive estimate should not be summarized "
+        "as a universal fraction of selection noise. At $W=5{,}000$ and $\\beta=0$, "
+        f"neither stationary control type had observations at $g\\ge .02$ "
+        f"({iid_5k['count_ge_0_02']}/{iid_5k['n_pairs']} iid; "
+        f"{matched_5k['count_ge_0_02']}/{matched_5k['n_pairs']} support-matched), "
+        f"whereas {real_5k_ge_002}/{len(real_5k_zero)} real pairs did. The two "
+        f"shuffle types had {window_shuffle_5k['count_ge_0_02']}/"
+        f"{window_shuffle_5k['n_pairs']} and {within_shuffle_5k['count_ge_0_02']}/"
+        f"{within_shuffle_5k['n_pairs']} such observations; these retain block-level "
+        "structure and are reported separately. The largest control observation was "
+        f"$g={float(max_control['net_gain_vs_best']):.4f}$ for {max_control_label} "
+        f"at $W={int(max_control['window']):,}$, $\\beta={float(max_control['cost_frac']):.2f}$, "
+        f"$C={int(max_control['C']):,}$ ({float(max_control['cap_frac']):.0%} WSS; "
+        f"trace {max_control['trace']}). "
+        "At $\\beta=1$ and $W=50{,}000$, stationary-control-corrected gains were "
+        f"${high_iid['noise_corrected_family_macro_mean']:.6f}$ (iid) and "
+        f"${high_matched['noise_corrected_family_macro_mean']:.6f}$ (support-matched). "
+        f"{wss_sentence} Corrected gains are shown in "
         "Fig.~\\ref{fig:noise-floor-correction}."
     )
     (ROOT / "drift_gating_latex_source" / "noise_floor_results.tex").write_text(
         "\n".join([
-            r"\textbf{Noise-floor controls.} Figure~\ref{fig:noise-floor-correction} compares two corrections. One uses three iid Zipf controls; the other uses three exact-support Zipf surrogates. Both panels also include the same two block shuffles. The support-matched surrogates enforce coverage and are not iid. Uncertainty is a paired family-cluster bootstrap (3,000 resamples; 30 families).",
             corrected_results,
             r"\begin{figure*}[t]",
             r"\centering",
             r"\includegraphics[width=0.98\textwidth]{../supplement/fig_noise_floor.pdf}",
-            r"\caption{Observed oracle gain, pooled control gain, and family-macro noise-corrected gain over switch-cost fractions. Shading is the 95\% family-cluster bootstrap interval. The dashed line marks the 0.02 practical-gain threshold.}",
+            r"\caption{Real-trace family-macro gain, each control type separately, and family-macro gains corrected using stationary Zipf controls. Shading is the 95\% family-cluster bootstrap interval. The dashed line marks $0.02$, which is a threshold on individual pair gains, not on the family-macro means plotted here.}",
             r"\label{fig:noise-floor-correction}",
             r"\end{figure*}",
             r"\input{../supplement/noise_floor_table.tex}",
@@ -583,9 +675,12 @@ def write_paper_assets(rows, config):
         r"seed is derived reproducibly from the configured seed and trace/control identifier. "
         r"Each control and real trace is evaluated with the same 21-policy simulator, capacities "
         r"at 1\%, 5\%, and 10\% WSS, five evaluation-window sizes, and nine switch-cost fractions. "
-        r"For each Zipf variant, noise-corrected gain is real gain minus the mean of its three "
-        r"Zipf controls and the two shared shuffle controls. We report family-cluster bootstrap "
-        r"confidence intervals over the 30 workload families."
+        r"Noise-corrected gain is computed separately with each stationary Zipf control type. "
+        r"At windows of at least 50,000 references, we additionally report a shuffle-inclusive "
+        r"correction using the three Zipf replicates and two shared shuffles. At smaller windows, "
+        r"shuffles are excluded from correction because the 50,000-reference blocks retain "
+        r"within-block structure. We report family-cluster bootstrap confidence intervals over "
+        r"the 30 workload families."
     )
     (ROOT / "drift_gating_latex_source" / "noise_floor_method.tex").write_text(
         method_text + "\n", encoding="utf-8"

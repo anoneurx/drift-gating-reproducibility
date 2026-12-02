@@ -44,14 +44,36 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--results-dir", default=str(ROOT / "results" / "raw"))
     ap.add_argument("--window", type=int, default=50000)
+    ap.add_argument(
+        "--windows",
+        help="comma-separated evaluation windows; overrides --window",
+    )
+    ap.add_argument(
+        "--output",
+        help="output CSV path; defaults to <results-dir>/live_oracle.csv",
+    )
+    ap.add_argument("--force", action="store_true", help="replace an existing output CSV")
     args = ap.parse_args()
 
+    windows = (
+        [int(value) for value in args.windows.split(",")]
+        if args.windows else [args.window]
+    )
+    if not windows or any(window <= 0 for window in windows):
+        ap.error("window sizes must be positive")
+    out = (
+        Path(args.output) if args.output
+        else Path(args.results_dir) / "live_oracle.csv"
+    )
+    if out.exists() and not args.force:
+        raise FileExistsError(f"refusing to overwrite {out}; choose a new path or pass --force")
     traces = discover()
     jobs = []
     for label, family, source, path in traces:
         info = trace_info(path)
         for cf, cap in info["caps"]:
-            jobs.append((label, family, source, path, cf, cap, info["np"], args.window))
+            for window in windows:
+                jobs.append((label, family, source, path, cf, cap, info["np"], window))
 
     rows = []
     done = 0
@@ -63,8 +85,11 @@ def main():
             if done % 20 == 0 or done == len(jobs):
                 print(f"live oracle: {done}/{len(jobs)}")
 
-    rows.sort(key=lambda r: (r["trace"], float(r["cap_frac"]), float(r["switch_cost"])))
-    out = Path(args.results_dir) / "live_oracle.csv"
+    rows.sort(key=lambda r: (
+        r["trace"], float(r["cap_frac"]), int(r["window"]),
+        float(r["switch_cost"]),
+    ))
+    out.parent.mkdir(parents=True, exist_ok=True)
     write_csv(out, rows)
     print(f"wrote {out} ({len(rows)} rows)")
 

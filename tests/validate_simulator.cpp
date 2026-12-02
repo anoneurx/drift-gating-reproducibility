@@ -1,8 +1,8 @@
 // tests/validate_simulator.cpp
-// Phase 2 & Phase 3 validation:
+// Phase 2-4 validation:
 //   1. Hand-worked policy hit/miss sequences (LRU, FIFO, MRU, CLOCK, 2Q, ARC, S3-FIFO, SIEVE)
 //   2. Brute-force P^T DP oracle verification
-//   3. (See tests/validate_oracle_bound.cpp for the two-sided non-additivity checks.)
+//   3. Tiny trace with ideal parallel-policy state across a policy switch
 //   4. Direct switchTo() metadata-migration latency benchmark across C
 #include <cassert>
 #include <chrono>
@@ -69,7 +69,7 @@ static double bruteForceDP(const vector<PolicyRun>& ps, double switchCost, size_
 int main() {
     NP = 1 << 16;
     printf("=================================================================\n");
-    printf("Phase 2 & 3: Simulator & Viterbi DP Oracle Validation\n");
+    printf("Simulator, Viterbi DP, and ideal-migration validation\n");
     printf("=================================================================\n");
 
     // 1. Hand-worked trace: {1,2,3,4,1,2,5,1,2,3,4,5}, C=3
@@ -127,7 +127,27 @@ int main() {
               "dp=" + to_string(dp.objectiveRatio) + " bf=" + to_string(bfObj));
     }
 
-    // 3. Independent-replay vs. state-carrying switching is covered by the
+    // 3. Ideal parallel-state execution: MRU handles the first block, then LRU
+    //    is selected. Each policy has processed the complete stream, so LRU's
+    //    second-block misses are evaluated from its retained full-stream state.
+    CtrlCfg idealCfg;
+    idealCfg.name = "ideal-migration-test";
+    idealCfg.trigger = "contshadow";
+    idealCfg.W = 100;
+    idealCfg.p = 1.0;
+    idealCfg.shadowCapFrac = 1.0;
+    idealCfg.persistentShadow = true;
+    idealCfg.idealMigration = true;
+    SwitchingController idealCtrl(2, idealCfg);
+    size_t idealMisses = 0;
+    idealCtrl.switchTo(3); // MRU
+    for (u32 p : vector<u32>{1, 2, 3, 4}) if (!idealCtrl.access(p)) idealMisses++;
+    idealCtrl.switchTo(0); // LRU, whose private cache has also seen 1,2,3,4
+    for (u32 p : vector<u32>{1, 4, 5, 4, 5}) if (!idealCtrl.access(p)) idealMisses++;
+    check("Ideal migration retains each policy's full-stream state (MRU->LRU C=2)",
+          idealMisses == 6, "misses=" + to_string(idealMisses));
+
+    // Independent-replay vs. state-carrying switching is covered by the
     //    dedicated two-sided non-additivity test in tests/validate_oracle_bound.cpp.
     //    (The earlier 3-phase block printed indReplay_c0 == stateCarrying and could
     //    not support the manuscript's claim; see AUDIT_02/AUDIT_04.)

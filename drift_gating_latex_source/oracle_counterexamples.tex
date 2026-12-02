@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Hand-checked examples comparing the independent-replay DP with state-carrying execution. Independent replay runs each policy continuously over the complete trace, preserving its own state across the indicated segments or windows.}
+\label{tab:oracle-counterexamples}
+\small
+\begin{tabular}{lrrl}
+\toprule
+Example & Independent replay & State carrying & State-carrying schedule \\
+\midrule
+$C=2$, full trace (segments 4,5) & 6 & 5 & MRU$\to$LRU \\
+$C=6$, 4 windows ($W=20$), $\beta=0$ & 39 & 63 & DP-beta0 \\
+$C=6$, 4 windows ($W=20$), $\beta=1$ & 43 & 43 & DP-beta1 \\
+Three-phase ($C=10$, $W=2000$), $\beta=0$ & 62 & 62 & DP-beta0 \\
+\bottomrule
+\end{tabular}
+\end{table}
