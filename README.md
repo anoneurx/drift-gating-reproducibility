@@ -141,6 +141,7 @@ detection/reversal/system-impact CSVs).
 | Table I (trace sources) | `reproduction/pathA_study/generate_paper_assets.py` | `drift_gating_latex_source/table_sources.tex` |
 | Table II (hyperparameters) | — (manual / `configs/study.yaml`) | `configs/study.yaml` |
 | Table III (H1 oracle ceiling) | `generate_paper_assets.py` | `drift_gating_latex_source/table_h1.tex` |
+| Phase 6 trace-only drift results | `reproduction/pathA_study/analyze_independent_drift.py` | `results/raw/independent_drift.csv`, `results/reproduced_statistics/independent_drift_summary.json`, `drift_gating_latex_source/phase6_results.tex`, `drift_gating_latex_source/figs/fig_drift_gain.pdf` |
 | Table IV (family breakdown) | `generate_paper_assets.py` | `drift_gating_latex_source/table_all_families.tex` |
 | Table V (cost sweep) | `generate_paper_assets.py` | `drift_gating_latex_source/table_cost_sweep.tex` |
 | Table VI (fine sweep grid) | `generate_paper_assets.py` | `drift_gating_latex_source/table_finesweep.tex` |

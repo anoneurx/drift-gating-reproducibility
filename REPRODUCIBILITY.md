@@ -151,9 +151,30 @@ The deterministic scenarios and expected values are described in
 `tests/validate_oracle_bound.cpp`, then writes
 `results/raw/oracle_counterexamples.csv` and generates
 `drift_gating_latex_source/oracle_counterexamples.tex`. Existing outputs are
-not overwritten. The related-work paragraph uses a `[REF-TODO]` placeholder
-until the author supplies verified DOI/URL details; no new references have
-been added.
+not overwritten. The expert-tracking discussion cites the verified
+Herbster--Warmuth reference in the generated bibliography.
+
+### Phase 6 — Trace-Only Drift Analysis
+The frozen configuration is `configs/independent_drift_metrics.json`. The
+analysis computes drift metrics from each trace before joining outcomes, then
+reports zero-cost headroom by the primary and secondary trace-only groupings.
+The high-minus-low family-cluster bootstrap samples the union of family
+clusters jointly, applying a shared multiplicity to a family represented in
+both groups. Selection and total values for each subgroup retain the
+whole-cohort global-best-static baseline and are labeled as such; they are not
+recomputed using subgroup-specific baselines.
+
+Regenerate the CSV, summary JSON, canonical Results fragment, and figure with:
+```bash
+python3 reproduction/pathA_study/analyze_independent_drift.py --force
+python3 -m unittest tests.test_independent_drift -v
+python3 tests/test_noise_floor.py
+```
+The Results fragment is included by both canonical manuscript sources.
+The analysis is validated, but its corrected absolute separation does not
+support a broad claim that trace-only drift identifies materially useful
+switching; threshold crossings are concentrated in one family and the relative
+contrast includes zero.
 
 ### Reproduce Statistics, Tables, Figures, and Submission Documents (From `results/raw/`)
 ```bash
