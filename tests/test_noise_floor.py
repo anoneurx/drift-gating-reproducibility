@@ -21,6 +21,7 @@ class NoiseFloorControlsTest(unittest.TestCase):
             "thresholds": [0.005, 0.01, 0.02],
             "bootstrap_resamples": 50,
             "seed": 20261201,
+            "shuffle_block_size": 50000,
         }
         common = {
             "trace": "trace-a", "family": "family-a", "source": "test",
@@ -52,11 +53,20 @@ class NoiseFloorControlsTest(unittest.TestCase):
             and r["control_type"] == "iid_zipf"
         )
         self.assertAlmostEqual(summary["mean_gain"], 0.0045)
-        self.assertIn("noise_corrected_family_macro_mean", corrected)
+        self.assertAlmostEqual(
+            corrected["noise_corrected_family_macro_mean"], 0.008
+        )
+        self.assertNotIn(
+            "iid_zipf_plus_shuffle",
+            {r["correction_panel"] for r in rows
+             if r["record_type"] == "noise_corrected_summary"},
+        )
         self.assertEqual(zipf_wss["median_control_wss"], 4.0)
         with tempfile.TemporaryDirectory(prefix="noise_floor_csv_test_") as tmp:
             path = Path(tmp) / "summary.csv"
             noise_floor._write_output(rows, path)
+            self.assertTrue(path.read_bytes().startswith(b"record_type,"))
+            self.assertNotIn(b"\r\n", path.read_bytes())
             with path.open(newline="") as stream:
                 written = list(csv.DictReader(stream))
             stored = next(r for r in written if r["record_type"] == "control_summary"

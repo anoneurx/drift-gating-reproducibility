@@ -39,6 +39,10 @@ CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
 .PHONY: all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
+        live-cost-calibration \
+        policy-pool-comparison \
+        ideal-migration \
+        oracle-counterexamples \
         sensitivity realio stats tables figures switchbench pdf documents verify anon clean \
         part2-full part2-selftest part2-studies part2-ablation part2-system
 
@@ -65,6 +69,35 @@ test: build
 	cmp $(SIMCPP) $(STUDY)/pathA_sim.cpp
 	$(PYTHON) tests/run_tests.py
 	$(PYTHON) tests/test_noise_floor.py
+	$(PYTHON) tests/test_switch_cost_calibration.py
+	$(PYTHON) tests/test_policy_pool_comparison.py
+	$(PYTHON) tests/test_ideal_migration.py
+	$(PYTHON) tests/test_oracle_counterexamples.py
+
+# Phase 2 calibration. Outputs are deliberately new, named files; the original
+# live_oracle.csv and all previous results remain untouched.
+live-cost-calibration: build
+	$(PYTHON) $(STUDY)/run_live_oracle.py \
+		--windows 5000,10000,25000,50000,100000 --workers 6 \
+		--output $(RAW)/live_oracle_calibration.csv
+	$(PYTHON) $(STUDY)/analyze_switch_costs.py
+	$(PYTHON) $(STUDY)/run_calibrated_oracle.py --workers 4
+	$(PYTHON) $(STUDY)/summarize_calibrated_oracle.py
+
+# Phase 3 matched oracle pools; all candidates use the same trace replay.
+policy-pool-comparison: build
+	$(PYTHON) $(STUDY)/run_pool_comparison.py --workers 6
+	$(PYTHON) $(STUDY)/analyze_pool_comparison.py
+
+# Phase 4 idealized parallel per-policy state; not a shared-resident-set result.
+ideal-migration: build
+	$(PYTHON) $(STUDY)/run_ideal_migration.py --workers 3
+	$(PYTHON) $(STUDY)/analyze_ideal_migration.py
+
+# Phase 5 hand-checked oracle examples, generated from asserted simulator tests.
+oracle-counterexamples:
+	$(PYTHON) $(STUDY)/verify_oracle_counterexamples.py
+	$(PYTHON) $(STUDY)/analyze_oracle_counterexamples.py
 
 # ---------------------------------------------------------------------------
 # traces  (download + SHA-256 verify)

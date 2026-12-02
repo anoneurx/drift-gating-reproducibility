@@ -48,6 +48,25 @@ static std::vector<PolicyRun> makeRuns(const std::vector<std::string>& names, in
     return pr;
 }
 
+static std::vector<size_t> fullReplaySegmentMisses(
+    const std::string& policy, int C, const std::vector<u32>& trace,
+    const std::vector<size_t>& segmentEnds) {
+    auto cache = mkPolicy(policy, C);
+    std::vector<size_t> misses(segmentEnds.size(), 0);
+    size_t segment = 0;
+    for (size_t i = 0; i < trace.size(); ++i) {
+        while (segment < segmentEnds.size() && i >= segmentEnds[segment]) segment++;
+        if (segment == segmentEnds.size()) {
+            throw std::invalid_argument("segment ends do not cover the trace");
+        }
+        if (!cache->access(trace[i])) misses[segment]++;
+    }
+    if (segmentEnds.empty() || segmentEnds.back() != trace.size()) {
+        throw std::invalid_argument("segment ends must cover the complete trace");
+    }
+    return misses;
+}
+
 // Execute a fixed per-window policy schedule in one live cache, migrating resident
 // pages at every boundary via resident()/load() (the same path as switchTo()).
 static size_t runSchedule(const std::vector<PolicyRun>& pr, const std::vector<size_t>& sched,
@@ -82,33 +101,46 @@ static size_t runSchedule(const std::vector<PolicyRun>& pr, const std::vector<si
     return miss;
 }
 
-int main() {
+int main(int argc, char** argv) {
     NP = 1 << 16;
     std::printf("=================================================================\n");
     std::printf("Independent-replay oracle: two-sided non-additivity checks\n");
     std::printf("=================================================================\n");
 
-    // (1) C=2, two unequal segments. Independent replay from a cold cache:
-    //     MRU on r1 = 4; min(MRU 5, LRU 3) on r2 = 3; total = 7.
-    //     State-carrying MRU -> LRU: 4 + 1 = 5. State-carrying beats the oracle.
+    // (1) C=2, two segments. Each policy replays the complete trace continuously,
+    //     so its second-segment miss count includes its first-segment warm state.
+    //     The independent-replay DP costs 6; state-carrying MRU -> LRU costs 5.
     {
         int C = 2;
         std::vector<u32> r1 = {1, 2, 3, 4};
         std::vector<u32> r2 = {1, 4, 5, 4, 5};
-        auto mru1 = windowMisses("MRU", C, r1, r1.size())[0];
-        auto lru2 = windowMisses("LRU", C, r2, r2.size())[0];
-        auto mru2 = windowMisses("MRU", C, r2, r2.size())[0];
-        size_t ind = mru1 + std::min(lru2, mru2);
+        std::vector<u32> trace = r1;
+        trace.insert(trace.end(), r2.begin(), r2.end());
+        std::vector<PolicyRun> replay(2);
+        replay[0].name = "MRU";
+        replay[0].winMiss = fullReplaySegmentMisses("MRU", C, trace, {r1.size(), trace.size()});
+        replay[1].name = "LRU";
+        replay[1].winMiss = fullReplaySegmentMisses("LRU", C, trace, {r1.size(), trace.size()});
+        DPOracle dp = solveDPOracle(replay, 0.0, r1.size(), 2);
+        const size_t ind = dp.totalMiss;
+        check("C=2 independent policy replays retain full-trace state",
+              replay[0].winMiss == std::vector<size_t>({4, 3}) &&
+                  replay[1].winMiss == std::vector<size_t>({4, 2}),
+              "MRU=" + std::to_string(replay[0].winMiss[0]) + "," +
+                  std::to_string(replay[0].winMiss[1]) + " LRU=" +
+                  std::to_string(replay[1].winMiss[0]) + "," +
+                  std::to_string(replay[1].winMiss[1]));
+
         // State-carrying MRU then LRU.
         auto mru = mkPolicy("MRU", C);
-        size_t sc = 0;
+        size_t scFirst = 0, scSecond = 0;
         std::vector<u32> last(NP, 0);
         std::vector<uint16_t> cnt(NP, 0);
         auto feed = [&](const std::vector<u32>& r, size_t base) {
             for (size_t i = 0; i < r.size(); i++) {
                 last[r[i]] = (u32)(base + i + 1);
                 if (cnt[r[i]] < 65535) cnt[r[i]]++;
-                if (!mru->access(r[i])) sc++;
+                if (!mru->access(r[i])) scFirst++;
             }
         };
         feed(r1, 0);
@@ -120,11 +152,26 @@ int main() {
         lru->load(pg, cv);
         for (size_t i = 0; i < r2.size(); i++) {
             last[r2[i]] = (u32)(r1.size() + i + 1);
-            if (!lru->access(r2[i])) sc++;
+            if (!lru->access(r2[i])) scSecond++;
         }
-        check("C=2 counterexample: state-carrying (5) < independent DP (7)",
-              sc == 5 && ind == 7, "state=" + std::to_string(sc) + " ind=" + std::to_string(ind));
-        std::printf("  INFO  C=2: independent=%zu, state-carrying MRU->LRU=%zu\n", ind, sc);
+        const size_t sc = scFirst + scSecond;
+        check("C=2 full-trace warm-state counterexample: independent DP (6), state-carrying MRU->LRU (5)",
+              scFirst == 4 && scSecond == 1 && sc == 5 && ind == 6,
+              "state segments=" + std::to_string(scFirst) + "," +
+                  std::to_string(scSecond) + " total=" + std::to_string(sc) +
+                  " independent=" + std::to_string(ind));
+        std::printf("  INFO  C=2: independent full-trace replay=%zu, state-carrying MRU->LRU=%zu\n",
+                    ind, sc);
+
+        if (argc > 1) {
+            std::ofstream out(argv[1]);
+            if (!out) {
+                std::fprintf(stderr, "cannot write counterexample results to %s\n", argv[1]);
+                return 2;
+            }
+            out << "example,capacity,windows,window_length,switch_cost,independent_replay_misses,state_carrying_misses,state_carrying_schedule\n";
+            out << "c2_full_trace_warm_state,2,2,,0," << ind << ',' << sc << ",MRU->LRU\n";
+        }
     }
 
     // (2) C=4, four equal windows of W=10. The DP(c=0) schedule is LRU,MRU,MRU,MRU
@@ -163,12 +210,30 @@ int main() {
               "ind=" + std::to_string(dp0.totalMiss) + " state=" + std::to_string(sc0));
         std::printf("  INFO  C=6: independent=%zu, state-carrying DP schedule=%zu (diff %+zd)\n",
                     dp0.totalMiss, sc0, (ssize_t)sc0 - (ssize_t)dp0.totalMiss);
+        if (argc > 1) {
+            std::ofstream out(argv[1], std::ios::app);
+            if (!out) {
+                std::fprintf(stderr, "cannot append counterexample results to %s\n", argv[1]);
+                return 2;
+            }
+            out << "c6_four_equal_windows,6,4,20,0," << dp0.totalMiss << ','
+                << sc0 << ",DP-beta0\n";
+        }
 
         auto dpC = solveDPOracle(pr, (double)C, W, 4);
         size_t scC = runSchedule(pr, dpC.chosen, C, tr, W);
         check("C=6 equal-window at c=C: no switch, state-carrying matches DP (43)",
               dpC.totalMiss == 43 && scC == 43,
               "ind=" + std::to_string(dpC.totalMiss) + " state=" + std::to_string(scC));
+        if (argc > 1) {
+            std::ofstream out(argv[1], std::ios::app);
+            if (!out) {
+                std::fprintf(stderr, "cannot append counterexample results to %s\n", argv[1]);
+                return 2;
+            }
+            out << "c6_four_equal_windows_beta1,6,4,20,6," << dpC.totalMiss << ','
+                << scC << ",DP-beta1\n";
+        }
     }
 
     // (4) 3-phase trace (3 x 2000 refs, C=10): DP(c=0)=62 with an all-LRU schedule.
@@ -194,6 +259,15 @@ int main() {
               bad == 2011, "bad=" + std::to_string(bad));
         std::printf("  INFO  3-phase: DP=%zu, state-carrying DP=%zu, bad LRU->MRU->LRU=%zu\n",
                     dp.totalMiss, scDp, bad);
+        if (argc > 1) {
+            std::ofstream out(argv[1], std::ios::app);
+            if (!out) {
+                std::fprintf(stderr, "cannot append counterexample results to %s\n", argv[1]);
+                return 2;
+            }
+            out << "three_phase_dp_schedule,10,3,2000,0," << dp.totalMiss << ','
+                << scDp << ",DP-beta0\n";
+        }
     }
 
     std::printf("=================================================================\n");

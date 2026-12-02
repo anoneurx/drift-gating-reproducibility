@@ -94,9 +94,9 @@ def main():
 
     # ── 2. Table: H1 Oracle Ceiling by Source & Window ─────────────────────
     lines = [
-        r"\begin{tabular}{llrrrrr}",
+        r"\begin{tabular}{lllrrrrr}",
         r"\toprule",
-        r"Source & Cost & $n$ & Mean $g$ & $p_{90}$ $g$ & Max $g$ & $\ge 0.02$ \\",
+        r"Source & Pool & Cost & $n$ & Mean $g$ & $p_{90}$ $g$ & Max $g$ & $\ge 0.02$ \\",
         r"\midrule",
     ]
     for src, sname in [
@@ -109,18 +109,20 @@ def main():
             vals = np.array([float(r["net_gain_vs_best"]) for r in pool if r["source"] == src])
             cnt = int((vals >= 0.02).sum())
             lines.append(
-                f"{sname} & {tag} & {len(vals)} & {vals.mean():.4f} & "
+                f"{sname} & all21 & {tag} & {len(vals)} & {vals.mean():.4f} & "
                 f"{np.quantile(vals, 0.9):.4f} & {vals.max():.4f} & {cnt}/{len(vals)} \\\\"
             )
     lines.append(r"\midrule")
-    for label, pool in [("All ($W=50$k, $c=C$)", c_rows),
-                        ("All ($W=100$k, $c=C$)", w100_c),
-                        ("All ($W=50$k, $c=0$)", z_rows),
-                        ("All ($W=100$k, $c=0$)", w100_z)]:
+    for label, cost_label, pool in [
+        ("All ($W=50$k)", "$c=C$", c_rows),
+        ("All ($W=100$k)", "$c=C$", w100_c),
+        ("All ($W=50$k)", "$c=0$", z_rows),
+        ("All ($W=100$k)", "$c=0$", w100_z),
+    ]:
         vals = np.array([float(r["net_gain_vs_best"]) for r in pool])
         cnt = int((vals >= 0.02).sum())
         lines.append(
-            f"\\multicolumn{{2}}{{l}}{{{label}}} & {len(vals)} & {vals.mean():.4f} & "
+            f"{label} & all21 & {cost_label} & {len(vals)} & {vals.mean():.4f} & "
             f"{np.quantile(vals, 0.9):.4f} & {vals.max():.4f} & {cnt}/{len(vals)} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -135,15 +137,15 @@ def main():
     ranked_pols = sorted(pol_mr.keys(), key=lambda p: np.mean(pol_mr[p]))
 
     lines = [
-        r"\begin{tabular}{lrrrr}",
+        r"\begin{tabular}{llrrrr}",
         r"\toprule",
-        r"Policy & Mean MR & Med. MR & Best (\#/264) & ns/ref \\",
+        r"Pool & Policy & Mean MR & Med. MR & Best (\#/264) & ns/ref \\",
         r"\midrule",
     ]
     for p in ranked_pols:
         mr = np.array(pol_mr[p])
         ns = np.mean(pol_ns[p])
-        lines.append(f"{tex_esc(p)} & {mr.mean():.4f} & {np.median(mr):.4f} & {best_counts[p]} & {ns:.1f} \\\\")
+        lines.append(f"all21 & {tex_esc(p)} & {mr.mean():.4f} & {np.median(mr):.4f} & {best_counts[p]} & {ns:.1f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (TEX_DIR / "table_policies.tex").write_text("\n".join(lines) + "\n")
 
@@ -188,11 +190,11 @@ def main():
     holm_p_fam = holm_correction(raw_p_fam)
 
     lines = [
-        r"\begin{tabular}{llrrrrr}",
+        r"\begin{tabular}{lllrrrrr}",
         r"\toprule",
-        r"Controller & $\Delta$ MR [95\% Cluster CI] & $p_{\text{fam,Holm}}$ & $r_b$ & Sw. & Evals & ns/ref \\",
+        r"Pool & Controller & $\Delta$ MR [95\% Cluster CI] & $p_{\text{fam,Holm}}$ & $r_b$ & Sw. & Evals & ns/ref \\",
         r"\midrule",
-        f"S3-FIFO (static) & 0.0000 [---] & --- & --- & 0.00 & 0.0 & {s3_ns_mean:.1f} \\\\",
+        f"controller6 & S3-FIFO (static) & 0.0000 [---] & --- & --- & 0.00 & 0.0 & {s3_ns_mean:.1f} \\\\",
         r"\midrule",
     ]
     for (cname, n, dmean, clo, chi, sw, ev, ns, rb), cp in sorted(zip(ctrl_stats, holm_p_fam), key=lambda x: x[0][2]):
@@ -201,7 +203,7 @@ def main():
             pstr = f"${mant}\\times 10^{{{int(exp)}}}$"
         else:
             pstr = f"{cp:.3f}"
-        lines.append(f"{tex_esc(cname)} & {dmean:+.4f} [{clo:+.3f}, {chi:+.3f}] & {pstr} & {rb:+.2f} & {sw:.2f} & {ev:.1f} & {ns:.1f} \\\\")
+        lines.append(f"controller6 & {tex_esc(cname)} & {dmean:+.4f} [{clo:+.3f}, {chi:+.3f}] & {pstr} & {rb:+.2f} & {sw:.2f} & {ev:.1f} & {ns:.1f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (TEX_DIR / "table_h2.tex").write_text("\n".join(lines) + "\n")
 
@@ -440,9 +442,9 @@ def main():
     fsw = load_csv("finesweep.csv")
     fsw_low = [r for r in fsw if float(r["cap_frac"]) <= 0.10]
     lines = [
-        r"\begin{tabular}{llrrrrrrr}",
+        r"\begin{tabular}{lllrrrrrrr}",
         r"\toprule",
-        r"$W$ & $c_{\text{sw}}$ & Mean $g$ & Max $g$ & $\ge .005$ & $\ge .01$ & $\ge .02$ & Sw. \\",
+        r"Pool & $W$ & $c_{\text{sw}}$ & Mean $g$ & Max $g$ & $\ge .005$ & $\ge .01$ & $\ge .02$ & Sw. \\",
         r"\midrule",
     ]
     for w in (5000, 10000, 25000, 50000):
@@ -452,7 +454,7 @@ def main():
             sw = np.mean([float(r["oracle_switches"]) for r in sub])
             clabel = "$0$" if cf == "0.00" else (f"${cf}C$" if cf != "1.00" else "$C$")
             lines.append(
-                f"{w//1000}k & {clabel} & {g.mean():.4f} & {g.max():.5f} & "
+                f"all21 & {w//1000}k & {clabel} & {g.mean():.4f} & {g.max():.5f} & "
                 f"{int((g>=0.005).sum())} & {int((g>=0.01).sum())} & {int((g>=0.02).sum())} & {sw:.2f} \\\\"
             )
         if w != 50000:
@@ -462,23 +464,23 @@ def main():
 
     # ── 9. Table: Controller Failure-Mode Time-Shares ──────────────────────
     lines = [
-        r"\begin{tabular}{lrrrrrrr}",
+        r"\begin{tabular}{llrrrrrrr}",
         r"\toprule",
-        r"Controller / Source & $\Delta$ MR & S3-FIFO & LRU & 2Q & ARC & LFU-A & MRU \\",
+        r"Pool & Controller / Source & $\Delta$ MR & S3-FIFO & LRU & 2Q & ARC & LFU-A & MRU \\",
         r"\midrule",
     ]
     for cname in ("ContShadow", "CUSUM-med", "OracleTrig"):
         sub = [r for r in cdiag if r["controller"] == cname]
         dm = np.mean([float(r["miss_ratio"]) - float(r["s3fifo_miss_ratio"]) for r in sub])
         sh = [np.mean([float(r[k]) for r in sub]) for k in ("s3fifo_frac","lru_frac","q2_frac","arc_frac","lfua_frac","mru_frac")]
-        lines.append(f"{cname} (all) & {dm:+.4f} & " + " & ".join(f"{x:.3f}" for x in sh) + r" \\")
+        lines.append(f"controller6 & {cname} (all) & {dm:+.4f} & " + " & ".join(f"{x:.3f}" for x in sh) + r" \\")
     lines.append(r"\midrule")
     for src, sname in [("real_app_pageref", "Real-app"), ("fiu_public", "FIU"),
                        ("pdl_public", "PDL"), ("instrumented_program", "Prog.")]:
         sub = [r for r in cdiag if r["controller"] == "ContShadow" and r["source"] == src]
         dm = np.mean([float(r["miss_ratio"]) - float(r["s3fifo_miss_ratio"]) for r in sub])
         sh = [np.mean([float(r[k]) for r in sub]) for k in ("s3fifo_frac","lru_frac","q2_frac","arc_frac","lfua_frac","mru_frac")]
-        lines.append(f"ContShadow ({sname}) & {dm:+.4f} & " + " & ".join(f"{x:.3f}" for x in sh) + r" \\")
+        lines.append(f"controller6 & ContShadow ({sname}) & {dm:+.4f} & " + " & ".join(f"{x:.3f}" for x in sh) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (TEX_DIR / "table_ctrl_diag.tex").write_text("\n".join(lines) + "\n")
 

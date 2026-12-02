@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "phase": 6,
+  "status": "frozen_before_gain_analysis",
+  "frozen_on": "2026-12-02",
+  "purpose": "Replace outcome-defined non-stationary grouping with trace-only drift metrics, then re-evaluate the zero-cost headroom split with a paired control correction.",
+  "inputs": {
+    "study_config": "configs/study.yaml",
+    "manifest": "results/raw/manifest.csv",
+    "oracle_policy": "results/raw/oracle_policy.csv",
+    "noise_floor": "results/raw/noise_floor.csv",
+    "policy_pool_static": "results/raw/policy_pool_static.csv",
+    "policy_pool_oracle": "results/raw/policy_pool_oracle.csv"
+  },
+  "trace_metrics": {
+    "trace_dtype": "little-endian uint32",
+    "window_refs": 50000,
+    "warmup_max_refs": 100000,
+    "warmup_fraction": 0.10,
+    "warmup_rule": "warmup_refs = min(100000, floor(0.10 * N)) where N is the manifest reference count",
+    "evaluation_region": "trace[warmup_refs:]",
+    "nwin_rule": "nwin = floor((N - warmup_refs) / window_refs)",
+    "tail_rule": "any trailing references after nwin complete windows are discarded, never zero-padded",
+    "min_windows": 2,
+    "undefined_rule": "if nwin < min_windows, all three metrics are null, the trace is excluded from every drift grouping, and it is counted in the summary as excluded_missing_metrics",
+    "empty_window_rule": "an empty window is a hard error; no metric is imputed",
+    "frequency_jsd": {
+      "description": "Jensen-Shannon divergence between page-frequency histograms of adjacent 50,000-reference windows.",
+      "window_histogram": "for window t, c_t(p) is the count of page p and f_t(p) = c_t(p) / sum_p c_t(p)",
+      "support": "for adjacent windows t and t+1, U = {p : c_t(p) > 0 or c_{t+1}(p) > 0}; p and q are zero-extended to U",
+      "formula": "m = 0.5*(p+q); JSD = 0.5*sum_{u:p(u)>0} p(u)*ln(p(u)/m(u)) + 0.5*sum_{u:q(u)>0} q(u)*ln(q(u)/m(u))",
+      "log_base": "natural logarithm",
+      "range": [0.0, 0.6931471805599453],
+      "aggregation": "frequency_jsd_mean is the arithmetic mean over the nwin-1 adjacent pairs; frequency_jsd_max is their maximum"
+    },
+    "wss_turnover": {
+      "description": "Fraction of the next window's distinct working set that was absent from the previous window.",
+      "formula": "turnover_t = |W_{t+1} \\ W_t| / |W_{t+1}|, where W_t = {p : c_t(p) > 0}",
+      "empty_next_window": "turnover_t = 0.0 if |W_{t+1}| = 0",
+      "range": [0.0, 1.0],
+      "aggregation": "wss_turnover_mean is the arithmetic mean over the nwin-1 adjacent pairs; wss_turnover_max is their maximum"
+    },
+    "reuse_interval_jsd": {
+      "description": "Jensen-Shannon divergence between histograms of within-window temporal reuse intervals (references since the previous access to the same page).",
+      "interval": "for position i in a window, d(i)=0 if page x_i has no earlier occurrence in that window; otherwise d(i)=i-prev(i), where prev(i) is the latest earlier position in the same window holding x_i",
+      "bin_rule": "bin 0 = d=0; for d>=1, bin = min(16, 1 + floor(log2(d)))",
+      "n_bins": 17,
+      "normalization": "histogram counts are divided by window_refs so each window histogram sums to 1",
+      "jsd_formula": "same zero-safe natural-log JSD as frequency_jsd, applied to the two normalized 17-bin histograms",
+      "aggregation": "reuse_interval_jsd_mean is the arithmetic mean over the nwin-1 adjacent pairs; reuse_interval_jsd_max is their maximum"
+    },
+    "notes": [
+      "The reuse-interval metric is a temporal reuse-distance distribution, not an exact stack (LRU) distance.",
+      "Only the reference sequence is used. No miss ratio, oracle objective, net gain, policy identity, or threshold outcome enters any metric.",
+      "Metrics are computed at trace level, before any pairing with capacity or policy outcome."
+    ]
+  },
+  "drift_grouping": {
+    "primary": {
+      "id": "primary",
+      "metric": "frequency_jsd_mean",
+      "threshold": 0.10,
+      "comparison": ">=",
+      "labels": {"high": "high_drift", "low": "low_drift"},
+      "threshold_provenance": "Absolute natural-log JSD threshold fixed in this config before any grouped gain analysis. It was not selected by inspecting gain differences or group favorability; 0.10 nats is about 14.4% of the maximum possible ln(2)."
+    },
+    "secondary": [
+      {
+        "id": "wss_turnover",
+        "metric": "wss_turnover_mean",
+        "threshold": 0.50,
+        "comparison": ">=",
+        "labels": {"high": "high_turnover", "low": "low_turnover"}
+      },
+      {
+        "id": "reuse_interval",
+        "metric": "reuse_interval_jsd_mean",
+        "threshold": 0.02,
+        "comparison": ">=",
+        "labels": {"high": "high_reuse_shift", "low": "low_reuse_shift"}
+      }
+    ],
+    "continuous_association": "Spearman rank correlation between the trace-level drift metric and pair-level switching gain, reported as a descriptive sensitivity only",
+    "ties": "values exactly at a threshold are assigned to the high group",
+    "grouping_level": "trace",
+    "pair_inheritance": "every (trace, capacity) pair inherits its trace's group label"
+  },
+  "headroom": {
+    "window_refs": 50000,
+    "cost_frac": 0.0,
+    "primary_pool": "all21",
+    "sensitivity_pools": ["controller6", "modern6"],
+    "pair_key": ["trace", "cap_frac"],
+    "global_best_static_rule": "for each pool, average each policy's miss_ratio over all pairs, choose the policy with the smallest mean, and break exact ties by lexicographic policy name",
+    "per_pair_best_static_rule": "for each pair, choose the policy with the smallest miss_ratio and break exact ties by lexicographic policy name",
+    "definitions": {
+      "selection_headroom": "r_global_best_static_mean - per_pair_best_static_miss_ratio",
+      "switching_headroom": "per_pair_best_static_miss_ratio - oracle_objective_ratio",
+      "total_headroom": "r_global_best_static_mean - oracle_objective_ratio",
+      "relative_gain": "switching_headroom / per_pair_best_static_miss_ratio",
+      "top_static_gap": "second_smallest_policy_miss_ratio - smallest_policy_miss_ratio on the same pair",
+      "global_top_static_gap": "second_smallest_global_policy_mean - smallest_global_policy_mean"
+    },
+    "identity_check": "total_headroom equals selection_headroom + switching_headroom within 1e-9 for every pair",
+    "zero_denominator": "if per_pair_best_static_miss_ratio <= 0, relative_gain is null and the pair is excluded from relative-gain CDFs; the pair is retained in absolute-gain summaries and counted"
+  },
+  "noise_correction": {
+    "source": "results/raw/noise_floor.csv",
+    "applies_to_pool": "all21",
+    "scope_reason": "The noise-floor observations reproduce the 21-policy oracle switching gain exactly. No control observations exist for the 6-policy pools, so a pool-specific control correction is not identifiable. Sensitivity pools are reported without correction.",
+    "selection": "record_type=observation, control_type=real, window=50000, cost_frac=0.00, matched by trace and cap_frac",
+    "real_gain_check": "the real-trace net_gain_vs_best from noise_floor.csv must equal policy_pool_oracle.csv switching_headroom within 5e-7; a larger discrepancy is a hard error",
+    "control_types": {
+      "primary": "iid_zipf",
+      "secondary": "support_matched_zipf",
+      "reported_not_used": ["window_order_shuffle", "within_block_shuffle"]
+    },
+    "replicate_rule": "for a pair and control type, average net_gain_vs_best over all available control observations of that type at window=50000 and cost_frac=0.00; the noise-floor CSV supplies three iid Zipf replicates and three support-matched Zipf replicates per pair, and one replicate of each shuffle type",
+    "correction": "corrected_switching_headroom = switching_headroom - mean_control_net_gain_vs_best",
+    "corrected_total_headroom": "selection_headroom + corrected_switching_headroom",
+    "corrected_relative_gain": "corrected_switching_headroom / per_pair_best_static_miss_ratio",
+    "selection_correction": "not identifiable from the allowed inputs: control observations record only the per-pair best static policy, not the full control policy-by-pair miss-ratio matrix needed to recompute a control global-best static policy. Selection headroom is therefore left uncorrected and this is reported explicitly.",
+    "negative_correction_rule": "corrections are not clipped at zero; negative corrected gains are retained and reported"
+  },
+  "reporting": {
+    "thresholds": [0.005, 0.01, 0.02, 0.05],
+    "primary_threshold": 0.02,
+    "threshold_unit": "individual (trace, capacity) pair switching gain, never a group mean",
+    "cdf_series": [
+      "switching_headroom",
+      "switching_headroom_corrected_iid",
+      "switching_headroom_corrected_support",
+      "relative_gain",
+      "relative_gain_corrected_iid"
+    ],
+    "cdf_scope": "full empirical CDF over all available pairs in the stated group, with every distinct observed value and its cumulative count",
+    "family_summary": "per-family n_pairs, mean switching headroom, mean corrected switching headroom, mean selection headroom, mean total headroom, and mean top-static gap"
+  },
+  "bootstrap": {
+    "method": "family-cluster percentile bootstrap",
+    "cluster": "workload family",
+    "resampling": "within each reported group, draw K families with replacement where K is the number of families contributing at least one pair to that group; pool all pairs belonging to the drawn families, including repeated families, and compute the pair-weighted mean",
+    "resamples": 3000,
+    "seed": 42,
+    "seed_derivation": "sha256 of '42|<pool>|<grouping>|<group>|<metric>' interpreted as the first 8 digest bytes little-endian, then passed to numpy.random.default_rng",
+    "interval": [0.025, 0.975],
+    "single_cluster_rule": "if K=1 the bootstrap returns the family mean as both interval endpoints",
+    "contrast": "for the primary grouping, resample families independently with replacement within the high and low groups, preserve each group's number of drawn families, and compute the high-minus-low difference of pair-weighted means"
+  },
+  "outputs": {
+    "csv": "results/raw/independent_drift.csv",
+    "summary_json": "results/reproduced_statistics/independent_drift_summary.json",
+    "latex": "drift_gating_latex_source/phase6_results.tex",
+    "figure": "drift_gating_latex_source/figs/fig_drift_gain.pdf"
+  },
+  "validation": {
+    "gain_tolerance": 5e-07,
+    "relative_gain_tolerance": 1e-12,
+    "identity_tolerance": 1e-08,
+    "csv_json_mean_tolerance": 1e-10,
+    "required_pair_count_all21": 264,
+    "required_trace_count": 88,
+    "required_family_count": 30
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "window_size": 50000,
+  "capacity_fractions": [0.01, 0.05, 0.1],
+  "candidate_pools": {
+    "controller6": ["LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"],
+    "all21": [
+      "LRU", "FIFO", "CLOCK", "LFU-A", "MRU", "2Q", "ARC",
+      "S3-FIFO", "LeCaR", "LPR-style", "SIEVE", "W-TinyLFU",
+      "LHD", "CAR", "LIRS", "CLOCK-Pro", "CACHEUS", "3L-style",
+      "MGLRU-style", "DIP-set-duel", "LRB-style"
+    ]
+  },
+  "controller_models": ["CUSUM-high", "Periodic-med", "OracleTrig"],
+  "controller_selection_basis": "Lowest pair-weighted miss ratio within the corresponding trigger family in the established results/raw/controllers.csv.",
+  "controller_epoch_size": 2000,
+  "bootstrap_replicates": 3000,
+  "seed": 99,
+  "seed_note": "Fixed simulator controller RNG seed; selected controller configurations are deterministic.",
+  "state_semantics": "Each candidate owns an independent full-capacity cache and receives every reference. The active candidate determines reported misses. This is an idealized parallel-state counterfactual, not one physically shared resident set.",
+  "window_selection": "W=50,000; all discovered trace-capacity pairs at 1%, 5%, and 10% WSS."
+}

@@ -1,0 +1,47 @@
+{
+  "seed": 0,
+  "seed_note": "Deterministic hand-constructed traces; no random sampling is used.",
+  "verification_source": "tests/validate_oracle_bound.cpp",
+  "state_semantics": "For independent replay, every policy processes the complete trace continuously and carries its own cache state across segment boundaries. State-carrying execution uses one cache and migrates resident state when the selected policy changes.",
+  "examples": [
+    {
+      "id": "c2_full_trace_warm_state",
+      "capacity": 2,
+      "segment_lengths": [4, 5],
+      "switch_cost": 0,
+      "independent_replay_misses": 6,
+      "state_carrying_misses": 5,
+      "state_carrying_schedule": "MRU->LRU"
+    },
+    {
+      "id": "c6_four_equal_windows",
+      "capacity": 6,
+      "windows": 4,
+      "window_length": 20,
+      "switch_cost": 0,
+      "independent_replay_misses": 39,
+      "state_carrying_misses": 63,
+      "state_carrying_schedule": "DP-beta0"
+    },
+    {
+      "id": "c6_four_equal_windows_beta1",
+      "capacity": 6,
+      "windows": 4,
+      "window_length": 20,
+      "switch_cost": 6,
+      "independent_replay_misses": 43,
+      "state_carrying_misses": 43,
+      "state_carrying_schedule": "DP-beta1"
+    },
+    {
+      "id": "three_phase_dp_schedule",
+      "capacity": 10,
+      "windows": 3,
+      "window_length": 2000,
+      "switch_cost": 0,
+      "independent_replay_misses": 62,
+      "state_carrying_misses": 62,
+      "state_carrying_schedule": "DP-beta0"
+    }
+  ]
+}

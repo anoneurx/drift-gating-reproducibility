@@ -1,0 +1,558 @@
+{
+  "input": "results/raw/live_oracle_calibration.csv",
+  "cost_definition": "positive part of the mean signed per-switch post-boundary miss difference between live state-carrying execution and the independent-replay DP schedule",
+  "conservative_cost_definition": "90th percentile of positive per-switch post-boundary miss differences over switched trace-capacity-window observations",
+  "interpretation_note": "The calibrated miss penalty measures observed schedule/replay divergence after a switch, not isolated causal cost of metadata migration. Report it as an empirical proxy.",
+  "rows_zero_cost": 1320,
+  "rows_with_observed_switches": 865,
+  "rows_without_observed_switches": 455,
+  "zero_cost_assumption_for_no_switch": "A zero cost is supplied to the DP only for pairs whose zero-cost schedule had no switches. With nonnegative switch costs, that zero-cost-optimal static schedule remains optimal; this is not counted as an observed miss penalty.",
+  "positive_penalty_observations": 849,
+  "overall_signed_misses_per_switch": {
+    "n": 865,
+    "median": 142.72727272727272,
+    "p90": 1341.5870370370374,
+    "max": 11481.272727272728
+  },
+  "overall_absolute_misses_per_switch": {
+    "n": 865,
+    "median": 153.72727272727272,
+    "p90": 1356.0,
+    "max": 11481.272727272728
+  },
+  "overall_positive_misses_per_switch": {
+    "n": 849,
+    "median": 154.0,
+    "p90": 1353.422033898305,
+    "max": 11481.272727272728
+  },
+  "family_macro_mean_positive_cost_misses": 712.8332135264038,
+  "family_cluster_bootstrap_95ci_positive_cost_mean_misses": [
+    460.846237509282,
+    980.6678725314817
+  ],
+  "family_count_positive_costs": 26,
+  "global_positive_cost_p90_misses": 1353.422033898305,
+  "by_window_positive_cost": {
+    "5000": {
+      "n": 206,
+      "median": 107.36245036868974,
+      "p90": 578.5465838509317,
+      "max": 1181.3695652173913,
+      "p90_conservative_cost_misses": 578.5465838509317
+    },
+    "10000": {
+      "n": 192,
+      "median": 128.70833333333331,
+      "p90": 897.746153846154,
+      "max": 2370.5238095238096,
+      "p90_conservative_cost_misses": 897.746153846154
+    },
+    "25000": {
+      "n": 174,
+      "median": 127.29166666666666,
+      "p90": 1341.8133333333344,
+      "max": 4446.857142857143,
+      "p90_conservative_cost_misses": 1341.8133333333344
+    },
+    "50000": {
+      "n": 155,
+      "median": 165.0,
+      "p90": 1994.0833333333321,
+      "max": 6225.285714285715,
+      "p90_conservative_cost_misses": 1994.0833333333321
+    },
+    "100000": {
+      "n": 122,
+      "median": 351.0,
+      "p90": 3671.900000000001,
+      "max": 11481.272727272728,
+      "p90_conservative_cost_misses": 3671.900000000001
+    }
+  },
+  "p90_window_fallback": "global positive per-switch p90 is used when a window has no observed positive switched pair",
+  "log_linear_fit": {
+    "model": "log1p(cost_misses) = b0 + bC*log1p(C) + bW*log1p(window_refs)",
+    "coefficients": {
+      "intercept": -1.45043093205152,
+      "log1p_C": 0.6710354010032356,
+      "log1p_window_refs": 0.23404399422576583
+    },
+    "r_squared_log_scale": 0.6342103869885305,
+    "n_observations": 849
+  },
+  "switching_impossible_by_window": {
+    "5000": 0,
+    "10000": 0,
+    "25000": 0,
+    "50000": 0,
+    "100000": 0
+  },
+  "full_refill_impossible_pairs": [
+    {
+      "trace": "fiu_homes_test",
+      "cap_frac": "0.05",
+      "C": 12274,
+      "window": 10000,
+      "switch_cost": 12274.0
+    },
+    {
+      "trace": "fiu_homes_test",
+      "cap_frac": "0.05",
+      "C": 12274,
+      "window": 5000,
+      "switch_cost": 12274.0
+    },
+    {
+      "trace": "fiu_homes_test",
+      "cap_frac": "0.10",
+      "C": 24548,
+      "window": 10000,
+      "switch_cost": 24548.0
+    },
+    {
+      "trace": "fiu_homes_test",
+      "cap_frac": "0.10",
+      "C": 24548,
+      "window": 5000,
+      "switch_cost": 24548.0
+    },
+    {
+      "trace": "fiu_homes_train",
+      "cap_frac": "0.05",
+      "C": 9677,
+      "window": 5000,
+      "switch_cost": 9677.0
+    },
+    {
+      "trace": "fiu_homes_train",
+      "cap_frac": "0.10",
+      "C": 19353,
+      "window": 10000,
+      "switch_cost": 19353.0
+    },
+    {
+      "trace": "fiu_homes_train",
+      "cap_frac": "0.10",
+      "C": 19353,
+      "window": 5000,
+      "switch_cost": 19353.0
+    },
+    {
+      "trace": "fiu_ikki_test",
+      "cap_frac": "0.05",
+      "C": 16302,
+      "window": 10000,
+      "switch_cost": 16302.0
+    },
+    {
+      "trace": "fiu_ikki_test",
+      "cap_frac": "0.05",
+      "C": 16302,
+      "window": 5000,
+      "switch_cost": 16302.0
+    },
+    {
+      "trace": "fiu_ikki_test",
+      "cap_frac": "0.10",
+      "C": 32604,
+      "window": 10000,
+      "switch_cost": 32604.0
+    },
+    {
+      "trace": "fiu_ikki_test",
+      "cap_frac": "0.10",
+      "C": 32604,
+      "window": 25000,
+      "switch_cost": 32604.0
+    },
+    {
+      "trace": "fiu_ikki_test",
+      "cap_frac": "0.10",
+      "C": 32604,
+      "window": 5000,
+      "switch_cost": 32604.0
+    },
+    {
+      "trace": "fiu_ikki_train",
+      "cap_frac": "0.05",
+      "C": 14965,
+      "window": 10000,
+      "switch_cost": 14965.0
+    },
+    {
+      "trace": "fiu_ikki_train",
+      "cap_frac": "0.05",
+      "C": 14965,
+      "window": 5000,
+      "switch_cost": 14965.0
+    },
+    {
+      "trace": "fiu_ikki_train",
+      "cap_frac": "0.10",
+      "C": 29930,
+      "window": 10000,
+      "switch_cost": 29930.0
+    },
+    {
+      "trace": "fiu_ikki_train",
+      "cap_frac": "0.10",
+      "C": 29930,
+      "window": 25000,
+      "switch_cost": 29930.0
+    },
+    {
+      "trace": "fiu_ikki_train",
+      "cap_frac": "0.10",
+      "C": 29930,
+      "window": 5000,
+      "switch_cost": 29930.0
+    },
+    {
+      "trace": "fiu_madmax_test",
+      "cap_frac": "0.10",
+      "C": 6564,
+      "window": 5000,
+      "switch_cost": 6564.0
+    },
+    {
+      "trace": "fiu_madmax_train",
+      "cap_frac": "0.10",
+      "C": 5652,
+      "window": 5000,
+      "switch_cost": 5652.0
+    },
+    {
+      "trace": "fiu_online.cs.fiu.edu_test",
+      "cap_frac": "0.05",
+      "C": 7769,
+      "window": 5000,
+      "switch_cost": 7769.0
+    },
+    {
+      "trace": "fiu_online.cs.fiu.edu_test",
+      "cap_frac": "0.10",
+      "C": 15539,
+      "window": 10000,
+      "switch_cost": 15539.0
+    },
+    {
+      "trace": "fiu_online.cs.fiu.edu_test",
+      "cap_frac": "0.10",
+      "C": 15539,
+      "window": 5000,
+      "switch_cost": 15539.0
+    },
+    {
+      "trace": "fiu_online.cs.fiu.edu_train",
+      "cap_frac": "0.05",
+      "C": 7904,
+      "window": 5000,
+      "switch_cost": 7904.0
+    },
+    {
+      "trace": "fiu_online.cs.fiu.edu_train",
+      "cap_frac": "0.10",
+      "C": 15808,
+      "window": 10000,
+      "switch_cost": 15808.0
+    },
+    {
+      "trace": "fiu_online.cs.fiu.edu_train",
+      "cap_frac": "0.10",
+      "C": 15808,
+      "window": 5000,
+      "switch_cost": 15808.0
+    },
+    {
+      "trace": "fiu_webmail.cs.fiu.edu_test",
+      "cap_frac": "0.05",
+      "C": 6684,
+      "window": 5000,
+      "switch_cost": 6684.0
+    },
+    {
+      "trace": "fiu_webmail.cs.fiu.edu_test",
+      "cap_frac": "0.10",
+      "C": 13368,
+      "window": 10000,
+      "switch_cost": 13368.0
+    },
+    {
+      "trace": "fiu_webmail.cs.fiu.edu_test",
+      "cap_frac": "0.10",
+      "C": 13368,
+      "window": 5000,
+      "switch_cost": 13368.0
+    },
+    {
+      "trace": "fiu_webmail.cs.fiu.edu_train",
+      "cap_frac": "0.05",
+      "C": 12076,
+      "window": 10000,
+      "switch_cost": 12076.0
+    },
+    {
+      "trace": "fiu_webmail.cs.fiu.edu_train",
+      "cap_frac": "0.05",
+      "C": 12076,
+      "window": 5000,
+      "switch_cost": 12076.0
+    },
+    {
+      "trace": "fiu_webmail.cs.fiu.edu_train",
+      "cap_frac": "0.10",
+      "C": 24152,
+      "window": 10000,
+      "switch_cost": 24152.0
+    },
+    {
+      "trace": "fiu_webmail.cs.fiu.edu_train",
+      "cap_frac": "0.10",
+      "C": 24152,
+      "window": 5000,
+      "switch_cost": 24152.0
+    },
+    {
+      "trace": "git_repo_s101",
+      "cap_frac": "0.10",
+      "C": 5574,
+      "window": 5000,
+      "switch_cost": 5574.0
+    },
+    {
+      "trace": "git_repo_s202",
+      "cap_frac": "0.10",
+      "C": 5574,
+      "window": 5000,
+      "switch_cost": 5574.0
+    },
+    {
+      "trace": "pdl_alibaba",
+      "cap_frac": "0.10",
+      "C": 7463,
+      "window": 5000,
+      "switch_cost": 7463.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.01",
+      "C": 7314,
+      "window": 5000,
+      "switch_cost": 7314.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.05",
+      "C": 36569,
+      "window": 10000,
+      "switch_cost": 36569.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.05",
+      "C": 36569,
+      "window": 25000,
+      "switch_cost": 36569.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.05",
+      "C": 36569,
+      "window": 5000,
+      "switch_cost": 36569.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.10",
+      "C": 73138,
+      "window": 10000,
+      "switch_cost": 73138.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.10",
+      "C": 73138,
+      "window": 25000,
+      "switch_cost": 73138.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.10",
+      "C": 73138,
+      "window": 5000,
+      "switch_cost": 73138.0
+    },
+    {
+      "trace": "pdl_cloudphysics",
+      "cap_frac": "0.10",
+      "C": 73138,
+      "window": 50000,
+      "switch_cost": 73138.0
+    },
+    {
+      "trace": "pdl_metakv",
+      "cap_frac": "0.05",
+      "C": 9402,
+      "window": 5000,
+      "switch_cost": 9402.0
+    },
+    {
+      "trace": "pdl_metakv",
+      "cap_frac": "0.10",
+      "C": 18805,
+      "window": 10000,
+      "switch_cost": 18805.0
+    },
+    {
+      "trace": "pdl_metakv",
+      "cap_frac": "0.10",
+      "C": 18805,
+      "window": 5000,
+      "switch_cost": 18805.0
+    },
+    {
+      "trace": "pdl_msr",
+      "cap_frac": "0.05",
+      "C": 7780,
+      "window": 5000,
+      "switch_cost": 7780.0
+    },
+    {
+      "trace": "pdl_msr",
+      "cap_frac": "0.10",
+      "C": 15560,
+      "window": 10000,
+      "switch_cost": 15560.0
+    },
+    {
+      "trace": "pdl_msr",
+      "cap_frac": "0.10",
+      "C": 15560,
+      "window": 5000,
+      "switch_cost": 15560.0
+    },
+    {
+      "trace": "pdl_tencent",
+      "cap_frac": "0.05",
+      "C": 7574,
+      "window": 5000,
+      "switch_cost": 7574.0
+    },
+    {
+      "trace": "pdl_tencent",
+      "cap_frac": "0.10",
+      "C": 15148,
+      "window": 10000,
+      "switch_cost": 15148.0
+    },
+    {
+      "trace": "pdl_tencent",
+      "cap_frac": "0.10",
+      "C": 15148,
+      "window": 5000,
+      "switch_cost": 15148.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.01",
+      "C": 5000,
+      "window": 5000,
+      "switch_cost": 5000.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.05",
+      "C": 25000,
+      "window": 10000,
+      "switch_cost": 25000.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.05",
+      "C": 25000,
+      "window": 25000,
+      "switch_cost": 25000.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.05",
+      "C": 25000,
+      "window": 5000,
+      "switch_cost": 25000.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.10",
+      "C": 50001,
+      "window": 10000,
+      "switch_cost": 50001.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.10",
+      "C": 50001,
+      "window": 25000,
+      "switch_cost": 50001.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.10",
+      "C": 50001,
+      "window": 5000,
+      "switch_cost": 50001.0
+    },
+    {
+      "trace": "pdl_twitter",
+      "cap_frac": "0.10",
+      "C": 50001,
+      "window": 50000,
+      "switch_cost": 50001.0
+    }
+  ],
+  "full_refill_impossible_pair_count_by_window": {
+    "5000": 33,
+    "10000": 19,
+    "25000": 6,
+    "50000": 2,
+    "100000": 0
+  },
+  "switchto_latency_us_by_capacity": {
+    "64": {
+      "n_runs": 10,
+      "trials_per_run": 50,
+      "migration_median_us": 9.22,
+      "migration_min_run_us": 9.01,
+      "migration_max_run_us": 9.5,
+      "end_to_end_median_us": 88.03,
+      "end_to_end_p95_us": 125.93
+    },
+    "512": {
+      "n_runs": 10,
+      "trials_per_run": 50,
+      "migration_median_us": 23.68,
+      "migration_min_run_us": 23.19,
+      "migration_max_run_us": 24.93,
+      "end_to_end_median_us": 468.36,
+      "end_to_end_p95_us": 633.64
+    },
+    "4096": {
+      "n_runs": 10,
+      "trials_per_run": 50,
+      "migration_median_us": 241.82,
+      "migration_min_run_us": 229.43,
+      "migration_max_run_us": 258.07,
+      "end_to_end_median_us": 330.04,
+      "end_to_end_p95_us": 487.5
+    },
+    "16384": {
+      "n_runs": 10,
+      "trials_per_run": 50,
+      "migration_median_us": 648.9,
+      "migration_min_run_us": 625.5,
+      "migration_max_run_us": 691.02,
+      "end_to_end_median_us": 1118.34,
+      "end_to_end_p95_us": 1350.53
+    }
+  }
+}

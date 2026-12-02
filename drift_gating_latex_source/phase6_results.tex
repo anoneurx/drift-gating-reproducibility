@@ -1,0 +1,54 @@
+\textbf{Independent trace-only drift metrics.}
+
+We replace the outcome-defined stationary/non-stationary label with metrics computed from each reference sequence alone. For each trace we discard a warm-up of $\min(100,000, 0.10N)$ references, split the remainder into 50,000-reference windows, and compute the mean Jensen-Shannon divergence (natural log) between adjacent window page-frequency histograms. A trace is assigned to the high-drift group when this trace-level mean is at least 0.10 nats; the threshold was frozen before any grouped gain comparison. Working-set turnover and temporal reuse-interval histogram shift are reported as secondary trace-only sensitivity groupings.
+
+At zero switch cost and a 50,000-reference window, the global best static policy in the 21-policy pool is CAR (mean miss ratio 0.5151); the second-best global policy is S3-FIFO (0.5167), a global top-static gap of 0.0016. The high-drift group contains 44 traces, 132 pairs, and 19 families; the low-drift group contains 44 traces, 132 pairs, and 12 families.
+
+Raw mean switching headroom was 0.0028 [0.0010, 0.0056] in the high-drift group and 0.0006 [0.0004, 0.0009] in the low-drift group; the high-minus-low contrast was 0.0022 (95\% family-cluster CI [0.0003, 0.0049]).
+
+After subtracting the paired iid-Zipf control gain, mean switching headroom was 0.0025 [0.0008, 0.0055] in the high-drift group and 0.0004 [0.0001, 0.0007] in the low-drift group. The corrected high-minus-low contrast was 0.0021 (95\% family-cluster CI [0.0003, 0.0051]).
+
+At the individual-pair threshold $g\ge 0.02$, 4/132 high-drift pairs and 0/132 low-drift pairs qualify before correction; after iid-Zipf correction the counts are 4/132 and 0/132. The threshold is never applied to a group mean. Counts at 0.005, 0.01, 0.02, and 0.05 are retained in the generated CSV and JSON so the choice of 0.02 can be audited.
+
+The 0.02 threshold exceeds the per-pair top-static-policy gap on 98.9\% of pairs (median gap 0.0003), so it is at least as large as the typical difference between the best and second-best static policy. This supports treating 0.02 as a conservative materiality threshold, not as a claim that every pair above it is practically important.
+
+The high-drift corrected mean is about 7.9 times smaller than the 0.02 pair-level threshold, so the statistically positive absolute contrast is not evidence of material switching benefit at that threshold.
+
+On the relative scale, corrected gain divided by the per-pair best static miss ratio was -0.0045 [-0.0202, 0.0077] in the high-drift group and 0.0012 [-0.0001, 0.0033] in the low-drift group; the high-minus-low contrast was -0.0057 (95\% family-cluster CI [-0.0214, 0.0065]), which includes zero. The relative-gain mean is negative in the high-drift group because the paired absolute control correction can exceed the raw gain when the per-pair best static miss ratio is small.
+
+The 4 corrected pairs crossing 0.02 come from 1 family; the largest contributor is fiu\_online.cs.fiu.edu with 4 pairs (100.0\% of crossings).
+
+Leaving out one family at a time, the high-drift corrected mean ranges from 0.0016 to 0.0028 (baseline 0.0025); the minimum occurs when fiu\_online.cs.fiu.edu is removed. The high-minus-low corrected contrast ranges from 0.0012 to 0.0025 (baseline 0.0021).
+
+Secondary trace-only groupings show the same direction: the wss_turnover_mean split (35/53 traces) gives corrected switching means 0.0031 versus 0.0004, with 4/105 versus 0/159 pairs at or above 0.02; the reuse_interval_jsd_mean split (19/69 traces) gives corrected switching means 0.0060 versus 0.0002, with 4/57 versus 0/207 pairs at or above 0.02.
+
+The absolute corrected high-minus-low contrast excludes zero, but the pair-level 0.02 crossings are concentrated in one family and the corrected relative-gain contrast includes zero. The data therefore support at most a narrow, family-concentrated absolute separation. They do not support a broad claim that trace-only drift identifies where switching is materially useful, and they contradict the stronger relative-gain version of that claim. The high-drift group's corrected switching-gain interval lies above zero, but the selection component remains uncorrected.
+
+Selection headroom is left uncorrected. The allowed control outputs record only each control's per-pair best static policy, not the full control policy-by-pair miss-ratio matrix, so a control global-best static policy and hence a control selection headroom cannot be reconstructed. The corrected total in the table is therefore a selection-uncorrected total, not a fully noise-corrected headroom. The paired correction is also identifiable only for the 21-policy pool; the 6-policy sensitivity pools are reported raw.
+
+The raw Spearman correlation between trace frequency-histogram JSD and pair switching gain is -0.056 over 264 pairs. The continuous association is near zero and slightly negative; the high/low separation is therefore a threshold effect, not a monotone drift-gain relation. This is a descriptive association, not a causal result.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Zero-cost headroom split by trace-only frequency-histogram drift. The threshold is on individual pair switching gains, not group means. Corrected switching subtracts the paired iid-Zipf control gain; selection is not corrected because the control selection headroom is not identifiable from the allowed outputs. The corrected total is selection plus corrected switching, is dominated by the uncorrected selection term, and is not a fully noise-corrected headroom.}
+\label{tab:phase6-drift-headroom}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Group & Traces & Pairs & Families & Selection & Switching (95\% CI) & Corrected switching (95\% CI) & Corrected total & Relative gain & Corrected relative & $n(g\ge.02)$ \\
+\midrule
+All & 88 & 264 & 30 & 0.0073 & 0.0017 [0.0007, 0.0031] & 0.0015 [0.0005, 0.0030] & 0.0087 & 0.0035 & -0.0016 & 4/264 \\
+Low drift & 44 & 132 & 12 & -0.1887 & 0.0006 [0.0004, 0.0009] & 0.0004 [0.0001, 0.0007] & -0.1883 & 0.0017 & 0.0012 & 0/132 \\
+High drift & 44 & 132 & 19 & 0.2032 & 0.0028 [0.0010, 0.0056] & 0.0025 [0.0008, 0.0055] & 0.2057 & 0.0053 & -0.0045 & 4/132 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figs/fig_drift_gain.pdf}
+\caption{Empirical per-pair switching-gain CDFs (a,b), zero-cost headroom components with family-cluster bootstrap intervals (c), and trace-level frequency-histogram drift versus pair switching gain (d). The dashed line marks 0.02 on individual pair gains; group means are not thresholded. Panel (c) shows raw selection and switching, iid-corrected switching, and selection-plus-corrected-switching total.}
+\label{fig:phase6-drift-gain}
+\end{figure*}

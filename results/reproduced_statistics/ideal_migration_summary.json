@@ -1,0 +1,235 @@
+{
+  "config": "configs/ideal_migration.json",
+  "raw_output": "results/raw/ideal_migration.csv",
+  "model_semantics": "Each candidate owns an independent full-capacity cache and receives every reference. The active candidate determines reported misses. This is an idealized parallel-state counterfactual, not one physically shared resident set.",
+  "pair_weighting": "equal weight per trace-capacity pair",
+  "bootstrap": {
+    "method": "resample workload families with replacement, retaining all pairs in sampled families",
+    "replicates": 3000,
+    "seed": 99
+  },
+  "comparisons": [
+    {
+      "model": "CUSUM-high",
+      "comparison": "lossy-switchTo",
+      "n_pairs": 264,
+      "n_families": 30,
+      "mean_ideal_miss_ratio": 0.527746328935606,
+      "mean_baseline_miss_ratio": 0.5275879468522728,
+      "mean_delta_miss_ratio_ideal_minus_baseline": 0.00015838208333333556,
+      "median_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "pairs_ideal_better": 81,
+      "pairs_tied": 100,
+      "pairs_ideal_worse": 83,
+      "mean_ideal_switches": 0.9696969696969697,
+      "mean_baseline_switches": 0.9886363636363636,
+      "family_bootstrap_95ci_delta": [
+        -0.000532723055903574,
+        0.0009101881845550558
+      ],
+      "mean_cpu_ns_per_ref": 730.6659356060607,
+      "mean_lossy_cpu_ns_per_ref": 125.66542045454547,
+      "mean_cpu_overhead_ratio_vs_lossy": 7.825892012729975,
+      "median_rss_delta_bytes": 681984.0,
+      "p90_rss_delta_bytes": 19364659.200000018,
+      "max_rss_delta_bytes": 80748544,
+      "mean_rss_after_bytes": 13975614.06060606,
+      "rss_delta_mib": {
+        "median": 0.650390625,
+        "p90": 18.467578125000017,
+        "max": 77.0078125
+      }
+    },
+    {
+      "model": "DP-beta0",
+      "comparison": "independent-replay",
+      "n_pairs": 264,
+      "n_families": 30,
+      "mean_ideal_miss_ratio": 0.5061666523409091,
+      "mean_baseline_miss_ratio": 0.5061666523409091,
+      "mean_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "median_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "pairs_ideal_better": 0,
+      "pairs_tied": 264,
+      "pairs_ideal_worse": 0,
+      "mean_ideal_switches": 3.0265151515151514,
+      "mean_baseline_switches": 3.0265151515151514,
+      "family_bootstrap_95ci_delta": [
+        0.0,
+        0.0
+      ],
+      "mean_cpu_ns_per_ref": 7200.802632575758,
+      "mean_lossy_cpu_ns_per_ref": null,
+      "mean_cpu_overhead_ratio_vs_lossy": null,
+      "median_rss_delta_bytes": 1892352.0,
+      "p90_rss_delta_bytes": 74255564.80000003,
+      "max_rss_delta_bytes": 342757376,
+      "mean_rss_after_bytes": 30135652.848484848,
+      "rss_delta_mib": {
+        "median": 1.8046875,
+        "p90": 70.81562500000003,
+        "max": 326.87890625
+      }
+    },
+    {
+      "model": "DP-beta0",
+      "comparison": "lossy-switchTo",
+      "n_pairs": 264,
+      "n_families": 30,
+      "mean_ideal_miss_ratio": 0.5061666523409091,
+      "mean_baseline_miss_ratio": 0.5120495700113636,
+      "mean_delta_miss_ratio_ideal_minus_baseline": -0.005882917670454546,
+      "median_delta_miss_ratio_ideal_minus_baseline": -0.00040200000000001346,
+      "pairs_ideal_better": 151,
+      "pairs_tied": 104,
+      "pairs_ideal_worse": 9,
+      "mean_ideal_switches": 3.0265151515151514,
+      "mean_baseline_switches": 3.0265151515151514,
+      "family_bootstrap_95ci_delta": [
+        -0.009719431374186991,
+        -0.0031731846523629587
+      ],
+      "mean_cpu_ns_per_ref": 7200.802632575758,
+      "mean_lossy_cpu_ns_per_ref": null,
+      "mean_cpu_overhead_ratio_vs_lossy": null,
+      "median_rss_delta_bytes": 1892352.0,
+      "p90_rss_delta_bytes": 74255564.80000003,
+      "max_rss_delta_bytes": 342757376,
+      "mean_rss_after_bytes": 30135652.848484848,
+      "rss_delta_mib": {
+        "median": 1.8046875,
+        "p90": 70.81562500000003,
+        "max": 326.87890625
+      }
+    },
+    {
+      "model": "DP-beta1",
+      "comparison": "independent-replay",
+      "n_pairs": 264,
+      "n_families": 30,
+      "mean_ideal_miss_ratio": 0.5077804874469697,
+      "mean_baseline_miss_ratio": 0.5077804874469697,
+      "mean_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "median_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "pairs_ideal_better": 0,
+      "pairs_tied": 264,
+      "pairs_ideal_worse": 0,
+      "mean_ideal_switches": 0.12121212121212122,
+      "mean_baseline_switches": 0.12121212121212122,
+      "family_bootstrap_95ci_delta": [
+        0.0,
+        0.0
+      ],
+      "mean_cpu_ns_per_ref": 7336.637818181818,
+      "mean_lossy_cpu_ns_per_ref": null,
+      "mean_cpu_overhead_ratio_vs_lossy": null,
+      "median_rss_delta_bytes": 1757184.0,
+      "p90_rss_delta_bytes": 74126540.80000003,
+      "max_rss_delta_bytes": 343597056,
+      "mean_rss_after_bytes": 30279586.90909091,
+      "rss_delta_mib": {
+        "median": 1.67578125,
+        "p90": 70.69257812500003,
+        "max": 327.6796875
+      }
+    },
+    {
+      "model": "DP-beta1",
+      "comparison": "lossy-switchTo",
+      "n_pairs": 264,
+      "n_families": 30,
+      "mean_ideal_miss_ratio": 0.5077804874469697,
+      "mean_baseline_miss_ratio": 0.5078382366022728,
+      "mean_delta_miss_ratio_ideal_minus_baseline": -5.774915530303099e-05,
+      "median_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "pairs_ideal_better": 19,
+      "pairs_tied": 245,
+      "pairs_ideal_worse": 0,
+      "mean_ideal_switches": 0.12121212121212122,
+      "mean_baseline_switches": 0.12121212121212122,
+      "family_bootstrap_95ci_delta": [
+        -0.00013121068089110238,
+        -1.0964038410732789e-05
+      ],
+      "mean_cpu_ns_per_ref": 7336.637818181818,
+      "mean_lossy_cpu_ns_per_ref": null,
+      "mean_cpu_overhead_ratio_vs_lossy": null,
+      "median_rss_delta_bytes": 1757184.0,
+      "p90_rss_delta_bytes": 74126540.80000003,
+      "max_rss_delta_bytes": 343597056,
+      "mean_rss_after_bytes": 30279586.90909091,
+      "rss_delta_mib": {
+        "median": 1.67578125,
+        "p90": 70.69257812500003,
+        "max": 327.6796875
+      }
+    },
+    {
+      "model": "OracleTrig",
+      "comparison": "lossy-switchTo",
+      "n_pairs": 264,
+      "n_families": 30,
+      "mean_ideal_miss_ratio": 0.5294915661856061,
+      "mean_baseline_miss_ratio": 0.5294096616856061,
+      "mean_delta_miss_ratio_ideal_minus_baseline": 8.190449999999949e-05,
+      "median_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "pairs_ideal_better": 86,
+      "pairs_tied": 94,
+      "pairs_ideal_worse": 84,
+      "mean_ideal_switches": 1.2159090909090908,
+      "mean_baseline_switches": 1.2159090909090908,
+      "family_bootstrap_95ci_delta": [
+        -0.00020406669686409337,
+        0.000527269424428221
+      ],
+      "mean_cpu_ns_per_ref": 717.4874393939394,
+      "mean_lossy_cpu_ns_per_ref": 126.57731060606062,
+      "mean_cpu_overhead_ratio_vs_lossy": 7.2825062564456475,
+      "median_rss_delta_bytes": 692224.0,
+      "p90_rss_delta_bytes": 19339673.6,
+      "max_rss_delta_bytes": 80060416,
+      "mean_rss_after_bytes": 13844061.090909092,
+      "rss_delta_mib": {
+        "median": 0.66015625,
+        "p90": 18.44375,
+        "max": 76.3515625
+      }
+    },
+    {
+      "model": "Periodic-med",
+      "comparison": "lossy-switchTo",
+      "n_pairs": 264,
+      "n_families": 30,
+      "mean_ideal_miss_ratio": 0.5285005951780303,
+      "mean_baseline_miss_ratio": 0.5280269703333333,
+      "mean_delta_miss_ratio_ideal_minus_baseline": 0.0004736248446969721,
+      "median_delta_miss_ratio_ideal_minus_baseline": 0.0,
+      "pairs_ideal_better": 82,
+      "pairs_tied": 88,
+      "pairs_ideal_worse": 94,
+      "mean_ideal_switches": 1.2651515151515151,
+      "mean_baseline_switches": 1.2651515151515151,
+      "family_bootstrap_95ci_delta": [
+        2.6918062500935924e-05,
+        0.0012038199903720273
+      ],
+      "mean_cpu_ns_per_ref": 711.9676287878789,
+      "mean_lossy_cpu_ns_per_ref": 133.70729545454546,
+      "mean_cpu_overhead_ratio_vs_lossy": 6.651264901452396,
+      "median_rss_delta_bytes": 692224.0,
+      "p90_rss_delta_bytes": 18393907.200000007,
+      "max_rss_delta_bytes": 85512192,
+      "mean_rss_after_bytes": 13905687.272727273,
+      "rss_delta_mib": {
+        "median": 0.66015625,
+        "p90": 17.541796875000006,
+        "max": 81.55078125
+      }
+    }
+  ],
+  "limitations": [
+    "Each policy maintains its own independent full-capacity cache; candidates therefore do not share one physical resident set.",
+    "RSS deltas are process-level resident-set changes and include allocator/runtime effects; they are descriptive, not isolated per-cache allocations.",
+    "CPU time covers candidate-cache work over the full processed prefix, including warmup."
+  ]
+}

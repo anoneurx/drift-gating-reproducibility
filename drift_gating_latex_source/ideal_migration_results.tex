@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Idealized parallel-state results. $\Delta$ is idealized miss ratio minus the paired baseline; negative values favor idealized migration. RSS is the process-level change in resident memory, not isolated per-cache allocation. The parallel caches do not share one physical resident set.}
+\label{tab:ideal-migration}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Schedule / controller & Baseline & Ideal MR & $\Delta$ MR [95\% CI] & Better / $n$ & Switches (ideal/base) & CPU ns/ref & RSS $\Delta$ MiB (median/p90/max) \\
+\midrule
+CUSUM-high & lossy-switchTo & 0.5277 & +0.00016 [-0.00053, +0.00091] & 81/264 & 0.97/0.99 & 730.7 & 0.7/18.5/77.0 \\
+DP-beta0 & independent-replay & 0.5062 & +0.00000 [+0.00000, +0.00000] & 0/264 & 3.03/3.03 & 7200.8 & 1.8/70.8/326.9 \\
+DP-beta0 & lossy-switchTo & 0.5062 & -0.00588 [-0.00972, -0.00317] & 151/264 & 3.03/3.03 & 7200.8 & 1.8/70.8/326.9 \\
+DP-beta1 & independent-replay & 0.5078 & +0.00000 [+0.00000, +0.00000] & 0/264 & 0.12/0.12 & 7336.6 & 1.7/70.7/327.7 \\
+DP-beta1 & lossy-switchTo & 0.5078 & -0.00006 [-0.00013, -0.00001] & 19/264 & 0.12/0.12 & 7336.6 & 1.7/70.7/327.7 \\
+OracleTrig & lossy-switchTo & 0.5295 & +0.00008 [-0.00020, +0.00053] & 86/264 & 1.22/1.22 & 717.5 & 0.7/18.4/76.4 \\
+Periodic-med & lossy-switchTo & 0.5285 & +0.00047 [+0.00003, +0.00120] & 82/264 & 1.27/1.27 & 712.0 & 0.7/17.5/81.6 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
