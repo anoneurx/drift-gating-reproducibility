@@ -2,12 +2,12 @@
   "phase": 6,
   "status": "generated",
   "config": {
-    "path": "configs/independent_drift_metrics.json",
-    "sha256": "42638c847edccaf2af2d6c9794ee379478382f9d51c59c808d167d629ab64b79"
+    "path": "C:\\Users\\centu\\OneDrive\\Desktop\\Research\\drift-gating-reproducibility\\configs\\independent_drift_metrics.json",
+    "sha256": "3a0b513f7e4554cd590a200da40fa4f434bcaa1882e4964c62ba61ff72d479fb"
   },
   "inputs": {
     "manifest": {
-      "path": "/home/kashie/Sem 5/research/results/raw/manifest.csv",
+      "path": "C:\\Users\\centu\\OneDrive\\Desktop\\Research\\drift-gating-reproducibility\\results\\raw\\manifest.csv",
       "sha256": "411f2a6e4584715b2e902c5dc65f7529c54b00580a8c8ad93f5508ee3abbf435",
       "rows": 88,
       "columns": [
@@ -23,8 +23,8 @@
       ]
     },
     "policy_pool_static": {
-      "path": "/home/kashie/Sem 5/research/results/raw/policy_pool_static.csv",
-      "sha256": "c6494dc73ac6f0d38921569b0c64bfc6fbbeee3825d0a5dc659dc882a25f9147",
+      "path": "C:\\Users\\centu\\OneDrive\\Desktop\\Research\\drift-gating-reproducibility\\results\\raw\\policy_pool_static.csv",
+      "sha256": "432ec393a58696d094bd44fb5bb6a875bc9476e96026183f0727e8cf8a6c5bb5",
       "rows": 8712,
       "columns": [
         "trace",
@@ -42,8 +42,8 @@
       ]
     },
     "policy_pool_oracle": {
-      "path": "/home/kashie/Sem 5/research/results/raw/policy_pool_oracle.csv",
-      "sha256": "ace5dcd1240e007f2b73fc81a4ea4ad86bea2a2d9706b1986bf9c3f5bf55825d",
+      "path": "C:\\Users\\centu\\OneDrive\\Desktop\\Research\\drift-gating-reproducibility\\results\\raw\\policy_pool_oracle.csv",
+      "sha256": "a13b7647d2695a09fddc4af0ff87ccda65ea590319acc80abd8ab2aa5200d6e2",
       "rows": 4752,
       "columns": [
         "trace",
@@ -66,8 +66,8 @@
       ]
     },
     "noise_floor": {
-      "path": "/home/kashie/Sem 5/research/results/raw/noise_floor.csv",
-      "sha256": "1fd2567036a9de1c7421a50e890771b712d0c23fd9aaabe0c666b439a04b1f0d",
+      "path": "C:\\Users\\centu\\OneDrive\\Desktop\\Research\\drift-gating-reproducibility\\results\\raw\\noise_floor.csv",
+      "sha256": "5bc503fa45087bbdc3bdfc0bc38858242461dde671f56989426756233f83bf05",
       "rows": 107367,
       "columns": [
         "record_type",
@@ -120,7 +120,7 @@
         "n_controls"
       ]
     },
-    "trace_root": "/home/kashie/Sem 5/research"
+    "trace_root": "C:\\Users\\centu\\OneDrive\\Desktop\\Research\\drift-gating-reproducibility"
   },
   "method": {
     "drift": "Trace-only adjacent-window frequency-histogram Jensen-Shannon divergence, working-set turnover, and temporal reuse-interval histogram Jensen-Shannon divergence.",
@@ -150,7 +150,7 @@
         "metric_distribution": {
           "n": 88,
           "min": 0.00023017751541411967,
-          "p10": 0.014263768030464545,
+          "p10": 0.014263768030464544,
           "median": 0.1222058060441426,
           "p90": 0.585026279114242,
           "max": 0.6931395335614782
@@ -193,9 +193,9 @@
           "n": 88,
           "min": 2.0897163302334925e-09,
           "p10": 4.450218015822617e-06,
-          "median": 0.0001735286994487406,
+          "median": 0.00017352869944874057,
           "p90": 0.05284224986152201,
-          "max": 0.11538661201383234
+          "max": 0.11538661201383235
         }
       }
     }
@@ -2534,8 +2534,8 @@
       "selection_headroom": {
         "high_minus_low": 0.39184641064469694,
         "ci95": [
-          0.16681169223419112,
-          0.5886070376324822
+          0.16692036310182326,
+          0.5860870625426172
         ],
         "n_high_pairs": 132,
         "n_low_pairs": 132
@@ -2543,8 +2543,8 @@
       "switching_headroom": {
         "high_minus_low": 0.0021582779462121188,
         "ci95": [
-          0.00034959572140458897,
-          0.004893289566796983
+          0.0002625627327731564,
+          0.005074285082992159
         ],
         "n_high_pairs": 132,
         "n_low_pairs": 132
@@ -2552,8 +2552,8 @@
       "total_headroom": {
         "high_minus_low": 0.3940046885909091,
         "ci95": [
-          0.18030980918647083,
-          0.5900125638015101
+          0.1753689081030226,
+          0.5831777063806437
         ],
         "n_high_pairs": 132,
         "n_low_pairs": 132
@@ -2561,8 +2561,8 @@
       "relative_gain": {
         "high_minus_low": 0.003612023173942671,
         "ci95": [
-          -3.154475893924254e-05,
-          0.008169545893469462
+          0.00037486706660563645,
+          0.008156921186614778
         ],
         "n_high_pairs": 132,
         "n_low_pairs": 132
@@ -2570,8 +2570,8 @@
       "corrected_switching_iid": {
         "high_minus_low": 0.002142775112878786,
         "ci95": [
-          0.0002614037044625624,
-          0.005051218736491188
+          0.0002606246199783333,
+          0.005014911051374703
         ],
         "n_high_pairs": 132,
         "n_low_pairs": 132
@@ -2579,8 +2579,8 @@
       "corrected_total_iid": {
         "high_minus_low": 0.3939891857575758,
         "ci95": [
-          0.1743448934728486,
-          0.5929767263868495
+          0.17835608438173958,
+          0.5941478634149325
         ],
         "n_high_pairs": 132,
         "n_low_pairs": 132
@@ -2588,8 +2588,8 @@
       "corrected_relative_gain_iid": {
         "high_minus_low": -0.005657567237388328,
         "ci95": [
-          -0.021449730073960265,
-          0.006498373937924633
+          -0.021968779622782448,
+          0.006749647685477339
         ],
         "n_high_pairs": 132,
         "n_low_pairs": 132
@@ -30872,7 +30872,7 @@
     "trace_count": 88,
     "family_count": 30,
     "control_replicate_rows": 2112,
-    "csv_output": "results/raw/independent_drift.csv",
+    "csv_output": "C:\\Users\\centu\\OneDrive\\Desktop\\Research\\drift-gating-reproducibility\\results\\raw\\independent_drift.csv",
     "csv_sha256": "5e709b0a7095edc28e486593b1d2dd958bc8e2fa1e59cf5ad35b99916a07b245",
     "selection_correction_identifiable": false,
     "control_correction_pool": "all21"

@@ -25,65 +25,60 @@ tests, interpretation, and generated paper outputs must agree.
   6 independent-replay misses versus 5 state-carrying misses. Other requested
   toy cases and the standard offline-DP framing are included. Keep the
   alternate document generator synchronized.
-- **Phase 6 — Trace-only drift analysis:** metrics, outputs, tests, and a
-  Results fragment exist. Before accepting or integrating them, correct the
-  high-versus-low family-cluster bootstrap to jointly resample families that
-  occur in both groups, and clarify that subgroup selection values use the
-  whole-cohort global-static baseline. Regenerate and revalidate all Phase 6
-  outputs after those fixes. The broad drift-predicts-material-gain claim is
-  not supported by the current results.
+- **Phase 6 — Trace-only drift analysis:** completed on `dev`. The high-minus-
+  low family bootstrap jointly resamples overlapping families, a deterministic
+  regression test covers shared and group-exclusive families, and subgroup
+  selection/total contrasts explicitly use the whole-cohort global-best-static
+  baseline. The CSV, summary JSON, Results fragment, and figure were regenerated
+  and validated; the Results fragment is included in both canonical manuscript
+  sources. The broad drift-predicts-material-gain claim is not supported.
 
 ## Next work, in order
 
-1. **Finish Phase 6 review fixes.**
-   - Jointly resample overlapping families for high-minus-low contrasts.
-   - Add a regression test for a family represented in both groups.
-   - Make the subgroup table's signed whole-cohort-baseline components
-     unambiguous or omit them from subgroup comparisons.
-   - Regenerate CSV, JSON, figure, and Results fragment. Run Phase 6 and
-     noise-floor tests; confirm unchanged thresholds, seeds, and cohorts.
-2. **Phase 7 — Shadow-ranking regret.**
+1. **Phase 7 — Shadow-ranking regret.**
    - Compute per-window regret for ContShadow-0.2C and FullShadow-1.0C.
    - Compare same-window fidelity separately from next-window prediction.
    - Add matched random, always-S3-FIFO, always-CAR, and previous-window-winner
      baselines where the recorded inputs support them.
    - Report family-level summaries, cluster intervals, and top-1 agreement
      only alongside regret.
-3. **Phase 8 — Statistical reporting.**
+2. **Phase 8 — Statistical reporting.**
    - Preserve raw p-values; add one-sided Wilcoxon tests for H2 with Holm
      correction and retain two-sided results as supplementary analysis.
    - Add family medians, a family-level forest plot, and leave-one-family-out
      sensitivity.
    - Regenerate and audit the trigger-count, PDL WSS, and window-size
      inconsistencies against script outputs.
-4. **Phase 9 — Trace corpus.**
+3. **Phase 9 — Trace corpus.**
    - Build the documented long-trace acquisition/conversion workflow when
      source paths and redistribution terms are available.
    - Target at least 40 windows at W=50,000 where source traces permit.
    - Classify the instrumented traces as families and seeds, report the
      trace-level metadata, and keep conclusions limited to observed traces.
-5. **Phase 10 — External policy validation.**
+4. **Phase 10 — External policy validation.**
    - Run the requested libCacheSim comparisons when the dependency is
      available, using matched traces and capacities.
    - Investigate the S3-FIFO discrepancy with a step-by-step trace comparison;
      fix it or document the exact rule difference with evidence.
    - Keep approximate “-style” policies out of headline claims unless
      independently validated; report before/after results for any fix.
-6. **Phase 11 — Final manuscript rewrite.**
+5. **Phase 11 — Final manuscript rewrite.**
    - Rewrite the abstract and contributions only after result tables are
      frozen.
    - Remove unsupported controller, prototype, detection, or generality claims
      unless the complete methods and data are present.
    - Move artifact paths and implementation details out of the main text where
-     appropriate. Resolve all reference placeholders only from verified
-     DOI/URL details.
-7. **Final artifact and submission audit.**
+     appropriate. Audit every reference for accurate bibliographic metadata
+     and a verifiable DOI or stable URL.
+6. **Final artifact and submission audit.**
    - Regenerate tables and figures from raw data with one documented command;
      build the manuscript and supplement.
    - Produce a number-to-source consistency report for the abstract,
      introduction, Results, and conclusion.
    - Verify the target journal's double-blind policy and ensure the submitted
      package follows it.
+   - Reconcile the remaining external validation gap for 14 of 21 policies;
+     do not present those implementations as independently validated.
    - Keep the named local submission PDF outside Git unless the authors
      explicitly change that instruction.
 

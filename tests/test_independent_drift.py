@@ -425,6 +425,121 @@ class BootstrapDeterminismTest(unittest.TestCase):
             first["switching_headroom"]["high_minus_low"], 0.01, places=12
         )
 
+    def test_resampled_cluster_mean_shares_family_multiplicity(self):
+        sampled_families = ["high_only", "low_only", "shared", "shared"]
+        high_clusters = {
+            "shared": [0.01, 0.03],
+            "high_only": [0.05],
+        }
+        low_clusters = {
+            "shared": [0.02],
+            "low_only": [0.04, 0.06],
+        }
+        self.assertAlmostEqual(
+            drift._resampled_cluster_mean(high_clusters, sampled_families),
+            (0.01 + 0.03 + 0.01 + 0.03 + 0.05) / 5,
+        )
+        self.assertAlmostEqual(
+            drift._resampled_cluster_mean(low_clusters, sampled_families),
+            (0.02 + 0.02 + 0.04 + 0.06) / 4,
+        )
+        self.assertIsNone(
+            drift._resampled_cluster_mean(
+                high_clusters, ["low_only", "low_only"]
+            )
+        )
+
+    def test_contrast_bootstrap_pairs_shared_family_and_is_deterministic(self):
+        config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        rows = [
+            drift_row("shared-high-1", "shared", 0.2,
+                      group_primary="high_drift", pool="all21",
+                      switching_headroom=0.01),
+            drift_row("shared-high-2", "shared", 0.2,
+                      group_primary="high_drift", pool="all21",
+                      switching_headroom=0.03),
+            drift_row("shared-low", "shared", 0.01,
+                      group_primary="low_drift", pool="all21",
+                      switching_headroom=0.02),
+            drift_row("high-only", "high-only", 0.2,
+                      group_primary="high_drift", pool="all21",
+                      switching_headroom=0.05),
+            drift_row("low-only-1", "low-only", 0.01,
+                      group_primary="low_drift", pool="all21",
+                      switching_headroom=0.04),
+            drift_row("low-only-2", "low-only", 0.01,
+                      group_primary="low_drift", pool="all21",
+                      switching_headroom=0.06),
+        ]
+        first = drift.build_contrasts(rows, {}, config)["switching_headroom"]
+        second = drift.build_contrasts(rows, {}, config)["switching_headroom"]
+        self.assertEqual(first, second)
+
+        high_clusters = {
+            "shared": [0.01, 0.03],
+            "high-only": [0.05],
+        }
+        low_clusters = {
+            "shared": [0.02],
+            "low-only": [0.04, 0.06],
+        }
+        families = sorted(set(high_clusters) | set(low_clusters))
+        seed = drift._stable_seed(
+            config["bootstrap"]["seed"], "all21", "contrast",
+            "switching_headroom",
+        )
+        paired_rng = np.random.default_rng(seed)
+        paired_boot = []
+        for _ in range(config["bootstrap"]["resamples"]):
+            while True:
+                sampled = [
+                    families[index]
+                    for index in paired_rng.integers(
+                        0, len(families), size=len(families)
+                    )
+                ]
+                high_mean = drift._resampled_cluster_mean(high_clusters, sampled)
+                low_mean = drift._resampled_cluster_mean(low_clusters, sampled)
+                if high_mean is not None and low_mean is not None:
+                    paired_boot.append(high_mean - low_mean)
+                    break
+
+        independent_rng = np.random.default_rng(seed)
+        independent_boot = []
+        high_families = sorted(high_clusters)
+        low_families = sorted(low_clusters)
+        for _ in range(config["bootstrap"]["resamples"]):
+            high_draws = [
+                high_families[index]
+                for index in independent_rng.integers(
+                    0, len(high_families), size=len(high_families)
+                )
+            ]
+            low_draws = [
+                low_families[index]
+                for index in independent_rng.integers(
+                    0, len(low_families), size=len(low_families)
+                )
+            ]
+            independent_boot.append(
+                drift._resampled_cluster_mean(high_clusters, high_draws)
+                - drift._resampled_cluster_mean(low_clusters, low_draws)
+            )
+
+        expected_ci = np.quantile(
+            paired_boot, config["bootstrap"]["interval"]
+        ).tolist()
+        independent_ci = np.quantile(
+            independent_boot, config["bootstrap"]["interval"]
+        ).tolist()
+        self.assertEqual(first["ci95"], expected_ci)
+        self.assertNotEqual(first["ci95"], independent_ci)
+        self.assertAlmostEqual(
+            first["high_minus_low"],
+            np.mean([0.01, 0.03, 0.05]) - np.mean([0.02, 0.04, 0.06]),
+            places=12,
+        )
+
     def test_spearman_is_rank_based(self):
         x = np.array([1.0, 2.0, 3.0])
         y = np.array([10.0, 20.0, 30.0])

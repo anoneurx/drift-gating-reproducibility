@@ -709,6 +709,17 @@ def _family_macro_mean(rows, field):
     return float(np.mean([np.mean(values) for values in clusters.values()]))
 
 
+def _resampled_cluster_mean(clusters, sampled_families):
+    values = [
+        value
+        for family in sampled_families
+        for value in clusters.get(family, ())
+    ]
+    if not values:
+        return None
+    return float(np.mean(values))
+
+
 def _metric_summary(rows, field, config, seed_parts):
     values = _floats(rows, field)
     if values.size == 0:
@@ -905,18 +916,6 @@ def build_contrasts(pair_records, summaries, config):
     if primary_pool != config["noise_correction"]["applies_to_pool"]:
         fields = fields[:4]
 
-    def resample_mean(family_rows, field, rng):
-        clusters = defaultdict(list)
-        for row in family_rows:
-            value = row.get(field)
-            if value is None or value == "":
-                continue
-            clusters[row["family"]].append(float(value))
-        families = sorted(clusters)
-        arrays = [np.asarray(clusters[family]) for family in families]
-        draws = rng.integers(0, len(families), size=len(families))
-        return float(np.mean(np.concatenate([arrays[index] for index in draws])))
-
     resamples = int(config["bootstrap"]["resamples"])
     output = {}
     for field in fields:
@@ -924,6 +923,17 @@ def build_contrasts(pair_records, summaries, config):
         low_values = _floats(low_rows, field)
         if high_values.size == 0 or low_values.size == 0:
             continue
+        high_clusters = defaultdict(list)
+        low_clusters = defaultdict(list)
+        for row in high_rows:
+            value = row.get(field)
+            if value is not None and value != "":
+                high_clusters[row["family"]].append(float(value))
+        for row in low_rows:
+            value = row.get(field)
+            if value is not None and value != "":
+                low_clusters[row["family"]].append(float(value))
+        families = sorted(set(high_clusters) | set(low_clusters))
         point = float(high_values.mean() - low_values.mean())
         seed = _stable_seed(
             config["bootstrap"]["seed"], primary_pool, "contrast", field
@@ -931,10 +941,23 @@ def build_contrasts(pair_records, summaries, config):
         rng = np.random.default_rng(seed)
         boot = np.empty(resamples, dtype=np.float64)
         for index in range(resamples):
-            boot[index] = (
-                resample_mean(high_rows, field, rng)
-                - resample_mean(low_rows, field, rng)
-            )
+            while True:
+                sampled_families = [
+                    families[family_index]
+                    for family_index in rng.integers(
+                        0, len(families), size=len(families)
+                    )
+                ]
+                high_mean = _resampled_cluster_mean(
+                    high_clusters, sampled_families
+                )
+                low_mean = _resampled_cluster_mean(
+                    low_clusters, sampled_families
+                )
+                # Reject only draws that leave one side without observations.
+                if high_mean is not None and low_mean is not None:
+                    break
+            boot[index] = high_mean - low_mean
         low, high = np.quantile(boot, config["bootstrap"]["interval"])
         output[field] = {
             "high_minus_low": point,
@@ -1753,6 +1776,9 @@ def render_tex(summary, config, output_path: Path):
     lines.append(
         r"\caption{Zero-cost headroom split by trace-only frequency-histogram drift. "
         r"The threshold is on individual pair switching gains, not group means. "
+        r"Selection and total are subgroup contrasts against the whole-cohort "
+        r"global-best-static baseline, which is not recomputed within subgroups "
+        r"and can therefore yield signed values. "
         r"Corrected switching subtracts the paired iid-Zipf control gain; selection "
         r"is not corrected because the control selection headroom is not "
         r"identifiable from the allowed outputs. The corrected total is selection "
@@ -1764,8 +1790,9 @@ def render_tex(summary, config, output_path: Path):
     lines.append(r"\begin{tabular}{lrrrrrrrrrr}")
     lines.append(r"\toprule")
     lines.append(
-        r"Group & Traces & Pairs & Families & Selection & Switching (95\% CI) & "
-        r"Corrected switching (95\% CI) & Corrected total & Relative gain & "
+        r"Group & Traces & Pairs & Families & Selection vs global-best-static & "
+        r"Switching (95\% CI) & Corrected switching (95\% CI) & "
+        r"Total vs global-best-static & Relative gain & "
         r"Corrected relative & $n(g\ge.02)$ \\"
     )
     lines.append(r"\midrule")
