@@ -1,3 +1,6 @@
+> **SUPERSEDED (2026-12-03).** Use `AGENT_3_PROMPT_UPDATED.md` (v3) and
+> `AGENT_SKILLS_AND_RULES.md`. Kept for provenance only.
+
 # Agent 3 — Statistical Analysis, Shadow Regret, and Final Manuscript
 
 ## Mission
@@ -8,48 +11,40 @@ only workstream permitted to edit canonical manuscript sources. Do not begin
 final paper integration until its analysis outputs have passed their own
 tests and the Phase 6 provenance deliverable has been corrected.
 
+## Worktree and branch
+
+Work only in:
+
+`/home/kashie/Sem 5/research-agent3`
+
+Branch: `agent3/statistics-manuscript` (branched from **post-Wave-1 integrated `dev`**, after Agent 1, Agent 2's S3-FIFO fix + raw refresh + Agent 1's post-fix Phase 6 provenance refresh, Agent 5, Agent 6, and Agent 7 pass Agent 4 Gate A review).
+
 ## Mandatory branch and isolation rules
 
-- Use a dedicated worktree/branch based on current `origin/dev`.
 - Never checkout, modify, merge into, or push to `main`.
 - Do not push. Do not commit unless the project owner explicitly authorizes it.
-- Verify branch and `git status --short` before work. Preserve pre-existing
-  changes; never reset/clean/revert unrelated files.
-- Do not edit Phase 6 analysis/config/output files, simulator implementation,
-  Phase 9 trace-conversion files, or Agent 1/2 owned files.
-- Do not claim full validation or publication readiness while any critical
-  audit finding remains blocked.
+- Verify working directory, branch, HEAD, and `git status --short` before work. Preserve pre-existing changes; never reset/clean/revert unrelated files.
+- Do not edit Phase 6 analysis/config/output files, simulator code (`src/pathA_sim.cpp`), Phase 9 trace-conversion files, or other agents' `agent_results/` reports.
+- Do not claim full validation or publication readiness while any critical audit finding remains blocked.
 
 ## Audit findings assigned
 
-- **A3:** the outcome-defined `g(0)>0.001` subgroup remains in Methods/Results.
-- **A4:** the 18.8% within-trace split is still prominently reported despite
-  lacking full noise correction.
-- **A8:** shadow analysis reports top-1 misranking rather than per-window
-  regret and predictive performance with matched baselines.
-- **A9:** requested raw p-values, one-sided H2 tests, family medians/forest
-  plot, and family sensitivity are incomplete.
-- **A10:** abstract is approximately 453 words and contribution framing is
-  unfinished.
-- **A12:** journal blinding requirements have not been verified.
-- **A13:** PDL median WSS differs between prose and generated table.
-- **A14:** β=1/full-refill stress results still dominate parts of the narrative
-  despite the calibrated-cost headline plan.
-- **A2:** final PDF and supplement must be rebuilt from reconciled sources.
+- **A3:** the outcome-defined `g(0)>0.001` subgroup remains in Methods/Results (`main_template.tex:167, 227`).
+- **A4:** the 18.8% within-trace split is still prominently reported despite lacking full noise correction.
+- **A8:** shadow analysis reports top-1 misranking rather than per-window regret and predictive performance with matched baselines (and must use matching estimands with 30-family cluster bootstrap CIs).
+- **A9:** requested raw p-values, one-sided H2 tests, family medians/forest plot, and family sensitivity are incomplete.
+- **A10:** abstract is approximately 453 words and contribution framing is unfinished.
+- **A12:** journal blinding/formatting requirements (ACM TOS via Agent 7) must be applied cleanly once confirmed.
+- **A13:** PDL median WSS differs between prose (`171,823` at `main_template.tex:157`) and generated table (`171,824` at `table_sources.tex:8`).
+- **A14:** β=1/full-refill stress results still dominate parts of the narrative despite the calibrated-cost headline plan.
+- **A2 & Stale Readiness Docs:** final PDF, DOCX, supplement, `REVIEW_Q1_AUDIT.md`, `RESEARCH_ROADMAP.md`, and `reports/submission_readiness.md` must all be rebuilt/updated against the final integrated `dev` state.
 
 ## Dependency gates
 
-1. **Analysis gate:** Run and validate Phase 7 and Phase 8 calculations before
-   editing claims that depend on them.
-2. **Data gate:** Use Phase 6 numbers only after Agent 1's provenance checks
-   pass. Use policy validation and trace-corpus conclusions only after
-   Agent 2 has provided verifiable evidence. If those results are not merged
-   into your worktree, do not guess or copy unverified numbers; produce a
-   non-integrated draft/issue report and stop at the integration gate.
-3. **Manuscript gate:** Only after those inputs are accepted, update canonical
-   manuscript source, tables/figures, supplement, DOCX/PDF as appropriate.
-4. If a dependency is unavailable, do not modify that dependency's files.
-   Record what is blocked and continue only with independent tasks.
+1. **Wave 1 Gate (hard blocker):** Do not finalize Tasks 2–5 until Agent 2's S3-FIFO fix + post-fix `results/raw/*.csv`, Agent 1's post-fix Phase 6 provenance (`37/37` tests passing), Agent 6's TeX-escaping PDF fix, Agent 5's `reports/reference_verification.csv`, and Agent 7's `reports/acm_tos_submission_policy.md` are reviewed by Agent 4 and integrated onto `dev`.
+2. **Analysis gate:** Run and validate Phase 7 and Phase 8 calculations (including updating any S3-FIFO baseline expectations in `tests/expected/baseline_numbers.csv` if Agent 2's fix shifted S3-FIFO numbers, with explicit before/after delta tracking) before editing claims that depend on them.
+3. **Manuscript gate:** Only after those inputs are accepted, update canonical manuscript source, tables/figures, supplement, DOCX/PDF, and readiness reports.
+4. If a dependency or TOS portal detail remains blocked/unresolved, stop that dependent integration, document the exact blocker in `reports/submission_readiness.md` and `agent_results/AGENT_3_RESULTS.md`, and do not invent values.
 
 ## Small-task order and strict acceptance loop
 
@@ -70,12 +65,20 @@ next. Do not skip a failed check because a later task is more convenient.
 3. Add matched baselines where inputs support them: fixed-seed random choice
    with documented repetitions, always-S3-FIFO, always-CAR, and previous-
    window winner.
-4. Report regret distributions, family-level summaries, family-cluster CIs,
-   sample coverage, and top-1 agreement only alongside regret.
+4. Report regret distributions, family-level summaries, **family-clustered CIs**
+   (explicitly declaring descriptive vs. inferential targets, keeping each point
+   estimate paired strictly with its matching-estimand CI — never pairing a
+   pooled-window estimate with a trace-level CI — resampling the 30 family IDs
+   as clusters with deterministic seed/replicates so all nested traces/windows
+   move together), sample coverage, and top-1 agreement only alongside regret.
+   Explicitly phrase non-significant controller tests as *"no statistically
+   significant improvement detected"* — never as equivalence or proof that
+   improvement is impossible.
 5. If data lack policy-level losses or decision-time information, stop the
    affected protocol. Do not infer scores or claim predictive validity.
 6. Add a frozen config, analysis script, raw output, summary, figure/Results
-   fragment, and focused tests within the allowed boundary.
+   fragment, and focused hand-computable multi-family fixture tests (asserting
+   exact calculations and failing on estimand mismatch, not CI-width checks).
 
 **Task 1 passes only if:** regret arithmetic is hand-tested, all methods use
 the same eligible scored windows, the prediction protocol has no lookahead,
@@ -155,12 +158,17 @@ venue policy or clearly records the unresolved venue dependency.
 2. Inspect compiler logs, citations, page count, extracted text, PDF metadata,
    and links/references. Confirm the intended source revision appears in the
    PDF.
-3. Create a number-to-source consistency report for every numeric claim in
-   abstract, introduction, and conclusion, plus any corresponding table or
-   figure. Include source CSV, row/filter, and calculation.
-4. Verify named and canonical PDFs match when they are intended to match.
-   Keep the named submission PDF out of Git unless the owner explicitly
-   changes the prior instruction.
+3. Create a number-to-source consistency report (`reports/number_source_consistency.csv`)
+   for every numeric claim in abstract, introduction, and conclusion, plus any
+   corresponding table or figure. Include source CSV, row/filter, and calculation.
+4. Update **all** readiness and status documents so none describe an earlier
+   state: replace stale claims in `REVIEW_Q1_AUDIT.md`, update `RESEARCH_ROADMAP.md`
+   statuses, and write `reports/submission_readiness.md` against the final
+   integrated `dev` commit SHA and current `make test` / `make verify` /
+   `unittest tests.test_independent_drift` / `run_cross_validation.py` outputs.
+5. Verify named and canonical PDFs match when intended, refresh `artifact_anonymous/`
+   if TOS requires blinding, and keep any local named submission PDF outside
+   Git unless the owner explicitly changes that instruction.
 
 **Task 5 passes only if:** builds succeed without unresolved errors; all
 reported numbers reconcile; citations are resolved/clearly marked; and the
@@ -195,6 +203,7 @@ May read Phase 7/8 inputs and outputs, statistical scripts, canonical
 manuscript, bibliography/build files, supplement, and related tests. May
 create/edit only:
 
+- `agent_results/AGENT_3_RESULTS.md` (create `agent_results/` if needed)
 - `configs/shadow_regret.json`
 - `reproduction/pathA_study/analyze_shadow_regret.py`
 - `tests/test_shadow_regret.py`
@@ -214,8 +223,11 @@ create/edit only:
 - `drift_gating_latex_source/main.docx`
 - `supplement/supplement.pdf`
 - `reports/number_source_consistency.csv`
-- `reports/reference_verification.csv`
+- `reports/reference_verification.csv` (read-only input from Agent 5; flag any gaps)
 - `reports/submission_readiness.md`
+- `REVIEW_Q1_AUDIT.md` (update from stale Nov-29 state to final integrated state)
+- `RESEARCH_ROADMAP.md` (update Phases 7–11 status accurately)
+- `tests/expected/baseline_numbers.csv` (only if updated post-S3-FIFO numbers are approved/verified against regenerated `results/raw/`)
 
 Do not edit `Makefile`, Phase 6 deliverables, simulator code, corpus/raw
 trace files, the named root submission PDF, or unrelated files. Do not update
@@ -230,3 +242,9 @@ claims weakened or contradicted; data limitations; reference and venue
 verification status; number-source audit status; and supervisor verdict.
 Distinguish “valid analysis” from “hypothesis supported.” State explicitly
 that `main` was not touched and nothing was pushed.
+
+Write this report to the shared repository-relative folder:
+`agent_results/AGENT_3_RESULTS.md`. This is a distinct file reserved for
+Agent 3; do not overwrite or edit the Agent 1 or Agent 2 reports. Include
+commit SHA(s) for the code, data, and manuscript being reported so Agent 4
+can review the report against the exact candidate revision.
