@@ -4,35 +4,35 @@
   "conservative_cost_definition": "90th percentile of positive per-switch post-boundary miss differences over switched trace-capacity-window observations",
   "interpretation_note": "The calibrated miss penalty measures observed schedule/replay divergence after a switch, not isolated causal cost of metadata migration. Report it as an empirical proxy.",
   "rows_zero_cost": 1320,
-  "rows_with_observed_switches": 865,
-  "rows_without_observed_switches": 455,
+  "rows_with_observed_switches": 866,
+  "rows_without_observed_switches": 454,
   "zero_cost_assumption_for_no_switch": "A zero cost is supplied to the DP only for pairs whose zero-cost schedule had no switches. With nonnegative switch costs, that zero-cost-optimal static schedule remains optimal; this is not counted as an observed miss penalty.",
-  "positive_penalty_observations": 849,
+  "positive_penalty_observations": 850,
   "overall_signed_misses_per_switch": {
-    "n": 865,
-    "median": 142.72727272727272,
-    "p90": 1341.5870370370374,
+    "n": 866,
+    "median": 142.11363636363637,
+    "p90": 1340.4212962962963,
     "max": 11481.272727272728
   },
   "overall_absolute_misses_per_switch": {
-    "n": 865,
-    "median": 153.72727272727272,
-    "p90": 1356.0,
+    "n": 866,
+    "median": 153.36363636363637,
+    "p90": 1355.75,
     "max": 11481.272727272728
   },
   "overall_positive_misses_per_switch": {
-    "n": 849,
-    "median": 154.0,
-    "p90": 1353.422033898305,
+    "n": 850,
+    "median": 153.86363636363637,
+    "p90": 1353.2872881355931,
     "max": 11481.272727272728
   },
-  "family_macro_mean_positive_cost_misses": 712.8332135264038,
+  "family_macro_mean_positive_cost_misses": 710.2260399132236,
   "family_cluster_bootstrap_95ci_positive_cost_mean_misses": [
-    460.846237509282,
-    980.6678725314817
+    457.88064007457393,
+    978.6021955907229
   ],
   "family_count_positive_costs": 26,
-  "global_positive_cost_p90_misses": 1353.422033898305,
+  "global_positive_cost_p90_misses": 1353.2872881355931,
   "by_window_positive_cost": {
     "5000": {
       "n": 206,
@@ -42,22 +42,22 @@
       "p90_conservative_cost_misses": 578.5465838509317
     },
     "10000": {
-      "n": 192,
-      "median": 128.70833333333331,
-      "p90": 897.746153846154,
+      "n": 193,
+      "median": 127.75,
+      "p90": 892.9965811965817,
       "max": 2370.5238095238096,
-      "p90_conservative_cost_misses": 897.746153846154
+      "p90_conservative_cost_misses": 892.9965811965817
     },
     "25000": {
       "n": 174,
-      "median": 127.29166666666666,
+      "median": 126.96428571428572,
       "p90": 1341.8133333333344,
       "max": 4446.857142857143,
       "p90_conservative_cost_misses": 1341.8133333333344
     },
     "50000": {
       "n": 155,
-      "median": 165.0,
+      "median": 162.5,
       "p90": 1994.0833333333321,
       "max": 6225.285714285715,
       "p90_conservative_cost_misses": 1994.0833333333321
@@ -74,12 +74,12 @@
   "log_linear_fit": {
     "model": "log1p(cost_misses) = b0 + bC*log1p(C) + bW*log1p(window_refs)",
     "coefficients": {
-      "intercept": -1.45043093205152,
-      "log1p_C": 0.6710354010032356,
-      "log1p_window_refs": 0.23404399422576583
+      "intercept": -1.4377889033485025,
+      "log1p_C": 0.6726512245636631,
+      "log1p_window_refs": 0.23116196206749395
     },
-    "r_squared_log_scale": 0.6342103869885305,
-    "n_observations": 849
+    "r_squared_log_scale": 0.6337811610980342,
+    "n_observations": 850
   },
   "switching_impossible_by_window": {
     "5000": 0,

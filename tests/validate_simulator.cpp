@@ -112,6 +112,34 @@ int main() {
     int m20 = countMiss(hitStr("S3-FIFO", 20, mixSeq));
     check("S3-FIFO capacity monotonicity (C=5 >= C=10 >= C=20)", m5 >= m10 && m10 >= m20);
 
+    // Regression: a ghost hit must not evict an extra Main-queue entry when the
+    // cache is already full. evict() leaves |S|+|M| < C; re-inserting the ghost
+    // hit then restores exactly C. The pre-fix code called evictMain() before
+    // the M insertion, leaving a free slot (effective capacity C-1) and causing
+    // the +463 eval-miss divergence on bfs_s101 at C=11.
+    {
+        S3FIFO p(50);
+        uint64_t rng = 12345;
+        int ghostHitsWhenFull = 0, violations = 0;
+        bool capOk = true;
+        for (int i = 0; i < 5000; i++) {
+            rng = (1103515245ULL * rng + 12345ULL) & 0x7fffffffULL;
+            u32 page = (u32)(rng % 64);
+            bool fullBefore = (p.s.sz(0) + p.s.sz(1) == (size_t)p.C);
+            bool ghostHit = (p.s.loc[page] == 2);
+            p.access(page);
+            size_t total = p.s.sz(0) + p.s.sz(1);
+            if (total > (size_t)p.C) capOk = false;
+            if (ghostHit && fullBefore) {
+                ghostHitsWhenFull++;
+                if (total != (size_t)p.C) violations++;
+            }
+        }
+        check("S3-FIFO |S|+|M| <= C over 5000 refs", capOk);
+        check("S3-FIFO ghost hit keeps cache full (C=50)", ghostHitsWhenFull > 0 && violations == 0,
+              "ghost_full=" + to_string(ghostHitsWhenFull) + " violations=" + to_string(violations));
+    }
+
     // 2. Brute-force P^T DP Oracle verification (P=4, nWin=5)
     vector<PolicyRun> ps(4);
     ps[0].name = "P0"; ps[0].winMiss = {10, 50, 10, 50, 10};
