@@ -1,11 +1,10 @@
 # When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study
-### A Reproducible Headroom Study — Artifact README
+### A Reproducible Headroom Study Artifact README
 
 ><small>Submission-ready manuscript ACM Transactions on Storage long paper.</small>
 ><small> corresponding author: Muhammad Qasim (itskashie@anoneurx.com, ORCID: 0009-0006-6096-7936)</small>
 ><small> other authors: Hunain Tahir, Hussain Ahmad, Mohsin Ghouri (University of Management and Technology, Lahore)</small>
-><small> funding: ANONEURX Research Lab</small>
-><small>---</small>
+><small> Funding: ANONEURX Research Lab</small>
 
 ## 1. Summary
 
@@ -302,7 +301,6 @@ The public GitHub repository is the archival source for the code and results. Us
 > **Funding:** ANONEURX Research Lab
 > **Manuscript:** "When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study"
 > **Submission status:** Under review, ACM Transactions on Storage
-> **Git tags:** `v1.0.4-paper` on `dev` (`fd63519`) — exact manuscript numbers; `main` (`96ade54`) frozen, untouched
 
 ---
 
