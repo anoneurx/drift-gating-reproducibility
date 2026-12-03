@@ -1,0 +1,247 @@
+{
+  "experiment": "libcachesim_external_validation",
+  "schema_version": 1,
+  "status": "blocked",
+  "blocker": {
+    "type": "missing_dependency",
+    "dependency": "libCacheSim",
+    "probe_result": "not importable as python module; no cachesim/libCacheSim executable found",
+    "action_taken": "not installed; owner approval required before installing any dependency",
+    "required_to_unblock": "owner-supplied pinned libCacheSim version and matched-trace adapter"
+  },
+  "frozen": {
+    "warmup": {
+      "rule": "min(100000, floor(refs/10))",
+      "max_refs": 100000,
+      "fraction": 0.1
+    },
+    "measured_interval": "[warm, refs) \u2014 full evaluation region, not truncated to windows",
+    "metrics": [
+      "eval_misses",
+      "eval_miss_ratio"
+    ],
+    "synthetic_zipf": {
+      "seed": 123,
+      "alpha": 1.8,
+      "size": 20000,
+      "mod": 500,
+      "generator": "numpy.random.default_rng(seed).zipf(alpha,size=size) % mod"
+    },
+    "reference_semantics": {
+      "S3-FIFO": {
+        "small_queue": "10% of C",
+        "small_queue_tiebreak": "lround (half away from zero)",
+        "ghost_hit": "insert into M only; no extra M eviction"
+      },
+      "other_policies": "see tests/external_validation/ref_policies.py"
+    }
+  },
+  "policies": {
+    "validated_by_independent_python_reference": [
+      "LRU",
+      "FIFO",
+      "ARC",
+      "S3-FIFO",
+      "SIEVE",
+      "2Q",
+      "CAR"
+    ],
+    "unvalidated_externally": [
+      "CLOCK",
+      "LFU-A",
+      "MRU",
+      "LeCaR",
+      "LPR-style",
+      "W-TinyLFU",
+      "LHD",
+      "LIRS",
+      "CLOCK-Pro",
+      "CACHEUS",
+      "3L-style",
+      "MGLRU-style",
+      "DIP-set-duel",
+      "LRB-style"
+    ],
+    "unvalidated_style_approximations": [
+      "LPR-style",
+      "3L-style",
+      "MGLRU-style",
+      "LRB-style"
+    ]
+  },
+  "recommended_headline_pool": {
+    "name": "modern6",
+    "policies": [
+      "LRU",
+      "2Q",
+      "S3-FIFO",
+      "ARC",
+      "CAR",
+      "SIEVE"
+    ],
+    "reason": "all six are covered by the independent Python reference; controller6 still contains unvalidated LFU-A and MRU"
+  },
+  "traces": [
+    {
+      "name": "synth_zipf",
+      "path": "__GENERATED_SYNTH_ZIPF__",
+      "capacities": [
+        {
+          "C": 10,
+          "expected_pathA_eval_misses": {
+            "LRU": 2794,
+            "FIFO": 3732,
+            "ARC": 2362,
+            "S3-FIFO": 2043,
+            "SIEVE": 2138,
+            "2Q": 2415,
+            "CAR": 2400
+          }
+        },
+        {
+          "C": 50,
+          "expected_pathA_eval_misses": {
+            "LRU": 769,
+            "FIFO": 1091,
+            "ARC": 607,
+            "S3-FIFO": 585,
+            "SIEVE": 567,
+            "2Q": 666,
+            "CAR": 643
+          }
+        }
+      ]
+    },
+    {
+      "name": "btree_s101",
+      "path": "traces_real/btree_s101.bin",
+      "capacities": [
+        {
+          "C": 113,
+          "expected_pathA_eval_misses": {
+            "LRU": 163774,
+            "FIFO": 179201,
+            "ARC": 137020,
+            "S3-FIFO": 133761,
+            "SIEVE": 132891,
+            "2Q": 139390,
+            "CAR": 135489
+          }
+        },
+        {
+          "C": 565,
+          "expected_pathA_eval_misses": {
+            "LRU": 107884,
+            "FIFO": 120817,
+            "ARC": 89665,
+            "S3-FIFO": 86853,
+            "SIEVE": 84372,
+            "2Q": 91471,
+            "CAR": 89116
+          }
+        },
+        {
+          "C": 1130,
+          "expected_pathA_eval_misses": {
+            "LRU": 81541,
+            "FIFO": 93758,
+            "ARC": 68880,
+            "S3-FIFO": 66508,
+            "SIEVE": 63393,
+            "2Q": 70607,
+            "CAR": 68586
+          }
+        }
+      ]
+    },
+    {
+      "name": "hashjoin_s101",
+      "path": "traces_real/hashjoin_s101.bin",
+      "capacities": [
+        {
+          "C": 10,
+          "expected_pathA_eval_misses": {
+            "LRU": 267285,
+            "FIFO": 267286,
+            "ARC": 266851,
+            "S3-FIFO": 266997,
+            "SIEVE": 267522,
+            "2Q": 266549,
+            "CAR": 266924
+          }
+        },
+        {
+          "C": 50,
+          "expected_pathA_eval_misses": {
+            "LRU": 256022,
+            "FIFO": 256020,
+            "ARC": 255134,
+            "S3-FIFO": 254714,
+            "SIEVE": 254828,
+            "2Q": 255235,
+            "CAR": 254319
+          }
+        },
+        {
+          "C": 101,
+          "expected_pathA_eval_misses": {
+            "LRU": 241238,
+            "FIFO": 241289,
+            "ARC": 240099,
+            "S3-FIFO": 239245,
+            "SIEVE": 239512,
+            "2Q": 240076,
+            "CAR": 238749
+          }
+        }
+      ]
+    },
+    {
+      "name": "bfs_s101",
+      "path": "traces_real/bfs_s101.bin",
+      "capacities": [
+        {
+          "C": 11,
+          "expected_pathA_eval_misses": {
+            "LRU": 42841,
+            "FIFO": 52295,
+            "ARC": 45507,
+            "S3-FIFO": 62384,
+            "SIEVE": 84762,
+            "2Q": 53379,
+            "CAR": 46453
+          }
+        },
+        {
+          "C": 53,
+          "expected_pathA_eval_misses": {
+            "LRU": 13467,
+            "FIFO": 19711,
+            "ARC": 13612,
+            "S3-FIFO": 11161,
+            "SIEVE": 13334,
+            "2Q": 10705,
+            "CAR": 12048
+          }
+        },
+        {
+          "C": 106,
+          "expected_pathA_eval_misses": {
+            "LRU": 9282,
+            "FIFO": 12895,
+            "ARC": 9309,
+            "S3-FIFO": 9090,
+            "SIEVE": 9394,
+            "2Q": 8860,
+            "CAR": 8612
+          }
+        }
+      ]
+    }
+  ],
+  "independent_reference_evidence": {
+    "csv": "tests/external_validation/independent_reference_validation.csv",
+    "check_command": "PATH_A_TMP=<writable> python3 tests/external_validation/run_cross_validation.py --check",
+    "result": "77/77 comparisons match (S3-FIFO uses lround tie-break)"
+  }
+}
