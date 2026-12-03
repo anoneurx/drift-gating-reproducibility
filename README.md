@@ -1,8 +1,11 @@
 # When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study
 ## A Reproducible Headroom Study — Artifact README
 
-> **Anonymous for review** — author information omitted per double-blind policy.
----
+> **Submission-ready manuscript** — ACM Transactions on Storage long paper.
+> corresponding author: M. Qasim (itskashie@anoneurx.com, ORCID: 0009-0006-6096-7936)
+> other authors: H. Tahir, H. Ahmad, M. Ghouri (University of Management and Technology, Lahore)
+> funding: ANONEURX Research Lab
+> ---
 
 ## 1. Summary
 
@@ -288,14 +291,18 @@ python3 tests/run_tests.py
 
 ## 13. Release / Archive Status
 
-The public GitHub repository is the archival source for the code and results. Use submission tag `v1.0.3-submission` and its commit hash for an exact, reproducible snapshot. No Zenodo DOI is required.
+The public GitHub repository is the archival source for the code and results. Use tag `v1.0.4-paper` on `dev` (SHA `fd63519`) for an exact, reproducible snapshot matching the manuscript. Tag `v1.0.3-submission` on `main` (SHA `96ade54`) is the prior snapshot. No Zenodo DOI is required.
 
 ---
 
 ## 14. Contact
 
-> **Anonymous for double-blind review.**
-Contact information is not included in this repository snapshot.
+> **Corresponding author:** Muhammad Qasim (itskashie@anoneurx.com, ORCID: 0009-0006-6096-7936)
+> **Co-authors:** Hunain Tahir, Hussain Ahmad, Mohsin Ghouri (University of Management and Technology, Lahore)
+> **Funding:** ANONEURX Research Lab
+> **Manuscript:** "When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study"
+> **Submission status:** Under review, ACM Transactions on Storage
+> **Git tags:** `v1.0.4-paper` on `dev` (`fd63519`) — exact manuscript numbers; `main` (`96ade54`) frozen, untouched
 
 ---
 
