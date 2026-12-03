@@ -1,0 +1,57 @@
+
+=== synth_zipf, C=10 (S_cap=1, M_cap=9) ===
+eval region: refs[2000:20000], n=18000
+FIRST STATE DIVERGENCE at index 197, page 14 (ghost hit; both miss)
+  before: |S|=1 |M|=9 |G|=9  S=[157]
+  old C++ events: [('S_to_G', 157), ('EXTRA_M_EVICT_ON_GHOST', 14), ('M_rotate', 1), ('M_rotate', 2), ('M_rotate', 4), ('M_rotate', 5), ('M_rotate', 7), ('M_rotate', 3), ('M_evict', 11), ('G_hit_to_M', 14)]
+  new/fixed events: [('S_to_G', 157), ('G_hit_to_M', 14)]
+  old after: |S|=0 |M|=9 total=9 M=[14, 3, 7, 5, 4, 2, 1, 17, 6]
+  new after: |S|=0 |M|=10 total=10 M=[14, 17, 6, 11, 3, 7, 5, 4, 2, 1]
+FIRST MISS DIVERGENCE at index 575, page 7: old_hit=False new_hit=True
+  cumulative misses before: old=81 new=80
+  page 7 was evicted by the old extra M eviction but retained by the fix
+FINAL eval misses: old=2136 new=2043 ref(lround)=2043 ref(round)=2043
+  reported pre-fix diff vs default Python round: +93 (ghost +93, rounding +0)
+
+=== bfs_s101, C=11 (S_cap=1, M_cap=10) ===
+eval region: refs[30000:300000], n=270000
+FIRST STATE DIVERGENCE at index 176, page 9 (ghost hit; both miss)
+  before: |S|=3 |M|=8 |G|=10  S=[20, 19, 18]
+  old C++ events: [('S_promote', 18), ('S_promote', 19), ('S_to_G', 20), ('EXTRA_M_EVICT_ON_GHOST', 9), ('M_rotate', 0), ('M_rotate', 1), ('M_rotate', 2), ('M_rotate', 3), ('M_evict', 5), ('G_hit_to_M', 9)]
+  new/fixed events: [('S_promote', 18), ('S_promote', 19), ('S_to_G', 20), ('G_hit_to_M', 9)]
+  old after: |S|=0 |M|=10 total=10 M=[9, 3, 2, 1, 0, 19, 18, 14, 7, 4]
+  new after: |S|=0 |M|=11 total=11 M=[9, 19, 18, 14, 7, ... (11 items) ..., 5, 3, 2, 1, 0]
+FIRST MISS DIVERGENCE at index 263, page 14: old_hit=False new_hit=True
+  cumulative misses before: old=50 new=49
+  page 14 was evicted by the old extra M eviction but retained by the fix
+FINAL eval misses: old=62847 new=62384 ref(lround)=62384 ref(round)=62384
+  reported pre-fix diff vs default Python round: +463 (ghost +463, rounding +0)
+
+=== btree_s101, C=565 (S_cap=57, M_cap=508) ===
+eval region: refs[30000:300000], n=270000
+FIRST STATE DIVERGENCE at index 9101, page 641 (ghost hit; both miss)
+  before: |S|=57 |M|=508 |G|=200  S=[764, 763, 762, 761, 760, ... (57 items) ..., 712, 711, 710, 709, 708]
+  old C++ events: [('S_to_G', 708), ('EXTRA_M_EVICT_ON_GHOST', 641), ('M_rotate', 0), ('M_rotate', 1), ('M_rotate', 2), ('M_rotate', 3), ('M_rotate', 4), ('M_rotate', 5), ('M_rotate', 6), ('M_rotate', 7), ('M_rotate', 8), ('M_rotate', 9), ('M_rotate', 10), ('M_rotate', 11), ('M_rotate', 12), ('M_rotate', 13), ('M_rotate', 14), ('M_rotate', 15), ('M_rotate', 16), ('M_rotate', 17), ('M_rotate', 18), ('M_rotate', 19), ('M_rotate', 20), ('M_rotate', 21), ('M_rotate', 22), ('M_rotate', 23), ('M_rotate', 24), ('M_rotate', 25), ('M_rotate', 26), ('M_rotate', 27), ('M_rotate', 28), ('M_rotate', 29), ('M_rotate', 30), ('M_rotate', 31), ('M_rotate', 32), ('M_rotate', 33), ('M_rotate', 34), ('M_rotate', 35), ('M_rotate', 36), ('M_rotate', 37), ('M_rotate', 38), ('M_rotate', 39), ('M_rotate', 40), ('M_rotate', 41), ('M_rotate', 42), ('M_rotate', 43), ('M_rotate', 44), ('M_rotate', 45), ('M_rotate', 46), ('M_rotate', 47), ('M_rotate', 48), ('M_evict', 49), ('G_hit_to_M', 641)]
+  new/fixed events: [('S_to_G', 708), ('G_hit_to_M', 641)]
+  old after: |S|=56 |M|=508 total=564 M=[641, 48, 47, 46, 45, ... (508 items) ..., 54, 53, 52, 51, 50]
+  new after: |S|=56 |M|=509 total=565 M=[641, 355, 705, 704, 592, ... (509 items) ..., 4, 3, 2, 1, 0]
+FIRST MISS DIVERGENCE at index 27994, page 298: old_hit=False new_hit=True
+  cumulative misses before: old=4241 new=4240
+  page 298 was evicted by the old extra M eviction but retained by the fix
+FINAL eval misses: old=86879 new=86853 ref(lround)=86853 ref(round)=86811
+  reported pre-fix diff vs default Python round: +68 (ghost +26, rounding +42)
+
+=== synth_zipf, C=10 rounding convention (fixed ghost rule) ===
+  lround(0.10*C) -> S_cap=1, M_cap=9, eval misses=2043
+  round(0.10*C)  -> S_cap=1, M_cap=9, eval misses=2043
+  convention delta: S_cap +0, eval misses +0
+
+=== bfs_s101, C=11 rounding convention (fixed ghost rule) ===
+  lround(0.10*C) -> S_cap=1, M_cap=10, eval misses=62384
+  round(0.10*C)  -> S_cap=1, M_cap=10, eval misses=62384
+  convention delta: S_cap +0, eval misses +0
+
+=== btree_s101, C=565 rounding convention (fixed ghost rule) ===
+  lround(0.10*C) -> S_cap=57, M_cap=508, eval misses=86853
+  round(0.10*C)  -> S_cap=56, M_cap=509, eval misses=86811
+  convention delta: S_cap +1, eval misses +42

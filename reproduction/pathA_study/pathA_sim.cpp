@@ -363,8 +363,11 @@ struct S3FIFO : Policy {
         evict();
         f[x] = 0;
         if (g) {
-            // Ghost hit: insert into M; ensure M has room
-            if ((int)s.sz(1) >= M) evictMain();
+            // Ghost hit: insert into M. evict() has already made
+            // |S| + |M| < C, so the insertion cannot exceed total capacity.
+            // Do not evict an extra M entry here: that would leave a free
+            // slot and reduce the effective cache below C (the over-eviction
+            // previously produced +463 eval misses on bfs_s101 at C=11).
             s.pf(1, x);
         } else {
             s.pf(0, x);

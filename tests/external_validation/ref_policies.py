@@ -109,11 +109,24 @@ class RefARC:
         return False
 
 
+def small_queue_capacity(C: int, mode: str = "round") -> int:
+    """Small-queue capacity = 10% of C.
+
+    The tie-break for C % 10 == 5 is not specified by the paper. C++ uses
+    lround() (half away from zero); Python round() uses banker's rounding
+    (half to even). ``mode`` makes the convention explicit so a comparison can
+    be reproduced either way. It only changes capacities with C % 10 == 5.
+    """
+    if mode == "lround":
+        return max(1, int(0.10 * C + 0.5))
+    return max(1, round(0.10 * C))
+
+
 class RefS3FIFO:
     """Yang et al. (SOSP 2023) S3-FIFO with strict S + M <= C invariant."""
-    def __init__(self, C: int):
+    def __init__(self, C: int, small_cap_mode: str = "round"):
         self.C = C
-        self.S_cap = max(1, round(0.10 * C))
+        self.S_cap = small_queue_capacity(C, small_cap_mode)
         self.M_cap = C - self.S_cap
         if self.M_cap < 1:
             self.M_cap = max(1, C - 1)
