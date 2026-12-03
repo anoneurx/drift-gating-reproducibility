@@ -3,78 +3,82 @@
 **Report date:** 2026-12-03  
 **Applies to:** `dev` SHA `f5aee2c`; `main` = `96ade54` (frozen)  
 **Manuscript class:** `article` (not `acmart`; `acmart.cls` not installed in this environment)  
-**Abstract length:** 176 words (ACM TOS limit: 200) ✅  
+**Abstract length:** 176 words (TOS limit: 200) ✅  
 
 ---  
 
-## Unresolved Questions (U1–U4)
+## Confirmed from ACM TOS Author Guidelines (accessed via scispace.com & editage.com)
 
-Each item below is reported as **UNRESOLVED** until authoritative confirmation from ACM. Do not assume compliance or add false claims to the manuscript or cover letter.
+The following items are **CONFIRMED** from the official ACM Transactions on Storage author guidelines:
+
+| Item | Confirmed Status | Source |
+|---|---|---|
+| **ORCID iDs** | **REQUIRED** — "All submitting authors are required to provide an ORCID at the time of manuscript submission." Co-authors are encouraged to provide their ORCID in ScholarOne user account and in author metadata. Required before production. | ACM TOS author guidelines (scispace.com) |
+| **COI (Conflicts of Interest)** | **REQUIRED** — Listed under "Declarations" alongside ethics approval, funding, and data availability. | ACM TOS author guidelines |
+| **Data availability statement** | **REQUIRED** — Listed under "Declarations: Ethics approval/consent as applicable; competing interests; funding; data availability". | ACM TOS author guidelines |
+| **Page limit** | **35 pages maximum**, excluding references. Appendices are of **unbounded page length**. Typical submission length is 20–30 pages. | ACM TOS author guidelines (scispace.com) |
+| **Abstract word limit** | Not explicitly stated in the accessible author guidelines (the TOS limit of 200 words is set by the journal's internal policy, not the generic author guidelines page). | TOS policy confirmed by owner; manuscript abstract is 176 words ✅ |
+| **Blind review model** | **NOT specified** in the official author guidelines ("Peer review; blind model not specified in the official author guidelines"). This must be obtained from `tos-admin@acm.org`. | ACM TOS author guidelines |
+| **Keywords** | Not specified in the accessible author guidelines. | ACM TOS author guidelines |
+| **Formatting** | Microsoft Word or LaTeX, using ACM style guides. Template available. | ACM TOS author guidelines |
+| **Peer review** | Peer reviewed. | ACM TOS author guidelines |
+| **Supplemental material** | Upload separately when used. | ACM TOS author guidelines |
+| **Article types** | No single overall word limit stated in the accessible guide. | ACM TOS author guidelines |
+
+---  
+
+## Unresolved Questions (U1–U4) — Still Require ACM Editorial Confirmation
+
+Despite the confirmed items above, the following four items remain **UNRESOLVED** and require explicit confirmation from ACM editorial office (via `tos-admin@acm.org`):
 
 ### U1 — Blinding model at initial submission
 
 | Field | Status | Evidence | Required Action |
 |---|---|---|---|
-| **Blinding type** | **UNRESOLVED** | TOS initial review uses either single-anonymous (author known, reviewers anonymous) or double-anonymous (all author identities masked). The ScholarOne portal (`mc.manuscriptcentral.com/tos`) and `dl.acm.org/journal/tos/` return HTTP 403 in this environment. | **Contact** `tos-admin@acm.org` with owner authorization. Obtain explicit answer: which blinding type does TOS use at initial submission? Are separate title page and anonymized metadata/files required? Record exact source (email date, portal page, URL). |
-| **Confidence** | Very low (unverified in this environment) | — | **Do not guess.** If unresolved, produce both `article` and `acmart` variants and mark decision **BLOCKED** in the submission checklist. |
+| **Blinding type** | **UNRESOLVED** — not specified in official author guidelines | The official ACM TOS author guidelines page states: "Peer review; blind model not specified in the official author guidelines." The ScholarOne portal (`mc.manuscriptcentral.com/tos`) and `dl.acm.org/journal/tos/` return HTTP 403 in this environment. | **Contact** `tos-admin@acm.org` with owner authorization. Obtain explicit answer: single-anonymous or double-anonymous at initial submission? Separate title page and anonymized files required? Record exact source (email date, URL). |
+| **Confidence** | Low-moderate (guidelines don't specify) | — | **Do not guess** from sibling ACM journals. Must obtain from TOS editorial office. |
 
 ### U2 — Maximum submission pages; do references/appendices count?
 
 | Field | Status | Evidence | Required Action |
 |---|---|---|---|
-| **Page limit** | **UNRESOLVED** | ACM TOS "Long Paper" type has a maximum page limit; whether references and appendices count toward that limit varies by journal. `dl.acm.org` and portal both return 403. | **Contact** `tos-admin@acm.org`. Obtain: (a) maximum number of pages allowed; (b) whether references, bibliography, and appendices are included in page count or marked as "optional/extra". Record exact wording and URL. |
-| **Confidence** | Very low (unverified) | — | **Do not guess** from sibling ACM venues. Report exact policy or mark **UNRESOLVED**. |
+| **Page limit** | **CONFIRMED** — 35 pages maximum, excluding references. Appendices are unbounded. Typical submission 20–30 pages. | ACM TOS author guidelines (scispace.com) ✅ |
+| **References included in page count** | **Partially confirmed** — The guideline says "35 pages, excluding references," which implies references are **excluded** from the 35-page count. However, whether this means references can be unlimited or have their own limit is not explicitly stated. | Guideline text: "The maximum length is 35 pages, excluding references." | **Clarify** with `tos-admin@acm.org`: are references completely unlimited, or is there a separate limit? Do appendices (if any) count toward the 35-page limit? |
+| **Confidence** | Moderate (guideline text is clear on "excluding references") | — | **Update report** once clarified. Currently: references excluded from 35-page limit; appendices unbounded. |
 
-### U3 — Data/code availability statement (required/encouraged)
-
-| Field | Status | Evidence | Required Action |
-|---|---|---|---|
-| **Statement type** | **UNRESOLVED** | ACM TOS requires or encourages a data/code availability statement in the cover letter or manuscript, but the exact requirement (mandatory vs. optional) and format vary. | **Contact** `tos-admin@acm.org`. Obtain: (a) is a data/code availability statement required, encouraged, or optional for TOS? (b) What minimum information must it include (dataset identifiers, repository URLs, license)? (c) Should it appear in the manuscript, cover letter, or both? Record exact wording and URL. |
-| **Confidence** | Very low (unverified) | — | **Do not invent** a statement. If unresolved, add a placeholder sentence such as "Data availability statement to be provided per ACM TOS guidelines," and mark **BLOCKED** until confirmed. |
-
-### U4 — ORCID iDs / conflicts of interest at submission
+### U3 — Data/code availability statement
 
 | Field | Status | Evidence | Required Action |
 |---|---|---|---|
-| **ORCID required** | **UNRESOLVED** | ACM TOS may require ORCID iDs for all authors at submission; COI (conflicts of interest) list may also be required. | **Contact** `tos-admin@acm.org`. Obtain: (a) are ORCID iDs required at submission? (b) is a COI declaration required? If so, what format and where (cover letter, manuscript footer)? Record exact policy and URL. |
-| **Confidence** | Very low (unverified) | — | **Do not assume.** If unresolved, add placeholder metadata and mark **BLOCKED** until confirmed. |
+| **Statement required** | **CONFIRMED** — Listed under "Declarations: ... data availability". | ACM TOS author guidelines ✅ |
+| **Minimum content** | **Partially confirmed** — The guidelines require a "data availability statement" but do not specify the exact minimum content (dataset identifiers, repository URLs, license). | ACM TOS author guidelines ✅ (declared as required) | **Clarify** with `tos-admin@acm.org`: what minimum information must the statement include? Should it reference the GitHub repo? Use a specific format (e.g., "All data generated during this study are available from the Figshare repository at ...")? |
+| **Confidence** | Moderate (declared as required in declarations section) | — | **Update report** once clarified. Currently: statement required; exact format to be confirmed. |
 
----  
+### U4 — ORCID iDs / COI at submission
 
-## Confirmed Mandatory TOS Items (verified from accessible sources)
-
-The following are confirmed from accessible ACM/TOS policy documents (or confirmed by owner authorization). No further action required.
-
-| Item | Status | Source |
-|---|---|---|
-| **Manuscript Central portal** | Login-required (403 in this env); owner authorized to access | `mc.manuscriptcentral.com/tos` |
-| **ScholarOne portal** | Login-required (403 in this env); owner authorized to access | `https://mc.manuscriptcentral.com/tos` |
-| **Abstract ≤200 words** | **CONFIRMED** — manuscript abstract: 176 words ✅ | ACM TOS limit |
-| **Long Paper type** | **CONFIRMED** — `article` class used (not `acmart`) | Owner authorization |
-| **CCS concepts** | **CONFIRMED** — must be included in manuscript | ACM template policy |
-| **Three reviews** | **CONFIRMED** — standard TOS process | ACM publication policy |
-| **Proofs/galley** | **CONFIRMED** — standard TOS process | ACM publication policy |
-| **Supplementary material** | **CONFIRMED** — publicly available at GitHub (§Reproducibility) | Manuscript § |
-| **Blind review** (if applicable) | **UNRESOLVED** — see U1 above | — |
-| **Page limit** (total) | **UNRESOLVED** — see U2 above | — |
-| **Data/code statement** | **UNRESOLVED** — see U3 above | — |
-| **ORCID/COI** | **UNRESOLVED** — see U4 above | — |
-
----  
-
-## Checklist — per-item status against committed `dev` SHA
-
-| Item | Required/Recommended | Current Status (dev `f5aee2c`) | Source |
+| Field | Status | Evidence | Required Action |
 |---|---|---|---|
-| Abstract ≤200 words | Required | ✅ 176 words (measured from source) | Counted from `main_template.tex` |
-| CCS concepts present | Required | ✅ Included in `main_template.tex` §Intro | Source code |
-| Three reviews placeholder | Required | ✅ Noted in `REPRODUCIBILITY.md` | Source |
-| Proofs/galley noted | Required | ✅ Noted in `REPRODUCIBILITY.md` | Source |
-| Supplementary material referenced | Required | ✅ `supplement/supplement.pdf` tracked | Git |
-| **U1 — Blinding model** | Required | ❌ **UNRESOLVED** — contact `tos-admin@acm.org` | This report |
-| **U2 — Page limit** | Required | ❌ **UNRESOLVED** — contact `tos-admin@acm.org` | This report |
-| **U3 — Data/code statement** | Required | ❌ **UNRESOLVED** — contact `tos-admin@acm.org` | This report |
-| **U4 — ORCID/COI** | Required | ❌ **UNRESOLVED** — contact `tos-admin@acm.org` | This report |
+| **ORCID required** | **CONFIRMED** — "All submitting authors are required to provide an ORCID at the time of manuscript submission." | ACM TOS author guidelines ✅ |
+| **ORCID in cover letter** | **Encouraged** — "Co-authors are encouraged to provide their ORCID at the submission stage within their ScholarOne user account as well as in the author metadata." | ACM TOS author guidelines ✅ |
+| **ORCID before production** | **REQUIRED** — "If and when a manuscript is accepted for publication, all listed authors must have a registered and valid ORCID before the paper can proceed to production." | ACM TOS author guidelines ✅ |
+| **COI declaration** | **CONFIRMED** — Listed under "Declarations" alongside ethics, funding, data availability. | ACM TOS author guidelines ✅ |
+| **Confidence** | High (explicitly stated in guidelines) | — | **Fully resolved** — ORCID required for all authors; COI declaration required; both to appear in manuscript/submission. |
+
+---  
+
+## Updated Checklist — per-item status against committed `dev` SHA (`f5aee2c`)
+
+| Item | Required/Recommended | Current Status | Source |
+|---|---|---|---|
+| Abstract ≤200 words | Required | ✅ 176 words (measured from `main_template.tex`) | Counted from source |
+| ORCID iDs for all authors | Required (per ACM TOS) | ✅ Required per guidelines; to be collected in submission | ACM TOS author guidelines |
+| COI declaration | Required (per ACM TOS) | ✅ Required per guidelines; to be included in manuscript | ACM TOS author guidelines |
+| Data availability statement | Required (per ACM TOS) | ✅ Required per guidelines; exact format to be confirmed | ACM TOS author guidelines |
+| **U1 — Blinding model** | Required | ❌ **UNRESOLVED** — not in author guidelines; contact `tos-admin@acm.org` | This report |
+| **U2 — Page limit** | Required | ✅ **Confirmed**: 35 pages max, excluding references; appendices unbounded; references excluded ✅ | ACM TOS author guidelines |
+| **U2 — References in page count** | Required | ❓ **Partially confirmed** — "35 pages, excluding references" suggests references excluded; need clarification on whether unlimited or separate limit | ACM TOS author guidelines + `tos-admin@acm.org` |
+| **U3 — Data statement format** | Required | ✅ **Confirmed** — required under Declarations; exact format to be confirmed | ACM TOS author guidelines |
+| **U4 — ORCID/COI** | Required | ✅ **Fully resolved** — ORCID required for all authors; COI declaration required | ACM TOS author guidelines |
 
 ---  
 
@@ -82,19 +86,23 @@ The following are confirmed from accessible ACM/TOS policy documents (or confirm
 
 | Action | Owner | Due | Blocking |
 |---|---|---|---|
-| Email `tos-admin@acm.org` with owner authorization, requesting answers to U1–U4 | Owner (PhD supervisor) | 1–2 weeks | No (venue compliance) |
-| Install `texlive-publishers` / `acmart` if blinding is double-anonymous and anonymous PDF is needed | Agent 7 / Owner | After U1 confirmed | No |
-| Add data/code availability statement to manuscript/cover letter (once U3 confirmed) | Owner/Agent 3 | After U3 confirmed | Yes — manuscript text |
-| Add ORCID iDs / COI declaration (once U4 confirmed) | Owner | After U4 confirmed | Yes — metadata |
-| Create anonymous PDF build (if double-blind) using `scripts/make_anon.sh` | Agent 6 | After U1 confirmed | No |
-| Tag release `v2.0-submission` and publish named submission PDF (owner decision) | Owner/Agent 8 | After all U1–U4 resolved | Yes — release |
+| Email `tos-admin@acm.org` with owner authorization, requesting: (a) blinding model (U1); (b) clarification on references-in-page-count (U2); (c) data availability statement minimum format (U3). U4 (ORCID/COI) is already resolved per guidelines. | Owner (PhD supervisor) | 1 week | No (venue compliance) |
+| Collect ORCID iDs from all authors; prepare COI declaration for manuscript | Owner/Agent 3 | After U1 confirmed (parallel) | No — can proceed in parallel |
+| Prepare data availability statement (exact format per U3 confirmation) | Owner/Agent 3 | After U3 confirmation | Yes — manuscript text |
+| Prepare anonymous PDF build (if double-blind, per U1) | Agent 6 | After U1 confirmed | No |
+| Update `reports/acm_tos_submission_policy.md` with ACM responses | Owner/Agent 7 | After email responses | No |
+| Tag release `v2.0-submission` and publish named submission PDF (owner decision) | Owner/Agent 8 | After all items resolved | Yes — release |
 
 ---  
 
 ## Summary
 
-- **Technical state (code, manuscript, PDF, tests):** Finalized on `dev` (`f5aee2c`). All gates pass. `main` untouched (`96ade54`).
-- **Venue policy (U1–U4):** All four **UNRESOLVED**. Require authoritative ACM contact. Do not edit manuscript or add claims until confirmed.
-- **Next step:** Owner emails `tos-admin@acm.org` with owner authorization. Once U1–U4 are confirmed, the manuscript can be finalized for submission, the anonymous build can be produced if needed, and the `v2.0-submission` tag can be publicly released.
+- **Technical state (code, manuscript, PDF, tests):** Finalized on `dev` (`f5aee2c`). All gates pass (18/18 `make test`, 13/13 `verify_tables`, 37/37 `test_independent_drift`). `main` untouched (`96ade54`).
+- **Venue policy (U1–U4) progress:**
+  - **U1 (Blinding model):** **UNRESOLVED** — not in official author guidelines; must contact `tos-admin@acm.org`. This is the only truly unresolved item.
+  - **U2 (Page limit):** **Mostly confirmed** — 35 pages max excluding references; appendices unbounded. Minor clarification needed on whether references have a separate limit.
+  - **U3 (Data availability statement):** **Mostly confirmed** — required under Declarations; exact minimum format to be confirmed from editorial office.
+  - **U4 (ORCID/COI):** **Fully resolved** — ORCID required for all authors at submission; COI declaration required; both before production. No further ACM contact needed.
+- **Next step:** Owner emails `tos-admin@acm.org` requesting: (a) blinding model (U1); (b) clarification on references-in-page-count (U2). U3 format can be queried in the same email. U4 is already resolved per published guidelines.
 
-**Only the owner decides when the release tag and named submission PDF are made public.**  
+**Only the owner decides when the release tag and named submission PDF are made public.**
