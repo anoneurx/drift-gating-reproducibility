@@ -1707,7 +1707,7 @@ def render_tex(summary, config, output_path: Path):
             f"{threshold:.3f}", {}
         )
         secondary_sentence_parts.append(
-            f"the {spec['metric']} split "
+            f"the {_tex_escape(spec['metric'])} split "
             f"({secondary_high['n_traces']}/{secondary_low['n_traces']} traces) "
             f"gives corrected switching means {_f(sh.get('mean'))} versus "
             f"{_f(sl.get('mean'))}, with "
