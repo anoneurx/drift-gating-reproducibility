@@ -1,11 +1,11 @@
 # When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study
-## A Reproducible Headroom Study — Artifact README
+### A Reproducible Headroom Study — Artifact README
 
-> **Submission-ready manuscript** — ACM Transactions on Storage long paper.
-> corresponding author: M. Qasim (itskashie@anoneurx.com, ORCID: 0009-0006-6096-7936)
-> other authors: H. Tahir, H. Ahmad, M. Ghouri (University of Management and Technology, Lahore)
-> funding: ANONEURX Research Lab
-> ---
+><small>Submission-ready manuscript ACM Transactions on Storage long paper.</small>
+><small> corresponding author: Muhammad Qasim (itskashie@anoneurx.com, ORCID: 0009-0006-6096-7936)</small>
+><small> other authors: Hunain Tahir, Hussain Ahmad, Mohsin Ghouri (University of Management and Technology, Lahore)</small>
+><small> funding: ANONEURX Research Lab</small>
+><small>---</small>
 
 ## 1. Summary
 
