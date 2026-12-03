@@ -1,3 +1,6 @@
+> **SUPERSEDED (2026-12-03).** Use `AGENT_2_PROMPT_UPDATED.md` (v3) and
+> `AGENT_SKILLS_AND_RULES.md`. Kept for provenance only.
+
 # Agent 2 — Policy Validation and Trace-Corpus Evidence
 
 ## Mission
@@ -8,26 +11,45 @@ validation gap; then assess the trace corpus and implement only trace
 acquisition/conversion work supported by available authorized inputs. The
 goal is trustworthy evidence, not favorable numbers.
 
+## Worktree and branch
+
+Work only in:
+
+`/home/kashie/Sem 5/research-agent2`
+
+Branch: `agent2/validation-corpus` (branched from current `dev` `58b8b47`; if the directory is missing/prunable, recreate via `git worktree add -B agent2/validation-corpus "/home/kashie/Sem 5/research-agent2" dev`).
+
 ## Mandatory branch and isolation rules
 
-- Work in a dedicated worktree/branch based on current `origin/dev`.
 - Never checkout, modify, merge into, or push to `main`.
 - Do not push. Do not commit unless the project owner explicitly authorizes it.
-- Check branch and `git status --short` before work. Preserve all existing
-  changes.
-- Do not edit canonical manuscript sources or Phase 6 analysis/output files.
-- Do not edit files owned by Agents 1 or 3. Report findings and provide a
-  self-contained technical result/fragment instead.
+- Check branch, HEAD, and `git status --short` before work. Preserve all
+  existing changes.
+- Do not edit canonical manuscript sources, `REVIEW_Q1_AUDIT.md`, or Phase 6
+  analysis/output files.
+- Do not edit files owned by Agents 1, 3, 5, 6, or 7. Report findings and
+  provide self-contained technical results/deltas instead.
 - Do not fetch proprietary, private, or unlicensed traces. Do not redistribute
   upstream-only data. If required source paths, access, licensing, or
   dependencies are missing, stop that subtask and identify the blocker.
 
 ## Audit findings assigned
 
-- **A5:** only 7/21 policies are cross-checked; S3-FIFO has documented
-  differences, including +463 misses at `bfs_s101`, C=11, and up to 4.6%
-  relative at tiny synthetic capacity. The event-level cause has not been
-  established with trace evidence, and libCacheSim validation is pending.
+- **A5 (Verified S3-FIFO defect & external validation):** Only 7/21 policies are
+  cross-checked; `tests/external_validation/run_cross_validation.py` shows
+  `S3-FIFO` disagreements on 10 of 11 test cases (up to `+463` misses at
+  `bfs_s101 C=11`, `+93` at `synth_zipf C=10`, `+78` at `btree_s101 C=113`,
+  `+77` at `hashjoin_s101 C=101`). Preliminary code inspection points to:
+  1. `src/pathA_sim.cpp:365-368` (`S3FIFO::access`), where
+     `if ((int)s.sz(1) >= M) evictMain();` runs **after** `evict()` (line 363)
+     already ensured `s.sz(0) + s.sz(1) <= C - 1`, triggering a redundant
+     second eviction on ghost hits when `s.sz(1) >= M` and `s.sz(0) < S` and
+     leaving a cache slot empty; and
+  2. half-way rounding at `btree_s101 C=565` (`lround(0.10 * 565) = 57` in C++
+     vs. Python `round(56.5) = 56`).
+  Both must be proved via step-by-step trace evidence, fixed/reconciled,
+  regression-tested, and propagated across affected S3-FIFO experiments (`results/raw/`).
+  Also check `libCacheSim` availability and exact scope of the 14 unvalidated policies.
 - **A6:** 88 traces/30 families are kernel-heavy; many traces have few
   evaluation windows. Long production traces and additional family-level
   corpus analysis remain pending.
@@ -53,14 +75,24 @@ subtask has a fixable implementation, test, or evidence-integrity failure.
 4. Establish the exact rule difference with source/test evidence. Do not
    guess that a one-slot middle queue explains the result unless the event
    trace proves it.
-5. If the repository implementation is incorrect, make the minimal fix and
-   add regression tests. Re-run all affected policy tests and the independent
-   comparisons. Preserve before/after raw outputs and explain every changed
-   headline metric.
-6. If it is a genuine policy-rule difference, document the exact difference,
-   cite only verified project/source documentation already available, and
-   scope the comparison accordingly. Do not present an unverified cause as
-   fact.
+5. If the repository implementation (`src/pathA_sim.cpp`) is incorrect
+   (specifically confirming the redundant `if ((int)s.sz(1) >= M) evictMain();`
+   ghost-hit eviction at lines 365–368 and documenting/reconciling the
+   half-way rounding difference `lround` vs. Python `round` at `C=565`), make
+   the minimal fix in `src/pathA_sim.cpp` and `reproduction/pathA_study/pathA_sim.cpp`
+   (byte-identical), note any sync needed for `artifact_anonymous/src/pathA_sim.cpp`
+   and legacy `sim_full.cpp`, and add deterministic regression tests in
+   `tests/validate_simulator.cpp` and `tests/external_validation/run_cross_validation.py`
+   asserting `0` miss difference across all 7 cross-validated policies (`LRU`,
+   `FIFO`, `ARC`, `S3-FIFO`, `SIEVE`, `2Q`, `CAR`) plus resident-occupancy invariants.
+6. Record SHA-256 checksums of pre-fix `results/raw/*.csv` before regenerating,
+   then re-run every `results/raw/` experiment that executes `S3-FIFO` (both
+   static `S3-FIFO` and the 17 controllers that use `S3-FIFO` as baseline/candidate)
+   within this isolated worktree, preserve a clear before/after summary table of
+   every changed headline metric in `reports/policy_validation_report.md`, and
+   note explicitly that Phase 6 (`Agent 1`), Phase 7–8 (`Agent 3`), and
+   `tests/expected/baseline_numbers.csv` must be refreshed on `dev` after
+   this S3-FIFO fix merges.
 
 **Task 1 passes only if:** the discrepancy is reproducible and either fixed
 with a regression test or explained by an event-level evidence trail. If the
@@ -148,11 +180,18 @@ May inspect simulator implementation, external reference code, validation
 tests, trace manifest, existing raw validation results, and trace files
 referenced by the manifest. May create/edit only:
 
+- `agent_results/AGENT_2_RESULTS.md` (create `agent_results/` if needed)
 - `src/pathA_sim.cpp`
 - `reproduction/pathA_study/pathA_sim.cpp` (must stay byte-identical to
   `src/pathA_sim.cpp` if either is changed)
 - `tests/external_validation/**`
 - `tests/validate_simulator.cpp`
+- `results/raw/*.csv` directly produced by re-running affected `S3-FIFO` simulator
+  targets (`study`, `controllers`, `ablation`, `reviewer`, `sensitivity`,
+  `live-cost-calibration`, `policy-pool-comparison`, `ideal-migration`, `noise-floor`)
+  — excluding `results/raw/independent_drift.csv` (owned by Agent 1) and
+  without changing `tests/expected/baseline_numbers.csv` unless explicitly
+  approved; record exact pre/post SHA-256 hashes and deltas in your report
 - `configs/libcachesim_validation.json`
 - `reproduction/pathA_study/run_libcachesim_validation.py`
 - `results/raw/libcachesim_validation.csv`
@@ -175,3 +214,9 @@ data checksums; before/after evidence; tests; known unsupported policies;
 trace source/license constraints; scientific conclusion; and remaining
 limitations. State explicitly that `main` was not touched and nothing was
 pushed.
+
+Write this report to the shared repository-relative folder:
+`agent_results/AGENT_2_RESULTS.md`. This is a distinct file reserved for
+Agent 2; do not overwrite or edit the Agent 1 or Agent 3 reports. Include
+commit SHA(s) for the code, data, and evidence being reported so Agent 4 can
+review the report against the exact candidate revision.

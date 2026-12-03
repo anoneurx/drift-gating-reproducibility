@@ -1,3 +1,6 @@
+> **SUPERSEDED (2026-12-03).** Use `AGENT_1_PROMPT_UPDATED.md` (v3) and
+> `AGENT_SKILLS_AND_RULES.md`. Kept for provenance only.
+
 # Agent 1 — Phase 6 Provenance and End-to-End Reproducibility
 
 ## Mission
@@ -8,24 +11,29 @@ instructions accurate and executable. This workstream owns provenance and
 workflow integrity only. It must not change scientific definitions to make
 results more favorable.
 
+## Worktree and branch
+
+Work only in:
+
+`/home/kashie/Sem 5/research-agent1`
+
+Branch: `agent1/provenance` (branched from current `dev` `58b8b47`; if the directory is missing/prunable, recreate via `git worktree add -B agent1/provenance "/home/kashie/Sem 5/research-agent1" dev`).
+
 ## Mandatory branch and isolation rules
 
-- Start in a separate worktree/branch based on the current `origin/dev`.
 - Never checkout, modify, merge into, or push to `main`.
 - Do not push. Do not commit unless the project owner explicitly authorizes it.
-- Before work, verify the current branch/worktree and record `git status
-  --short`.
+- Before work, verify the working directory, branch, HEAD, and `git status --short`.
 - Do not overwrite or revert pre-existing changes.
 - Keep this workstream separate from other agents. Do not edit the manuscript
   Results/discussion or policy implementation. Coordinate by reporting
   validated outputs; do not assume other agents' unmerged work is available.
+- **Wave dependency note:** If Agent 2 modifies `src/pathA_sim.cpp` (S3-FIFO) and regenerates upstream `results/raw/` inputs (`policy_pool_static.csv`, `policy_pool_oracle.csv`, etc.), Agent 1 must complete Wave 1 against current `dev` inputs first, and then re-run `analyze_independent_drift.py --force` + `test_independent_drift` after Agent 2's raw CSVs are integrated onto `dev` so Phase 6 hashes remain synchronized.
 
 ## Audit findings assigned
 
-- **A1:** Phase 6 summary contains Windows paths and input/config hashes that
-  do not match the repository. `test_config_hash_matches_summary` fails.
-- **A11:** reproducibility guide has stale inventory, check counts, and branch
-  name; no single documented end-to-end reproduction target exists.
+- **A1:** Phase 6 summary (`results/reproduced_statistics/independent_drift_summary.json`) contains Windows paths (`C:\Users\centu\...`) and config hash `3a0b513f7e4554cd590a200da40fa4f434bcaa1882e4964c62ba61ff72d479fb`, whereas checked-in `configs/independent_drift_metrics.json` hashes to `42638c847edccaf2af2d6c9794ee379478382f9d51c59c808d167d629ab64b79`. Running `python3 -m unittest tests.test_independent_drift -v` currently fails (`36 passed, 1 failed`: `test_config_hash_matches_summary`), and `make test` does not invoke `tests.test_independent_drift`.
+- **A11:** `REPRODUCIBILITY.md` still reports stale counts/branch metadata (`22` raw CSV files vs. `25` currently in `results/raw/`; `10` checks in `tests/verify_tables.py` vs. `13` passing; stale branch reference `research-validation-revision`); `Makefile` lacks an honest single reproducibility/validation target. Note also that `REVIEW_Q1_AUDIT.md` is stale (pre-Phase 6); flag it in your report (Agent 3 owns updating readiness reports after final integration).
 
 ## Small-task order and strict acceptance loop
 
@@ -98,6 +106,7 @@ Do not invent numbers or use success-shaped fallbacks.
 
 May read task-relevant files and current raw inputs. May edit only:
 
+- `agent_results/AGENT_1_RESULTS.md` (create `agent_results/` if needed)
 - `reproduction/pathA_study/analyze_independent_drift.py`
 - `tests/test_independent_drift.py`
 - `results/raw/independent_drift.csv`
@@ -116,3 +125,9 @@ Report task-by-task pass/fail; changed files; exact commands; hashes before
 and after; tests/build outcomes; any skips and why; actual reproduction
 requirements; known blockers; and whether scientific conclusions changed.
 State explicitly that `main` was not touched and nothing was pushed.
+
+Write this report to the shared repository-relative folder:
+`agent_results/AGENT_1_RESULTS.md`. This is a distinct file reserved for
+Agent 1; do not overwrite or edit the Agent 2 or Agent 3 reports. Include
+commit SHA(s) for the code and data being reported so Agent 4 can review the
+report against the exact candidate revision.
