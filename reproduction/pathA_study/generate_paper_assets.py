@@ -12,8 +12,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE / "results"
 ROOT = HERE.parent.parent
+# Canonical evidence lives in results/raw. The former default
+# (reproduction/pathA_study/results) is a stale mirror and must not be
+# used for manuscript assets.
+RESULTS = ROOT / "results" / "raw"
 TEX_DIR = ROOT / "drift_gating_latex_source"
 FIG_DIR = TEX_DIR / "figs"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -157,7 +160,12 @@ def main():
     rng = np.random.default_rng(42)
     fams_list = sorted(set(r["family"] for r in ctrl))
 
-    ctrl_names = sorted(set(r["controller"] for r in ctrl) - {"S3-FIFO"})
+    # The manuscript's primary comparison is the pre-specified 17-controller
+    # set. Three later "V2-gradual" trigger variants (added with the Part 2
+    # extension) share the same corpus but are excluded from the primary table
+    # to keep the multiplicity family fixed; they are disclosed in Limitations.
+    V2_EXTRA = {"V2-gradual", "V2-gradual-cost", "V2-gradual-cost-persist"}
+    ctrl_names = sorted(set(r["controller"] for r in ctrl) - {"S3-FIFO"} - V2_EXTRA)
     raw_p_pair, raw_p_fam = [], []
     ctrl_stats = []
     for cname in ctrl_names:
