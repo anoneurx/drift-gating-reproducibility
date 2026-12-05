@@ -1,4 +1,7 @@
-import re, subprocess, sys
+import argparse
+import re
+import subprocess
+import sys
 
 REFS = {
  "arc": r"N. Megiddo and D. S. Modha, ``ARC: A self-tuning, low overhead replacement cache,'' in \emph{Proc. 2nd USENIX Conf. File Storage Technol. (FAST)}, 2003, pp. 115--130.",
@@ -45,38 +48,87 @@ REFS = {
  "lhd": r"N. Beckmann, H. Chen, and A. Cidon, ``LHD: Improving cache hit rate by maximizing hit density,'' in \emph{Proc. 15th USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2018, pp. 389--403.",
 }
 
-src = open("main_template.tex", encoding="utf8").read()
-body = src.split("%%BIBLIOGRAPHY%%")[0]
-order = []
-for m in re.finditer(r"\\cite\{([^}]*)\}", body):
-    for k in m.group(1).split(","):
-        k = k.strip()
-        if k not in order:
-            order.append(k)
-missing = [k for k in order if k not in REFS]
-unused = [k for k in REFS if k not in order]
-assert not missing, missing
-print("cited:", len(order), "unused:", unused)
-
-for _ in range(2):
-    r = subprocess.run(
-        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "supplement.tex"],
-        cwd="../supplement",
-        capture_output=True,
+def main():
+    parser = argparse.ArgumentParser(description="Inject the shared bibliography and compile the manuscript.")
+    parser.add_argument(
+        "--acmart",
+        action="store_true",
+        help="build the ACM TOS/acmart version (main_acmart_template.tex -> main_acmart.tex)",
     )
-    if r.returncode != 0:
-        print(r.stdout[-3000:].decode("utf8", "replace"))
-        sys.exit(1)
+    parser.add_argument("--source", help="template to read (default: main_template.tex, or main_acmart_template.tex with --acmart)")
+    parser.add_argument("--output", help="generated .tex (default: main.tex, or main_acmart.tex with --acmart)")
+    parser.add_argument("--skip-supplement", action="store_true", help="do not rebuild supplement.aux first")
+    args = parser.parse_args()
 
-bib = "\\begin{thebibliography}{%d}\n\\footnotesize\n\\setlength{\\itemsep}{0pt}\n" % len(order)
-for k in order:
-    bib += "\\bibitem{%s} %s\n" % (k, REFS[k])
-bib += "\\end{thebibliography}\n"
-out = src.replace("%%BIBLIOGRAPHY%%", bib)
-open("main.tex", "w", encoding="utf8").write(out)
-for _ in range(2):
-    r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], capture_output=True)
-    if r.returncode != 0:
-        print(r.stdout[-3000:].decode("utf8","replace"))
-        sys.exit(1)
-print("compiled")
+    source = args.source or ("main_acmart_template.tex" if args.acmart else "main_template.tex")
+    output = args.output or ("main_acmart.tex" if args.acmart else "main.tex")
+
+    if args.acmart:
+        # Fail early with an actionable message if acmart.cls is missing or is a
+        # stray placeholder (e.g. a failed download saved as "404: Not Found").
+        try:
+            cls = subprocess.run(
+                ["kpsewhich", "acmart.cls"], capture_output=True, text=True
+            )
+            cls_path = cls.stdout.strip()
+        except FileNotFoundError:
+            cls_path = ""
+        valid = False
+        if cls_path:
+            try:
+                with open(cls_path, encoding="utf8", errors="replace") as fh:
+                    valid = "\\ProvidesClass" in fh.read()
+            except OSError:
+                valid = False
+        if not valid:
+            sys.exit(
+                "error: acmart.cls not found (or invalid).\n"
+                "Install the ACM class (Debian/Ubuntu: texlive-publishers) or\n"
+                "place acmart.cls in ~/texmf/tex/latex/acmart/."
+            )
+        print("acmart.cls:", cls_path)
+
+    src = open(source, encoding="utf8").read()
+    body = src.split("%%BIBLIOGRAPHY%%")[0]
+    order = []
+    for m in re.finditer(r"\\cite\{([^}]*)\}", body):
+        for k in m.group(1).split(","):
+            k = k.strip()
+            if k not in order:
+                order.append(k)
+    missing = [k for k in order if k not in REFS]
+    unused = [k for k in REFS if k not in order]
+    assert not missing, missing
+    print("source:", source, "output:", output)
+    print("cited:", len(order), "unused:", unused)
+
+    if not args.skip_supplement:
+        for _ in range(2):
+            r = subprocess.run(
+                ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "supplement.tex"],
+                cwd="../supplement",
+                capture_output=True,
+            )
+            if r.returncode != 0:
+                print(r.stdout[-3000:].decode("utf8", "replace"))
+                sys.exit(1)
+
+    bib = "\\begin{thebibliography}{%d}\n\\footnotesize\n\\setlength{\\itemsep}{0pt}\n" % len(order)
+    for k in order:
+        bib += "\\bibitem{%s} %s\n" % (k, REFS[k])
+    bib += "\\end{thebibliography}\n"
+    out = src.replace("%%BIBLIOGRAPHY%%", bib)
+    open(output, "w", encoding="utf8").write(out)
+    for _ in range(2):
+        r = subprocess.run(
+            ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", output],
+            capture_output=True,
+        )
+        if r.returncode != 0:
+            print(r.stdout[-3000:].decode("utf8", "replace"))
+            sys.exit(1)
+    print("compiled", output.replace(".tex", ".pdf"))
+
+
+if __name__ == "__main__":
+    main()
