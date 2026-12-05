@@ -1,5 +1,5 @@
 # =============================================================================
-# Makefile — Drift-Gating Ceiling Study Artifact
+# Makefile — Drift-Gating Headroom Study Artifact
 # =============================================================================
 # Targets
 #   build        Compile pathA_sim and real_io_bench
@@ -14,9 +14,11 @@
 #   realio       Regenerate the pread microbenchmark CSV
 #   stats        Regenerate derived analyses and reproduced statistics
 #   tables       Regenerate all LaTeX tables
-#   figures      Regenerate all figures
+#   figures      Regenerate all figures (and tables)
+#   figures-paper Regenerate only the paper figures; leaves tables untouched
 #   switchbench  Run the checked-in 50-trial switchTo() benchmark
 #   pdf          Build the PDF paper
+#   pdf-acmart   Build the ACM TOS/acmart submission PDF (requires acmart.cls)
 #   all          build + study + ablation + reviewer + sensitivity + realio + stats + tables + figures + pdf
 #   verify       Compare regenerated tables to stored baselines (PASS/FAIL)
 #   anon         Create anonymised copy in artifact_anonymous/
@@ -42,8 +44,9 @@ CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
         live-cost-calibration \
         policy-pool-comparison \
         ideal-migration \
+        state-aware \
         oracle-counterexamples \
-        sensitivity realio stats tables figures switchbench pdf documents verify anon clean \
+        sensitivity realio stats tables figures figures-paper switchbench pdf pdf-acmart documents verify anon clean \
         part2-full part2-selftest part2-studies part2-ablation part2-system
 
 # ---------------------------------------------------------------------------
@@ -93,6 +96,11 @@ policy-pool-comparison: build
 ideal-migration: build
 	$(PYTHON) $(STUDY)/run_ideal_migration.py --workers 3
 	$(PYTHON) $(STUDY)/analyze_ideal_migration.py
+
+# State-aware beam search over switch points, carrying real cache state.
+state-aware: build
+	$(PYTHON) $(STUDY)/run_state_aware.py --workers 6 --force
+	$(PYTHON) $(STUDY)/analyze_state_aware.py --force
 
 # Phase 5 hand-checked oracle examples, generated from asserted simulator tests.
 oracle-counterexamples:
@@ -166,6 +174,12 @@ stats: build
 tables figures: build
 	$(PYTHON) $(STUDY)/generate_paper_assets.py --results-dir $(RAW)
 
+# Figure-only rebuild: regenerates figs/fig_{oracle_ceiling,controllers_vs_s3fifo,
+# lofo_roc,cost_sweep,shadow_ranking}.pdf from results/raw/*.csv without
+# rewriting any generated .tex table (notably table_h2.tex).
+figures-paper: build
+	$(PYTHON) $(STUDY)/generate_paper_assets.py --figures-only --results-dir $(RAW)
+
 # ---------------------------------------------------------------------------
 # switchbench  (checked-in 50-trial switchTo() migration benchmark)
 # ---------------------------------------------------------------------------
@@ -177,6 +191,11 @@ switchbench:
 # ---------------------------------------------------------------------------
 pdf:
 	cd $(LATEX_DIR) && $(PYTHON) build.py
+
+# ACM TOS submission layout. Requires a TeX Live installation that provides
+# acmart.cls (Debian/Ubuntu: texlive-publishers, or the user texmf tree).
+pdf-acmart:
+	cd $(LATEX_DIR) && $(PYTHON) build.py --acmart
 
 # ---------------------------------------------------------------------------
 # documents  (canonical PDF/DOCX + blind-review PDF/DOCX)
