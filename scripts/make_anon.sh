@@ -38,8 +38,11 @@ authors:
 license: MIT
 EOF
 
-# Strip email addresses from all copied files
-find "$DST" -type f \( -name "*.py" -o -name "*.sh" -o -name "*.md" -o -name "*.txt" -o -name "*.yaml" -o -name "*.cff" \) | while read -r f; do
+# Drop local backups; they are not part of the artifact.
+find "$DST" -type f \( -name "*.bak" -o -name "*.bak-*" \) -delete
+
+# Strip email addresses from all copied text files (including LaTeX sources).
+find "$DST" -type f \( -name "*.py" -o -name "*.sh" -o -name "*.md" -o -name "*.txt" -o -name "*.yaml" -o -name "*.yml" -o -name "*.cff" -o -name "*.tex" -o -name "*.bib" -o -name "*.json" -o -name "*.csv" \) | while read -r f; do
     sed -i 's/[a-zA-Z0-9._%+-]*@[a-zA-Z0-9.-]*\.[a-zA-Z]\{2,\}/anonymous@review.blind/g' "$f"
 done
 
@@ -52,7 +55,7 @@ find "$DST/drift_gating_latex_source" -type f -name "*.tex" 2>/dev/null | while 
     sed -i '/Corresponding author:/d' "$f"
     sed -i 's|\\url{https://github.com/anoneurx/drift-gating-reproducibility}|\\textit{anonymized supplementary material}|g' "$f"
 done
-find "$DST/drift_gating_latex_source" -type f \( -name "*.txt" -o -name "*.log" -o -name "*.aux" -o -name "*.out" \) -delete
+find "$DST/drift_gating_latex_source" -type f \( -name "*.txt" -o -name "*.log" -o -name "*.aux" -o -name "*.out" -o -name "P2_hits.md" \) -delete
 
 find "$DST/supplement" -type f -name "*.tex" 2>/dev/null | while read -r f; do
     sed -i 's/pdfauthor={[^}]*}/pdfauthor={Anonymous Authors}/' "$f"
@@ -91,10 +94,15 @@ if start != -1 and end != -1:
 PY
 fi
 
-# Strip absolute home paths
-find "$DST" -type f \( -name "*.py" -o -name "*.sh" -o -name "*.md" \) | while read -r f; do
+# Strip absolute repository/home paths from all text artifacts.
+find "$DST" -type f \( -name "*.py" -o -name "*.sh" -o -name "*.md" -o -name "*.json" -o -name "*.csv" -o -name "*.yaml" -o -name "*.yml" -o -name "*.txt" -o -name "*.tex" \) | while read -r f; do
+    sed -i "s|$SRC|/workspace/artifact|g" "$f"
     sed -i 's|/home/[^/]*/[^ "'"'"']*|/workspace/artifact|g' "$f"
 done
+
+# Drop bytecode caches copied from the working tree.
+find "$DST" -type d -name "__pycache__" -prune -exec rm -rf {} +
+find "$DST" -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
 
 # Remove large binaries excluded from anon copy
 find "$DST" -name "*.bin" -size +5M -delete
@@ -109,6 +117,11 @@ find "$DST" -name "bzImage" -delete
 python3 "$SRC/reproduction/make_docx_from_pdf.py" \
     "$DST/drift_gating_latex_source/main.pdf" \
     "$DST/drift_gating_latex_source/main.docx"
+
+# Drop build artifacts and bytecode created by the anonymous rebuild.
+find "$DST" -type f \( -name "*.aux" -o -name "*.log" -o -name "*.out" -o -name "*.toc" -o -name "*.lof" -o -name "*.lot" -o -name "*.fls" -o -name "*.fdb_latexmk" -o -name "*.synctex.gz" \) -delete
+find "$DST" -type d -name "__pycache__" -prune -exec rm -rf {} +
+find "$DST" -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
 
 # Write anonymised README
 cp "$SRC/README.md" "$DST/README.md"
@@ -198,6 +211,7 @@ forbidden = (
     "Anoneurx",
     "anoneurx",
     "itskashie",
+    "kashie",
 )
 leaks = []
 for path in root.rglob("*"):
@@ -217,4 +231,4 @@ PY
 
 echo "Done.  Anonymised artifact is in: $DST"
 echo "Verify before upload:"
-echo "  rg -n -i 'kashie|anoneurx|Muhammad Qasim|Hunain Tahir|Hussain Ahmad|Mohsin Ghaffar Ghouri' $DST --glob '!*.pdf' --glob '!*.docx'"
+echo "  grep -RniE 'kashie|anoneurx|Muhammad Qasim|Hunain Tahir|Hussain Ahmad|Mohsin Ghaffar Ghouri' $DST --exclude='*.pdf' --exclude='*.docx'"
