@@ -443,6 +443,22 @@ def write_paper_assets(rows, config):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    # Match the manuscript body and the other paper figures: serif text and
+    # Type 42 (TrueType) embedding instead of matplotlib's default Type 3 DejaVu.
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.serif": ["Liberation Serif", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "font.size": 8,
+        "axes.labelsize": 8,
+        "axes.titlesize": 9,
+        "legend.fontsize": 8,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+    })
+
     summary = [r for r in rows if r["record_type"] in {"control_summary", "noise_corrected_summary"}]
     for row in summary:
         for field in (

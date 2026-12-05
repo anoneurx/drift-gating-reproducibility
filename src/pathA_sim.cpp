@@ -1312,6 +1312,234 @@ static DPOracle solveDPOracle(const vector<PolicyRun>& ps, double switchCost,
     return res;
 }
 
+// --------------------------------------------- State-Aware Beam Oracle
+// The independent-replay DP optimises over per-window losses that each policy
+// generated from its own continuous replay.  It does not execute the schedule
+// in one cache.  This search instead keeps the real cache state at every
+// boundary: a switch migrates the current resident set (and coarse access
+// counts) through Policy::load(), exactly as the live/controller path does.
+// The best schedule found is therefore achievable (a lower bound on achievable
+// gain, not an upper bound on state-carrying misses).
+struct BeamNode {
+    unique_ptr<Policy> pol;
+    size_t policyIdx = 0;
+    size_t totalMiss = 0;
+    size_t switches = 0;
+    vector<uint16_t> schedule;
+    vector<size_t> winMiss;
+};
+
+struct StateAwareResult {
+    size_t totalMiss = 0;
+    size_t switches = 0;
+    double missRatio = 0.0;
+    double objectiveRatio = 0.0;
+    size_t branchSimulations = 0;
+    u64 cpuNanoseconds = 0;
+    vector<uint16_t> schedule;
+    vector<size_t> winMiss;
+    vector<char> didSwitch;
+};
+
+static bool beamNodeWorse(const BeamNode& a, const BeamNode& b, double switchCost) {
+    const double ao = (double)a.totalMiss + (double)a.switches * switchCost;
+    const double bo = (double)b.totalMiss + (double)b.switches * switchCost;
+    if (ao != bo) return ao > bo;
+    if (a.totalMiss != b.totalMiss) return a.totalMiss > b.totalMiss;
+    if (a.switches != b.switches) return a.switches > b.switches;
+    return a.schedule > b.schedule;
+}
+
+static void insertBeamCandidate(vector<BeamNode>& beam, BeamNode&& candidate,
+                                size_t beamWidth, double switchCost) {
+    if (beam.size() < beamWidth) {
+        beam.push_back(std::move(candidate));
+        return;
+    }
+    size_t worst = 0;
+    for (size_t i = 1; i < beam.size(); i++) {
+        if (beamNodeWorse(beam[worst], beam[i], switchCost)) worst = i;
+    }
+    if (beamNodeWorse(beam[worst], candidate, switchCost)) {
+        beam[worst] = std::move(candidate);
+    }
+}
+
+static size_t simulateWindow(Policy& pol, const vector<u32>& refs,
+                             size_t begin, size_t end) {
+    size_t misses = 0;
+    for (size_t i = begin; i < end; i++) {
+        if (!pol.access(refs[i])) misses++;
+    }
+    return misses;
+}
+
+static void updateLastCounts(vector<u32>& last, vector<uint16_t>& cnt,
+                             const vector<u32>& refs, size_t begin, size_t end) {
+    for (size_t i = begin; i < end; i++) {
+        const u32 p = refs[i];
+        last[p] = (u32)min<u64>(i + 1, 0xFFFFFFFFu);
+        if (cnt[p] < 65535) cnt[p]++;
+    }
+}
+
+static StateAwareResult runStateAwareBeam(
+    const vector<string>& names, const vector<u32>& refs,
+    size_t warm, size_t window, size_t nWin, int C,
+    double switchCost, size_t beamWidth) {
+    StateAwareResult result;
+    const size_t P = names.size();
+    if (P == 0 || nWin == 0) return result;
+    beamWidth = max<size_t>(1, beamWidth);
+    const u64 start = cpu_ns();
+
+    vector<u32> last(NP, 0);
+    vector<uint16_t> cnt(NP, 1);
+    for (size_t i = 0; i < warm; i++) {
+        const u32 p = refs[i];
+        last[p] = (u32)min<u64>(i + 1, 0xFFFFFFFFu);
+        if (cnt[p] < 65535) cnt[p]++;
+    }
+
+    vector<BeamNode> beam;
+    beam.reserve(beamWidth + 1);
+    for (size_t p = 0; p < P; p++) {
+        auto pol = mkPolicy(names[p], C);
+        for (size_t i = 0; i < warm; i++) pol->access(refs[i]);
+        const size_t wm = simulateWindow(*pol, refs, warm, warm + window);
+        BeamNode node;
+        node.pol = std::move(pol);
+        node.policyIdx = p;
+        node.totalMiss = wm;
+        node.switches = 0;
+        node.schedule = {(uint16_t)p};
+        node.winMiss = {wm};
+        result.branchSimulations++;
+        insertBeamCandidate(beam, std::move(node), beamWidth, switchCost);
+    }
+    updateLastCounts(last, cnt, refs, warm, warm + window);
+
+    for (size_t w = 1; w < nWin; w++) {
+        const size_t begin = warm + w * window;
+        const size_t end = begin + window;
+        vector<BeamNode> next;
+        next.reserve(beamWidth + 1);
+        for (auto& node : beam) {
+            // Migration payload is shared by every non-stay branch.
+            vector<u32> pages = node.pol->resident();
+            sort(pages.begin(), pages.end(),
+                 [&](u32 a, u32 b) { return last[a] < last[b]; });
+            vector<uint16_t> counts;
+            counts.reserve(pages.size());
+            for (u32 p : pages) counts.push_back(cnt[p]);
+            for (size_t p = 0; p < P; p++) {
+                if (p == node.policyIdx) continue;
+                auto nextPol = mkPolicy(names[p], C);
+                nextPol->load(pages, counts);
+                const size_t wm = simulateWindow(*nextPol, refs, begin, end);
+                BeamNode candidate;
+                candidate.pol = std::move(nextPol);
+                candidate.policyIdx = p;
+                candidate.totalMiss = node.totalMiss + wm;
+                candidate.switches = node.switches + 1;
+                candidate.schedule = node.schedule;
+                candidate.schedule.push_back((uint16_t)p);
+                candidate.winMiss = node.winMiss;
+                candidate.winMiss.push_back(wm);
+                result.branchSimulations++;
+                insertBeamCandidate(next, std::move(candidate), beamWidth, switchCost);
+            }
+            // Staying on the same policy must retain its true internal state.
+            const size_t wm = simulateWindow(*node.pol, refs, begin, end);
+            BeamNode candidate;
+            candidate.pol = std::move(node.pol);
+            candidate.policyIdx = node.policyIdx;
+            candidate.totalMiss = node.totalMiss + wm;
+            candidate.switches = node.switches;
+            candidate.schedule = node.schedule;
+            candidate.schedule.push_back((uint16_t)node.policyIdx);
+            candidate.winMiss = node.winMiss;
+            candidate.winMiss.push_back(wm);
+            result.branchSimulations++;
+            insertBeamCandidate(next, std::move(candidate), beamWidth, switchCost);
+        }
+        beam = std::move(next);
+        updateLastCounts(last, cnt, refs, begin, end);
+    }
+
+    size_t best = 0;
+    for (size_t i = 1; i < beam.size(); i++) {
+        if (beamNodeWorse(beam[best], beam[i], switchCost)) best = i;
+    }
+    BeamNode& chosen = beam[best];
+    result.totalMiss = chosen.totalMiss;
+    result.switches = chosen.switches;
+    result.schedule = chosen.schedule;
+    result.winMiss = chosen.winMiss;
+    const double evalRefs = (double)(nWin * window);
+    result.missRatio = (double)result.totalMiss / evalRefs;
+    result.objectiveRatio =
+        ((double)result.totalMiss + (double)result.switches * switchCost) / evalRefs;
+    result.didSwitch.assign(nWin, 0);
+    for (size_t w = 1; w < nWin; w++) {
+        if (result.schedule[w] != result.schedule[w - 1]) result.didSwitch[w] = 1;
+    }
+    result.cpuNanoseconds = cpu_ns() - start;
+    return result;
+}
+
+// Execute a fixed per-window schedule in one live state-carrying cache.
+// This is the same resident/count migration path used by the `live` mode.
+struct LiveScheduleResult {
+    size_t totalMiss = 0;
+    size_t switches = 0;
+    vector<size_t> winMiss;
+    vector<char> didSwitch;
+};
+
+static LiveScheduleResult executeScheduleLive(
+    const vector<string>& names, const vector<size_t>& schedule,
+    const vector<u32>& refs, size_t warm, size_t window, size_t nWin, int C) {
+    LiveScheduleResult result;
+    result.winMiss.assign(nWin, 0);
+    result.didSwitch.assign(nWin, 0);
+    if (nWin == 0) return result;
+    vector<u32> last(NP, 0);
+    vector<uint16_t> cnt(NP, 1);
+    auto pol = mkPolicy(names[schedule[0]], C);
+    for (size_t i = 0; i < warm; i++) {
+        pol->access(refs[i]);
+        last[refs[i]] = (u32)min<u64>(i + 1, 0xFFFFFFFFu);
+        if (cnt[refs[i]] < 65535) cnt[refs[i]]++;
+    }
+    for (size_t w = 0; w < nWin; w++) {
+        if (w > 0 && schedule[w] != schedule[w - 1]) {
+            vector<u32> pages = pol->resident();
+            sort(pages.begin(), pages.end(),
+                 [&](u32 a, u32 b) { return last[a] < last[b]; });
+            vector<uint16_t> counts;
+            counts.reserve(pages.size());
+            for (u32 p : pages) counts.push_back(cnt[p]);
+            auto nextPol = mkPolicy(names[schedule[w]], C);
+            nextPol->load(pages, counts);
+            pol = std::move(nextPol);
+            result.switches++;
+            result.didSwitch[w] = 1;
+        }
+        const size_t begin = warm + w * window;
+        const size_t end = begin + window;
+        for (size_t i = begin; i < end; i++) {
+            if (!pol->access(refs[i])) {
+                result.totalMiss++;
+                result.winMiss[w]++;
+            }
+            last[refs[i]] = (u32)min<u64>(i + 1, 0xFFFFFFFFu);
+            if (cnt[refs[i]] < 65535) cnt[refs[i]]++;
+        }
+    }
+    return result;
+}
+
 // -------------------------------------------------- Switching Controllers
 // Candidate pool for switching controller (6 diverse policies including S3-FIFO & ARC)
 static const vector<string>& ctrlCands() {
@@ -1321,7 +1549,7 @@ static const vector<string>& ctrlCands() {
 
 struct CtrlCfg {
     string name;
-    string trigger;   // cusum|ph|adwin|periodic|random|oracle_window|contshadow
+    string trigger;   // cusum|ph|adwin|periodic|random|oracle_window|contshadow|bandit_ucb|bandit_eps
     string budget;    // low|med|high|cont
     int W = 2000;
     double p = 0.2;
@@ -1340,6 +1568,8 @@ struct CtrlCfg {
     bool idealMigration = false;
     bool useAll21 = false;
     double shadowCapFrac = 1.0;  // persistent-shadow capacity as a fraction of C
+    double banditC = 1.0;        // UCB exploration constant
+    double epsilon = 0.1;        // epsilon-greedy exploration
 };
 
 struct CtrlOutcome {
@@ -1389,6 +1619,10 @@ struct SwitchingController {
     vector<unique_ptr<Policy>> pShad;
     vector<array<double, 4>> pBlk;
     int pEpInWin = 0;
+    // bandit controller state (UCB1 / epsilon-greedy over shadow-estimated arm rewards)
+    vector<double> banditRewardSum;
+    vector<int> banditPulls;
+    int banditTotalPulls = 0;
 
     const vector<string>& cands() const { return cfg.useAll21 ? allPolicyNames() : ctrlCands(); }
 
@@ -1406,6 +1640,9 @@ struct SwitchingController {
             for (const auto& nm : cands()) pShad.push_back(mkPolicy(nm, cs));
             pBlk.assign(cands().size(), {0, 0, 0, 0});
         }
+        banditRewardSum.assign(cands().size(), 0.0);
+        banditPulls.assign(cands().size(), 0);
+        banditTotalPulls = 0;
     }
 
     static u64 hsh(u32 x) {
@@ -1471,6 +1708,47 @@ struct SwitchingController {
         shadowEvals++;
         shadowCpuNs += (cpu_ns() - t0);
         return E;
+    }
+
+    int decideBandit(const Eval& E) {
+        if (!E.ok) return actId;
+        size_t nC = cands().size();
+        // Reward = negative miss rate estimate from this evaluation window (higher is better).
+        double B = max(1.0, E.Braw * 4.0); // total refs represented by 4 blocks
+        for (size_t c = 0; c < nC; c++) {
+            double missRate = E.tot[c] / B;
+            double reward = 1.0 - min(1.0, max(0.0, missRate));
+            banditRewardSum[c] += reward;
+            banditPulls[c] += 1;
+            banditTotalPulls += 1;
+        }
+        // Ensure each arm explored once.
+        for (size_t c = 0; c < nC; c++) {
+            if (banditPulls[c] == 0) return (int)c;
+        }
+        if (cfg.trigger == "bandit_eps") {
+            if (trigRng.u() < cfg.epsilon) {
+                return (int)(trigRng.u() * nC) % (int)nC;
+            }
+            int best = 0;
+            double bestV = -1e300;
+            for (size_t c = 0; c < nC; c++) {
+                double v = banditRewardSum[c] / (double)banditPulls[c];
+                if (v > bestV) { bestV = v; best = (int)c; }
+            }
+            return best;
+        }
+        // UCB1
+        int best = 0;
+        double bestV = -1e300;
+        double lnT = log((double)max(2, banditTotalPulls));
+        for (size_t c = 0; c < nC; c++) {
+            double mean = banditRewardSum[c] / (double)banditPulls[c];
+            double bonus = cfg.banditC * sqrt(lnT / (double)banditPulls[c]);
+            double v = mean + bonus;
+            if (v > bestV) { bestV = v; best = (int)c; }
+        }
+        return best;
     }
 
     int decide(const Eval& E, bool initial) {
@@ -1553,6 +1831,10 @@ struct SwitchingController {
         }
         if (cfg.trigger == "contshadow") {
             if (ep % cfg.contEvery == 0) switchTo(decide(evaluate(ep - cfg.contEvery), false));
+            return;
+        }
+        if (cfg.trigger == "bandit_ucb" || cfg.trigger == "bandit_eps") {
+            if (ep % cfg.contEvery == 0) switchTo(decideBandit(evaluate(ep - cfg.contEvery)));
             return;
         }
         if (st == MON) {
@@ -1721,6 +2003,14 @@ static vector<CtrlCfg> buildControllerSuite() {
     add("V2-gradual-cost-persist", "ewma_cusum", "med",
         [](CtrlCfg& c){ c.cusumH = 5.0; c.ewmaAlpha = 0.3; c.Kfrac = 1.0;
                         c.persistentShadow = true; });
+
+    // Bandit/learned controllers: UCB1 and epsilon-greedy over the 6-policy pool.
+    // These evaluate shadow caches periodically (like ContShadow) and select arms
+    // using bandit reward estimates (1 - miss_rate) rather than a drift trigger.
+    add("Bandit-UCB", "bandit_ucb", "med",
+        [](CtrlCfg& c){ c.contEvery = 10; c.banditC = 1.0; });
+    add("Bandit-EpsGreedy", "bandit_eps", "med",
+        [](CtrlCfg& c){ c.contEvery = 10; c.epsilon = 0.1; });
     return v;
 }
 
@@ -1733,6 +2023,8 @@ int main(int argc, char** argv) {
     int C = 1000, np = 1 << 20;
     size_t window = 50000;
     vector<size_t> sweepWindows{5000, 10000, 25000, 50000, 100000};
+    vector<size_t> beamWidths{1, 4};
+    vector<double> stateCostFracs{0.0, 1.0};
 
     for (int i = 1; i < argc; i++) {
         string a = argv[i];
@@ -1749,6 +2041,33 @@ int main(int argc, char** argv) {
         else if (a == "--empirical-switch-cost") empiricalSwitchCost = stod(nx());
         else if (a == "--upper-switch-cost") upperSwitchCost = stod(nx());
         else if (a == "--seed") seed = stoull(nx());
+        else if (a == "--beam") {
+            beamWidths.clear();
+            string values = nx();
+            stringstream ss(values);
+            string value;
+            while (getline(ss, value, ',')) {
+                size_t parsed = stoull(value);
+                if (parsed == 0) { fprintf(stderr, "beam widths must be positive\n"); return 2; }
+                beamWidths.push_back(parsed);
+            }
+            if (beamWidths.empty()) { fprintf(stderr, "--beam requires at least one width\n"); return 2; }
+        }
+        else if (a == "--cost-fracs") {
+            stateCostFracs.clear();
+            string values = nx();
+            stringstream ss(values);
+            string value;
+            while (getline(ss, value, ',')) {
+                double parsed = stod(value);
+                if (parsed < 0.0 || !isfinite(parsed)) {
+                    fprintf(stderr, "cost fractions must be finite and nonnegative\n");
+                    return 2;
+                }
+                stateCostFracs.push_back(parsed);
+            }
+            if (stateCostFracs.empty()) { fprintf(stderr, "--cost-fracs requires at least one value\n"); return 2; }
+        }
         else if (a == "--windows") {
             sweepWindows.clear();
             string values = nx();
@@ -1967,6 +2286,111 @@ int main(int argc, char** argv) {
     // Solve exact DP oracle for zero cost and full-cache-refill cost C
     DPOracle dpZero = solveDPOracle(pruns, 0.0, window, nWin);
     DPOracle dpCharged = solveDPOracle(pruns, (double)C, window, nWin);
+
+    if (mode == "stateaware") {
+        // Heuristic state-aware search: beam search over policy schedules where
+        // every beam node carries a real cache state.  The best schedule found
+        // is achievable, so its gain is a lower bound on achievable gain.
+        ofstream fs(outPrefix + "_stateaware.csv");
+        if (!fs) {
+            fprintf(stderr, "cannot open stateaware output %s\n",
+                    (outPrefix + "_stateaware.csv").c_str());
+            return 1;
+        }
+        fs << "trace,family,source,cap_frac,C,wss,window,nwin,pool,beam_width,"
+              "cost_frac,switch_cost,best_static_policy,best_static_miss_ratio,"
+              "independent_miss_ratio,independent_total_miss,independent_switches,"
+              "independent_live_miss_ratio,independent_live_objective_ratio,"
+              "stateaware_miss_ratio,stateaware_total_miss,stateaware_switches,"
+              "stateaware_objective_ratio,stateaware_gain_vs_best_static,"
+              "stateaware_gain_vs_independent_live,stateaware_gain_vs_independent_replay,"
+              "beam_only_miss_ratio,beam_only_objective_ratio,beam_only_miss_ratio_gain,"
+              "final_source,branch_simulations,cpu_ns,cpu_ns_per_ref,schedule\n";
+        const vector<string> statePools{"controller6", "all21"};
+        const double evalRefsD = (double)evalRefs;
+        for (const string& poolName : statePools) {
+            auto poolIt = find_if(oraclePolicyPools().begin(), oraclePolicyPools().end(),
+                [&](const pair<string, vector<string>>& p) { return p.first == poolName; });
+            if (poolIt == oraclePolicyPools().end()) continue;
+            const vector<string>& names = poolIt->second;
+            vector<size_t> selectedIdx;
+            selectedIdx.reserve(names.size());
+            for (const string& name : names) {
+                auto it = find_if(pruns.begin(), pruns.end(),
+                    [&](const PolicyRun& run) { return run.name == name; });
+                if (it == pruns.end()) {
+                    fprintf(stderr, "stateaware pool %s references unknown policy %s\n",
+                            poolName.c_str(), name.c_str());
+                    return 1;
+                }
+                selectedIdx.push_back((size_t)(it - pruns.begin()));
+            }
+            vector<PolicyRun> selectedRuns;
+            selectedRuns.reserve(selectedIdx.size());
+            size_t bestSel = 0;
+            for (size_t i = 0; i < selectedIdx.size(); i++) {
+                selectedRuns.push_back(pruns[selectedIdx[i]]);
+                const PolicyRun& candidate = selectedRuns.back();
+                if (selectedRuns.size() == 1 ||
+                    candidate.totalMiss < selectedRuns[bestSel].totalMiss ||
+                    (candidate.totalMiss == selectedRuns[bestSel].totalMiss &&
+                     candidate.name < selectedRuns[bestSel].name)) {
+                    bestSel = selectedRuns.size() - 1;
+                }
+            }
+            const double bestStaticRatio = selectedRuns[bestSel].missRatio;
+            const string& bestStaticName = selectedRuns[bestSel].name;
+            for (double cf : stateCostFracs) {
+                const double cost = cf * (double)C;
+                const DPOracle dpPool = solveDPOracle(selectedRuns, cost, window, nWin);
+                const LiveScheduleResult dpLive =
+                    executeScheduleLive(names, dpPool.chosen, refs, warm, window, nWin, C);
+                const double dpLiveRatio = (double)dpLive.totalMiss / evalRefsD;
+                const double dpLiveObjective =
+                    ((double)dpLive.totalMiss + (double)dpLive.switches * cost) / evalRefsD;
+                for (size_t beamWidth : beamWidths) {
+                    StateAwareResult beam = runStateAwareBeam(
+                        names, refs, warm, window, nWin, C, cost, beamWidth);
+                    const bool fallback = beam.objectiveRatio > bestStaticRatio + 1e-15;
+                    const double finalMissRatio = fallback ? bestStaticRatio : beam.missRatio;
+                    const size_t finalTotalMiss = fallback ? selectedRuns[bestSel].totalMiss
+                                                           : beam.totalMiss;
+                    const size_t finalSwitches = fallback ? 0 : beam.switches;
+                    const double finalObjective = fallback ? bestStaticRatio : beam.objectiveRatio;
+                    const string finalSource = fallback ? "no-switch-best-static" : "beam";
+                    vector<size_t> finalSchedule;
+                    if (fallback) {
+                        finalSchedule.assign(nWin, bestSel);
+                    } else {
+                        finalSchedule.assign(beam.schedule.begin(), beam.schedule.end());
+                    }
+                    string scheduleText;
+                    for (size_t w = 0; w < finalSchedule.size(); w++) {
+                        if (w) scheduleText += '|';
+                        scheduleText += names[finalSchedule[w]];
+                    }
+                    fs << label << ',' << family << ',' << source << ',' << capFrac << ','
+                       << C << ',' << wss << ',' << window << ',' << nWin << ','
+                       << poolName << ',' << beamWidth << ',' << fixed << setprecision(2)
+                       << cf << ',' << setprecision(1) << cost << ','
+                       << bestStaticName << ',' << setprecision(9) << bestStaticRatio << ','
+                       << dpPool.missRatio << ',' << dpPool.totalMiss << ',' << dpPool.switches << ','
+                       << dpLiveRatio << ',' << dpLiveObjective << ','
+                       << finalMissRatio << ',' << finalTotalMiss << ',' << finalSwitches << ','
+                       << finalObjective << ',' << (bestStaticRatio - finalObjective) << ','
+                       << (dpLiveObjective - finalObjective) << ','
+                       << (dpPool.objectiveRatio - finalObjective) << ','
+                       << beam.missRatio << ',' << beam.objectiveRatio << ','
+                       << (bestStaticRatio - beam.objectiveRatio) << ','
+                       << finalSource << ',' << beam.branchSimulations << ','
+                       << beam.cpuNanoseconds << ','
+                       << (double)beam.cpuNanoseconds / evalRefsD << ','
+                       << scheduleText << '\n';
+                }
+            }
+        }
+        return 0;
+    }
 
     if (mode == "ideal") {
         ofstream fi(outPrefix + "_ideal.csv");
