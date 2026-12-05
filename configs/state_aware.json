@@ -1,0 +1,47 @@
+{
+  "experiment": "state_aware_beam_oracle",
+  "status": "confirmatory_search_heuristic",
+  "window_size": 50000,
+  "capacity_fractions": [0.01, 0.05, 0.1],
+  "beam_widths": [1, 4],
+  "switch_cost_fractions": [0.0, 1.0],
+  "pools": {
+    "controller6": ["LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"],
+    "all21": [
+      "LRU", "FIFO", "CLOCK", "LFU-A", "MRU", "2Q", "ARC",
+      "S3-FIFO", "LeCaR", "LPR-style", "SIEVE", "W-TinyLFU",
+      "LHD", "CAR", "LIRS", "CLOCK-Pro", "CACHEUS", "3L-style",
+      "MGLRU-style", "DIP-set-duel", "LRB-style"
+    ]
+  },
+  "search": {
+    "kind": "beam_search_over_window_boundaries",
+    "switch_point_granularity": "one evaluation window (50000 references)",
+    "node_state": "one real cache state per beam node",
+    "migration": "resident pages sorted by last-access timestamp plus coarse access counts, transferred through Policy::load()",
+    "stay_semantics": "a stay branch keeps the policy's true internal state; no reload is performed",
+    "fallback": "the per-pair no-switch best static policy is included as a feasible fallback; the reported achievable value is the better of the beam result and this no-switch schedule",
+    "objective": "total misses + switch_cost * switches",
+    "interpretation": "Any returned schedule is feasible, so its gain is a lower bound on achievable gain (equivalently, an achievable value), not a universal upper bound on state-carrying misses"
+  },
+  "seed": 99,
+  "seed_note": "Beam search is deterministic; the seed is the simulator controller RNG seed recorded for completeness.",
+  "bootstrap": {
+    "method": "family-cluster percentile bootstrap",
+    "cluster": "workload family",
+    "resamples": 3000,
+    "seed": 42,
+    "interval": [0.025, 0.975]
+  },
+  "inputs": {
+    "trace_manifest": "results/raw/manifest.csv",
+    "primary_pairs": 264,
+    "families": 30
+  },
+  "outputs": {
+    "raw_csv": "results/raw/state_aware.csv",
+    "summary_csv": "results/reproduced_statistics/state_aware_summary.csv",
+    "summary_json": "results/reproduced_statistics/state_aware_summary.json",
+    "latex_table": "drift_gating_latex_source/state_aware_results.tex"
+  }
+}

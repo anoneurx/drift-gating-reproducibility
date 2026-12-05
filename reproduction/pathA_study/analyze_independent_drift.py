@@ -1307,6 +1307,23 @@ def render_figure(summary, csv_rows, config, output_path: Path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    # Match the manuscript body and the other paper figures: serif text and
+    # Type 42 (TrueType) embedding. The matplotlib default is Type 3 DejaVu,
+    # which ACM/TAPS rejects and which looks out of place next to Libertine.
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.serif": ["Liberation Serif", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "font.size": 8,
+        "axes.labelsize": 8,
+        "axes.titlesize": 9,
+        "legend.fontsize": 8,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+    })
+
     primary_pool = config["headroom"]["primary_pool"]
     primary_grouping = grouping_specs(config)[0]["id"]
     high_label = grouping_specs(config)[0]["labels"]["high"]
@@ -1830,6 +1847,11 @@ def render_tex(summary, config, output_path: Path):
     lines.append(
         r"\includegraphics[width=0.96\textwidth]"
         r"{figs/fig_drift_gain.pdf}"
+    )
+    lines.append(
+        r"\Description{Four-panel figure showing per-pair switching-gain "
+        r"cumulative distribution functions, zero-cost headroom components with "
+        r"bootstrap intervals, and trace-level drift versus pair switching gain.}"
     )
     lines.append(
         r"\caption{Empirical per-pair switching-gain CDFs (a,b), zero-cost "

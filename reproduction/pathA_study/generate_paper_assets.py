@@ -11,6 +11,19 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+# Match the manuscript's serif body text and embed TrueType (Type 42) glyphs so
+# the figures do not introduce Type 3 fonts into the PDF/TAPS pipeline.
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["Liberation Serif", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "font.size": 8,
+    "axes.labelsize": 8,
+    "axes.titlesize": 9,
+})
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 # Canonical evidence lives in results/raw. The former default
@@ -49,8 +62,18 @@ def main():
     global RESULTS
     ap = argparse.ArgumentParser()
     ap.add_argument("--results-dir", default=str(RESULTS))
+    ap.add_argument(
+        "--figures-only",
+        action="store_true",
+        help="regenerate only the paper figures; leave all generated .tex tables untouched",
+    )
     args = ap.parse_args()
     RESULTS = Path(args.results_dir)
+    figures_only = args.figures_only
+
+    def write_tex(name, lines):
+        if not figures_only:
+            (TEX_DIR / name).write_text("\n".join(lines) + "\n")
 
     manifest = load_csv("manifest.csv")
     ora = load_csv("oracle_summary.csv")
@@ -93,9 +116,9 @@ def main():
         r"\bottomrule",
         r"\end{tabular}",
     ]
-    (TEX_DIR / "table_sources.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_sources.tex", lines)
 
-    # ── 2. Table: H1 Oracle Ceiling by Source & Window ─────────────────────
+    # ── 2. Table: H1 Independent-Replay Oracle Gain by Source & Window ─────
     lines = [
         r"\begin{tabular}{lllrrrrr}",
         r"\toprule",
@@ -129,7 +152,7 @@ def main():
             f"{np.quantile(vals, 0.9):.4f} & {vals.max():.4f} & {cnt}/{len(vals)} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_h1.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_h1.tex", lines)
 
     # ── 3. Table: Static Policies Summary ──────────────────────────────────
     best_counts = Counter(r["best_static"] for r in c_rows)
@@ -150,7 +173,7 @@ def main():
         ns = np.mean(pol_ns[p])
         lines.append(f"all21 & {tex_esc(p)} & {mr.mean():.4f} & {np.median(mr):.4f} & {best_counts[p]} & {ns:.1f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_policies.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_policies.tex", lines)
 
     # ── 4. Table: H2 Controllers vs S3-FIFO (2-sided Wilcoxon + Cluster CI) ──
     s3_mr = {(r["trace"], r["cap_frac"]): float(r["miss_ratio"]) for r in pol if r["policy"] == "S3-FIFO"}
@@ -213,7 +236,7 @@ def main():
             pstr = f"{cp:.3f}"
         lines.append(f"controller6 & {tex_esc(cname)} & {dmean:+.4f} [{clo:+.3f}, {chi:+.3f}] & {pstr} & {rb:+.2f} & {sw:.2f} & {ev:.1f} & {ns:.1f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_h2.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_h2.tex", lines)
 
     # ── 5. Exploratory H3 LOFO & Cross-Source Rule ─────────────────────────
     z_max = {}
@@ -288,11 +311,12 @@ def main():
     weights = sorted(zip(FEATS, wg[1:]), key=lambda x: abs(x[1]), reverse=True)
 
     # Save exploratory CSVs
-    with open(RESULTS / "h3_exploratory_weights.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["feature", "weight"])
-        for f, val in weights:
-            w.writerow([f, f"{val:.4f}"])
+    if not figures_only:
+        with open(RESULTS / "h3_exploratory_weights.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["feature", "weight"])
+            for f, val in weights:
+                w.writerow([f, f"{val:.4f}"])
 
     lines = [
         r"\begin{tabular}{lrrrr}",
@@ -305,7 +329,7 @@ def main():
     for name, nte, ntr, bacc, auc in cs_rows:
         lines.append(f"{name} & {nte} & {ntr} & {bacc:.3f} & {auc:.3f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_h3.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_h3.tex", lines)
     print(f"H3 LOFO raw_acc={lofo_acc:.3f}, bal_acc={lofo_bacc:.3f}, f1={lofo_f1:.3f}, auc={lofo_auc:.3f}")
 
     lines = [
@@ -317,7 +341,7 @@ def main():
     for f, val in weights:
         lines.append(f"{tex_esc(f)} & {val:+.4f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_feat_weights.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_feat_weights.tex", lines)
 
     # ── 6. Supplement Full 30-Family Table ─────────────────────────────────
     fam_groups = {}
@@ -339,10 +363,10 @@ def main():
         frac = (arr >= 0.02).mean()
         lines.append(f"{tex_esc(fam)} & {cap} & {len(arr)} & {arr.mean():.4f} & {zarr.mean():.4f} & {frac:.2f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_all_families.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_all_families.tex", lines)
 
     # ── 7. Figures ─────────────────────────────────────────────────────────
-    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 9})
+    # Font family, sizes, and Type 42 embedding are set once at module level.
 
     # Fig 1: Distribution of per-pair net oracle gain, c=0 vs c=C, by source.
     # Boxplots (not mean bars) so the reader sees the real spread: medians sit
@@ -442,7 +466,7 @@ def main():
     fig.savefig(FIG_DIR / "fig_lofo_roc.pdf")
     plt.close(fig)
 
-    print("Generated all tables and figures successfully.")
+    print("Generated all figures successfully." if figures_only else "Generated all tables and figures successfully.")
     print(f"LOFO exploratory: acc={lofo_acc:.3f}, auc={lofo_auc:.3f}")
 
 
@@ -468,7 +492,7 @@ def main():
         if w != 50000:
             lines.append(r"\midrule")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_cost_sweep.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_cost_sweep.tex", lines)
 
     # ── 9. Table: Controller Failure-Mode Time-Shares ──────────────────────
     lines = [
@@ -490,7 +514,7 @@ def main():
         sh = [np.mean([float(r[k]) for r in sub]) for k in ("s3fifo_frac","lru_frac","q2_frac","arc_frac","lfua_frac","mru_frac")]
         lines.append(f"controller6 & ContShadow ({sname}) & {dm:+.4f} & " + " & ".join(f"{x:.3f}" for x in sh) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (TEX_DIR / "table_ctrl_diag.tex").write_text("\n".join(lines) + "\n")
+    write_tex("table_ctrl_diag.tex", lines)
 
     # ── 10. Fig 3: Fine Switch-Cost x Window Sensitivity Curve ─────────────
     fig, ax = plt.subplots(figsize=(4.6, 2.5))
