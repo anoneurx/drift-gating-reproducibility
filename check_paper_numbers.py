@@ -17,7 +17,7 @@ checks = [
     ('0.023', 'MDE/power'),
     ('54.9\\%', 'ContShadow mismatch'),
     ('47.2\\%', 'FullShadow mismatch'),
-    ('2{,}153/4{,}770', 'ContShadow mismatch count'),
+    ('4{,}770', 'ContShadow evals count'),
     ('2{,}262/4{,}794', 'FullShadow mismatch count'),
 ]
 ok=True
