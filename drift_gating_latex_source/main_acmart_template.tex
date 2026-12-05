@@ -1,0 +1,450 @@
+% =====================================================================
+%  When Does Policy Switching Beat the Best Static Policy?
+%  A Reproducible Headroom Study (ACM TOS / acmart manuscript version)
+%  Build: python3 build.py --acmart   (injects bibliography, then pdflatex x2)
+%  Submission layout: single-column `manuscript` with `review` for ACM TOS.
+%  ACM journals default to single-anonymous review (authors visible); add the
+%  `anonymous` option only if the TOS submission portal explicitly requires it.
+%  Camera-ready/TAPS: switch to `acmsmall` as instructed by ACM.
+%  Rights fields below are ACM sample placeholders until the rights form arrives.
+% =====================================================================
+\documentclass[manuscript,screen,review]{acmart}
+
+\usepackage{booktabs,multirow,graphicx,array,enumitem,xr}
+\externaldocument[S-]{../supplement/supplement}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\us}{\ifmmode\,\mathrm{\mu s}\else\,\textmu s\fi}
+\newcommand{\Cs}{C_{s}}
+\newcommand{\Dw}{D_{w}}
+\newcommand{\code}[1]{\path{#1}}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{Bib\TeX}}}
+
+\setcopyright{acmlicensed}
+\copyrightyear{2026}
+\acmYear{2026}
+\acmDOI{XXXXXXX.XXXXXXX}
+\acmJournal{TOS}
+\acmVolume{0}
+\acmNumber{0}
+\acmArticle{0}
+\acmMonth{0}
+
+\begin{document}
+
+\title{When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study}
+
+\author{Muhammad Qasim}
+\email{itskashie@anoneurx.com}
+\affiliation{%
+  \institution{University of Management and Technology (UMT)}
+  \city{Lahore}
+  \country{Pakistan}
+}
+\affiliation{%
+  \institution{Anoneurx Research Lab}
+  \city{Lahore}
+  \country{Pakistan}
+}
+
+\author{Hunain Tahir}
+\affiliation{%
+  \institution{University of Management and Technology (UMT)}
+  \city{Lahore}
+  \country{Pakistan}
+}
+
+\author{Hussain Ahmad}
+\affiliation{%
+  \institution{University of Management and Technology (UMT)}
+  \city{Lahore}
+  \country{Pakistan}
+}
+
+\author{Mohsin Ghaffar Ghouri}
+\affiliation{%
+  \institution{University of Management and Technology (UMT)}
+  \city{Lahore}
+  \country{Pakistan}
+}
+
+\begin{abstract}
+Adaptive cache replacement often assumes that detecting workload drift and switching policies beats the best static policy. We measure this under an independent-replay model (a model-relative reference, not a universal bound on state-carrying execution) across 88 traces from 30 workload families, 21 policies, and cache capacities from $1\%$ to $50\%$ of working-set size. Of the $0.0089$ miss-ratio gap between the global best static policy and the zero-cost independent-replay oracle, $69.4\%$ is per-trace policy choice (hindsight, unavailable online), $11.8\%$ per-pair static selection, and $18.8\%$ within-trace switching. Executing the zero-cost DP schedule in one live state-carrying cache erases this within-trace gain. A state-aware beam search that carries real cache state recovers a mean gain of $0.0033$ (95\% CI $[0.0011,0.0064]$) over the best static policy at zero switch cost (13/264 pairs clear $0.02$), falling to $0.0013$ at full refill (5/264). In the independent-replay cost sweep, no pair clears $0.02$ once cost reaches $0.50C$ at $W\!\ge\!10$k. None of the 17 online controllers reliably beats static S3-FIFO/CAR (80\%-power MDE $\approx 0.023$); two persistent-shadow ablations improve on S3-FIFO at $\sim$51$\times$ CPU cost (raw: \code{shadow_ablation.csv}) but are not a practical default. The Belady MIN gap is $0.0868$, far larger than switching headroom. Gains should be measured with live state carrying and realistic switch costs.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10002951.10003152.10003517</concept_id>
+  <concept_desc>Information systems~Storage management</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10011007.10010940.10010941.10010949</concept_id>
+  <concept_desc>Software and its engineering~Memory management</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10002944.10011123.10011130</concept_id>
+  <concept_desc>General and reference~Evaluation</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Storage management}
+\ccsdesc[500]{Software and its engineering~Memory management}
+\ccsdesc[300]{General and reference~Evaluation}
+
+\keywords{page replacement, cache replacement, drift detection, policy switching, independent-replay oracle, measurement study}
+
+\maketitle
+
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+% =====================================================================
+
+Page and cache replacement determines which blocks remain resident when memory is constrained. Because real workloads alternate among sequential scans, hot-object reuse, and random I/O, no single static eviction rule is optimal in every interval. This observation has motivated decades of adaptive replacement designs, from SEQ~\cite{seq} and EELRU~\cite{eelru} to ARC~\cite{arc}, LeCaR~\cite{lecar}, CACHEUS~\cite{cacheus}, and recent learning-augmented policies~\cite{lrb,l3cache,s4fifo}.
+
+A recurring architecture in this literature is \emph{discrete policy switching}: monitor the miss stream for workload drift, evaluate a pool of candidate policies via sampled shadow caches, and switch the active policy when a candidate appears better than the incumbent. Each transition incurs metadata migration or cache warm-up overhead, while the hoped-for benefit is a lower miss ratio in the new regime. Whether that benefit exceeds transition costs---especially against modern scan-resistant static baselines such as S3-FIFO~\cite{s3fifo} and SIEVE~\cite{sieve}---is rarely bounded explicitly.
+
+We ask one concrete question: \emph{when, if ever, does discrete policy switching beat the best static policy once switching costs are counted?} Rather than proposing a new switching controller, we compute a Viterbi dynamic-programming (DP) hindsight oracle under an \emph{independent-replay model} across 88 traces and compare it against both the per-pair best static policy and the global best static policy. We also evaluate four control types to measure selection noise. The estimated correction depends on whether the null preserves real 50,000-reference blocks, so we report stationary Zipf controls separately from shuffled controls.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \textbf{Model-Relative Oracle, Noise Controls, Live Execution, \& State-Aware Search:} An exact Viterbi DP benchmark under independent replay across 88 traces ($1\%$--$50\%$ WSS), 9 normalized switch-cost fractions ($c_{\text{switch}} \in [0,C]$), and 5 window sizes, with four distinct noise-floor controls, live state-carrying execution of DP schedules, a state-aware beam-search oracle that carries cache state along each candidate path, Belady MIN comparisons, and an exploratory trace-only drift stratification.
+\item \textbf{Offline Tracking Benchmark \& Counterexamples:} We formulate the hindsight schedule as the standard offline problem of tracking the best expert with a switching cost, using per-window policy miss counts as losses. Hand-checked examples show why its independent-replay objective is not a universal bound on finite-cache state-carrying executions.
+\item \textbf{Simulator Validation:} Bit-for-bit cross-validation of \code{LRU}, \code{FIFO}, \code{ARC}, \code{SIEVE}, \code{2Q}, and \code{CAR} against our own independent Python reference implementations (\code{0} miss difference across 11 configurations), and strict-capacity \code{S3-FIFO} validation with a documented residual of $0.00$--$0.52$ percentage points (leaving 14 of 21 policies unvalidated by external references).
+\item \textbf{Cluster-Aware Controller Evaluation \& Failure Diagnosis:} A matched comparison of 17 online controllers plus 4 shadow ablations and a 21-policy expansion (\code{ContShadow-21}) using family-level ($n=30$) cluster inference, direct shadow-ranking accuracy across $9{,}564$ total windows ($4{,}770$ sampled + $4{,}794$ full cold), and 50-trial \code{switchTo()} migration latency measurements.
+\item \textbf{Exploratory Screening \& Reproducible Artifact:} A leak-free leave-one-family-out (LOFO) screening analysis separating ranking ($\text{AUC}=0.927$) from binary classification ($F_1=0.125$), together with a public artifact and full audit reports.
+\end{enumerate}
+
+% =====================================================================
+\section{Background and Related Work}
+\label{sec:related}
+% =====================================================================
+
+Adaptive cache replacement spans three paradigms: (i)~continuous internal adaptation, such as ARC~\cite{arc}, CAR~\cite{car}, and DIP set-dueling~\cite{dip}; (ii)~online expert weighting, including ACME's use of multiple experts~\cite{acme02}, LeCaR~\cite{lecar}, and CACHEUS~\cite{cacheus}; and (iii)~epoch-based discrete policy switching driven by drift detectors (CUSUM~\cite{page}, Page--Hinkley~\cite{page}, ADWIN~\cite{adwin}, Gama et al.~\cite{gama}) and sampled shadow caches (SHARDS~\cite{shards}, miniature simulations~\cite{mini}). Recent learned and learning-augmented policies---including Hawkeye~\cite{hawkeye}, LRB~\cite{lrb}, 3L-Cache~\cite{l3cache}, LPR~\cite{lpr}, EACLOCK~\cite{eaclock}, Clock2Q+~\cite{clock2q}, and S4FIFO~\cite{s4fifo}---target single-policy robustness, while S3-FIFO~\cite{s3fifo} and SIEVE~\cite{sieve} demonstrate that lightweight FIFO-based scan resistance rivals complex adaptive structures. Large-scale studies such as Twitter's cache analysis~\cite{twitter} motivate evaluating across diverse workload regimes, and emerging GPU/eBPF memory schedulers~\cite{msched,gpuext} revive interest in runtime policy selection. More broadly, this problem relates to metrical task systems and expert-tracking/combination algorithms~\cite{mts,blumburch,hedge}. Unlike online regret formulations, our oracle observes all per-window policy losses and provides an empirical, model-relative hindsight benchmark rather than a new adaptive algorithm.
+
+\textbf{Connection to expert tracking.} The DP used here is the standard offline tracking-the-best-expert problem with a switching cost: it uses the observed per-window miss counts for every candidate and selects the minimum-cost schedule. It is an evaluation oracle, not a new online tracking algorithm or a regret guarantee. The connection to tracking a changing best expert is classical~\cite{herbsterwarmuth}.
+
+% =====================================================================
+\section{Problem Formulation}
+\label{sec:problem}
+% =====================================================================
+
+Let a trace be a sequence of page references $r_1, \dots, r_N$ with working-set size $\text{WSS} = |\{r_1,\dots,r_N\}|$ and cache capacity $C = \max(1, \operatorname{round}(f \cdot \text{WSS}))$ for capacity fraction $f \in \{0.01, 0.05, 0.10, 0.25, 0.50\}$. After a warm-up prefix of $N_{\text{warm}} = \min(100{,}000, \lfloor 0.1 N \rfloor)$ references, the remaining $N_{\text{eval}} = N - N_{\text{warm}}$ references are partitioned into $T = \lfloor N_{\text{eval}} / W \rfloor$ complete windows of length $W$ (trailing incomplete references $N_{\text{eval}} \bmod W$ are omitted so every window has equal weight).
+
+We use \emph{static} to mean that the policy class is fixed for the entire trace/capacity evaluation; \emph{self-adaptive} policies (e.g., ARC, CAR, LeCaR, S3-FIFO) adapt internal state but are static in this sense because no policy-class switch occurs. We use \emph{externally switched} for a controller that changes the active policy class at runtime. We distinguish four quantities across a policy pool $\mathcal{P}$ ($|\mathcal{P}|=21$):
+\begin{itemize}
+\item \textbf{Best Global Static Policy:} The single policy $p_{\text{glob}}^* \in \mathcal{P}$ minimizing mean miss ratio across all $(i, f)$ pairs (here \code{CAR} at $0.5151$, closely followed by \code{S3-FIFO} at $0.5166$, which serves as the fixed-capacity controller baseline).
+\item \textbf{Per-Pair Best Static Policy:} $p_{i,f}^* = \arg\min_{p \in \mathcal{P}} \text{MR}_{i,f,p}$, chosen ex post for each trace--capacity pair. By Jensen's inequality, $\mathbb{E}[\min_p \text{MR}_{i,f,p}] \le \min_p \mathbb{E}[\text{MR}_{i,f,p}]$.
+\item \textbf{Independent-Replay Hindsight Oracle:} The minimum-cost schedule $(p_1,\dots,p_T) \in \mathcal{P}^T$ computed over independently replayed per-window miss counts $m_{t,p}$ with fixed transition penalty $c_{\text{switch}}$. We call its miss-ratio gain over the per-pair best static policy the \emph{independent-replay oracle gain}; it is a model-relative reference, not a universal bound on state-carrying execution (Section~\ref{sec:model}).
+\item \textbf{State-Carrying Switching Execution:} Executing a schedule $(p_1,\dots,p_T)$ in a single live cache where switching at window boundaries transfers resident page IDs and coarse recency/frequency metadata via \code{switchTo()}.
+\end{itemize}
+
+Our primary hypotheses were recorded in a local git repository before analysis but were not externally preregistered; therefore we report them as pre-specified but unregistered. They were: \textbf{H1}, whether the independent-replay oracle clears a $0.02$ net miss-ratio gain on $\ge 2/3$ of traces in any family--capacity group (families have $\sim$3 traces, so this means at least 2 of 3 traces in a 3-trace family; the per-family count is reported in Table~\ref{tab:h1}); \textbf{H2}, whether any online controller beats the best static baseline; and \textbf{H3} (exploratory), whether trace features predict zero-cost headroom on unseen families.
+
+% =====================================================================
+\section{Mathematical Model}
+\label{sec:model}
+% =====================================================================
+
+Under the independent-replay model, each policy $p \in \mathcal{P}$ processes the full trace $[1, N_{\text{warm}} + TW]$ with its own warm cache state, producing integer per-window miss counts $m_{t,p} \in \{0,\dots,W\}$ for $t = 1,\dots,T$. Given normalized switch penalty $c_{\text{switch}} = \beta C$ ($\beta \in [0, 1]$, measured in miss-equivalents), the Viterbi dynamic program solves:
+\begin{align}
+\text{dp}[1][p] &= m_{1,p}, \label{eq:dp_init}\\
+\text{dp}[t][p] &= m_{t,p} + \min_{q \in \mathcal{P}} \Bigl(\text{dp}[t-1][q] + c_{\text{switch}} \cdot \mathbf{1}[p \ne q]\Bigr), \label{eq:dp_rec}
+\end{align}
+for $t = 2,\dots,T$. Initial policy selection at $t=1$ is free. Ties in $\text{stay} \le \text{switch}$ break in favor of staying ($\mathbf{1}[p \ne q]=0$) to avoid zero-gain switches. Using running best and second-best predecessors $(q_1, q_2)$ per window, \eqref{eq:dp_rec} runs in $\mathcal{O}(TP)$ time and $\mathcal{O}(TP)$ space. Defining $S = \sum_{t=2}^T \mathbf{1}[p_t^* \ne p_{t-1}^*]$, the oracle objective ratio is $J^* = (\sum_{t=1}^T m_{t,p_t^*} + S \cdot c_{\text{switch}}) / (TW)$, and the net gain over the per-pair best static policy is $g(c_{\text{switch}}) = \text{MR}(p_{i,f}^*) - J^*$.
+
+\textbf{Necessary break-even condition (Proposition 1).} Suppose a switch enters a dwell segment of $L \in \{1,\dots,T-1\}$ consecutive windows ($L \cdot W$ references) and pays $c_{\text{switch}}$ miss-equivalents. Let $\Delta M = \sum_{t \in \text{dwell}} (m_{t,p^*} - m_{t,p_t^*})$ be the cumulative miss reduction over the dwell and $\overline{\Delta m} = \Delta M / (L \cdot W)$ be the mean per-window miss-ratio reduction. Positive net gain requires $\Delta M > c_{\text{switch}}$, i.e.:
+\begin{equation}
+\overline{\Delta m} > \frac{c_{\text{switch}}}{W \cdot L} = \frac{\beta C}{W \cdot L}. \label{eq:breakeven}
+\end{equation}
+Across $S$ switches over $T$ windows, positive trace-wide net gain requires $\sum_{t=1}^T (m_{t,p^*} - m_{t,p_t^*}) > S \cdot c_{\text{switch}}$. For $c_{\text{switch}} = C = 5{,}000$, $W = 50{,}000$, and $L=1$, breaking even requires $>10\%$ miss-ratio reduction in a single window.
+
+\textbf{Model scope and counterexample.} In the independent-replay model, every candidate policy replays the complete trace continuously with its own warm state; the DP chooses among its per-window miss counts and charges the specified switching cost. It does not simulate resident-state transfer. The resulting schedule is optimal for this standard offline tracking objective, but independent replay is \emph{not} a universal bound on a single state-carrying cache. For $C=2$ and segments $r^{(1)}=(1,2,3,4)$ and $r^{(2)}=(1,4,5,4,5)$, full-trace replay gives 6 independent-DP misses, while state-carrying \code{MRU} $\to$ \code{LRU} gives 5 (Table~\ref{tab:oracle-counterexamples}). In the primary workloads, state-carrying execution of the zero-cost DP schedule has more misses than independent replay on 151 of 264 pairs, fewer on 9, and ties on 104 (Section~\ref{sec:results}). The Phase~4 parallel-state result is an idealized counterfactual, not a shared-resident-set migration mechanism. Therefore, $g(c_{\text{switch}})$ is model-relative and should not be read as a bound for arbitrary state-carrying executions. The state-aware beam search in Section~\ref{sec:method} instead evaluates feasible state-carrying schedules directly, so its reported gains are achievable lower bounds rather than model-relative oracle values.
+
+% =====================================================================
+\section{Experimental Methodology}
+\label{sec:method}
+% =====================================================================
+
+All experiments run in a single-file C++17 simulator (\code{src/pathA_sim.cpp}, approximately 2,060 lines) implementing 21 policies: \code{S3-FIFO}~\cite{s3fifo}, \code{SIEVE}~\cite{sieve}, \code{ARC}~\cite{arc}, \code{CAR}~\cite{car}, \code{LIRS}~\cite{lirs}, \code{W-TinyLFU}~\cite{wtinylfu}, \code{2Q}~\cite{twoq}, \code{CLOCK-Pro}~\cite{clockpro}, \code{LeCaR}~\cite{lecar}, \code{CACHEUS}~\cite{cacheus}, \code{LHD}~\cite{lhd}, \code{DIP-set-duel}~\cite{dip}, \code{LPR-style}~\cite{lpr}, \code{3L-style}~\cite{l3cache}, \code{MGLRU-style}~\cite{mglru}, \code{LRB-style} (online SGD~\cite{lrb}, seed \code{4242}), \code{LRU}, \code{FIFO}, \code{CLOCK}, \code{LFU-A}, and \code{MRU}. Belady's MIN algorithm~\cite{belady} gives the offline optimal miss ratio for a fixed cache capacity and is computed across all 264 primary \code{(trace, capacity)} pairs (\code{results/reproduced_statistics/belady_min.csv}).
+
+We evaluate 17 online switching controllers over a 6-policy pool (\code{LRU}, \code{LFU-A}, \code{2Q}, \code{MRU}, \code{S3-FIFO}, \code{ARC}; note that \code{CAR} and \code{SIEVE} are excluded from this primary 6-policy pool): 3 budgets (low/med/high) each for \code{CUSUM} ($h\in\{8,5,3\}$), \code{Page-Hinkley} ($\lambda\in\{9,5,2\}$), \code{ADWIN} ($\delta\in\{2\times 10^{-4},2\times 10^{-3},2\times 10^{-2}\}$), \code{Periodic} ($40,20,10$ epochs), and \code{Random} ($p_{\text{trig}}\in\{0.025,0.05,0.10\}$, seed \code{99}), plus \code{OracleTrig} (oracle switch boundaries) and \code{ContShadow} (every 10 epochs). Epoch length is $2{,}000$ references; shadow caches sample $20\%$ by page hash with $\Cs = \min(\lfloor 0.2C\rceil, \max(8,\lfloor 0.5\Dw\rceil))$, $40\%$ shadow warm-up, and $z=1.28$ lower-confidence-bound selection over 4 sub-blocks. In \code{switchTo()}, resident page IDs sorted by last access timestamp and access counts are loaded into the new policy; policy-specific ghost lists (\code{S3-FIFO} ghost, \code{ARC} $B_1/B_2$, \code{2Q} $A_{1\text{out}}$) cannot be preserved across heterogeneous policies. We also test 4 shadow ablations (\code{FullShadow}, \code{FullShadow-CostAware}, \code{PersistentShadow}, \code{PersistentShadow-CostAware} with $p=1.0, \Cs=C$) and \code{ContShadow-21} (all 21 policies, including \code{CAR} and \code{SIEVE}).
+
+\textbf{Matched oracle pools.} To separate the controller-pool restriction from switching headroom, we run the offline DP on three pools over the same trace-capacity pairs and per-window losses: \code{controller6} uses the six controller candidates; \code{modern6} shares \code{LRU}, \code{2Q}, \code{S3-FIFO}, and \code{ARC}, replacing \code{LFU-A} and \code{MRU} with \code{CAR} and \code{SIEVE}; and \code{all21} uses all implemented policies. The per-pair best static policy is computed within its pool. The global best static policy is the policy with the lowest mean miss ratio across the 264 primary pairs, also within its pool. We use equal pair weights and resample workload families for confidence intervals.
+
+\textbf{Idealized policy-local state.} To probe the effect of lossy state transfer, we also run each candidate policy in a separate full-capacity cache and feed every reference to every cache. The active policy supplies the miss outcome, while the established controller trigger and shadow-ranking settings remain unchanged. This counterfactual preserves private policy state but gives policies separate resident sets; it is not one physical cache or an implementable migration algorithm. We report CPU time and process-level resident-memory change separately.
+
+\textbf{Switch-cost modeling.} The primary normalized-cost sensitivity range is $\beta \in \{0, 0.02, 0.05, 0.10, 0.25\}$, with $\beta=0.50$ and the full-refill case $\beta=1$ reported as stress tests. These are assumed miss-equivalent costs, not measured hardware penalties. We additionally derive an empirical proxy from the positive part of signed post-switch miss divergence per switch under live state-carrying execution of the zero-cost schedule. A second scenario uses the per-window 90th percentile of positive observed costs. This percentile is not a pairwise upper bound: some pairs have observed costs above it. For zero-cost schedules with no switches, we supply zero as the empirical input under the nonnegative-cost optimality argument, and mark it as unobserved rather than a measured penalty. Both calibrated costs describe schedule/replay divergence and do not isolate the causal cost of metadata migration. We separately measure in-memory \code{switchTo()} latency.
+
+\textbf{State-aware beam search.} To measure what is achievable when switching preserves real cache state, we search over schedules at window boundaries while carrying the actual cache state along each candidate path. Each beam node stores the complete active-policy cache after executing its prefix. Staying advances that cache with the current policy; switching migrates resident page IDs, sorted by last access, plus coarse access counts into the new policy through the same \code{load()} path used by live execution. Beam width $B \in \{1,4\}$ retains the $B$ lowest-objective prefixes, where the objective is total misses plus $c_{\text{switch}}$ per switch. We evaluate $\beta \in \{0,1\}$ on the \code{controller6} and \code{all21} pools. The beam is a heuristic, not an exhaustive optimum; because every retained path is feasible, its returned value is an achievable schedule and therefore a lower bound on achievable gain, not a universal upper bound. A no-switch best-static schedule is evaluated ex post and kept when the beam does not beat it, so the reported value is never worse than the best static policy. \code{controller6} is the primary pool because all six candidates expose \code{resident()}/\code{load()}; \code{all21} is a sensitivity because policies without those hooks cold-start when entered.
+\input{noise_floor_method}
+
+% =====================================================================
+\section{Dataset and Trace Conversion Methodology}
+\label{sec:dataset}
+% =====================================================================
+
+We evaluate 88 traces spanning 30 workload families and four sources (Table~\ref{tab:sources}): (i)~10 real-application page traces captured via \code{LD_PRELOAD} (\code{tracer/pc_trace.c} interposing \code{read}/\code{pread}/\code{write}/\code{pwrite}/\code{fread}/\code{fwrite}/\code{mmap} on regular files, mapping 4\,KiB file-page keys; \code{SQLite}, \code{git}, Python ETL; 0.31M--2.29M refs); (ii)~60 instrumented-program page traces across 15 kernels (\code{real_traces.cpp}, logging 4\,KiB virtual addresses, 0.30M refs each, median WSS 3,907); (iii)~12 public FIU block-I/O traces~\cite{fiu,pdl} (0.42M--0.50M refs, median WSS 156,736); and (iv)~6 public PDL storage/cache traces~\cite{pdl,msr,twitter} (1.00M-reference prefixes, median WSS 171,824). The primary evaluation uses $W=50\text{k}$ across $1\%$--$50\%$ WSS, while the window and switch-cost sensitivity analysis (Section~\ref{sec:sensitivity}) evaluates $W \in \{5\text{k}, 10\text{k}, 25\text{k}, 50\text{k}, 100\text{k}\}$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Trace Corpus Summary (88 Traces, 30 Families)}
+\label{tab:sources}
+\resizebox{\columnwidth}{!}{\input{table_sources}}
+\end{table}
+
+\textbf{Trace conversion \& comparability.} All sources are normalized to dense \code{uint32_t} IDs in first-touch order. For \code{fiu_public} and \code{pdl_public} (\code{oracleGeneral} 24-byte \code{<IQIq} records), each record emits one reference to \code{ids[oid]}, discarding request size (\code{_sz}) and read/write flags; \code{fiu_*_test} retains global train/test IDs (\code{max_id > wss}). Two structural limitations are audited directly: (1)~instrumented kernels comprise $68.2\%$ of traces and yield only $2$--$5$ windows at $W=50\text{k}$--$100\text{k}$; and (2)~FIU traces exhibit $\ge 31\%$ compulsory first-touch misses. Section~\ref{sec:results} therefore reports trace-weighted, 30-family macro-averaged, and 4-source equal-weighted aggregates.
+
+% =====================================================================
+\section{Simulator and Oracle Validation}
+\label{sec:validation}
+% =====================================================================
+
+We implemented both internal validation (\code{tests/validate_simulator.cpp}, \code{tests/run_tests.py}) and independent cross-validation (\code{tests/external_validation/}):
+\begin{itemize}
+\item \textbf{Hand-worked \& invariant checks:} Exact hit/miss matches for \code{LRU} (10 misses), \code{FIFO} (9 misses), and \code{MRU} (7 misses) on $\{1,2,3,4,1,2,5,1,2,3,4,5\}$ ($C=3$), repeated-reference checks ($C=1,2$), scan resistance, and capacity monotonicity.
+\item \textbf{Viterbi DP vs.\ brute force:} Exhaustive $P^T$ enumeration ($P=4, T=5$, $1{,}024$ schedules) matched \code{solveDPOracle()} to $10^{-12}$ across $c_{\text{switch}} \in \{0, 15, 35, 100\}$.
+\item \textbf{State-carrying vs.\ independent replay:} These models need not order schedules in one direction. Table~\ref{tab:oracle-counterexamples} reports a $C=2$ full-trace warm-state example (6 independent-replay misses versus 5 for state-carrying \code{MRU}$\to$\code{LRU}), a $C=6$ case where the independent DP schedule has 39 misses but its state-carrying execution has 63, and a three-phase case where both have 62. At $C=6$ and $c_{\text{switch}}=C$, the DP schedule has no switch and both models have 43 misses. All table values are generated from and asserted by \code{tests/validate\_oracle\_bound.cpp}.
+\item \textbf{Independent reference cross-validation (Table~\ref{tab:extval}):} We cross-checked 7 of 21 policies (\code{LRU}, \code{FIFO}, \code{ARC}, \code{SIEVE}, \code{2Q}, \code{CAR}, and \code{S3-FIFO}) against our own independent Python reference implementations across synthetic Zipfian ($\alpha=1.8$, $C=10,50$) and three \code{traces_real/} traces (\code{btree_s101}, \code{hashjoin_s101}, \code{bfs_s101} at $1\%, 5\%, 10\%$ WSS). \code{LRU}, \code{FIFO}, \code{ARC}, \code{SIEVE}, \code{2Q}, and \code{CAR} matched \textbf{bit-for-bit} (\code{0} miss difference) across all 11 configurations. The remaining 14 policies (including the 4 ``-style'' approximations) are not externally cross-validated and remain in the 21-policy simulator pool.
+\item \textbf{\code{S3-FIFO} strict-capacity validation:} The \code{S3-FIFO} implementation enforces $|S|+|M|\le C$ (verified by adversarial stress tests). Cross-validation against our independent Python reference agrees within $0.00$--$0.52$ percentage points across 11 configurations (Table~\ref{tab:extval}), with the largest absolute gap $+463$ misses on \code{bfs_s101} at $C=11$ ($0.17$ pp, $0.74\%$ relative) and the largest relative gap $4.6\%$ on \code{synth\_zipf} at $C=10$. The residual is attributable to a one-slot $M$-capacity rule at very small $C$ and does not affect the large-capacity conclusions.
+\end{itemize}
+
+\input{oracle_counterexamples}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Independent Cross-Validation (\texttt{pathA\_sim} vs.\ Python Reference)}
+\label{tab:extval}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrr}
+\toprule
+Trace & $C$ & \code{pathA\_sim} EvalM & Ref EvalM & Diff & $|\Delta\text{MR}|$ (pp) \\
+\midrule
+\multicolumn{6}{l}{\emph{LRU, FIFO, ARC, SIEVE, 2Q, CAR: $0$ miss difference in all 11 configurations}}\\
+\midrule
+\code{synth\_zipf} & 10 & 2,136 & 2,043 & $+93$ & 0.52 \\
+\code{synth\_zipf} & 50 & 588 & 585 & $+3$ & 0.02 \\
+\code{btree\_s101} & 113 & 133,839 & 133,761 & $+78$ & 0.03 \\
+\code{btree\_s101} & 565 & 86,879 & 86,811 & $+68$ & 0.03 \\
+\code{btree\_s101} & 1,130 & 66,532 & 66,508 & $+24$ & 0.01 \\
+\code{hashjoin\_s101} & 10 & 267,030 & 266,997 & $+33$ & 0.01 \\
+\code{hashjoin\_s101} & 50 & 254,748 & 254,714 & $+34$ & 0.01 \\
+\code{hashjoin\_s101} & 101 & 239,322 & 239,245 & $+77$ & 0.03 \\
+\code{bfs\_s101} & 11 & 62,847 & 62,384 & $+463$ & 0.17 \\
+\code{bfs\_s101} & 53 & 11,165 & 11,161 & $+4$ & 0.00 \\
+\code{bfs\_s101} & 106 & 9,090 & 9,090 & $0$ & 0.00 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+% =====================================================================
+
+\textbf{Headline cost range.} We lead with normalized switch costs $\beta \in \{0, 0.02, 0.05, 0.10, 0.25\}$ and the measured empirical proxy below. The $\beta=0.50$ and full-refill $\beta=1$ settings are stress tests; the complete normalized-cost sensitivity appears in Table~\ref{tab:sweep}.
+\textbf{Calibrated transition costs.} The cost calibration uses 1,320 trace-capacity-window observations over 30 families. The zero-cost schedule switched in 865 observations; 849 had positive signed post-switch divergence. Across those positive observations, the median cost was 154 misses per switch, the 90th percentile was 1,353, and the maximum was 11,481. The descriptive log-linear fit explains $63.4\%$ of log-scale variation ($n=849$); it is not a causal model. Table~\ref{tab:calibrated-cost} reports family-macro gains and family-cluster bootstrap intervals at the empirical and window-p90 costs. At $W=5{,}000$, 12/264 pairs clear the per-pair $0.02$ threshold under either cost; at $W=50{,}000$, none clear it under the empirical cost and 1/264 clears it under the window-p90 scenario. The p90 scenario can yield higher gain than the pair-specific empirical cost because the percentile is not an upper bound for every pair. Under the $\beta=1$ full-refill stress test, $C \geq W$ for 33, 19, 6, 2, and 0 of 264 pairs at $W=5{,}000$, $10{,}000$, $25{,}000$, $50{,}000$, and $100{,}000$, respectively. For those pairs, the charge cannot be repaid within a single evaluation window; it is not claimed to make switching impossible over longer dwell periods.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Calibrated-cost oracle gains by evaluation-window size. Gains are family-macro means with 95\% family-cluster bootstrap intervals. The $0.02$ threshold count applies to individual trace-capacity pairs.}
+\label{tab:calibrated-cost}
+\resizebox{\textwidth}{!}{\input{switch_cost_calibrated_results}}
+\end{table*}
+
+\textbf{H1: Independent-Replay Oracle Gain (model-relative reference).} Across 264 primary pairs ($1\%$--$10\%$ WSS, $W=50\text{k}$), \textbf{0 of 90} family--capacity groups clear $g(C) \ge 0.02$ on $\ge 2/3$ of traces (Table~\ref{tab:h1}). At the $\beta=1$ full-refill stress cost, trace-weighted mean $g(C)=0.0000$ ($0.000038$, max $0.0021$); at zero cost, only $4/264$ pairs ($1.5\%$) clear $0.02$. Across the 30 independent families, family-macro mean $g(C)=0.0000$ ($g(0)=0.0025$); across 4 equal-weighted sources, $g(C)=0.0000$ ($g(0)=0.0032$). These are independent-replay DP results. Re-optimizing the switch points while carrying real cache state along each search path (Section~\ref{sec:method}) raises the \code{controller6} mean gain to $0.0033$ $[0.0011,0.0064]$ at $\beta=0$ and $0.0013$ $[0.0001,0.0034]$ at $\beta=1$; the corresponding counts are $13/264$ pairs and $4/90$ groups at $\beta=0$, and $5/264$ pairs and $1/90$ group at $\beta=1$. The \code{all21} sensitivity reports $0.0048$ $[0.0013,0.0097]$ and $0.0030$ $[0.0000,0.0080]$, but its $\beta=0$ mean is inflated by two $C=1$ \code{prog\_stringmatch} pairs; excluding the four $C=1$ pairs gives $0.0028$ $[0.0009,0.0054]$ and $12/264$ pairs. State-aware search therefore revises the independent-replay $0/90$ result, but material headroom remains narrow and group-concentrated rather than broadly available.
+
+\textbf{Effect size and materiality.} The entire global-best-static-to-oracle gap is only $0.0089$ miss ratio, less than half of the $0.02$ materiality threshold used throughout this study and before any switching cost is charged. Even the zero-cost independent-replay oracle---a model-relative reference for this corpus and replay model, not a universal bound on state-carrying execution (Section~\ref{sec:model})---therefore barely moves the headline miss ratio, and the largest component ($69.4\%$) is a per-trace hindsight assignment that no evaluated online controller can make. Results should be read against this absolute scale rather than against the relative share of a small gap.
+\input{noise_floor_results}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{H1 Independent-Replay Oracle Gain by Source and Window (all21 pool)}
+\label{tab:h1}
+\resizebox{\columnwidth}{!}{\input{table_h1}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_oracle_ceiling.pdf}
+\Description{Bar chart of independent-replay oracle gain across the four trace sources at zero switch cost and at the full-refill switch cost.}
+\caption{Independent-replay oracle gain ($W=50\text{k}$) across trace sources at $c=C$ and $c=0$.}
+\label{fig:ceiling}
+\end{figure}
+
+\textbf{Capacity Scaling ($1\%$--$50\%$ WSS) \& Best-Static Clarification.} Table~\ref{tab:cap} distinguishes \code{S3-FIFO} ($0.5166$ mean MR across $1\%$--$10\%$ WSS, winning $19/264$ primary pairs; global \#1 is \code{CAR} at $0.5151$, winning $35/264$) from \code{Per-Pair Best Static} (ex-post minimum of 21 policies per pair). At $25\%$ WSS ($W=50\text{k}$), $0/88$ pairs clear $g(C)\ge 0.02$ ($6/88$ at $c=0$); at $50\%$ WSS, $0/88$ clear at $c=C$ ($8/88$ at $c=0$). Across all $440$ pairs ($1\%$--$50\%$ WSS), \textbf{0 of 440} ($0.0\%$) clear $0.02$ at $c=C$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Mean Miss Ratios and Oracle Gains Across $1\%$--$50\%$ WSS ($W=50\text{k}$, all21 pool, $n=88$/row)}
+\label{tab:cap}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrrrr}
+\toprule
+Pool & Cap. & S3-FIFO & Per-Pair Best & Oracle($0$) & Oracle($C$) & $g(0)$ & $g(C)$ \\
+\midrule
+all21 & 1\%  & 0.5920 & 0.5818 & 0.5811 & 0.5817 & 0.0007 & 0.0000 \\
+all21 & 5\%  & 0.4934 & 0.4863 & 0.4847 & 0.4862 & 0.0016 & 0.0000 \\
+all21 & 10\% & 0.4646 & 0.4555 & 0.4528 & 0.4554 & 0.0027 & 0.0001 \\
+all21 & 25\% & 0.3932 & 0.3762 & 0.3713 & 0.3762 & 0.0049 & 0.0000 \\
+all21 & 50\% & 0.2834 & 0.2510 & 0.2464 & 0.2510 & 0.0046 & 0.0000 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Pool-matched headroom split ($W=50\text{k}$, $1\%$--$10\%$ WSS, $n=264$ pairs).} Table~\ref{tab:pool-comparison} shows that the choice of candidate pool materially changes the static baselines. At $\beta=0$, the global-to-per-pair selection headroom is $0.00592$ for \code{controller6}, $0.00610$ for \code{modern6}, and $0.00726$ for \code{all21}. The additional within-trace switching headroom is $0.00075$, $0.00053$, and $0.00168$, respectively. These are descriptive independent-replay results and are not noise-corrected. Only $1/264$ \code{controller6} pairs and $4/264$ \code{all21} pairs clear the per-pair $0.02$ gain threshold at zero cost; none do in \code{modern6}. At $\beta=0.25$, the mean switching headroom falls to $0.00018$, $0.00010$, and $0.00043$ for the three pools. In the 21-policy pool, the result recovers the prior split: switching accounts for about $18.8\%$ of the total gap from global best static to the zero-cost oracle, while remaining much smaller than the global-to-per-pair selection gap.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Oracle headroom by candidate pool ($W=50{,}000$, 264 trace-capacity pairs). Global static policy and per-pair best static are pool-specific. Gains are pair-weighted means; intervals are pair-weighted family-cluster bootstrap 95\% CIs.}
+\label{tab:pool-comparison}
+\resizebox{\textwidth}{!}{\input{policy_pool_results}}
+\end{table*}
+
+\textbf{Scope of the 21-policy comparisons.} The all21 results describe the implemented candidate pool, not validated implementations of every named policy: only 7 of the 21 policies have independent reference cross-checks, and four of the remaining entries are explicitly labeled ``-style'' approximations. We therefore interpret the all21 headroom estimates as implementation- and pool-conditional; they do not establish that the same ranking or gain holds for canonical implementations of all 21 algorithms.
+
+\input{phase6_results}
+
+\textbf{Live state-carrying execution.} Across the all21 zero-cost DP schedules, executing schedules in one live cache (\code{results/raw/live\_oracle.csv}) yields mean miss ratio $0.5120$ (higher than independent replay on $151/264$ pairs, tied on $104/264$, lower on $9/264$), with $+1{,}211$ extra misses per switched window. At the full-refill cost, live and independent-replay execution agree ($0.5078$ vs.\ $0.5078$, tied on $245/264$ pairs).
+
+\textbf{State-aware achievable scheduling.} We next ask how much independent-replay within-trace gain survives when the schedule itself is optimized for a single state-carrying cache rather than replayed independently. On the 264 primary pairs, the state-aware beam search ($B=4$, \code{controller6}) lowers the mean live miss ratio from $0.5110$ for the zero-cost independent-replay schedule to $0.5074$, a gain of $0.0033$ (95\% CI $[0.0011,0.0064]$) over the per-pair best static policy ($0.5107$). Gains are positive on $123/264$ pairs, tied on $141$, and negative on none, because the no-switch best-static schedule is retained as an ex-post fallback. At the pair level, $13/264$ pairs and $4/90$ family--capacity groups clear $0.02$; the largest pair gain is $0.1252$ on \code{fiu\_online.cs.fiu.edu} at $10\%$ WSS. The groups clearing $0.02$ at $\beta=0$ are \code{fiu\_madmax} at $5\%$ and $10\%$, \code{fiu\_webresearch} at $10\%$, and \code{matvec} at $10\%$; the \code{matvec} $10\%$ group is the only one that survives full refill. At $\beta=1$ the mean gain falls to $0.0013$ $[0.0001,0.0034]$, with $5/264$ pairs and $1/90$ groups clearing $0.02$. Beam width matters little for the mean: $B=1$ gives $0.0030$ $[0.0008,0.0058]$ at $\beta=0$ and $0.0010$ $[0.0001,0.0029]$ at $\beta=1$, and $B=4$ wins on only $24/264$ and $4/264$ pairs. All values are achievable state-carrying schedules and hence lower bounds on the gain attainable by this search, not universal bounds on switching headroom.
+
+The \code{all21} sensitivity gives a larger mean ($0.0048$ $[0.0013,0.0097]$ at $\beta=0$ and $0.0030$ $[0.0000,0.0080]$ at $\beta=1$; $14/264$ and $6/264$ pairs), but this pool is not purely state-carrying: several policies lack \code{resident()}/\code{load()}, so switches into them cold-start. It also contains a degenerate $C=1$ artifact. At $C=1$ the static policies are indistinguishable, and two \code{prog\_stringmatch} pairs gain $0.3137$ and $0.2338$ by switching to \code{W-TinyLFU}, whose admission filter freezes after initialization. Excluding the four $C=1$ pairs, the \code{all21} mean gain is $0.0028$ $[0.0009,0.0054]$ at $\beta=0$ and $0.0009$ $[0.0000,0.0029]$ at $\beta=1$, while \code{controller6} changes little ($0.0033$ $[0.0010,0.0065]$ and $0.0013$ $[0.0001,0.0033]$). We therefore treat \code{controller6} as the clean primary pool and \code{all21} as a sensitivity. On the $151$ \code{all21} zero-cost pairs where live execution of the independent-replay schedule was worse than replay, the state-aware search improves on live execution for $146$ ($2$ ties) by a mean $0.0106$ objective ratio; this is the population where carrying state explicitly matters most.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{State-aware achievable scheduling on the 264 primary pairs ($W=50{,}000$). State-aware is the mean live miss ratio of the best state-carrying schedule found; Replay and Live are the independent-replay DP and its live execution. Gains are pair-weighted objective-ratio differences (miss ratio plus normalized switch cost), with family-cluster bootstrap 95\% CIs. $B$ is beam width and $\beta$ the normalized switch cost. Pairs/groups counts pairs and family--capacity groups with gain $\ge 0.02$. Every schedule is feasible and state-carrying, so gains are lower bounds on achievable gain. $^\dagger$\texttt{all21} includes policies without \texttt{resident()}/\texttt{load()} that cold-start on entry and is reported as a sensitivity; excluding the four $C=1$ pairs reduces its $\beta=0$ mean gain to $0.0028$.}
+\label{tab:state-aware}
+\resizebox{\textwidth}{!}{\input{state_aware_results}}
+\end{table*}
+
+\textbf{Idealized policy-local state.} The all21 $\beta=0$ schedule reproduces independent replay exactly (mean miss ratio $0.50617$) and is lower than lossy \code{switchTo()} execution by $0.00588$ (family-cluster 95\% CI $[-0.00972,-0.00317]$; lower on $151/264$ pairs, tied on 104, higher on 9). At $\beta=1$, the difference is only $-0.00006$ (95\% CI $[-0.00013,-0.00001]$; 19 lower, 245 tied). The controller comparison does not support state loss as the sole explanation for controller results: the CUSUM-high and OracleTrig intervals include zero, while idealized Periodic-med is worse by $0.00047$ (95\% CI $[0.00003,0.00120]$). The full-state mode costs about $7{,}200$--$7{,}337$ CPU ns/reference for the all21 DP and $712$--$731$ ns/reference for these controllers; controller CPU is $6.65$--$7.83\times$ its paired lossy baseline. Table~\ref{tab:ideal-migration} reports process RSS changes separately. These are counterfactual results: the candidates do not share a physical resident set.
+\input{ideal_migration_results}
+
+% =====================================================================
+\section{Statistical Analysis}
+\label{sec:stats}
+% =====================================================================
+
+\textbf{Cluster-Valid Inference.} Because the 264 \code{(trace, capacity)} pairs come from only \textbf{30 independent workload families}, treating $n=264$ as i.i.d.\ inflates test power. Table~\ref{tab:h2} reports family-level means ($n=30$ per controller, 27 of 30 non-zero), two-sided Wilcoxon signed-rank tests~\cite{wilcoxon} with Holm correction~\cite{holm} across the 17 primary controllers, matched-pair rank-biserial correlation $r_b$, and 3,000-resample family-cluster bootstrap 95\% CIs. Against the fixed-capacity \code{S3-FIFO} baseline ($0.5166$), all 17 controllers have higher mean miss ratios ($+0.0109$ to $+0.0166$ pair mean $\Delta$ MR; family-macro $+0.0090$ to $+0.0162$), with no statistically significant difference after family-level Holm correction ($p_{\text{fam,Holm}}=1.000$; $r_b \in [+0.10,+0.39]$; CIs crossing zero). Failure to reject the null does not establish equivalence; rather, none of the 17 online controllers demonstrates a statistically reliable improvement over static \code{S3-FIFO} ($0.5166$) or \code{CAR} ($0.5151$). For the independent-replay oracle gain itself (family-cluster bootstrap, 5{,}000 resamples, 30 families, $W{=}50$k, 1--10\% WSS, \code{results/raw/finesweep.csv}), the 90\% CI is $[0.00133, 0.00395]$ at $c{=}0$, $[0.00059, 0.00212]$ at $0.10C$, $[0.00006, 0.00032]$ at $0.50C$, and $[0.00001, 0.00006]$ at $C$; thus we can exclude mean independent-replay gains above $0.004$ at zero cost and above $0.0004$ at $0.50C$ in this setting (we do not claim equivalence for tail pairs). We also note that the 17 configurations are not 17 independent controllers: the three ADWIN budgets collapse to near-identical behaviour ($0.69$--$0.70$ switches per pair) and the three Page--Hinkley budgets likewise ($0.71$--$0.75$), whereas the CUSUM, Periodic and Random budgets do differ ($0.92$--$0.99$, $1.27$--$1.63$, $1.23$--$1.44$). We therefore treat trigger \emph{family} (six kinds) as the effective unit of comparison and report all budget variants only for transparency, not to inflate the controller count.
+
+\textbf{Power and minimum detectable effect.} The negative controller result is an absence of evidence, not evidence of absence. With $n=30$ families and observed family-level dispersion (SD $\approx 0.045$), an 80\%-power two-sided Wilcoxon signed-rank test at $\alpha=0.05$ detects a family-macro miss-ratio shift of about $0.023$---slightly above the $0.02$ materiality threshold. The design can therefore rule out large regressions, but it cannot exclude a controller improvement near $0.02$; we report this minimum detectable effect so that non-significance is not read as equivalence.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{H2 Online Controllers vs.\ Fixed-Capacity S3-FIFO (controller6 pool; $n=264$ Pairs, 30 Families). S3-FIFO is the fixed-capacity controller-pool baseline; CAR (best global static, outside pool) is shown for reference ($\Delta$ from reported means).}
+\label{tab:h2}
+\resizebox{\columnwidth}{!}{\input{table_h2}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_controllers_vs_s3fifo.pdf}
+\Description{Scatter plot of mean miss ratio against CPU nanoseconds per reference on a logarithmic axis for 17 online controllers and the static baselines. All controllers lie above the S3-FIFO miss-ratio line at higher CPU cost.}
+\caption{Pareto view on a log-scale CPU axis: static baselines vs.\ 17 switching controllers. The dashed line is the fixed-capacity \texttt{S3-FIFO} mean miss ratio ($0.5166$); every evaluated controller sits above it (higher miss ratio) at higher CPU cost.}
+\label{fig:pareto}
+\end{figure}
+
+% =====================================================================
+\section{Sensitivity Analysis}
+\label{sec:sensitivity}
+% =====================================================================
+
+Table~\ref{tab:sweep} and Fig.~\ref{fig:sweep} report seven normalized costs, $\beta \in \{0, 0.02, 0.05, 0.10, 0.25, 0.50, 1.00\}$, at $W \in \{5\text{k}, 10\text{k}, 25\text{k}, 50\text{k}\}$ ($264$ pairs at $1\%$--$10\%$ WSS). The first five values are the primary sensitivity range; $\beta=0.50$ and $1.00$ are stress tests. At $W=5\text{k}$, $18/264$ ($6.8\%$) clear $0.02$ at $\beta=0$, $13/264$ ($4.9\%$) at each of $\beta \in \{0.02, 0.05, 0.10\}$, and $7/264$ at $\beta=0.25$; none clear it at either stress-test cost. $W=100\text{k}$ is separately reported at $\beta=0$ and $\beta=1$ in Table~\ref{tab:h1} and \code{results/raw/oracle_summary_w100000.csv}: $0/264$ clear $0.02$ at the full-refill cost (max $0.0014$), versus $1/264$ at zero cost (max $0.0445$).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Switch-Cost $\times$ Window Sensitivity (all21 pool; $n=264$, $1\%$--$10\%$ WSS)}
+\label{tab:sweep}
+\resizebox{\columnwidth}{!}{\input{table_cost_sweep}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_cost_sweep.pdf}
+\Description{Line chart of the share of 264 trace-capacity pairs that clear a 0.02 net miss-ratio gain as the normalized switch cost increases.}
+\caption{Share of $264$ pairs clearing $\ge 0.02$ net gain across normalized switch-cost fractions.}
+\label{fig:sweep}
+\end{figure}
+
+\textbf{Exploratory feature screening.} We evaluated leak-free LOFO prediction of zero-cost headroom ($g(0)\ge 0.005$, 13/88 positives). The model obtained AUC 0.927/PR-AUC 0.573 but only 0.525 balanced accuracy and $F_1=0.125$ at $\tau=0.50$, below the majority-class baseline for accuracy; a single feature (\code{window\_reuse\_cv}) exceeded the 11-feature PR-AUC. Because this screening is not a useful binary classifier, full details are moved to Supplementary Material.
+
+% =====================================================================
+\section{Controller Failure-Mode Analysis}
+\label{sec:failure}
+% =====================================================================
+
+Direct measurement across $9{,}564$ total evaluation windows ($4{,}770$ in \code{ContShadow-0.2C} + $4{,}794$ in \code{FullShadow-1.0C}; Fig.~\ref{fig:ranking}) shows that sampled \code{ContShadow-0.2C} agrees with the true full-cache window winner in only $45.1\%$ of windows ($54.9\%$ mis-ranked), while noise-free cold \code{FullShadow-1.0C} agrees in $52.8\%$ ($47.2\%$ mis-ranked). Table~\ref{tab:diag} reports exact policy time-shares: across all $264$ pairs, \code{ContShadow} spends $24.7\%$ of references in \code{S3-FIFO} ($45.2\%$ on \code{FIU} traces), $26.6\%$ in \code{LRU}, $18.6\%$ in \code{2Q}, $14.2\%$ in \code{MRU}, $10.7\%$ in \code{LFU-A}, and $5.2\%$ in \code{ARC}, losing by $+0.0140$ overall because mis-timed switches discard resident/ghost state.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_shadow_ranking.pdf}
+\Description{Bar chart of top-1 shadow-cache ranking accuracy, comparing sampled 0.2-capacity shadow caches with full 1.0-capacity cold shadow caches across 9,564 evaluation windows.}
+\caption{Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows. The two modes have slightly different evaluation totals (4,770 vs.\ 4,794) because evaluation windows are emitted per trace--capacity run; the ``True window best is S3-FIFO'' shares are 26.2\% and 26.0\%, respectively.}
+\label{fig:ranking}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}
+\label{tab:diag}
+\resizebox{\columnwidth}{!}{\input{table_ctrl_diag}}
+\end{table}
+
+Shadow ablations ($n=264$ pairs, $30$ families, Wilcoxon vs.\ \code{S3-FIFO} at $62.7$\,ns/ref) show that \code{FullShadow} (pair $\Delta=-0.0013$, family $\Delta=+0.0004$, $797.5$\,ns/ref, $p_{\text{raw}}=0.755$) and \code{FullShadow-CostAware} (pair $\Delta=-0.0009$, family $\Delta=+0.0011$, $777.3$\,ns/ref, $p_{\text{raw}}=0.981$) do not significantly improve on \code{S3-FIFO} at ${\sim}12.7\times$ CPU cost. \code{PersistentShadow} obtains the lowest mean miss ratio (pair $\Delta=-0.0062$, family $\Delta=-0.0060$, $3{,}279.1$\,ns/ref, $p_{\text{raw}}=0.055$), and \code{PersistentShadow-CostAware} shows pair $\Delta=-0.0039$ ($3{,}298.8$\,ns/ref, $p_{\text{raw}}=0.755$), both at ${\sim}52\times$ CPU overhead. Holm-correcting across the 4 shadow ablations alone yields $p_{\text{fam,Holm}}=0.218$ for \code{PersistentShadow} ($1.000$ when corrected across all 21 controller and ablation tests together), so \code{PersistentShadow}'s potential gain remains statistically inconclusive. Expanding the pool to all 21 policies including \code{CAR} and \code{SIEVE} (\code{ContShadow-21}: $\Delta=+0.0216$) degrades performance.
+
+\textbf{Migration \& Syscall Microbenchmarks.} On an AMD Ryzen 5 3500U (Linux 7.1.5, \code{g++ 16.2.0 -O2}), \code{switchTo()} (\code{S3-FIFO} $\to$ \code{ARC}, \code{NP=100,000}, 5 warm-up trials, 50 timed trials interleaved across capacities to remove thermal bias) separates state transfer from policy construction. The state-transfer component (resident set, recency sort, access-count copy, and \code{load()}) has stable medians of $9.22$\us\ ($C=64$), $23.68$\us\ ($C=512$), $241.82$\us\ ($C=4{,}096$), and $648.90$\us\ ($C=16{,}384$), i.e., $0.144$, $0.046$, $0.059$, and $0.040$\us/page. End-to-end \code{switchTo()} additionally allocates a fresh policy whose \code{O(NP)} metadata arrays cost $79$--$472$\us\ and vary widely run-to-run(\code{tests/bench\_switchto.cpp}, \code{results/raw/switchto\_bench.csv}). Separately, an OS page-cache \code{pread} microbenchmark (\code{real_io_bench}, $p_{50}=1.47$--$4.82$\us, $p_{99}=4.75$--$21.86$\us) reflects kernel syscall/DRAM-cache overhead rather than NVMe storage or migration cost, and shows \code{PersistentShadow} cutting throughput from $332.9$\,kops/s to $167.4$\,kops/s on \code{sqlite\_join\_agg\_s101}.
+
+% =====================================================================
+\section{Discussion, Threats to Validity, and Limitations}
+\label{sec:discussion}
+% =====================================================================
+
+\textbf{Design implication.} The independent-replay split is descriptive and not noise-corrected; we label its within-trace component exploratory. Read against the absolute scale, $69.4\%$ of the $0.0089$ gap is per-trace policy assignment---a hindsight oracle that no evaluated online controller captures---$11.8\%$ is per-pair static selection, and only $18.8\%$ is within-trace switching. The remaining component does not survive naive execution: executing the zero-cost DP schedule in one live cache raises the mean miss ratio to $0.5120$, above the $0.5078$ per-pair best static policy. Optimizing the switch points with cache state carried along the search recovers only $0.0033$ over best static at zero cost and $0.0013$ at full refill, with $4/90$ and $1/90$ family--capacity groups clearing $0.02$. In the independent-replay DP (\code{results/raw/finesweep.csv}), no primary pair clears a $0.02$ net gain once the assumed cost reaches $0.50C$ (W=5k: 18/264 at $c=0$, 13/264 at $0.10C$, 0/264 at $0.50C$, max 0.0122; W=10k: 16/264, 12/264, 0/264, max 0.0102; W=50k, 1--10\% WSS: 4/264, 1/264, 0/264, max 0.0050). The state-aware search was not run at intermediate costs, so we do not claim the same threshold for state-carrying execution. Sampled shadow ranking (\code{ContShadow-0.2C}) misidentifies the top-1 policy in $54.9\%$ of evaluation windows ($2{,}153/4{,}770$; \code{results/raw/shadow_ranking.csv}); cold full shadow (\code{FullShadow-1.0C}) misidentifies in $47.2\%$ ($2{,}262/4{,}794$), while heterogeneous \code{switchTo()} discards ghost state. The practical implication is that effort is better spent choosing the right static policy per workload class than on online switching, with state-aware search useful mainly as a diagnostic that pair-level headroom exists in a few families.
+
+\textbf{Part-2 real-workload replication and scope.} A companion study on 38 real-application traces from 17 families ($190$ trace--capacity pairs) reproduces the qualitative pattern on a larger gap: the global best static policy (\code{LIRS}) to zero-cost-oracle gap is $0.0508$, split $76.2\%$ per-trace selection, $12.4\%$ per-pair selection, and $11.4\%$ within-trace switching. Under the full-refill cost the mean net gain falls to $0.0002$ and $0.0\%$ of pairs clear $0.02$. That study uses a different corpus and pipeline; we report it as a replication and do not pool it with the 88-trace results.
+
+\textbf{Threats to validity \& limitations.} (1)~\emph{Independent-replay model \& Belady MIN:} Independent replay does not universally bound state-carrying misses (Section~\ref{sec:model} counterexample), and live state-carrying execution of the $c_{\text{switch}}=0$ DP schedules incurs more misses than independent replay on $151/264$ pairs ($0.5120$ vs.\ $0.5062$). Belady's MIN (offline optimal fixed-cache eviction) achieves a mean miss ratio of $0.4211$ across 264 primary pairs---a gap of $0.0868$ versus the \emph{per-pair best static} policy ($0.5078$; global best static \code{CAR} is $0.5151$) and $0.0516$ across the 28 non-program traces ($84$ pairs: $0.4740$ vs.\ $0.5256$). Belady's MIN has strictly fewer misses on $235$ of $264$ pairs, exact ties on $29$ (compulsory-miss-dominated or working-set-fitting traces), and more misses on $0$. (2)~\emph{Trace corpus:} 68\% instrumented kernels average 0.30M refs; only 28 traces ($84$ trace--capacity pairs across 3 capacities) lie outside the instrumented programs (\code{real_app_pageref}: 10, \code{fiu_public}: 12, \code{pdl_public}: 6). FIU/PDL traces treat each \code{oid} as unit-size ignoring \code{_sz}, \code{LD_PRELOAD} omits post-map page faults, and no object-size or byte miss ratio results are evaluated in this study. (3)~\emph{Cross-check against a second implementation (authors' Python reference, not third-party):} Only 7 of 21 policies (\code{LRU}, \code{FIFO}, \code{ARC}, \code{SIEVE}, \code{2Q}, \code{CAR} bit-for-bit; \code{S3-FIFO} within $0.00$--$0.52$\,pp, with 10 of 11 configurations showing more misses in our implementation) are cross-checked against a second implementation written by the authors (not \code{libCacheSim} or original author code). The remaining 14 policies---including the 4 ``-style'' approximations (\code{LPR-style}, \code{3L-style}, \code{MGLRU-style}, \code{LRB-style})---are not cross-checked and remain in the 21-policy results; conclusions that depend on them are labeled accordingly. (4)~\emph{Controller pool fairness \& scope:} The 17 primary controllers select from 6 policies excluding \code{CAR} and \code{SIEVE} (only \code{ContShadow-21} includes them, and degrades to $+0.0216$). (5)~\emph{State-aware search scope:} The beam search is a heuristic over window-boundary switch points with $B \in \{1,4\}$ and $\beta \in \{0,1\}$ only; it migrates resident IDs and coarse access counts but not policy-specific ghost lists. Its returned schedule is feasible, so the reported gain is a lower bound on achievable gain for this mechanism, not an optimum and not a universal bound. The \code{controller6} pool is primary because all six policies expose \code{resident()}/\code{load()}; \code{all21} cold-starts several policies and contains a degenerate $C=1$ artifact, so it is a sensitivity. Windows $<5\text{k}$, real-system throughput/tail-latency impact, tune/test family splits, and external preregistration extend beyond the current study.
+
+% =====================================================================
+\section{Reproducibility and Conclusion}
+\label{sec:conclusion}
+% =====================================================================
+
+\textbf{Reproducibility and data availability.} All simulator code (\code{src/pathA_sim.cpp}), validation tests (\code{make test}, \code{make verify}, \code{tests/external_validation/}), raw CSVs, reproduced statistics (\code{results/reproduced_statistics/}), supplementary material (\code{supplement/supplement.pdf}), and \code{REPRODUCIBILITY.md} are publicly available at \url{https://github.com/anoneurx/drift-gating-reproducibility}.
+
+\textbf{Conclusion.} Across 88 traces at $W=50\text{k}$, the descriptive independent-replay split attributes $69.4\%$ of the $0.0089$ gap to per-trace policy choice and $18.8\%$ to within-trace switching; because the split is not noise-corrected, we treat the within-trace share as exploratory. Executing the zero-cost DP schedule in one live state-carrying cache raises the mean miss ratio to $0.5120$ and erases that within-trace gain. A state-aware beam search that carries cache state along each candidate path recovers a mean $0.0033$ $[0.0011,0.0064]$ over the best static policy at zero cost, with $13/264$ pairs and $4/90$ family--capacity groups clearing $0.02$. At full refill the mean gain is $0.0013$ $[0.0001,0.0034]$, with $5/264$ pairs and only the \code{matvec} $10\%$ group clearing $0.02$. These achievable schedules expose pair-level headroom that the independent-replay full-refill maximum of $0.0021$ obscures---the largest \code{controller6} pair gain at full refill is $0.0415$---but the mean gain remains small and concentrated. At $W=50{,}000$ and zero cost, stationary Zipf controls leave family-macro gains of $0.0023$ and $0.0022$, while shuffle-inclusive corrections leave $0.0012$ and $0.0011$, showing sensitivity to null construction. At $W=5\text{k}$, stationary controls had no observations above the per-pair $0.02$ threshold, while $18/264$ real pairs did; the larger shuffle gains are reported separately because they preserve $50\text{k}$-block structure. Belady's MIN remains substantially better than the best static policy, with a $0.0868$ miss-ratio gap across the primary pairs.
+
+\textbf{Competing interests.} The authors declare no competing interests.
+
+\section*{Funding}
+This research received no external funding.
+
+\section*{Author contributions}
+M.Q.\ conceived the study, formulated the independent-replay oracle, implemented the simulator, and drafted the manuscript.
+H.T.\ ran the controller and ablation experiments and validated the baselines.
+H.A.\ performed the statistical analysis, cross-validation, and Belady comparisons.
+M.G.G.\ supervised the project and reviewed and edited the manuscript.
+All authors read and approved the final manuscript.
+
+\section*{Data availability}
+The simulator source, raw CSVs, analysis scripts, configurations, and compiled manuscript are available from the project repository at \url{https://github.com/anoneurx/drift-gating-reproducibility} under the MIT licence (see the Reproducibility section for commands).
+
+%%BIBLIOGRAPHY%%
+\end{document}
