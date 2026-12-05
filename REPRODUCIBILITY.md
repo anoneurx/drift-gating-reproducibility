@@ -137,6 +137,32 @@ The fixed configuration is `configs/ideal_migration.json`. The runner creates
 outputs are never overwritten. The analysis pairs rows with the existing
 lossy/live results and reports family-cluster bootstrap intervals.
 
+### Search for State-Aware Achievable Schedules
+The state-aware experiment searches over window-boundary switch points with a
+beam that carries each candidate's real cache state. A stay branch advances the
+current policy's cache; a switch branch migrates resident page IDs, ordered by
+last access, and coarse access counts through `Policy::load()`. The beam widths
+are `B in {1,4}` and the switch costs are `beta in {0,1}`; the pools are
+`controller6` and `all21`. The search is a heuristic, not an exhaustive
+optimum. Every retained path is feasible in one live cache, so the reported
+value is an achievable schedule and a lower bound on achievable gain, not a
+universal bound. A no-switch best-static schedule is kept as an ex-post
+fallback. `controller6` is the primary pool because all six policies expose
+`resident()`/`load()`; `all21` is a sensitivity because policies without those
+hooks cold-start, and its four `C=1` pairs are reported separately as a
+degenerate static-baseline artifact.
+```bash
+make state-aware
+```
+The fixed configuration is `configs/state_aware.json`. The runner writes
+`results/raw/state_aware.csv` (2,112 rows: 264 pairs x 2 pools x 2 beam widths
+x 2 costs). The analyzer writes
+`results/reproduced_statistics/state_aware_summary.json`,
+`results/reproduced_statistics/state_aware_summary.csv`, and
+`drift_gating_latex_source/state_aware_results.tex`. Intervals use a
+3,000-resample family-cluster bootstrap with seed 42. The beam search itself is
+deterministic; the simulator controller seed 99 is recorded for completeness.
+
 ### Verify Oracle Counterexamples
 Phase 5 recomputes the C=2 example with each policy replayed over the complete
 trace, preserving that policy's own cache state across the two segments. The

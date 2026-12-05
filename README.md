@@ -2,9 +2,9 @@
 ### A Reproducible Headroom Study Artifact README
 
 ><small>Submission-ready manuscript ACM Transactions on Storage long paper.</small>
-><small> corresponding author: Muhammad Qasim (itskashie@anoneurx.com, ORCID: 0009-0006-6096-7936)</small>
-><small> other authors: Hunain Tahir, Hussain Ahmad, Mohsin Ghouri (University of Management and Technology, Lahore)</small>
-><small> Funding: ANONEURX Research Lab</small>
+><small> corresponding author: Anonymous Author (anonymous@review.blind, )</small>
+><small> other authors: Anonymous Author, Anonymous Author, Anonymous Author (Anonymous Institution, Lahore)</small>
+><small> Funding: Anonymous Research Lab</small>
 
 ## 1. Summary
 
@@ -56,8 +56,7 @@ All 17 online controllers show no significant difference from static S3-FIFO und
 
 ```bash
 # 1. Clone
-git clone https://github.com/anoneurx/drift-gating-reproducibility.git
-cd drift-gating-reproducibility
+# Run commands from the extracted artifact root.
 
 # 2. Install Python dependencies
 pip install -r requirements.txt
@@ -110,6 +109,8 @@ This runs, in order:
 | `artifact_anonymous/drift_gating_latex_source/main.docx` | Word copy of the anonymized manuscript (`make anon`) |
 
 Run `make documents` to rebuild the canonical manuscript and supplement PDFs, the named Word copy, and the blind-review PDF/DOCX package. The anonymous package is generated locally in the ignored `artifact_anonymous/` directory; review it before uploading to a journal portal.
+
+The ACM TOS submission layout is built separately with `make pdf-acmart` (or `python3 build.py --acmart` from `drift_gating_latex_source/`). This requires `acmart.cls`; on Debian/Ubuntu install `texlive-publishers`, or place the class in your user `texmf` tree. It writes `main_acmart.tex` and `main_acmart.pdf` and leaves the article build unchanged.
 
 Verify that regenerated tables match stored baselines:
 
@@ -282,7 +283,7 @@ python3 tests/run_tests.py
   title   = {When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study},
   author  = {Anonymous Authors},
   year    = {2025},
-  note    = {Manuscript under review. Artifact: \url{https://github.com/anoneurx/drift-gating-reproducibility}}
+  note    = {Manuscript under double-blind review; artifact link withheld. \url{repository link withheld for double-blind review}}
 }
 ```
 
@@ -296,9 +297,9 @@ The public GitHub repository is the archival source for the code and results. Us
 
 ## 14. Contact
 
-> **Corresponding author:** Muhammad Qasim (itskashie@anoneurx.com, ORCID: 0009-0006-6096-7936)
-> **Co-authors:** Hunain Tahir, Hussain Ahmad, Mohsin Ghouri (University of Management and Technology, Lahore)
-> **Funding:** ANONEURX Research Lab
+> **Corresponding author:** Anonymous Author (anonymous@review.blind, )
+> **Co-authors:** Anonymous Author, Anonymous Author, Anonymous Author (Anonymous Institution, Lahore)
+> **Funding:** Anonymous Research Lab
 > **Manuscript:** "When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study"
 > **Submission status:** Under review, ACM Transactions on Storage
 
@@ -345,7 +346,8 @@ The public GitHub repository is the archival source for the code and results. Us
 │       ├── run_ablation.py   # shadow-budget ablation
 │       └── generate_paper_assets.py  # tables + figures
 └── drift_gating_latex_source/
-    ├── build.py              # LaTeX → PDF compiler
-    ├── main_template.tex     # paper source
+    ├── build.py              # LaTeX → PDF compiler (`--acmart` for the ACM TOS layout)
+    ├── main_template.tex     # article-format source
+    ├── main_acmart_template.tex  # ACM TOS/acmart submission source
     └── figs/                 # figure PDFs (output of generate_paper_assets.py)
 ```

@@ -26,6 +26,8 @@ This directory stores metadata and SHA-256 checksums (`SHA256SUMS`) for all **88
 ## Verification
 
 Verify any locally placed `.bin` traces against `traces/SHA256SUMS`:
+
+For detailed license terms for the PDL/cacheDatasets traces (Twitter, CloudPhysics, MSR, Alibaba, Tencent, metaCDN), see `LICENSES.md` in this directory.
 ```bash
 sha256sum -c --ignore-missing traces/SHA256SUMS
 ```

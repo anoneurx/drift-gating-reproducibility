@@ -2,7 +2,7 @@
 
 **Report date:** 2026-12-03  
 **Applies to:** `dev` SHA `f5aee2c`; `main` = `96ade54` (frozen)  
-**Manuscript class:** `article` (not `acmart`; `acmart.cls` not installed in this environment)  
+**Manuscript class:** `acmart` 2.22 submission build available (`main_acmart.pdf`); article build retained as `main.pdf`  
 **Abstract length:** 176 words (TOS limit: 200) ✅  
 
 ---  
@@ -24,6 +24,24 @@ The following items are **CONFIRMED** from the official ACM Transactions on Stor
 | **Peer review** | Peer reviewed. | ACM TOS author guidelines |
 | **Supplemental material** | Upload separately when used. | ACM TOS author guidelines |
 | **Article types** | No single overall word limit stated in the accessible guide. | ACM TOS author guidelines |
+
+## ACM acmart formatting (N8, verified 2026-12-05)
+
+| Item | Decision / evidence | Source |
+|---|---|---|
+| TOS submission class | “The correct format for TOS is the Small Standard Format (acmsmall).” The build uses `\documentclass[acmsmall]{acmart}`. | [TOS Author Guidelines](https://dl.acm.org/journal/tos/author-guidelines), Before Submission, item 4 |
+| Generic review workflow | ACM's general review instructions say `manuscript`. The build follows the more specific TOS instruction unless the submission portal directs otherwise. | [ACM submissions](https://www.acm.org/publications/authors/submissions) |
+| Optional flags | Neither `screen` (colored links) nor `review` (line numbering) is requested in the TOS formatting instruction; both are omitted. | TOS Author Guidelines; acmart option definitions |
+| Journal name | `\acmJournal{TOS}` — maps to "ACM Transactions on Storage" and ISSN 1553-3077 / 1553-3093. | acmart.cls TOS branch |
+| Anonymization | **Not enabled.** ACM journals default to single-anonymous review (authors visible), but TOS's blinding model is still U1/unresolved. Add `anonymous` only if the TOS portal or editorial office requires double-anonymous review. | ACM peer-review policy; U1 in this report |
+| Camera-ready/TAPS | Retain `acmsmall` unless instructed otherwise after acceptance. | TOS Author Guidelines |
+| Rights fields | `\setcopyright`, `\acmDOI`, volume/number/article/month are ACM sample placeholders until the rights form/assignment arrives. | acmart sample manuscript |
+| Build | `make pdf-acmart` or `python3 build.py --acmart` writes `main_acmart.tex` and `main_acmart.pdf`; the default `make pdf` article build is unchanged. `build.py` now fails early with an actionable error if `acmart.cls` is missing or is a stray placeholder. | `build.py`, Makefile |
+| Compile check | `make pdf-acmart` passed with acmart 2.22: 24 pages, 486 × 720 pt, no undefined references. Two overfull text lines remain: the switch-cost range (16.87 pt) and the FIU family name in `phase6_results.tex` (8.79 pt). | `main_acmart.log`, `pdfinfo` |
+| Font audit | All fonts in `main_acmart.pdf` are embedded Type 1 or Type 42 (CID TrueType); no Type 3 fonts remain. The two figures that previously embedded Type 3 DejaVu (`fig_drift_gain.pdf`, `fig_noise_floor.pdf`) were regenerated with Type 42 Liberation Serif/STIX. | `pdffonts main_acmart.pdf`; `figs/fig_drift_gain.pdf`; `supplement/fig_noise_floor.pdf` |
+| Class provenance | The stray 14-byte `drift_gating_latex_source/acmart.cls` containing `404: Not Found` was removed; the build resolves `acmart.cls` 2.22 from `~/texmf/tex/latex/acmart/acmart.cls`. | `kpsewhich acmart.cls`; `main_acmart.log` |
+
+`acmart.cls` 2.22 and the Libertine/Inconsolata/newtx fonts are installed in the user `~/texmf` tree because this machine has no sudo. On a standard TeX Live system, install `texlive-publishers` (or the equivalent acmart package) instead.
 
 ---  
 
@@ -71,6 +89,7 @@ Despite the confirmed items above, the following four items remain **UNRESOLVED*
 | Item | Required/Recommended | Current Status | Source |
 |---|---|---|---|
 | Abstract ≤200 words | Required | ✅ 176 words (measured from `main_template.tex`) | Counted from source |
+| ACM acmart template | Required | ✅ `main_acmart.pdf` compiles with acmart 2.22; TOS uses acmsmall final format | ACM acmart manual; `make pdf-acmart` |
 | ORCID iDs for all authors | Required (per ACM TOS) | ✅ Required per guidelines; to be collected in submission | ACM TOS author guidelines |
 | COI declaration | Required (per ACM TOS) | ✅ Required per guidelines; to be included in manuscript | ACM TOS author guidelines |
 | Data availability statement | Required (per ACM TOS) | ✅ Required per guidelines; exact format to be confirmed | ACM TOS author guidelines |
