@@ -181,6 +181,54 @@ DIP-set-duel & Unvalidated & approximation \\
 \label{sec:q1_status}
 Live state-carrying DP schedule execution (\path{results/raw/live_oracle.csv}), Belady MIN across all 264 primary pairs (\path{results/reproduced_statistics/belady_min.csv}), and $W=100\text{k}$ sensitivity (\path{results/raw/oracle_summary_w100000.csv}) are verified in this revision. Remaining out-of-scope items are: object-size and byte miss ratio evaluations, \code{libCacheSim}/author-code validation for the 14 unvalidated policies in the 21-policy pool, pre-registered tune/test family splits with CIs for all controllers/ablations, and end-to-end throughput/tail-latency evaluation in a production cache server.
 
+\section{Calibrated Transition Costs and Idealized Policy-Local State Details}
+\label{sec:supp-calibrated-ideal}
+\textbf{Calibrated transition costs.} The cost calibration uses 1,320 trace-capacity-window observations over 30 families. The zero-cost schedule switched in 865 observations; 849 had positive signed post-switch divergence. Across those positive observations, the median cost was 154 misses per switch, the 90th percentile was 1,353, and the maximum was 11,481. The descriptive log-linear fit explains $63.4\%$ of log-scale variation ($n=849$); it is not a causal model. Table~\ref{tab:calibrated-cost} reports family-macro gains and family-cluster bootstrap intervals at the empirical and window-p90 costs. Under the $\beta=1$ full-refill stress test, $C \geq W$ for 33, 19, 6, 2, and 0 of 264 pairs at $W=5{,}000$, $10{,}000$, $25{,}000$, $50{,}000$, and $100{,}000$, respectively.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Calibrated-cost oracle gains by evaluation-window size. Gains are family-macro means with 95\% family-cluster bootstrap intervals. The $0.02$ threshold count applies to individual trace-capacity pairs.}
+\label{tab:calibrated-cost}
+\resizebox{\textwidth}{!}{\input{../drift_gating_latex_source/switch_cost_calibrated_results}}
+\end{table*}
+
+\textbf{Idealized policy-local state.} The all21 $\beta=0$ schedule reproduces independent replay exactly (mean miss ratio $0.50617$) and is lower than lossy \code{switchTo()} execution by $0.00588$ (family-cluster 95\% CI $[-0.00972,-0.00317]$; lower on $151/264$ pairs, tied on 104, higher on 9). At $\beta=1$, the difference is only $-0.00006$ (95\% CI $[-0.00013,-0.00001]$; 19 lower, 245 tied). The controller comparison does not support state loss as the sole explanation for controller results: the CUSUM-high and OracleTrig intervals include zero, while idealized Periodic-med is worse by $0.00047$ (95\% CI $[0.00003,0.00120]$). The full-state mode costs about $7{,}200$--$7{,}337$ CPU ns/reference for the all21 DP and $712$--$731$ ns/reference for these controllers; controller CPU is $6.65$--$7.83\times$ its paired lossy baseline. Table~\ref{tab:ideal-migration} reports process RSS changes separately.
+
+\input{../drift_gating_latex_source/ideal_migration_results}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Full 19-controller corpus skew comparison (\texttt{S3-FIFO} minus controller, $W=50{,}000$). Means and $95\%$ family-cluster bootstrap CIs ($3{,}000$ resamples, seed $20261201$).}
+\label{tab:supp-corpus-skew-all}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrr}
+\toprule
+Controller & All 88 traces ($264, 30$) & Non-kernel 28 traces ($84, 15$) & Kernel-only 60 traces ($180, 15$) \\
+\midrule
+ADWIN-high & $-0.0154$ $[-0.0401, +0.0010]$ & $-0.0153$ $[-0.0320, +0.0040]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
+ADWIN-low & $-0.0147$ $[-0.0398, +0.0010]$ & $-0.0131$ $[-0.0291, +0.0033]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
+ADWIN-med & $-0.0141$ $[-0.0389, +0.0016]$ & $-0.0113$ $[-0.0275, +0.0052]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
+Bandit-EpsGreedy & $-0.0097$ $[-0.0337, +0.0049]$ & $+0.0020$ $[-0.0056, +0.0108]$ & $-0.0152$ $[-0.0484, +0.0054]$ \\
+Bandit-UCB & $-0.0091$ $[-0.0332, +0.0060]$ & $+0.0040$ $[-0.0054, +0.0161]$ & $-0.0152$ $[-0.0485, +0.0054]$ \\
+CUSUM-high & $-0.0109$ $[-0.0351, +0.0037]$ & $-0.0019$ $[-0.0096, +0.0070]$ & $-0.0151$ $[-0.0483, +0.0054]$ \\
+CUSUM-low & $-0.0120$ $[-0.0367, +0.0030]$ & $-0.0054$ $[-0.0168, +0.0065]$ & $-0.0151$ $[-0.0482, +0.0054]$ \\
+CUSUM-med & $-0.0121$ $[-0.0367, +0.0030]$ & $-0.0056$ $[-0.0159, +0.0054]$ & $-0.0151$ $[-0.0482, +0.0054]$ \\
+ContShadow & $-0.0140$ $[-0.0379, +0.0015]$ & $-0.0073$ $[-0.0185, +0.0067]$ & $-0.0171$ $[-0.0502, +0.0042]$ \\
+OracleTrig & $-0.0128$ $[-0.0370, +0.0021]$ & $-0.0072$ $[-0.0163, +0.0051]$ & $-0.0155$ $[-0.0485, +0.0051]$ \\
+PH-high & $-0.0166$ $[-0.0415, -0.0000]$ & $-0.0193$ $[-0.0378, -0.0007]$ & $-0.0153$ $[-0.0484, +0.0052]$ \\
+PH-low & $-0.0149$ $[-0.0397, +0.0008]$ & $-0.0137$ $[-0.0283, +0.0025]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
+PH-med & $-0.0138$ $[-0.0385, +0.0018]$ & $-0.0102$ $[-0.0264, +0.0052]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
+Periodic-high & $-0.0159$ $[-0.0400, +0.0009]$ & $-0.0109$ $[-0.0266, +0.0059]$ & $-0.0182$ $[-0.0517, +0.0038]$ \\
+Periodic-low & $-0.0122$ $[-0.0363, +0.0025]$ & $-0.0054$ $[-0.0132, +0.0051]$ & $-0.0154$ $[-0.0485, +0.0049]$ \\
+Periodic-med & $-0.0114$ $[-0.0355, +0.0034]$ & $-0.0036$ $[-0.0118, +0.0063]$ & $-0.0151$ $[-0.0482, +0.0054]$ \\
+Random-high & $-0.0149$ $[-0.0388, +0.0008]$ & $-0.0135$ $[-0.0245, +0.0009]$ & $-0.0155$ $[-0.0485, +0.0048]$ \\
+Random-low & $-0.0124$ $[-0.0364, +0.0025]$ & $-0.0057$ $[-0.0144, +0.0054]$ & $-0.0155$ $[-0.0486, +0.0048]$ \\
+Random-med & $-0.0117$ $[-0.0356, +0.0029]$ & $-0.0036$ $[-0.0108, +0.0061]$ & $-0.0154$ $[-0.0485, +0.0049]$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
 \section{Reproducibility Package}
 To regenerate the manuscript and supplement PDFs from the checked-in results, run \path{make pdf} from the repository root. To rerun the complete experiment and regenerate results and assets, run \path{make all}; see \path{REPRODUCIBILITY.md} for trace acquisition and environment details.
 
