@@ -28,24 +28,6 @@ Selection headroom is left uncorrected. The allowed control outputs record only 
 
 The raw Spearman correlation between trace frequency-histogram JSD and pair switching gain is -0.056 over 264 pairs. The continuous association is near zero and slightly negative; the high/low separation is therefore a threshold effect, not a monotone drift-gain relation. This is a descriptive association, not a causal result.
 
-\begin{table*}[t]
-\centering
-\small
-\caption{Zero-cost headroom split by trace-only frequency-histogram drift. The threshold is on individual pair switching gains, not group means. Selection and total are subgroup contrasts against the whole-cohort global-best-static baseline, which is not recomputed within subgroups and can therefore yield signed values. Corrected switching subtracts the paired iid-Zipf control gain; selection is not corrected because the control selection headroom is not identifiable from the allowed outputs. The corrected total is selection plus corrected switching, is dominated by the uncorrected selection term, and is not a fully noise-corrected headroom.}
-\label{tab:phase6-drift-headroom}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrr}
-\toprule
-Group & Traces & Pairs & Families & Selection vs global-best-static & Switching (95\% CI) & Corrected switching (95\% CI) & Total vs global-best-static & Relative gain & Corrected relative & $n(g\ge.02)$ \\
-\midrule
-All & 88 & 264 & 30 & 0.0073 & 0.0017 [0.0007, 0.0031] & 0.0014 [0.0005, 0.0030] & 0.0087 & 0.0035 & -0.0070 & 4/264 \\
-Low drift & 44 & 132 & 12 & -0.1887 & 0.0006 [0.0004, 0.0009] & 0.0004 [0.0001, 0.0007] & -0.1883 & 0.0017 & 0.0012 & 0/132 \\
-High drift & 44 & 132 & 19 & 0.2032 & 0.0028 [0.0010, 0.0056] & 0.0025 [0.0007, 0.0055] & 0.2057 & 0.0053 & -0.0153 & 4/132 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
-
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.96\textwidth]{figs/fig_drift_gain.pdf}
