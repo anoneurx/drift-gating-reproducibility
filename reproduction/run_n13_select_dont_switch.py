@@ -24,42 +24,36 @@ MANIFEST = "results/raw/manifest.csv"
 ORACLE_POLICY = "results/raw/oracle_policy.csv"
 SIM_BIN = "./src/pathA_sim"
 PREFIX_DIR = "/tmp/n13_prefixes"
+SUFFIX_DIR = "/tmp/n13_suffixes"
 OUT_DIR = "/tmp/n13_out"
 RESULTS_CSV = "results/raw/n13_select_dont_switch.csv"
 SUMMARY_JSON = "results/reproduced_statistics/n13_summary.json"
 
 
-def load_oracle_policy():
-    lookup = {}
-    with open(ORACLE_POLICY, newline="") as f:
-        for row in csv.DictReader(f):
-            if row["window"] != "50000":
-                continue
-            key = (row["trace"], row["cap_frac"], row["policy"])
-            lookup[key] = float(row["miss_ratio"])
-    return lookup
-
-
-def make_prefix_trace(trace_name, src_path, refs):
+def make_split_traces(trace_name, src_path, refs):
     os.makedirs(PREFIX_DIR, exist_ok=True)
-    dst_path = os.path.join(PREFIX_DIR, f"{trace_name}.bin")
-    prefix_refs = max(1000, int(round(0.10 * int(refs))))
-    nbytes = prefix_refs * 4
+    os.makedirs(SUFFIX_DIR, exist_ok=True)
+    prefix_path = os.path.join(PREFIX_DIR, f"{trace_name}.bin")
+    suffix_path = os.path.join(SUFFIX_DIR, f"{trace_name}.bin")
+    total_refs = int(refs)
+    prefix_refs = max(1000, int(round(0.10 * total_refs)))
+    suffix_refs = total_refs - prefix_refs
+    nbytes_prefix = prefix_refs * 4
     with open(src_path, "rb") as fin:
-        data = fin.read(nbytes)
-    with open(dst_path, "wb") as fout:
-        fout.write(data)
-    return dst_path, prefix_refs
+        prefix_data = fin.read(nbytes_prefix)
+        suffix_data = fin.read()
+    with open(prefix_path, "wb") as fout:
+        fout.write(prefix_data)
+    with open(suffix_path, "wb") as fout:
+        fout.write(suffix_data)
+    return prefix_path, prefix_refs, suffix_path, suffix_refs
 
 
-def run_one_pair(task):
-    trace, family, source, cap_frac, C, np_val, prefix_path, prefix_refs = task
-    out_prefix = os.path.join(OUT_DIR, f"{trace}_{cap_frac}")
-    window = max(500, min(10000, prefix_refs // 2))
+def run_sim_oracle(trace_path, trace, family, source, cap_frac, C, np_val, window, out_prefix):
     cmd = [
         SIM_BIN,
         "--mode", "oracle",
-        "--trace", prefix_path,
+        "--trace", trace_path,
         "--label", trace,
         "--family", family,
         "--source", source,
@@ -71,13 +65,32 @@ def run_one_pair(task):
     ]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     pol_csv = f"{out_prefix}_policy.csv"
-    prefix_mrs = {}
+    mrs = {}
     with open(pol_csv, newline="") as f:
         for row in csv.DictReader(f):
             if row["policy"] in MODERN6:
-                prefix_mrs[row["policy"]] = float(row["miss_ratio"])
+                mrs[row["policy"]] = float(row["miss_ratio"])
+    return mrs
+
+
+def run_one_pair(task):
+    trace, family, source, cap_frac, C, np_val, prefix_path, prefix_refs, suffix_path, suffix_refs = task
+    out_prefix_pre = os.path.join(OUT_DIR, f"{trace}_{cap_frac}_pre")
+    win_pre = max(500, min(10000, prefix_refs // 2))
+    prefix_mrs = run_sim_oracle(prefix_path, trace, family, source, cap_frac, C, np_val, win_pre, out_prefix_pre)
     best_pol = min(MODERN6, key=lambda p: (prefix_mrs[p], MODERN6.index(p)))
-    return (trace, family, source, cap_frac, C, best_pol, prefix_mrs[best_pol])
+
+    out_prefix_suf = os.path.join(OUT_DIR, f"{trace}_{cap_frac}_suf")
+    win_suf = max(500, min(50000, suffix_refs // 2))
+    suffix_mrs = run_sim_oracle(suffix_path, trace, family, source, cap_frac, C, np_val, win_suf, out_prefix_suf)
+
+    return (
+        trace, family, source, cap_frac, C, best_pol,
+        prefix_mrs[best_pol],
+        suffix_mrs[best_pol],
+        suffix_mrs["S3-FIFO"],
+        suffix_mrs["CAR"],
+    )
 
 
 def family_cluster_bootstrap(rows, col_delta, n_boot=10000, seed=4242):
@@ -103,25 +116,24 @@ def main():
     os.makedirs(os.path.dirname(RESULTS_CSV), exist_ok=True)
     os.makedirs(os.path.dirname(SUMMARY_JSON), exist_ok=True)
 
-    full_lookup = load_oracle_policy()
     tasks = []
     with open(MANIFEST, newline="") as f:
         for row in csv.DictReader(f):
-            prefix_path, prefix_refs = make_prefix_trace(row["trace"], row["path"], row["refs"])
+            prefix_path, prefix_refs, suffix_path, suffix_refs = make_split_traces(
+                row["trace"], row["path"], row["refs"]
+            )
             for cap_item in row["capacities"].split(";"):
                 cap_frac, C = cap_item.split(":")
                 tasks.append((
                     row["trace"], row["family"], row["source"],
-                    cap_frac, int(C), int(row["np"]), prefix_path, prefix_refs
+                    cap_frac, int(C), int(row["np"]),
+                    prefix_path, prefix_refs, suffix_path, suffix_refs
                 ))
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         for res in ex.map(run_one_pair, tasks):
-            trace, family, source, cap_frac, C, best_pol, prefix_mr = res
-            sel_mr = full_lookup[(trace, cap_frac, best_pol)]
-            s3_mr = full_lookup[(trace, cap_frac, "S3-FIFO")]
-            car_mr = full_lookup[(trace, cap_frac, "CAR")]
+            trace, family, source, cap_frac, C, best_pol, prefix_mr, sel_mr, s3_mr, car_mr = res
             results.append({
                 "trace": trace,
                 "family": family,
@@ -130,9 +142,9 @@ def main():
                 "C": C,
                 "selected_policy": best_pol,
                 "prefix_10pct_mr": prefix_mr,
-                "selected_full_mr": sel_mr,
-                "s3fifo_full_mr": s3_mr,
-                "car_full_mr": car_mr,
+                "selected_90pct_mr": sel_mr,
+                "s3fifo_90pct_mr": s3_mr,
+                "car_90pct_mr": car_mr,
                 "gain_vs_s3fifo": s3_mr - sel_mr,
                 "gain_vs_car": car_mr - sel_mr,
             })
@@ -148,9 +160,10 @@ def main():
     summary = {
         "n_pairs": len(results),
         "n_families": len(set(r["family"] for r in results)),
-        "mean_selected_mr": float(np.mean([r["selected_full_mr"] for r in results])),
-        "mean_s3fifo_mr": float(np.mean([r["s3fifo_full_mr"] for r in results])),
-        "mean_car_mr": float(np.mean([r["car_full_mr"] for r in results])),
+        "eval_split": "remaining_90pct_after_10pct_prefix",
+        "mean_selected_mr": float(np.mean([r["selected_90pct_mr"] for r in results])),
+        "mean_s3fifo_mr": float(np.mean([r["s3fifo_90pct_mr"] for r in results])),
+        "mean_car_mr": float(np.mean([r["car_90pct_mr"] for r in results])),
         "gain_vs_s3fifo": {"mean": mean_s3, "ci95_lo": lo_s3, "ci95_hi": hi_s3},
         "gain_vs_car": {"mean": mean_car, "ci95_lo": lo_car, "ci95_hi": hi_car},
         "pairs_ge_002_vs_s3fifo": sum(1 for r in results if r["gain_vs_s3fifo"] >= 0.02),

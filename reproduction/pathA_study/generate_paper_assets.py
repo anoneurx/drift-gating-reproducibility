@@ -425,7 +425,7 @@ def main():
     cx = [s[7] for s in ctrl_stats]
     cy = [s3_mr_mean + s[2] for s in ctrl_stats]
     ax.scatter(cx, cy, s=26, color="#d62728", marker="o", alpha=0.85,
-               label="Switching controllers (17)", zorder=3)
+               label="Switching controllers (19)", zorder=3)
     ax.axhline(s3_mr_mean, color="#555555", linestyle="--", linewidth=0.9,
                label=f"S3-FIFO mean MR ({s3_mr_mean:.4f})")
     ci_i = ctrl_names.index("ContShadow")
