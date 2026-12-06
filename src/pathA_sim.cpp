@@ -499,11 +499,26 @@ struct SIEVE : Policy {
             hand = nxt;
             if (q.empty()) handInit = false;
         }
-        q.push_front(p);
+            q.push_front(p);
         it[p] = q.begin();
         in[p] = 1;
         visited[p] = 0;
         return false;
+    }
+    vector<u32> resident() override {
+        return vector<u32>(q.rbegin(), q.rend());
+    }
+    void load(const vector<u32>& pg, const vector<uint16_t>& c) override {
+        int n = min((int)pg.size(), C);
+        for (int i = 0; i < n; i++) {
+            u32 p = pg[i];
+            if (in[p]) continue;
+            q.push_front(p);
+            it[p] = q.begin();
+            in[p] = 1;
+            visited[p] = (i < (int)c.size() && c[i] > 1) ? 1 : 0;
+        }
+        handInit = false;
     }
 };
 
@@ -633,6 +648,23 @@ struct CAR : Policy {
     vector<char> rb;
     double p = 0;
     explicit CAR(int c) : Policy(c), s(4), rb(NP, 0) {}
+    vector<u32> resident() override {
+        vector<u32> r;
+        r.reserve(s.sz(0) + s.sz(1));
+        for (auto it = s.L[0].rbegin(); it != s.L[0].rend(); ++it) r.push_back(*it);
+        for (auto it = s.L[1].rbegin(); it != s.L[1].rend(); ++it) r.push_back(*it);
+        return r;
+    }
+    void load(const vector<u32>& pg, const vector<uint16_t>& c) override {
+        int n = min((int)pg.size(), C);
+        for (int i = 0; i < n; i++) {
+            u32 x = pg[i];
+            if (s.loc[x] >= 0) continue;
+            int q = (i < (int)c.size() && c[i] > 1) ? 1 : 0;
+            s.pf(q, x);
+            rb[x] = 0;
+        }
+    }
     u32 ev(int l) {
         while (true) {
             u32 v = s.back(l);
@@ -1542,14 +1574,16 @@ static LiveScheduleResult executeScheduleLive(
 
 // -------------------------------------------------- Switching Controllers
 // Candidate pool for switching controller (6 diverse policies including S3-FIFO & ARC)
+static bool g_useModern6 = false;
 static const vector<string>& ctrlCands() {
-    static const vector<string> v = {"LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"};
-    return v;
+    static const vector<string> v6 = {"LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"};
+    static const vector<string> m6 = {"LRU", "2Q", "S3-FIFO", "ARC", "CAR", "SIEVE"};
+    return g_useModern6 ? m6 : v6;
 }
 
 struct CtrlCfg {
     string name;
-    string trigger;   // cusum|ph|adwin|periodic|random|oracle_window|contshadow|bandit_ucb|bandit_eps
+    string trigger;   // cusum|ph|adwin|periodic|random|oracle_window|contshadow|bandit_ucb|bandit_eps|expert_ew
     string budget;    // low|med|high|cont
     int W = 2000;
     double p = 0.2;
@@ -1570,6 +1604,7 @@ struct CtrlCfg {
     double shadowCapFrac = 1.0;  // persistent-shadow capacity as a fraction of C
     double banditC = 1.0;        // UCB exploration constant
     double epsilon = 0.1;        // epsilon-greedy exploration
+    double expertEta = 0.45;     // LeCaR/CACHEUS multiplicative-weights learning rate
 };
 
 struct CtrlOutcome {
@@ -1623,6 +1658,7 @@ struct SwitchingController {
     vector<double> banditRewardSum;
     vector<int> banditPulls;
     int banditTotalPulls = 0;
+    vector<double> expertW;
 
     const vector<string>& cands() const { return cfg.useAll21 ? allPolicyNames() : ctrlCands(); }
 
@@ -1643,6 +1679,7 @@ struct SwitchingController {
         banditRewardSum.assign(cands().size(), 0.0);
         banditPulls.assign(cands().size(), 0);
         banditTotalPulls = 0;
+        expertW.assign(cands().size(), 1.0 / max<size_t>(1, cands().size()));
     }
 
     static u64 hsh(u32 x) {
@@ -1750,6 +1787,25 @@ struct SwitchingController {
         }
         return best;
     }
+    int decideExpertWeights(const Eval& E) {
+        if (!E.ok) return actId;
+        size_t nC = cands().size();
+        double B = max(1.0, E.Braw * 4.0);
+        double sumW = 0.0;
+        double floorW = 1e-6 / max<size_t>(1, nC);
+        for (size_t c = 0; c < nC; c++) {
+            double missRate = min(1.0, max(0.0, E.tot[c] / B));
+            expertW[c] = max(floorW, expertW[c] * exp(-cfg.expertEta * missRate));
+            sumW += expertW[c];
+        }
+        int best = 0;
+        double bestW = -1.0;
+        for (size_t c = 0; c < nC; c++) {
+            expertW[c] /= max(1e-12, sumW);
+            if (expertW[c] > bestW) { bestW = expertW[c]; best = (int)c; }
+        }
+        return best;
+    }
 
     int decide(const Eval& E, bool initial) {
         if (!E.ok) return actId;
@@ -1835,6 +1891,10 @@ struct SwitchingController {
         }
         if (cfg.trigger == "bandit_ucb" || cfg.trigger == "bandit_eps") {
             if (ep % cfg.contEvery == 0) switchTo(decideBandit(evaluate(ep - cfg.contEvery)));
+            return;
+        }
+        if (cfg.trigger == "expert_ew") {
+            if (ep % cfg.contEvery == 0) switchTo(decideExpertWeights(evaluate(ep - cfg.contEvery)));
             return;
         }
         if (st == MON) {
@@ -2011,6 +2071,10 @@ static vector<CtrlCfg> buildControllerSuite() {
         [](CtrlCfg& c){ c.contEvery = 10; c.banditC = 1.0; });
     add("Bandit-EpsGreedy", "bandit_eps", "med",
         [](CtrlCfg& c){ c.contEvery = 10; c.epsilon = 0.1; });
+    add("LeCaR-EW", "expert_ew", "med",
+        [](CtrlCfg& c){ c.contEvery = 10; c.expertEta = 0.45; });
+    add("CACHEUS-EW", "expert_ew", "med",
+        [](CtrlCfg& c){ c.contEvery = 5; c.expertEta = 0.60; });
     return v;
 }
 
@@ -2038,6 +2102,7 @@ int main(int argc, char** argv) {
         else if (a == "--C") C = stoi(nx());
         else if (a == "--np") np = stoi(nx());
         else if (a == "--window") window = stoull(nx());
+        else if (a == "--modern6") g_useModern6 = true;
         else if (a == "--empirical-switch-cost") empiricalSwitchCost = stod(nx());
         else if (a == "--upper-switch-cost") upperSwitchCost = stod(nx());
         else if (a == "--seed") seed = stoull(nx());
