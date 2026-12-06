@@ -34,6 +34,7 @@ REFS = {
  "msr": r"D. Narayanan, A. Donnelly, and A. Rowstron, ``Write off-loading: Practical power management for enterprise storage,'' \emph{ACM Trans. Storage}, vol. 4, no. 3, Art. no. 10, 2008.",
  "belady": r"L. A. Belady, ``A study of replacement algorithms for a virtual-storage computer,'' \emph{IBM Syst. J.}, vol. 5, no. 2, pp. 78--101, 1966.",
  "mts": r"A. Borodin, N. Linial, and M. E. Saks, ``An optimal on-line algorithm for metrical task system,'' \emph{J. ACM}, vol. 39, no. 4, pp. 745--763, 1992.",
+"chledowski": r"J. Ch{\l}\k{e}dowski, A. Polak, B. Szabucki, and K. \.{Z}o{\l}na, ``Robust learning-augmented caching: An experimental study,'' in \emph{Proc. 38th Int. Conf. Mach. Learn. (ICML)}, 2021, pp. 1920--1930.",
  "blumburch": r"A. Blum and C. Burch, ``On-line learning and the metrical task system problem,'' \emph{Mach. Learn.}, vol. 39, no. 1, pp. 35--58, 2000.",
  "herbsterwarmuth": r"M. Herbster and M. K. Warmuth, ``Tracking the best expert,'' \emph{Mach. Learn.}, vol. 32, no. 2, pp. 151--178, 1998, doi: 10.1023/A:1007424614876.",
  "wilcoxon": r"F. Wilcoxon, ``Individual comparisons by ranking methods,'' \emph{Biometrics Bull.}, vol. 1, no. 6, pp. 80--83, 1945.",
