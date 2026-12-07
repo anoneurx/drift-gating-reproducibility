@@ -30,7 +30,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 CONFIG = ROOT / "configs" / "state_aware.json"
-DEFAULT_INPUT = ROOT / "results" / "raw" / "state_aware.csv"
+DEFAULT_INPUTS = [
+    ROOT / "results" / "raw" / "state_aware.csv",
+    ROOT / "results" / "raw" / "state_aware_mid.csv",
+]
 DEFAULT_JSON = ROOT / "results" / "reproduced_statistics" / "state_aware_summary.json"
 DEFAULT_CSV = ROOT / "results" / "reproduced_statistics" / "state_aware_summary.csv"
 DEFAULT_LATEX = ROOT / "drift_gating_latex_source" / "state_aware_results.tex"
@@ -286,7 +289,7 @@ def summarize_configuration(rows, config, pool, beam, cost):
     }
 
 
-def build_summary(rows, config, input_path):
+def build_summary(rows, config, input_paths):
     expected = (
         len(config["pools"])
         * len(config["beam_widths"])
@@ -296,7 +299,7 @@ def build_summary(rows, config, input_path):
     for row in rows:
         per_pair[(row["trace"], row["cap_frac"])] += 1
     if not per_pair:
-        raise ValueError(f"empty state-aware input: {input_path}")
+        raise ValueError(f"empty state-aware input: {input_paths}")
     if set(per_pair.values()) != {expected}:
         raise ValueError(
             f"expected {expected} rows per pair, got {sorted(set(per_pair.values()))}"
@@ -393,8 +396,10 @@ def build_summary(rows, config, input_path):
             "sha256": _sha256(CONFIG),
         },
         "input": {
-            "path": _display_path(input_path),
-            "sha256": _sha256(input_path),
+            "paths": [_display_path(path) for path in input_paths],
+            "sha256": {
+                _display_path(path): _sha256(path) for path in input_paths
+            },
             "rows": len(rows),
             "pairs": len(per_pair),
             "families": len({row["family"] for row in rows}),
@@ -503,7 +508,7 @@ def write_latex(summary, path):
         "\\midrule",
     ]
     for pool in ("controller6", "all21"):
-        for cost in (0.0, 1.0):
+        for cost in summary["method"]["switch_cost_fractions"]:
             for beam in (1, 4):
                 item = by_key[(pool, beam, cost)]
                 pool_label = (
@@ -511,7 +516,7 @@ def write_latex(summary, path):
                     else "\\code{controller6}"
                 )
                 lines.append(
-                    "{pool} & {beam} & {cost:.0f} & {mr:.4f} & "
+                    "{pool} & {beam} & {cost:g} & {mr:.4f} & "
                     "{static:.4f} & {replay:.4f} & {live:.4f} & "
                     "{gain_static:.4f} [{gs_lo:+.4f},{gs_hi:+.4f}] & "
                     "{gain_live:.4f} [{gl_lo:+.4f},{gl_hi:+.4f}] & "
@@ -546,7 +551,9 @@ def write_latex(summary, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
+    parser.add_argument("--input", type=Path, action="append", default=None,
+                        help="state-aware raw CSV; repeat to combine split files "
+                             "(default: state_aware.csv and state_aware_mid.csv)")
     parser.add_argument("--json", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV)
     parser.add_argument("--latex", type=Path, default=DEFAULT_LATEX)
@@ -554,14 +561,17 @@ def main():
     args = parser.parse_args()
 
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
-    if not args.input.is_file():
-        raise FileNotFoundError(f"missing state-aware raw CSV: {args.input}")
-    with args.input.open(newline="", encoding="utf-8") as stream:
-        rows = list(csv.DictReader(stream))
+    inputs = args.input or DEFAULT_INPUTS
+    rows = []
+    for path in inputs:
+        if not path.is_file():
+            raise FileNotFoundError(f"missing state-aware raw CSV: {path}")
+        with path.open(newline="", encoding="utf-8") as stream:
+            rows.extend(csv.DictReader(stream))
     if not rows:
-        raise ValueError(f"empty state-aware raw CSV: {args.input}")
+        raise ValueError(f"empty state-aware raw CSV: {inputs}")
 
-    summary = build_summary(rows, config, args.input)
+    summary = build_summary(rows, config, inputs)
     outputs = (args.json, args.csv, args.latex)
     existing = [str(path) for path in outputs if path.exists()]
     if existing and not args.force:

@@ -11,6 +11,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from headroom_bootstrap import cluster_ci, holm
+
 # Match the manuscript's serif body text and embed TrueType (Type 42) glyphs so
 # the figures do not introduce Type 3 fonts into the PDF/TAPS pipeline.
 plt.rcParams.update({
@@ -180,45 +182,85 @@ def main():
     s3_ns_mean = np.mean([float(r["ns_per_ref"]) for r in pol if r["policy"] == "S3-FIFO"])
     s3_mr_mean = np.mean(list(s3_mr.values()))
 
-    rng = np.random.default_rng(42)
-    fams_list = sorted(set(r["family"] for r in ctrl))
+    # Two labelled blocks.  The 19 prespecified controllers form the primary
+    # multiplicity family (Holm over m=19).  The two expert-weighted variants
+    # were added after the protocol commit and are reported post hoc; their
+    # Holm values are the sensitivity correction over m=21.
+    PRIMARY_19 = [
+        "ADWIN-high", "ADWIN-low", "ADWIN-med",
+        "Bandit-EpsGreedy", "Bandit-UCB",
+        "CUSUM-high", "CUSUM-low", "CUSUM-med",
+        "ContShadow", "OracleTrig",
+        "PH-high", "PH-low", "PH-med",
+        "Periodic-high", "Periodic-low", "Periodic-med",
+        "Random-high", "Random-low", "Random-med",
+    ]
+    POSTHOC_2 = ["CACHEUS-EW", "LeCaR-EW"]
 
-    # The manuscript's primary comparison is the pre-specified 17-controller
-    # set. Three later "V2-gradual" trigger variants (added with the Part 2
-    # extension) share the same corpus but are excluded from the primary table
-    # to keep the multiplicity family fixed; they are disclosed in Limitations.
-    V2_EXTRA = {"V2-gradual", "V2-gradual-cost", "V2-gradual-cost-persist"}
-    ctrl_names = sorted(set(r["controller"] for r in ctrl) - {"S3-FIFO"} - V2_EXTRA)
-    raw_p_pair, raw_p_fam = [], []
-    ctrl_stats = []
-    for cname in ctrl_names:
-        sub = [r for r in ctrl if r["controller"] == cname]
-        deltas = np.array([float(r["miss_ratio"]) - s3_mr[(r["trace"], r["cap_frac"])] for r in sub])
-        fam_arrs = [np.array([float(r["miss_ratio"]) - s3_mr[(r["trace"], r["cap_frac"])] for r in sub if r["family"] == f]) for f in fams_list]
-        fam_means = np.array([fa.mean() for fa in fam_arrs])
-        boots = [np.concatenate([fam_arrs[i] for i in rng.integers(0, len(fams_list), size=len(fams_list))]).mean() for _ in range(3000)]
-        ci_lo, ci_hi = np.quantile(boots, 0.025), np.quantile(boots, 0.975)
-        sw = np.mean([float(r["switches"]) for r in sub])
-        ev = np.mean([float(r["shadow_evals"]) for r in sub])
-        ns = np.mean([float(r["ns_per_ref"]) for r in sub])
-        try:
-            _, p_pair = stats.wilcoxon(deltas, alternative="two-sided")
-            if np.isnan(p_pair): p_pair = 1.0
-        except Exception:
-            p_pair = 1.0
-        try:
-            _, p_fam = stats.wilcoxon(fam_means, alternative="two-sided")
-            if np.isnan(p_fam): p_fam = 1.0
-        except Exception:
-            p_fam = 1.0
-        ranks = stats.rankdata(np.abs(fam_means))
-        w_pos = ranks[fam_means > 0].sum()
-        w_neg = ranks[fam_means < 0].sum()
-        rb_fam = (w_pos - w_neg) / max(1e-12, w_pos + w_neg)
-        raw_p_pair.append(p_pair)
-        raw_p_fam.append(p_fam)
-        ctrl_stats.append((cname, len(deltas), deltas.mean(), ci_lo, ci_hi, sw, ev, ns, rb_fam))
-    holm_p_fam = holm_correction(raw_p_fam)
+    def controller_rows(names, label):
+        """Return (rows, raw family p-values) for a block of controllers."""
+        rows, raw_p, raw_p_fam = [], [], []
+        for cname in names:
+            sub = [r for r in ctrl if r["controller"] == cname]
+            clusters = {}
+            for r in sub:
+                clusters.setdefault(r["family"], []).append(
+                    float(r["miss_ratio"]) - s3_mr[(r["trace"], r["cap_frac"])]
+                )
+            point, ci_lo, ci_hi = cluster_ci(clusters, ("h2", label, cname))
+            fam_means = np.array(
+                [np.mean(values) for _, values in sorted(clusters.items())]
+            )
+            try:
+                _, p_fam = stats.wilcoxon(
+                    fam_means, alternative="two-sided", zero_method="wilcox"
+                )
+                if not np.isfinite(p_fam):
+                    p_fam = 1.0
+            except ValueError:
+                p_fam = 1.0
+            ranks = stats.rankdata(np.abs(fam_means))
+            w_pos = ranks[fam_means > 0].sum()
+            w_neg = ranks[fam_means < 0].sum()
+            rb_fam = (w_pos - w_neg) / max(1e-12, w_pos + w_neg)
+            raw_p.append(p_fam)
+            raw_p_fam.append(p_fam)
+            rows.append({
+                "name": cname,
+                "dmean": point,
+                "ci_lo": ci_lo,
+                "ci_hi": ci_hi,
+                "rb": rb_fam,
+                "sw": float(np.mean([float(r["switches"]) for r in sub])),
+                "ev": float(np.mean([float(r["shadow_evals"]) for r in sub])),
+                "ns": float(np.mean([float(r["ns_per_ref"]) for r in sub])),
+            })
+        return rows, raw_p
+
+    primary_rows, primary_p = controller_rows(PRIMARY_19, "primary19")
+    post_rows, post_p = controller_rows(POSTHOC_2, "all21")
+    primary_holm = holm(primary_p)
+    all_holm = holm(primary_p + post_p)
+    post_holm = all_holm[len(primary_p):]
+
+    def pstr(cp):
+        if cp < 1e-3:
+            mant, exp = f"{cp:.1e}".split("e")
+            return f"${mant}\\times 10^{{{int(exp)}}}$"
+        return f"{cp:.3f}"
+
+    def block_rows(rows, corrections):
+        out = []
+        for row, cp in sorted(
+            zip(rows, corrections), key=lambda item: item[0]["dmean"]
+        ):
+            out.append(
+                f"controller6 & {tex_esc(row['name'])} & "
+                f"{row['dmean']:+.4f} [{row['ci_lo']:+.3f}, {row['ci_hi']:+.3f}] & "
+                f"{pstr(cp)} & {row['rb']:+.2f} & {row['sw']:.2f} & "
+                f"{row['ev']:.1f} & {row['ns']:.1f} \\\\"
+            )
+        return out
 
     lines = [
         r"\begin{tabular}{lllrrrrr}",
@@ -227,14 +269,14 @@ def main():
         r"\midrule",
         f"controller6 & S3-FIFO (static) & 0.0000 [---] & --- & --- & 0.00 & 0.0 & {s3_ns_mean:.1f} \\\\",
         r"\midrule",
+        r"\multicolumn{8}{l}{\emph{Prespecified primary controllers ($m=19$; Holm over $m=19$)}} \\",
     ]
-    for (cname, n, dmean, clo, chi, sw, ev, ns, rb), cp in sorted(zip(ctrl_stats, holm_p_fam), key=lambda x: x[0][2]):
-        if cp < 1e-3:
-            mant, exp = f"{cp:.1e}".split("e")
-            pstr = f"${mant}\\times 10^{{{int(exp)}}}$"
-        else:
-            pstr = f"{cp:.3f}"
-        lines.append(f"controller6 & {tex_esc(cname)} & {dmean:+.4f} [{clo:+.3f}, {chi:+.3f}] & {pstr} & {rb:+.2f} & {sw:.2f} & {ev:.1f} & {ns:.1f} \\\\")
+    lines += block_rows(primary_rows, primary_holm)
+    lines += [
+        r"\midrule",
+        r"\multicolumn{8}{l}{\emph{Post-hoc expert-weighted additions ($m=21$; Holm over $m=21$)}} \\",
+    ]
+    lines += block_rows(post_rows, post_holm)
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_tex("table_h2.tex", lines)
 
@@ -422,13 +464,13 @@ def main():
         dx, dy = label_off.get(p, (4, 3))
         ax.annotate(p, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=6.3)
 
-    cx = [s[7] for s in ctrl_stats]
-    cy = [s3_mr_mean + s[2] for s in ctrl_stats]
+    cx = [s["ns"] for s in primary_rows]
+    cy = [s3_mr_mean + s["dmean"] for s in primary_rows]
     ax.scatter(cx, cy, s=26, color="#d62728", marker="o", alpha=0.85,
                label="Switching controllers (19)", zorder=3)
     ax.axhline(s3_mr_mean, color="#555555", linestyle="--", linewidth=0.9,
                label=f"S3-FIFO mean MR ({s3_mr_mean:.4f})")
-    ci_i = ctrl_names.index("ContShadow")
+    ci_i = [s["name"] for s in primary_rows].index("ContShadow")
     ax.annotate("ContShadow", (cx[ci_i], cy[ci_i]), xytext=(6, 6),
                 textcoords="offset points", fontsize=6.3, color="#d62728")
     ax.set_xscale("log")

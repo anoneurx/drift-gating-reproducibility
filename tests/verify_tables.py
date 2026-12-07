@@ -112,17 +112,22 @@ if os_ is not None:
     n_pairs = len(os_[(os_['window'] == 50000) & (os_['switch_cost'] == 0.0)])
     check("n_pairs_oracle (W=50k, c=0)", n_pairs, 264, 0, " pairs")
 
-# 7. Number of controllers (family-level file has 17, no S3-FIFO baseline row)
+# 7. Number of controllers (family-level file: 19 prespecified + 2 post-hoc)
 if h2fam is not None:
     n_ctrl = h2fam['controller'].nunique()
-    check("n_controllers", n_ctrl, 17, 0)
+    check("n_controllers", n_ctrl, 21, 0)
+    if 'group' in h2fam.columns:
+        check("n_primary_controllers", h2fam[h2fam['group'] == 'primary']['controller'].nunique(), 19, 0)
+        check("n_posthoc_controllers", h2fam[h2fam['group'] == 'posthoc']['controller'].nunique(), 2, 0)
 
 # 8. All family-level Holm p-values = 1.0 (controllers lose to S3-FIFO)
 if h2fam is not None:
-    check("all_controllers_pval_holm_max", h2fam['p_fam_holm'].max(), 1.0, 0.001)
-    check("n_zeros_fam (zero family means)", h2fam['n_zeros_fam'].min(), 3, 0)
-    check("pair_mean_delta_min", h2fam['pair_mean_delta'].min(), 0.0109, 0.001)
-    check("pair_mean_delta_max", h2fam['pair_mean_delta'].max(), 0.0165, 0.001)
+    holm_col = 'p_fam_holm_m21' if 'p_fam_holm_m21' in h2fam.columns else 'p_fam_holm'
+    primary = h2fam[h2fam['group'] == 'primary'] if 'group' in h2fam.columns else h2fam
+    check("all_controllers_pval_holm_max", h2fam[holm_col].max(), 1.0, 0.001)
+    check("n_zeros_fam (zero family means, primary min)", primary['n_zeros_fam'].min(), 2, 0)
+    check("pair_mean_delta_min", primary['pair_mean_delta'].min(), 0.0091, 0.001)
+    check("pair_mean_delta_max", primary['pair_mean_delta'].max(), 0.0166, 0.001)
 
 # 9. ContShadow top1_agree shadow ranking
 if sr is not None:
