@@ -2,7 +2,7 @@ import re, csv, json, math
 from pathlib import Path
 
 root = Path('.')
-tex = (root/'drift_gating_latex_source/main_template.tex').read_text()
+tex = (root/'drift_gating_latex_source/main_acmart.tex').read_text()
 # key numbers that must appear and be sourced
 checks = [
     ('0.0089', 'global-best-static-to-oracle gap'),
@@ -19,12 +19,21 @@ checks = [
     ('47.2\\%', 'FullShadow mismatch'),
     ('4{,}770', 'ContShadow evals count'),
     ('2{,}262/4{,}794', 'FullShadow mismatch count'),
+    ('850 positive post-switch divergences', 'calibrated positive count'),
+    ('19 prespecified online controllers', 'controller accounting'),
+]
+bad = [
+    ('849 positive post-switch divergences', 'stale calibrated positive count'),
 ]
 ok=True
 for needle,label in checks:
     found = needle in tex
     print(('OK' if found else 'MISS') + '\t' + label + '\t' + needle)
     if not found: ok=False
+for needle,label in bad:
+    found = needle in tex
+    print(('BAD' if found else 'OK') + '\t' + label + '\t' + needle)
+    if found: ok=False
 
 # verify shadow numbers from raw
 import pandas as pd
