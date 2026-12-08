@@ -122,7 +122,7 @@ def main():
             deltas = sub["delta"].to_numpy()
             clusters = {f: sub[sub["family"] == f]["delta"].to_numpy() for f in fams}
             fam_means = np.array([clusters[f].mean() for f in fams])
-            point, pw_lo, pw_hi = cluster_ci(clusters, ("h2_repro", label, cname))
+            point, pw_lo, pw_hi = cluster_ci(clusters, ("h2", label, cname))
 
             n_zeros_fam = int((fam_means == 0).sum())
             w_stat_fam, p_fam = stats.wilcoxon(fam_means, alternative="two-sided", zero_method="wilcox")
