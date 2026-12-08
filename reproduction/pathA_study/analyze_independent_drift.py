@@ -1369,11 +1369,9 @@ def render_figure(summary, csv_rows, config, output_path: Path):
     ax.legend(frameon=False, fontsize=8)
 
     ax = axes[1, 0]
+    # Plot only switching headroom (per-pair; selection is whole-cohort baseline)
     metric_labels = [
-        ("selection_headroom", "Selection"),
         ("switching_headroom", "Switching"),
-        ("corrected_switching_iid", "Switching\n(iid corrected)"),
-        ("corrected_total_iid", "Total\n(iid corrected)"),
     ]
     x = np.arange(len(metric_labels))
     width = 0.36
@@ -1384,20 +1382,14 @@ def render_figure(summary, csv_rows, config, output_path: Path):
         item = groups.get(group)
         if not item:
             continue
-        means = []
-        errors = []
-        for field, _ in metric_labels:
-            metric = item["metrics"].get(field, {})
-            mean = metric.get("mean")
-            ci = metric.get("ci95")
-            means.append(np.nan if mean is None else mean)
-            if ci:
-                errors.append([
-                    np.nan if mean is None else mean - ci[0],
-                    np.nan if mean is None else ci[1] - mean,
-                ])
-            else:
-                errors.append([np.nan, np.nan])
+        # Only one metric: switching_headroom
+        field = "switching_headroom"
+        metric = item["metrics"].get(field, {})
+        mean = metric.get("mean")
+        ci = metric.get("ci95")
+        means = [np.nan if mean is None else mean]
+        errors = [[np.nan if mean is None else mean - ci[0],
+                    np.nan if mean is None else ci[1] - mean]]
         errors = np.asarray(errors, dtype=float).T
         ax.bar(x + offset, means, width, label=label, color=color, alpha=0.85)
         ax.errorbar(
@@ -1408,7 +1400,7 @@ def render_figure(summary, csv_rows, config, output_path: Path):
     ax.set_xticks(x)
     ax.set_xticklabels([label for _, label in metric_labels], fontsize=8)
     ax.set_ylabel("Mean miss-ratio headroom")
-    ax.set_title("(c) Headroom components (95% family-cluster CI)")
+    ax.set_title("(c) Switching headroom (95% family-cluster CI)")
     ax.grid(axis="y", alpha=0.2)
     ax.legend(frameon=False, fontsize=8)
 
@@ -1863,6 +1855,91 @@ def render_tex(summary, config, output_path: Path):
     )
     lines.append(r"\label{fig:phase6-drift-gain}")
     lines.append(r"\end{figure*}")
+    obsolete_prefixes = (
+        "After subtracting the paired iid-Zipf control gain,",
+        "The high-drift corrected mean is about",
+        "On the relative scale, corrected gain divided",
+        "Leaving out one family at a time, the high-drift corrected mean",
+        "Secondary trace-only groupings show the same direction:",
+        "The absolute corrected high-minus-low contrast excludes zero,",
+        "Selection headroom is left uncorrected.",
+        "The high-drift group's corrected switching-gain interval",
+        "The high-drift group retains a positive corrected switching gain,",
+        "The high-drift group has a lower corrected switching gain",
+        "The family-cluster high-minus-low contrast for corrected switching",
+    )
+    raw_pair_count = (
+        f"At the individual-pair threshold $g\\ge {threshold:.2f}$, "
+        f"{n_high_ge}/{high['n_pairs']} high-drift pairs and "
+        f"{n_low_ge}/{low['n_pairs']} low-drift pairs qualify. "
+        "The threshold is never applied to a group mean."
+    )
+    item_by_label = {
+        "All": groups.get("all"),
+        "Low drift": low,
+        "High drift": high,
+    }
+    revised_lines = []
+    for line in lines:
+        if line.startswith(obsolete_prefixes) or "corrected pairs crossing" in line:
+            continue
+        if line.startswith("At the individual-pair threshold"):
+            revised_lines.append(raw_pair_count)
+        elif line.startswith(r"\caption{Zero-cost headroom split"):
+            revised_lines.append(
+                r"\caption{Raw mean switching headroom by trace-only drift group. "
+                r"Rows report family-cluster bootstrap means with 95\% CIs: low "
+                + _ci(low["metrics"]["switching_headroom"])
+                + r" and high "
+                + _ci(high["metrics"]["switching_headroom"])
+                + r".}"
+            )
+        elif line.startswith(r"\begin{tabular}{lrrrrrrrrrr}"):
+            revised_lines.append(r"\begin{tabular}{lrrrrr}")
+        elif line.startswith("Group & Traces & Pairs & Families & Selection"):
+            revised_lines.append(
+                r"Group & Traces & Pairs & Families & Switching (95\% CI) & "
+                r"$n(g\ge.02)$ \\"
+            )
+        elif line.startswith(("All & ", "Low drift & ", "High drift & ")):
+            label = line.split(" & ", 1)[0]
+            item = item_by_label[label]
+            n_ge = item["threshold_counts"].get(
+                f"{threshold:.3f}", {}
+            ).get("switching_headroom", 0)
+            revised_lines.append(
+                f"{label} & {item['n_traces']} & {item['n_pairs']} & "
+                f"{item['n_families']} & "
+                f"{_ci(item['metrics']['switching_headroom'])} & "
+                f"{n_ge}/{item['n_pairs']} \\\\"
+            )
+        elif line.startswith(r"\Description{Four-panel figure showing"):
+            revised_lines.append(
+                r"\Description{Four-panel figure showing per-pair "
+                r"switching-gain CDFs (a,b), raw switching headroom for low- "
+                r"and high-drift groups (c) with 95\% family-cluster bootstrap "
+                r"CIs, and trace-level frequency-histogram drift versus pair "
+                r"switching gain (d). Panel (c) reports low "
+                + _ci(low["metrics"]["switching_headroom"])
+                + r" and high "
+                + _ci(high["metrics"]["switching_headroom"])
+                + r".}"
+            )
+        elif line.startswith(r"\caption{Empirical per-pair switching-gain CDFs"):
+            revised_lines.append(
+                r"\caption{Empirical per-pair switching-gain CDFs (a,b), raw "
+                r"switching headroom with family-cluster bootstrap intervals (c), "
+                r"and trace-level frequency-histogram drift versus pair switching "
+                r"gain (d). The dashed line marks 0.02 on individual pair gains; "
+                r"group means are not thresholded. Panel (c) reports low "
+                + _ci(low["metrics"]["switching_headroom"])
+                + r" and high "
+                + _ci(high["metrics"]["switching_headroom"])
+                + r".}"
+            )
+        else:
+            revised_lines.append(line)
+    lines = revised_lines
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

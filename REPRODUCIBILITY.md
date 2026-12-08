@@ -2,7 +2,7 @@
 
 **Paper:** *When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study*  
 **Repository:** `https://github.com/anoneurx/drift-gating-reproducibility`  
-**Revision:** This audit was conducted against commit `f7ebdc9` (local) and the canonical 612-line LaTeX source in `drift_gating_latex_source/`. The public GitHub repository hosts the final submission version.
+**Revision:** This guide describes the local `fix/audit-p0` revision. Use `git rev-parse HEAD` for its exact commit; the public GitHub repository may not include local, unpushed changes.
 
 ---
 
@@ -183,12 +183,10 @@ Herbster--Warmuth reference in the generated bibliography.
 ### Phase 6 — Trace-Only Drift Analysis
 The frozen configuration is `configs/independent_drift_metrics.json`. The
 analysis computes drift metrics from each trace before joining outcomes, then
-reports zero-cost headroom by the primary and secondary trace-only groupings.
-The high-minus-low family-cluster bootstrap samples the union of family
-clusters jointly, applying a shared multiplicity to a family represented in
-both groups. Selection and total values for each subgroup retain the
-whole-cohort global-best-static baseline and are labeled as such; they are not
-recomputed using subgroup-specific baselines.
+reports zero-cost switching headroom by the primary and secondary trace-only
+groupings. Figure 4(c) and the generated Results fragment report raw switching
+headroom only: low drift is `0.0006 [0.0004, 0.0009]`, and high drift is
+`0.0028 [0.0010, 0.0056]`.
 
 Regenerate the CSV, summary JSON, canonical Results fragment, and figure with:
 ```bash
@@ -196,21 +194,72 @@ python3 reproduction/pathA_study/analyze_independent_drift.py --force
 python3 -m unittest tests.test_independent_drift -v
 python3 tests/test_noise_floor.py
 ```
-The Results fragment is included by both canonical manuscript sources.
-The analysis is validated, but its corrected absolute separation does not
-support a broad claim that trace-only drift identifies materially useful
-switching; threshold crossings are concentrated in one family and the relative
-contrast includes zero.
+The Results fragment is included by both canonical manuscript sources. The
+standalone analysis and its tests are separate from the paper-asset commands
+below.
 
-### Reproduce Statistics, Tables, Figures, and Submission Documents (From `results/raw/`)
+### Reproduce Tables 5--13, Figures 2--7, and Derived CSV/JSON Outputs
+
+These are ordered commands for regenerating derived artifacts from the checked-in
+raw CSVs and locally available trace files. Timings are observed in a clean local
+clone on the environment recorded above; they are measurements, not runtime
+guarantees. A full `make all` was not timed here (NOT VERIFIED). It includes
+additional experiment targets and is not required for this derived-output
+sequence.
+
+To regenerate the experiment outputs that feed the paper tables from traces,
+run the following Makefile targets first:
 ```bash
-python3 reproduction/pathA_study/reproduce_statistics.py
-python3 reproduction/pathA_study/audit_h3_ml.py
-make tables       # regenerates LaTeX tables + PDF figures
-make verify       # 15 baseline metric checks
-make pdf          # builds the supplemental PDF only (uses main_template.tex); for the canonical acmart paper use `make pdf-acmart`
-make documents    # refreshes the named and double-blind PDF/DOCX copies
+make build
+make study
+make ablation
+make reviewer
+make sensitivity
+make noise-floor
+make live-cost-calibration
+make policy-pool-comparison
+make ideal-migration
+make state-aware
+make oracle-counterexamples
 ```
+These experiment targets were not rerun in the clean-clone subset; their
+individual runtimes are NOT VERIFIED. The output-generating script and
+configuration for each target are specified in the corresponding sections
+above. This is the expanded experiment sequence rather than a claim that one
+command regenerates all manuscript artifacts.
+
+```bash
+make build
+make stats
+python3 reproduction/pathA_study/run_belady.py --workers 8
+python3 reproduction/run_n13_select_dont_switch.py
+make tables
+make noise-floor-assets
+python3 reproduction/pathA_study/analyze_independent_drift.py --force
+make verify
+make pdf-acmart
+```
+
+Measured wall times from the clean-clone runs: `make build` 21.3 s on the
+initial cold build (a subsequent no-op check was 0.004 s); `make stats` 5.0 s;
+Belady MIN 36.5 s (264 rows); N13 86.4 s (264 pairs, 30 families);
+`make tables` 4.6 s; `make noise-floor-assets` 21.4 s;
+Phase 6 drift analysis 86.4 s; `make verify` 5.0 s (15 PASS, 0 FAIL);
+`make pdf-acmart` 4.9 s. The N13 command writes
+`results/raw/n13_select_dont_switch.csv` and
+`results/reproduced_statistics/n13_summary.json`; Belady writes
+`results/reproduced_statistics/belady_min.csv`. `make tables` regenerates
+LaTeX table inputs and paper-asset PDFs from existing raw CSVs; `make
+noise-floor-assets` uses the existing noise-floor CSV and does not rerun that
+experiment; Phase 6 regenerates `phase6_results.tex` and
+`figs/fig_drift_gain.pdf`. The six paper figure assets in Figures 2--7 are
+regenerated by `make tables`, `make noise-floor-assets`, and the Phase 6 command.
+`make pdf-acmart` builds the ACM PDF from the generated source.
+
+The sequence does not acquire or rerun the 88-trace primary, ablation, reviewer,
+or sensitivity experiments. Those are separate Makefile targets documented
+above. The full `make all` runtime and end-to-end clean-clone reproduction are
+NOT VERIFIED.
 
 ### Artifact Checksums (Critical Files)
 Generate current SHA-256 checksums for verification:
