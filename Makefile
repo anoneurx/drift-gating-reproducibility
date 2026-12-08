@@ -208,7 +208,7 @@ documents: pdf
 # ---------------------------------------------------------------------------
 # all
 # ---------------------------------------------------------------------------
-all: build study ablation reviewer sensitivity realio stats tables figures pdf
+all: build study ablation reviewer sensitivity realio stats tables figures pdf live-cost-calibration policy-pool-comparison ideal-migration state-aware oracle-counterexamples
 
 # ---------------------------------------------------------------------------
 # verify  (compare freshly generated tables to stored baselines)

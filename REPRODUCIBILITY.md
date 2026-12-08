@@ -2,7 +2,7 @@
 
 **Paper:** *When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study*  
 **Repository:** `https://github.com/anoneurx/drift-gating-reproducibility`  
-**Revision Branch:** `research-validation-revision` (branched from `47a4261`)  
+**Revision:** This audit was conducted against commit `f7ebdc9` (local) and the canonical 612-line LaTeX source in `drift_gating_latex_source/`. The public GitHub repository hosts the final submission version.
 
 ---
 
@@ -207,8 +207,8 @@ contrast includes zero.
 python3 reproduction/pathA_study/reproduce_statistics.py
 python3 reproduction/pathA_study/audit_h3_ml.py
 make tables       # regenerates LaTeX tables + PDF figures
-make verify       # 13 baseline metric checks
-make pdf          # builds the canonical manuscript and supplement PDFs
+make verify       # 15 baseline metric checks
+make pdf          # builds the supplemental PDF only (uses main_template.tex); for the canonical acmart paper use `make pdf-acmart`
 make documents    # refreshes the named and double-blind PDF/DOCX copies
 ```
 
