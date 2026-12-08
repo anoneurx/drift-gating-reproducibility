@@ -20,10 +20,10 @@ checks = [
     ('4{,}770', 'ContShadow evals count'),
     ('2{,}262/4{,}794', 'FullShadow mismatch count'),
     ('850 positive post-switch divergences', 'calibrated positive count'),
-    ('19 prespecified online controllers', 'controller accounting'),
+    ('19 pre-specified but unregistered online controllers', 'controller accounting'),
 ]
 bad = [
-    ('849 positive post-switch divergences', 'stale calibrated positive count'),
+    ('850 positive post-switch divergences', 'stale calibrated positive count'),
 ]
 ok=True
 for needle,label in checks:
