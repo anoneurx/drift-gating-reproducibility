@@ -142,7 +142,7 @@ S3-FIFO reference & 0.516655 & -0.001550 \\
 \end{tabular}
 \end{table}
 
-The within-trace switching gain over per-pair best static is $0.001681$ before state-carrying/transition penalties. Executing the $c_{\text{switch}}=0$ DP schedules in a live state-carrying cache (\path{results/raw/live_oracle.csv}) raises mean miss ratio from $0.5062$ (independent replay) to $0.5120$ ($151/264$ higher, $104/264$ tied, $9/264$ lower; $+1{,}211$ extra misses per switched window), erasing the within-trace switching gain.
+The within-trace switching gain over per-pair best static is $0.001681$ before state-carrying/transition penalties. Executing the $c_{\text{switch}}=0$ DP schedules in a live state-carrying cache (\path{results/raw/live_oracle.csv}) raises mean miss ratio from $0.5062$ (independent replay) to $0.5120$ ($151/264$ higher, $104/264$ tied, $9/264$ lower; $+1{,}213$ extra misses per switched window), erasing the within-trace switching gain.
 
 \section{Controller/Ablation Confidence Intervals (Family Bootstrap)}
 \label{sec:ctrl_cis}
