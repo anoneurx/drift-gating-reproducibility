@@ -2,7 +2,7 @@
 
 We replace the outcome-defined stationary/non-stationary label with metrics computed from each reference sequence alone. For each trace we discard a warm-up of $\min(100,000, 0.10N)$ references, split the remainder into 50,000-reference windows, and compute the mean Jensen-Shannon divergence (natural log) between adjacent window page-frequency histograms. A trace is assigned to the high-drift group when this trace-level mean is at least 0.10 nats; the threshold was frozen before any grouped gain comparison. Working-set turnover and temporal reuse-interval histogram shift are reported as secondary trace-only sensitivity groupings.
 
-At zero switch cost and a 50,000-reference window, the global best static policy in the 21-policy pool is CAR (mean miss ratio 0.5151); the second-best global policy is S3-FIFO (0.5166), a global top-static gap of 0.0015. The high-drift group contains 44 traces, 132 pairs, and 19 families; the low-drift group contains 44 traces, 132 pairs, and 12 families.
+At zero switch cost and a 50,000-reference window, the global best static policy in the 21-policy pool is CAR (mean miss ratio 0.5151); the second-best global policy is S3-FIFO (0.5166), a global top-static gap of 0.0015. The high-drift group contains 44 traces, 132 pairs, and 19 families; the low-drift group contains 44 traces, 132 pairs, and 12 families. Note: 19 + 12 = 31 family assignments cover 30 unique families, so at least one family appears in both groups.
 
 Raw mean switching headroom was 0.0028 [0.0010, 0.0056] in the high-drift group and 0.0006 [0.0004, 0.0009] in the low-drift group; the high-minus-low contrast was 0.0022 (95\% family-cluster CI [0.0003, 0.0051]).
 
