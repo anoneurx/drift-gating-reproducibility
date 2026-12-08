@@ -256,7 +256,7 @@ def main():
         ):
             out.append(
                 f"controller6 & {tex_esc(row['name'])} & "
-                f"{row['dmean']:+.4f} [{row['ci_lo']:+.3f}, {row['ci_hi']:+.3f}] & "
+                f"{row['dmean']:+.4f} [{row['ci_lo']:+.4f}, {row['ci_hi']:+.4f}] & "
                 f"{pstr(cp)} & {row['rb']:+.2f} & {row['sw']:.2f} & "
                 f"{row['ev']:.1f} & {row['ns']:.1f} \\\\"
             )
@@ -269,7 +269,7 @@ def main():
         r"\midrule",
         f"controller6 & S3-FIFO (static) & 0.0000 [---] & --- & --- & 0.00 & 0.0 & {s3_ns_mean:.1f} \\\\",
         r"\midrule",
-        r"\multicolumn{8}{l}{\emph{Prespecified primary controllers ($m=19$; Holm over $m=19$)}} \\",
+        r"\multicolumn{8}{l}{\emph{Pre-specified but unregistered primary controllers ($m=19$; Holm over $m=19$)}} \\",
     ]
     lines += block_rows(primary_rows, primary_holm)
     lines += [
