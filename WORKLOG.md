@@ -91,3 +91,10 @@ Live vs replay (beta=0): worse 100, better 33, tied 131. Old pools' summary rows
 - Fetch resumed (existing prefixes reused; seeded order => identical selection). Jobs now launched with setsid nohup.
 - T2 DEVIATION: libCacheSim `lfuda` timeout lowered 1800 s -> 300 s (it did not finish 30,000-request prefixes within 1800 s in the first attempt). Reported as LCS_ERR:timeout.
 - Planted v2 rerun from scratch (no partial outputs had been written).
+### T2 result (matched-span libCacheSim, 6 traces x 3 capacities): reported as-is
+PASS 18/18: LRU, FIFO, ARC, SIEVE, 2Q, CLOCK, MRU. S3-FIFO (paper params) 13/18: lcs gives MR 1.000 at C=10,11 (no hits;
+cause not investigated), bfs 5% 0.0044, fiu_homes 5% 0.0121 / 10% 0.0074. CAR 2/18 (max 0.052). LFU-A 3/13 (+5 timeouts).
+LIRS 3/18, CLOCK-Pro 3/18, CACHEUS 2/18, W-TinyLFU 2/18, LHD 0/18, LeCaR 12/18 (randomised).
+Earlier 14-policy check (unmatched span) had wrongly failed CLOCK and MRU.
+### T3b plan (exploratory, decided after seeing T2): modern5 = modern6 minus CAR; state-aware beam on 88 corpus, same config as T3.
+Built to a separate binary src/pathA_sim_m5 (running jobs use src/pathA_sim). Reported as sensitivity only.

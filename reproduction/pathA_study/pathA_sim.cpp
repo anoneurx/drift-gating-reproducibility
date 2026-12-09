@@ -1193,6 +1193,7 @@ static const vector<pair<string, vector<string>>>& oraclePolicyPools() {
     static const vector<pair<string, vector<string>>> pools = {
         {"controller6", {"LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"}},
         {"modern6", {"LRU", "2Q", "S3-FIFO", "ARC", "CAR", "SIEVE"}},
+        {"modern5", {"LRU", "2Q", "S3-FIFO", "ARC", "SIEVE"}},  // modern6 minus CAR (CAR differs from libCacheSim)
         {"all21", allPolicyNames()},
     };
     return pools;

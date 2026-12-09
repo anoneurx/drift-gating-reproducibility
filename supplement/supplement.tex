@@ -244,6 +244,18 @@ Shadow ablations ($n=264$ pairs, $30$ families, Wilcoxon vs.\ \code{S3-FIFO} at 
 \label{sec:supp-microbench}
 On an AMD Ryzen 5 3500U (Linux 7.1.5, \code{g++ 16.2.0 -O2}), \code{switchTo()} (\code{S3-FIFO} $\to$ \code{ARC}, \code{NP=100,000}, 5 warm-up trials, 50 timed trials interleaved across capacities to remove thermal bias) separates state transfer from policy construction. The state-transfer component (resident set, recency sort, access-count copy, and \code{load()}) has stable medians of $9.22$\us\ ($C=64$), $23.68$\us\ ($C=512$), $241.82$\us\ ($C=4{,}096$), and $648.90$\us\ ($C=16{,}384$), i.e., $0.144$, $0.046$, $0.059$, and $0.040$\us/page. End-to-end \code{switchTo()} additionally allocates a fresh policy whose \code{O(NP)} metadata arrays cost $79$--$472$\us\ and vary widely run-to-run(\code{tests/bench\_switchto.cpp}, \code{results/raw/switchto\_bench.csv}). Separately, an OS page-cache \code{pread} microbenchmark (\code{real_io_bench}, $p_{50}=1.47$--$4.82$\us, $p_{99}=4.75$--$21.86$\us) reflects kernel syscall/DRAM-cache overhead rather than NVMe storage or migration cost, and shows \code{PersistentShadow} cutting throughput from $332.9$\,kops/s to $167.4$\,kops/s on \code{sqlite\_join\_agg\_s101}.
 
+\section{Third-Party Cross-Check Against libCacheSim}
+\label{sec:supp-lcs}
+Six traces (\code{prog_bfs_s101}, \code{prog_btree_s101}, \code{prog_hashjoin_s101}, \code{sqlite_oltp_scan_s101}, \code{pdl_msr}, \code{fiu_homes_test}) at $1\%$, $5\%$, $10\%$ WSS; \code{libCacheSim} commit \code{9fb64ef}, \code{--ignore-obj-size}. Evaluation-span miss counts are matched to \code{pathA_sim} by differencing two prefix runs (first $N_{\text{warm}}$ and first $N_{\text{warm}}+TW$ requests). PASS means $|\Delta\text{MR}|\le0.001$. \code{libCacheSim}'s \code{lfuda} was capped at 300\,s per run (it did not finish $30{,}000$ requests in 1{,}800\,s in a first attempt). Raw rows: \code{results/raw/libcachesim_matched_validation.csv}; script \code{reproduction/run_libcachesim_matched_val.py}.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Matched-span cross-check against \texttt{libCacheSim} (18 configurations per policy).}
+\label{tab:lcs-matched}
+\input{libcachesim_matched_table}
+\end{table}
+
 \section{Reproducibility Package}
 The following ordered commands regenerate the derived paper tables, figures, Belady CSV, and N13 summary from the checked-in raw CSVs and locally available traces. Wall times are measured in a clean local clone on the environment recorded in \path{REPRODUCIBILITY.md}: \path{make build} 21.3 s (initial cold build); \path{make stats} 5.0 s; \path{python3 reproduction/pathA_study/run_belady.py --workers 8} 36.5 s (264 rows); \path{python3 reproduction/run_n13_select_dont_switch.py} 86.4 s (264 pairs); \path{make tables} 4.6 s; \path{make noise-floor-assets} 21.4 s; \path{python3 reproduction/pathA_study/analyze_independent_drift.py --force} 86.4 s; \path{make verify} 5.0 s (15 PASS, 0 FAIL); and \path{make pdf-acmart} 4.9 s. These timings are environment-specific measurements, not guarantees.
 
