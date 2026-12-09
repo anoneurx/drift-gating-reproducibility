@@ -143,11 +143,19 @@ def main():
     summary["HC3_controllers_modern6"] = s3
     summary["HC4_decomposition_modern6"] = hc4("modern6")
     summary["HC5_p3_control"] = hc5()
-    summary["S1_controller6"] = {"HC1": hc1("controller6", 0.0), "HC2": hc2("controller6", 0.0),
-                                 "HC4": hc4("controller6")}
-    df3c, s3c = hc3("controllers_controller6.csv")
-    df3c.to_csv(OUT / "hc3_controllers_controller6.csv", index=False)
-    summary["S1_controller6"]["HC3"] = s3c
+    # S1 needs the secondary phase; report "pending" until all its pairs exist (confirmatory code unchanged).
+    sa_all = pd.read_csv(RAW / "state_aware.csv")
+    n_c6 = int(((sa_all.pool == "controller6") & (sa_all.beam_width == 4) & np.isclose(sa_all.cost_frac, 0)).sum())
+    c6_file = RAW / "controllers_controller6.csv"
+    n_m6 = len(state_aware("modern6", 0.0))
+    if n_c6 == n_m6 and c6_file.exists():
+        summary["S1_controller6"] = {"HC1": hc1("controller6", 0.0), "HC2": hc2("controller6", 0.0),
+                                     "HC4": hc4("controller6")}
+        df3c, s3c = hc3("controllers_controller6.csv")
+        df3c.to_csv(OUT / "hc3_controllers_controller6.csv", index=False)
+        summary["S1_controller6"]["HC3"] = s3c
+    else:
+        summary["S1_controller6"] = f"pending: controller6 pairs {n_c6}/{n_m6}"
     summary["S2_beta1_modern6"] = {"HC1": hc1("modern6", 1.0), "HC2": hc2("modern6", 1.0)}
     sa = state_aware("modern6", 0.0)
     summary["S4_by_stratum_modern6_beta0"] = (
