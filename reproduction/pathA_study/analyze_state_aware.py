@@ -35,6 +35,8 @@ DEFAULT_INPUTS = [
     ROOT / "results" / "raw" / "state_aware_mid.csv",
     ROOT / "results" / "raw" / "state_aware_modern6.csv",
     ROOT / "results" / "raw" / "state_aware_mid_modern6.csv",
+    ROOT / "results" / "raw" / "state_aware_modern5.csv",
+    ROOT / "results" / "raw" / "state_aware_mid_modern5.csv",
 ]
 DEFAULT_JSON = ROOT / "results" / "reproduced_statistics" / "state_aware_summary.json"
 DEFAULT_CSV = ROOT / "results" / "reproduced_statistics" / "state_aware_summary.csv"

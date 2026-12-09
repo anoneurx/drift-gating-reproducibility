@@ -57,6 +57,13 @@
       "MGLRU-style",
       "DIP-set-duel",
       "LRB-style"
+    ],
+    "modern5": [
+      "LRU",
+      "2Q",
+      "S3-FIFO",
+      "ARC",
+      "SIEVE"
     ]
   },
   "search": {
@@ -92,5 +99,6 @@
     "summary_json": "results/reproduced_statistics/state_aware_summary.json",
     "latex_table": "drift_gating_latex_source/state_aware_results.tex"
   },
-  "modern6_note": "modern6 added 2026-12-09 (exploratory; REVISION_PLAN.md D1); raw: results/raw/state_aware_modern6.csv, state_aware_mid_modern6.csv"
+  "modern6_note": "modern6 added 2026-12-09 (exploratory; REVISION_PLAN.md D1); raw: results/raw/state_aware_modern6.csv, state_aware_mid_modern6.csv",
+  "modern5_note": "modern5 = modern6 minus CAR (CAR disagrees with libCacheSim); added 2026-12-09 after T2, exploratory"
 }
