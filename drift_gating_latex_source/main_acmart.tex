@@ -351,6 +351,26 @@ To verify that HAP does not report switching headroom where none exists, we eval
 
 A naive evaluation---treating independent-replay DP as a universal bound, omitting noise-floor calibration, attributing all gains over $p_{\text{glob}}^*$ to switching, and using i.i.d.\ confidence intervals---would overstate switching opportunity. Under HAP: (i)~live state-carrying execution (P2) is worse than independent replay on $151/264$ pairs in the \code{all21} sensitivity pool and on $89/264$ pairs in the primary \code{controller6} pool, erasing the within-trace gain, while state-aware beam search (P6) recovers $0.0033$ at $\beta=0$ and $0.0013$ at $\beta=1$; (ii)~headroom decomposition (P4) shows $69.4\%$--$80.4\%$ of the gap over $p_{\text{glob}}^*$ is per-trace static choice rather than mid-trace switching; and (iii)~family-cluster Holm-adjusted inference (P5, Section~\ref{sec:stats}) finds no online controller reliably beating static \code{S3-FIFO} or \code{CAR} ($\text{MDE} \approx 0.023$ at $n=30$).
 
+Table~\ref{tab:naive-vs-hap} puts the naive and HAP readings side by side on the same data.
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Naive reading vs.\ HAP reading of the same 88-trace data ($W=50{,}000$, 1--10\% WSS, 264 pairs, 30 families). Every value is copied from the listed file; no new runs.}
+\label{tab:naive-vs-hap}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash\scriptsize}p{0.20\linewidth}@{}}
+\toprule
+Naive step & Naive reading & HAP reading & Source file \\
+\midrule
+Oracle read as a bound & Switching gains at most $0.0089$ over the global best static policy (\texttt{CAR}). & Model-relative only (Prop.~\ref{prop:nobound}). Best \emph{achievable} state-carrying gain found: $0.0033$ $[0.0010,0.0064]$ (\texttt{controller6}, $\beta=0$). No upper bound is claimed. & \texttt{headroom\_\allowbreak{}split.md}; \texttt{state\_\allowbreak{}aware\_\allowbreak{}summary.json} \\
+No noise correction & Real family-macro gain $0.0025$ ($\beta=0$) is all signal. & Stationary-Zipf-corrected gain $0.0023$ (iid) / $0.0022$ (support-matched); $0.0012$ / $0.0011$ if shuffle controls are included. & \texttt{results/raw/noise\_\allowbreak{}floor.csv} (\texttt{run\_\allowbreak{}noise\_\allowbreak{}floor.py}) \\
+All gap attributed to switching & The whole $0.0089$ gap is switching gain. & $0.00620$ ($69.4\%$) is per-trace static choice, $0.00105$ ($11.8\%$) per-pair static choice, $0.00168$ ($18.8\%$) within-trace switching. & \texttt{headroom\_\allowbreak{}split.md} \\
+Pair-level i.i.d.\ CI & 19/19 primary controllers are reliably worse than \texttt{S3-FIFO} (pair CI excludes 0). & Family-cluster: 0/19 pair-weighted CIs exclude 0; Holm $p=1.000$. Non-superiority 19/19; equivalence 0/19. & \texttt{naive\_\allowbreak{}pair\_\allowbreak{}inference.csv}; \texttt{table\_\allowbreak{}h2.tex}; \texttt{tost\_\allowbreak{}controllers\_\allowbreak{}vs\_\allowbreak{}s3fifo.csv} \\
+Replay read as live & Replay miss ratio $0.5062$ (\texttt{all21}) / $0.5100$ (\texttt{controller6}) is reachable. & Live miss ratio $0.5120$ / $0.5110$; live worse on $151/264$ / $89/264$ pairs. & \texttt{live\_\allowbreak{}oracle.csv}; \texttt{state\_\allowbreak{}aware.csv} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Component Ablation (P3, P4, P5)}
 \label{sec:res_ablation}
 

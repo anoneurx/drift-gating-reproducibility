@@ -83,3 +83,7 @@ One entry per change. Newest on top.
 - Old heading "Necessary break-even condition (Proposition 1)" -> "Break-even intuition" pointing to Prop 4.2. "optimal for this ... objective" -> "exact minimizer (checked against brute force in make test)". Sec 4 151/264 sentence now scoped by pool (all21 151; controller6 89).
 - Article template: added amsthm + proposition env.
 - All example numbers verified: make test oracle-bound 7/7 PASS.
+
+## 2026-12-09 - T4 Naive vs HAP table
+- acmart Sec 9.2: new Table tab:naive-vs-hap (5 rows: oracle as bound; no noise correction; all gap to switching; iid vs family-cluster CI; replay vs live). Each row cites its source file. No new numbers beyond T1/T2 outputs. Legacy article has no Sec 9.2 -> not synced (not cheap).
+- Notable: the naive iid CI reading over-states in the *opposite* direction (19/19 controllers "reliably worse"); the table says so.
