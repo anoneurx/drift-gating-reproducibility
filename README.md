@@ -10,7 +10,7 @@
 
 We study whether online cache-policy switching can materially improve on the best single static policy on the same workload. Using an exact Viterbi DP hindsight oracle over 88 traces, 21 replacement policies, 17 online switching controllers (choosing from a 6-policy pool **excluding CAR and SIEVE**), cache capacities from 1% to 50% WSS, five window sizes (W ∈ {5k, 10k, 25k, 50k, 100k}), and nine switch-cost fractions (0–C), we find the independent-replay switching headroom is small in practice once realistic switch costs are applied.
 
-**Central finding:** Of the 0.0089 miss-ratio gap between global best static (CAR, 0.5151) and the zero-cost independent-replay oracle (0.5062, 1%–10% WSS), **69.4%** (+0.00620) comes from choosing a fixed policy per trace, **11.8%** (+0.00105) from per-pair static selection, and only **18.8%** (+0.00168) from within-trace switching. Live state-carrying execution of those zero-cost DP schedules (`results/raw/live_oracle.csv`) raises mean miss ratio to **0.5120** (higher on 151/264 pairs, tied on 104, lower on 9), incurring +1,211 extra misses per switched window and erasing the within-trace switching gain.
+**Central finding:** Of the 0.0089 miss-ratio gap between global best static (CAR, 0.5151) and the zero-cost independent-replay oracle (0.5062, 1%–10% WSS), **69.4%** (+0.00620) comes from choosing a fixed policy per trace, **11.8%** (+0.00105) from per-pair static selection, and only **18.8%** (+0.00168) from within-trace switching. Live state-carrying execution of those zero-cost DP schedules (`results/raw/live_oracle.csv`) raises mean miss ratio to **0.5120** (higher on 151/264 pairs, tied on 104, lower on 9), incurring +1,213 extra misses per switched window and erasing the within-trace switching gain.
 
 All 17 online controllers show no significant difference from static S3-FIFO under family-level Holm-corrected Wilcoxon tests (n=30 families; adjusted p = 1.000 across 17 controllers — **not establishing equivalence**). PersistentShadow obtains Δ=−0.0062 (p_raw=0.055, p_fam_Holm=0.218 across 4 ablations, 1.000 across all 21 tests), remaining **inconclusive** at ~58× CPU overhead (3,279 ns/ref vs. 56.7 ns/ref baseline).
 
@@ -248,7 +248,7 @@ As disclosed in the paper:
 
 4. **Controller pool** — the 17 primary controllers choose from a **6-policy pool** (LRU, LFU-A, 2Q, MRU, S3-FIFO, ARC) that **excludes CAR and SIEVE**. Only ContShadow-21 includes all 21 policies (and degrades to +0.0216).
 
-5. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle shows +1,211 extra misses per switched window (global mean across the 264 primary pairs at c=0; FIU-homes alone gives 1,213 extra-total / 1,163 after-switch). Migration latency medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16,384).
+5. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle shows +1,213 extra misses per switched window (global mean across the 264 primary pairs at c=0; FIU-homes alone gives 1,213 extra-total / 1,163 after-switch). Migration latency medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16,384).
 
 6. **Statistical interpretation** — Holm p=1.000 for 17 controllers does NOT establish equivalence; it means none shows a statistically reliable improvement at this sample size. PersistentShadow's p_raw=0.055 gives p_fam_Holm=0.218 across 4 ablations (1.000 when corrected across all 21 tests).
 
