@@ -52,3 +52,10 @@ Spec pre-stated in PLANTED_CONTROL_SPEC.md and committed BEFORE generating/runni
 ### T8 sub-check plan (pre-stated, exploratory): modern6 controller pool
 Apply the identical T1 rule (tost_controllers.py, same seeds/B/margin) to results/raw/controllers_modern6.csv (S3-FIFO baseline from the same file's S3-FIFO controller rows? -> NO: use oracle_policy.csv S3-FIFO as in T1, since S3-FIFO static is pool-independent). Report non-superiority / equivalence counts for the 19 (17+2) and post-hoc rows. Exploratory; added to Limitations only.
 ### T5 result: done-verified (criteria pre-stated; PC1 FAILED and reported). Compute ~7 min.
+
+### T8 plan - validity & scope text (box 45 min; text/labels only)
+1. Abstract: <=200 words, <=4 numeric tokens; drop all21 151/264 and the exploratory beam value from the headline; use controller6 89/264 and the non-superiority result (both labelled exploratory in body); mention planted-control limit and "no upper bound".
+2. Contributions: add Propositions bullet; case-study bullet uses controller6; add planted control.
+3. Limitations: rewrite as an enumerated list covering every Q1 risk in the task list, each "fixed" or "listed", incl. modern6 status (controllers WERE rerun on modern6: exploratory result equivalence 19/19) and the Bandit pre-specification issue.
+4. Conclusion: make consistent; remove all21-only and beam-only headline phrasing.
+5. Verify: word/number count script; build; check_paper_numbers.
