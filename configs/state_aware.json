@@ -2,16 +2,61 @@
   "experiment": "state_aware_beam_oracle",
   "status": "confirmatory_search_heuristic",
   "window_size": 50000,
-  "capacity_fractions": [0.01, 0.05, 0.1],
-  "beam_widths": [1, 4],
-  "switch_cost_fractions": [0.0, 0.05, 0.1, 0.25, 1.0],
+  "capacity_fractions": [
+    0.01,
+    0.05,
+    0.1
+  ],
+  "beam_widths": [
+    1,
+    4
+  ],
+  "switch_cost_fractions": [
+    0.0,
+    0.05,
+    0.1,
+    0.25,
+    1.0
+  ],
   "pools": {
-    "controller6": ["LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"],
+    "controller6": [
+      "LRU",
+      "LFU-A",
+      "2Q",
+      "MRU",
+      "S3-FIFO",
+      "ARC"
+    ],
+    "modern6": [
+      "LRU",
+      "2Q",
+      "S3-FIFO",
+      "ARC",
+      "CAR",
+      "SIEVE"
+    ],
     "all21": [
-      "LRU", "FIFO", "CLOCK", "LFU-A", "MRU", "2Q", "ARC",
-      "S3-FIFO", "LeCaR", "LPR-style", "SIEVE", "W-TinyLFU",
-      "LHD", "CAR", "LIRS", "CLOCK-Pro", "CACHEUS", "3L-style",
-      "MGLRU-style", "DIP-set-duel", "LRB-style"
+      "LRU",
+      "FIFO",
+      "CLOCK",
+      "LFU-A",
+      "MRU",
+      "2Q",
+      "ARC",
+      "S3-FIFO",
+      "LeCaR",
+      "LPR-style",
+      "SIEVE",
+      "W-TinyLFU",
+      "LHD",
+      "CAR",
+      "LIRS",
+      "CLOCK-Pro",
+      "CACHEUS",
+      "3L-style",
+      "MGLRU-style",
+      "DIP-set-duel",
+      "LRB-style"
     ]
   },
   "search": {
@@ -31,7 +76,10 @@
     "cluster": "workload family",
     "resamples": 3000,
     "seed": 20261201,
-    "interval": [0.025, 0.975]
+    "interval": [
+      0.025,
+      0.975
+    ]
   },
   "inputs": {
     "trace_manifest": "results/raw/manifest.csv",
@@ -43,5 +91,6 @@
     "summary_csv": "results/reproduced_statistics/state_aware_summary.csv",
     "summary_json": "results/reproduced_statistics/state_aware_summary.json",
     "latex_table": "drift_gating_latex_source/state_aware_results.tex"
-  }
+  },
+  "modern6_note": "modern6 added 2026-12-09 (exploratory; REVISION_PLAN.md D1); raw: results/raw/state_aware_modern6.csv, state_aware_mid_modern6.csv"
 }

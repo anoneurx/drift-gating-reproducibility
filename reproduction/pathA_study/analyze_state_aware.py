@@ -33,6 +33,8 @@ CONFIG = ROOT / "configs" / "state_aware.json"
 DEFAULT_INPUTS = [
     ROOT / "results" / "raw" / "state_aware.csv",
     ROOT / "results" / "raw" / "state_aware_mid.csv",
+    ROOT / "results" / "raw" / "state_aware_modern6.csv",
+    ROOT / "results" / "raw" / "state_aware_mid_modern6.csv",
 ]
 DEFAULT_JSON = ROOT / "results" / "reproduced_statistics" / "state_aware_summary.json"
 DEFAULT_CSV = ROOT / "results" / "reproduced_statistics" / "state_aware_summary.csv"
@@ -507,13 +509,15 @@ def write_latex(summary, path):
         "& Gain vs static & Gain vs live & Pairs/groups $\\geq0.02$ \\\\",
         "\\midrule",
     ]
-    for pool in ("controller6", "all21"):
+    for pool in ("controller6", "modern6", "all21"):
+        if pool != "controller6":
+            lines.append("\\midrule")
         for cost in summary["method"]["switch_cost_fractions"]:
             for beam in (1, 4):
                 item = by_key[(pool, beam, cost)]
                 pool_label = (
                     "\\code{all21}$^\\dagger$" if pool == "all21"
-                    else "\\code{controller6}"
+                    else "\\code{%s}" % pool
                 )
                 lines.append(
                     "{pool} & {beam} & {cost:g} & {mr:.4f} & "
@@ -540,8 +544,6 @@ def write_latex(summary, path):
                         ngroups=item["n_groups_total"],
                     )
                 )
-        if pool == "controller6":
-            lines.append("\\midrule")
     lines.extend([
         "\\bottomrule",
         "\\end{tabular}",

@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Run HAP P1-P6 + controllers on the held-out corpus (PREREGISTRATION_HOLDOUT.md, Section 2).
+
+Per (trace, capacity):
+  1. --mode all --modern6        -> static policy MRs, modern6 controllers (17 + 4 post hoc)
+  2. --mode controllers          -> controller6 controllers (sensitivity S1)
+  3. --mode stateaware --state-pools modern6,controller6 --beam 4 --cost-fracs 0,1
+                                 -> P1 replay DP, P2 live, P6 beam (both pools)
+  4. P3: support-matched Zipf control (alpha 1.1, same length/WSS), --mode stateaware
+     --state-pools modern6 --beam 1 --cost-fracs 0 -> P1 gain on the control
+Outputs in results/holdout/raw/.
+"""
+from __future__ import annotations
+
+import csv
+import os
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "reproduction/pathA_study"))
+from run_noise_floor import _stable_seed, generate_support_matched_control  # noqa: E402
+
+BIN = ROOT / "src/pathA_sim"
+RAW = ROOT / "results/holdout/raw"
+TMP = Path(os.environ.get("HOLDOUT_TMP", "/tmp/claude-holdout"))
+W = 50000
+CAPS = (0.01, 0.05, 0.10)
+
+
+def sim(mode, trace, label, family, cap_frac, C, np_sz, pref, extra=()):
+    cmd = [str(BIN), "--mode", mode, "--trace", str(trace), "--label", label, "--family", family,
+           "--source", "holdout", "--cap-frac", f"{cap_frac:.2f}", "--C", str(C), "--np", str(np_sz),
+           "--window", str(W), "--out-prefix", str(pref), *extra]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise RuntimeError(f"{label} {mode} C={C}: {p.stderr.strip()[-300:]}")
+
+
+def read(path):
+    with open(path, newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def job(row, cap_frac):
+    name, path, wss, n = row["trace"], ROOT / row["path"], int(row["wss"]), int(row["refs"])
+    C = max(1, round(cap_frac * wss))
+    np_sz = wss  # dense first-touch IDs 0..wss-1
+    TMP.mkdir(parents=True, exist_ok=True)
+    out = {}
+    with tempfile.TemporaryDirectory(dir=TMP) as td:
+        td = Path(td)
+        sim("all", path, name, name, cap_frac, C, np_sz, td / "m6", ["--modern6"])
+        out["policy"] = read(td / "m6_policy.csv")
+        out["controllers_modern6"] = read(td / "m6_controllers.csv")
+        sim("controllers", path, name, name, cap_frac, C, np_sz, td / "c6")
+        out["controllers_controller6"] = read(td / "c6_controllers.csv")
+        sim("stateaware", path, name, name, cap_frac, C, np_sz, td / "sa",
+            ["--state-pools", "modern6,controller6", "--beam", "4", "--cost-fracs", "0,1"])
+        out["state_aware"] = read(td / "sa_stateaware.csv")
+        seed = _stable_seed(20261201, name)
+        ctrl = generate_support_matched_control(n, wss, 1.1, seed).astype("<u4")
+        ctrl_path = td / "zipf.bin"
+        ctrl.tofile(ctrl_path)
+        sim("stateaware", ctrl_path, name, name, cap_frac, C, int(ctrl.max()) + 1, td / "p3",
+            ["--state-pools", "modern6", "--beam", "1", "--cost-fracs", "0"])
+        rows = read(td / "p3_stateaware.csv")
+        for r in rows:
+            r["control"] = "support_matched_zipf_a1.1"
+            r["control_seed"] = seed
+        out["p3_control"] = rows
+    for v in out.values():
+        for r in v:
+            r["stratum"] = row["stratum"]
+    return out
+
+
+def main():
+    RAW.mkdir(parents=True, exist_ok=True)
+    manifest = read(ROOT / "results/holdout/manifest.csv")
+    jobs = [(r, c) for r in manifest for c in CAPS]
+    acc: dict[str, list] = {}
+    done = 0
+    with ProcessPoolExecutor(max_workers=int(os.environ.get("WORKERS", "6"))) as ex:
+        futs = {ex.submit(job, r, c): (r["trace"], c) for r, c in jobs}
+        for f in as_completed(futs):
+            try:
+                res = f.result()
+            except Exception as exc:  # logged as a deviation, not silently dropped
+                print(f"FAILED {futs[f]}: {exc}", flush=True)
+                with open(ROOT / "results/holdout/DEVIATIONS.md", "a") as fh:
+                    fh.write(f"- run failure {futs[f]}: {str(exc)[:300]}\n")
+                continue
+            for k, v in res.items():
+                acc.setdefault(k, []).extend(v)
+            done += 1
+            print(f"holdout: {done}/{len(jobs)} pairs", flush=True)
+    for k, rows in acc.items():
+        fields = list(rows[0].keys())
+        for r in rows:
+            for key in r:
+                if key not in fields:
+                    fields.append(key)
+        rows.sort(key=lambda r: (r.get("trace", ""), float(r.get("cap_frac", 0))))
+        with open(RAW / f"{k}.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=fields)
+            w.writeheader()
+            w.writerows(rows)
+        print(f"wrote {RAW / (k + '.csv')} ({len(rows)} rows)")
+
+
+if __name__ == "__main__":
+    main()

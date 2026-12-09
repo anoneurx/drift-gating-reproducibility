@@ -45,6 +45,7 @@ REFS = {
  "clockpro": r"S. Jiang, F. Chen, and X. Zhang, ``CLOCK-Pro: An effective improvement of the CLOCK replacement,'' in \emph{Proc. USENIX Annu. Tech. Conf. (ATC)}, 2005, pp. 323--336.",
  "dip": r"M. K. Qureshi, A. Jaleel, Y. N. Patt, S. C. Steely Jr., and J. Emer, ``Adaptive insertion policies for high performance caching,'' in \emph{Proc. 34th Int. Symp. Comput. Archit. (ISCA)}, 2007, pp. 381--391, doi: 10.1145/1250662.1250709.",
  "mglru": r"Linux Kernel Organization, ``Multi-gen LRU,'' Linux kernel documentation, 2026. [Online]. Available: \url{https://docs.kernel.org/mm/multigen_lru.html}",
+ "libcachesim": r"J. Yang \emph{et al.}, ``libCacheSim: a high-performance library for building cache simulators,'' software, commit 9fb64ef (Dec.~2, 2026), Apache-2.0. [Online]. Available: \url{https://github.com/1a1a11a/libCacheSim}.",
  "pdl": r"CMU Parallel Data Laboratory, ``Cache eviction tactics: cacheDatasets trace collection,'' accessed Nov. 24, 2026. [Online]. Available: \url{https://pdl.cmu.edu/CacheEviction/index.shtml}.",
  # Added in this revision; verified against the publisher and conference records.
  "sieve": r"Y. Zhang, J. Yang, Y. Yue, Y. Vigfusson, and K. V. Rashmi, ``SIEVE is simpler than LRU: An efficient turn-key eviction algorithm for web caches,'' in \emph{Proc. 21st USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2024, pp. 1229--1246.",
