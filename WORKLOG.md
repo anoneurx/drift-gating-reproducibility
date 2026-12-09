@@ -101,3 +101,4 @@ Built to a separate binary src/pathA_sim_m5 (running jobs use src/pathA_sim). Re
 ### T5b scheduling (no change to computations): held-out runner split into PHASE=primary (all --modern6; stateaware modern6; P3) and
 PHASE=secondary (controllers controller6; stateaware controller6) so HC1-HC5 inputs finish first. Per-pair cache in results/holdout/raw/pairs{,_secondary}/.
 Reason: ~half of held-out traces have WSS > 1M (C up to ~500k); single-pass cost 40-60 min/pair. Machine rebooted ~18:25 (uptime), which killed earlier jobs.
+### T3b result (exploratory): modern5 B=4 beta=0 0.0030 [0.0009,0.0059] 11/264, 3/90; beta=1 0.0013 [0.0000,0.0034] 5/264, 1/90; live worse 83 / better 38 / tied 143.
