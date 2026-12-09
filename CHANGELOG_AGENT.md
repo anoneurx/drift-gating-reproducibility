@@ -100,3 +100,11 @@ One entry per change. Newest on top.
 - Outcome: PC1 FAILED (6/24 > 0.02 at W=50k, beta=0; need >=16). PC2 PASS (monotone; 0.0121 -> 0.0080). NC1 PASS (12/12 <= 0.02 at W=50k) but 6/12 single-phase traces exceed 0.02 at W=5k (small-window false positive). NC2: 0/1584 Zipf obs >= 0.02 at W=50k and W=5k. P2 live: 0/24 retain >0.02; mean live -0.0651 vs best static.
 - Not redesigned after seeing the outcome (per spec). Paper: new Sec 9 subsection sec:res_planted labelled "Synthetic Positive Control (Known Ground Truth; Not a Real-Workload Result)".
 - Also (T8 prep, exploratory): tost_controllers.py --controllers option; modern6 run -> equivalence 19/19.
+
+## 2026-12-09 - Revision session (REVISION_PLAN.md)
+- T0 (9e2dbbd): committed T8 abstract/contributions/limitations; restored PATH_A_STUDY_PROTOCOL.md (byte-identical to ab5841c).
+- T1 (2b8a296): primary controller family = 17 (protocol file); bandits + EW post hoc. audit_headroom/generate_paper_assets/reproduce_statistics/tost/naive scripts regrouped with frozen seed labels/order -> every CI identical; Holm families m=17 / m=21. tests/verify_tables.py expectations updated (17/4; primary min delta 0.0109; min zero-family count 3).
+- T4 (625925b, pushed): PREREGISTRATION_HOLDOUT.md, PLANTED_CONTROL_V2_SPEC.md, bucket listing snapshot; simulator modes --state-pools, winmatrix, schedlive (regression-checked).
+- T3 (861b947): modern6 state-aware beam; configs/state_aware.json backed up (.bak-20261209) then modern6 added; analyze_state_aware.py writes modern6 rows to state_aware_results.tex; old pools unchanged.
+- T8a (861b947): HAP section moved to Sec 3 (Definitions + Protocol Steps + Table tab:hap-steps + guidance); pipeline figure got \Description; 17/4 wording throughout main + supplement; libcachesim bib entry added (build.py).
+- Session restart: background jobs lost; relaunched detached. Deviation: libCacheSim lfuda timeout 300 s.

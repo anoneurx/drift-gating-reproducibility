@@ -20,19 +20,36 @@ report bad results; keep paper trail; never delete user data).
 - D5 GitHub. Work is pushed to branch fix/audit-p0 and a PR to main is opened. Merging to main (which the
   paper links to) is left to the authors. Zenodo DOI requires the authors' account: instructions only.
 
-## TODO
+## Working rules (apply to every remaining task)
+1. No invented numbers: every number in the paper comes from a file in `results/` produced by a script in the repo.
+2. Pre-registered analyses run exactly as written in PREREGISTRATION_HOLDOUT.md / PLANTED_CONTROL_V2_SPEC.md. Any change is a logged deviation (WORKLOG.md + results/holdout/DEVIATIONS.md), never a silent edit.
+3. Every result is reported whichever way it falls, including failed hypotheses.
+4. Exploratory vs confirmatory is labelled in the text for every analysis.
+5. Never delete or overwrite user data; back up before regenerating a file by hand.
+6. Long jobs run detached (setsid nohup) so a session end does not kill them; never rebuild the simulator while simulations run.
+7. One task at a time: finish, verify (build, make verify, check_paper_numbers.py), record (WORKLOG, CHANGELOG_AGENT, claims_to_sources), commit.
+8. Pushing only to branch fix/audit-p0; merging to main is the authors' decision.
+
+## TODO (status as of 2026-12-09 18:40)
 | # | Task | Audit issue | Status |
 |---|---|---|---|
-| T0 | Commit pending T8 text edits after consistency check | #5 | todo |
-| T1 | 17 vs 19 controllers: Holm m=17, bandits to post-hoc block, regenerate Table h2 + TOST, fix all text | #6 | todo |
-| T2 | libCacheSim cross-check of the 7 core policies (incl. S3-FIFO baseline); report as-is | #3 | todo |
-| T3 | Add modern6 to state-aware beam search; rerun; report both pools side by side | #2, #7 | todo |
-| T4 | Write PREREGISTRATION_HOLDOUT.md (corpus rule, hypotheses, decision rules, planted v2); commit + push | #1, #4, #8 | todo |
-| T5 | Download held-out corpus by the rule; run P1-P6 + controllers; analyze exactly as pre-registered | #4, #8 | todo |
-| T6 | Planted control v2 (power curve) as pre-stated | #1 | todo |
-| T7 | HAP applied to a published adaptive-policy claim (libCacheSim LeCaR/Cacheus vs ARC/LRU), as pre-registered secondary | impact | todo |
-| T8 | Restructure paper: HAP -> Sec 3 with per-step table (input/output/validity/decision rule); conclusion about HAP; move stray experiments; integrate T1-T7; abstract | methodology framing | todo |
-| T9 | Rebuild main + supplement, make verify, check_paper_numbers, claims_to_sources, CHANGELOG, ISSUE_BOARD; commit; push; PR | #5 | todo |
+| T0 | Commit pending T8 text edits | #5 | done (9e2dbbd) |
+| T1 | 17 vs 19 controllers; Holm m=17; text | #6 | done (2b8a296) |
+| T3 | modern6 state-aware beam; side-by-side | #2, #7 | done (861b947) |
+| T4 | Pre-registration (held-out + planted v2), pushed before data | #1, #4, #8 | done (625925b) |
+| T8a | HAP to Sec 3 + per-step table; 17/4 wording | framing | done (861b947) |
+| T2 | Matched-span libCacheSim cross-check of 21 policies | #3 | running |
+| T5a | Fetch held-out corpus (53 traces by seeded rule) | #4 | running |
+| T5b | Run held-out P1-P6 + controllers (run_holdout.py) | #4 | todo (after T5a) |
+| T5c | Pre-registered analysis (analyze_holdout.py) | #4 | todo |
+| T6 | Planted control v2 run + summary | #1 | running |
+| T7 | Published-claim audit, libCacheSim LeCaR/Cacheus vs ARC/LRU (S3) | impact | todo (after T5a) |
+| T8b | Paper: Validation section (T2), Planted v2 section, Held-out section, Published-claim section | all | todo |
+| T8c | Paper: abstract, intro contributions, discussion/limitations, conclusion rewritten around HAP + confirmatory result | framing | todo |
+| T8d | Supplement: matched libCacheSim table, planted v2 power curve, held-out per-stratum tables | all | todo |
+| T9a | README title/results, REPRODUCIBILITY, STATUS, CHANGELOG_AGENT, claims_to_sources | #5 | todo |
+| T9b | Rebuild main + supplement; make verify; check_paper_numbers; 0 undefined refs; page count | gate | todo |
+| T9c | Commit, push, open PR to main; final readiness verdict + checklist | #5 | todo |
 
 ## Needs the authors (cannot be done by the agent)
 - Merge the PR into main (paper links to main).

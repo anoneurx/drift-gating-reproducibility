@@ -110,8 +110,13 @@ def main():
             key = keys[j]
             fname = key.rsplit("/", 1)[1]
             name = f"{stratum}__{fname.split('.oracleGeneral')[0]}"
+            path = OUTDIR / f"{name}.bin"
             try:
-                refs, wss = fetch(key)
+                if path.exists():  # resume: a prefix written by an earlier, interrupted run
+                    refs = np.fromfile(path, dtype="<u4")
+                    wss = int(refs.max()) + 1
+                else:
+                    refs, wss = fetch(key)
             except Exception as exc:  # network/decode failure is a logged rejection
                 log.append(dict(stratum=stratum, key=key, decision="rejected", reason=f"fetch_error:{exc}"[:200]))
                 print(f"[{stratum}] {fname}: fetch error {exc}", flush=True)

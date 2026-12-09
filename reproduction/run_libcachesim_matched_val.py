@@ -71,13 +71,15 @@ def txt_trace(name: str, path: Path) -> Path:
 
 
 def run(txt: Path, algo: str, params, C: int, n: int):
+    # LFUDA: 300 s cap (deviation logged in WORKLOG: libCacheSim lfuda did not finish 30k requests in 1800 s)
+    limit = 300 if algo == "lfuda" else 1800
     cmd = [CACHESIM, str(txt), "txt", algo, str(C), "--ignore-obj-size=true", "-n", str(n)]
     if params:
         cmd += ["-e", params]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=limit)
     except subprocess.TimeoutExpired:
-        return None, "timeout_1800s"
+        return None, f"timeout_{limit}s"
     m = re.search(r"(\d+) req, miss ratio\s+([0-9.]+)", res.stdout + res.stderr)
     if res.returncode != 0 or not m:
         tail = (res.stderr or res.stdout).strip().splitlines()[-1:] or ["error"]
