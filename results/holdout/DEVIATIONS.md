@@ -1,0 +1,13 @@
+- run failure ('twitter__cluster39', 0.05): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('twitter__cluster48', 0.01): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('twitter__cluster48', 0.1): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('alibabaBlock__alibabaBlock_197', 0.01): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('alibabaBlock__alibabaBlock_197', 0.1): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('alibabaBlock__alibabaBlock_52', 0.01): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('alibabaBlock__alibabaBlock_784', 0.05): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('alibabaBlock__alibabaBlock_1', 0.01): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('tencentBlock__tencentBlock_6182', 0.05): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('tencentBlock__tencentBlock_5372', 0.1): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('tencentBlock__tencentBlock_8077', 0.05): Not enough free space to write 20000000 bytes after offset 0
+- run failure ('tencentBlock__tencentBlock_13198', 0.01): Not enough free space to write 20000000 bytes after offset 0
+- NOTE 2026-12-09 21:05: the run failures above were infrastructure failures (the /tmp partition, 437 MB, filled up). No result was written for those pairs; they were rerun with temporary files on /home. No setting changed.
