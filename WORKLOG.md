@@ -98,3 +98,6 @@ LIRS 3/18, CLOCK-Pro 3/18, CACHEUS 2/18, W-TinyLFU 2/18, LHD 0/18, LeCaR 12/18 (
 Earlier 14-policy check (unmatched span) had wrongly failed CLOCK and MRU.
 ### T3b plan (exploratory, decided after seeing T2): modern5 = modern6 minus CAR; state-aware beam on 88 corpus, same config as T3.
 Built to a separate binary src/pathA_sim_m5 (running jobs use src/pathA_sim). Reported as sensitivity only.
+### T5b scheduling (no change to computations): held-out runner split into PHASE=primary (all --modern6; stateaware modern6; P3) and
+PHASE=secondary (controllers controller6; stateaware controller6) so HC1-HC5 inputs finish first. Per-pair cache in results/holdout/raw/pairs{,_secondary}/.
+Reason: ~half of held-out traces have WSS > 1M (C up to ~500k); single-pass cost 40-60 min/pair. Machine rebooted ~18:25 (uptime), which killed earlier jobs.
