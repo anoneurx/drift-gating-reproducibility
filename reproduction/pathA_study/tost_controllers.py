@@ -48,7 +48,13 @@ KEYS = ["trace", "cap_frac", "window"]
 
 
 def main() -> None:
-    ctrl = pd.read_csv(RAW / "controllers.csv")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--controllers", default=str(RAW / "controllers.csv"))
+    ap.add_argument("--out", default=str(OUT))
+    args = ap.parse_args()
+    out_path = Path(args.out)
+    ctrl = pd.read_csv(args.controllers)
     pol = pd.read_csv(RAW / "oracle_policy.csv")
     s3 = pol[(pol["policy"] == "S3-FIFO") & (pol["window"] == WINDOW)][
         KEYS + ["miss_ratio"]
@@ -105,14 +111,14 @@ def main() -> None:
             })
 
     out = pd.DataFrame(rows)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    out.to_csv(OUT, index=False)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(out_path, index=False)
 
     try:
         commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
     except Exception:
         commit = "unknown"
-    print(f"\nwrote {OUT.relative_to(ROOT)} (commit {commit}, B={B}, margin={MARGIN})")
+    print(f"\nwrote {out_path} (commit {commit}, B={B}, margin={MARGIN})")
     for stat in ("family_macro", "pair_weighted"):
         s = out[out["stat"] == stat]
         for label, mask in (("primary (19)", s["group"] == "primary"),

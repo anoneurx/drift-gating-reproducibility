@@ -43,3 +43,11 @@ One table in Sec 9.2 (sec:res_naive), 5 rows (oracle as bound; no noise correcti
 
 ### T5 plan - planted control (box 90 min compute cap)
 Spec pre-stated in PLANTED_CONTROL_SPEC.md and committed BEFORE generating/running any planted trace. Smoke test of simulator I/O used a uniform-random throwaway trace only (not the planted design). Est. compute: 36 traces x ~10 s = ~6 min.
+
+### T6 progress: moved LOFO / shadow ablation / microbenchmarks to supplement (S4, S13, S14); added confirmatory-vs-exploratory paragraph with commit dates; inline "(exploratory)" tags.
+- FINDING (BLOCKED, needs user): protocol ab5841c lists 17 controllers; Bandit-UCB/EpsGreedy were added and run 2026-12-04 (CHANGELOG line 9; first committed controllers.csv d1bcb6e has 17). Manuscript says "19 pre-specified but unregistered" -> factually 17 pre-specified + 2 post-hoc bandits. Not rewritten (headline/Holm-family change).
+
+### T7: BLOCKED. LOFO static baseline needs per-policy prefix and 90%-suffix MR for all modern6 policies; n13_select_dont_switch.csv only stores selected/S3-FIFO/CAR suffix MR and no raw file has per-window per-policy misses. Needs new simulation (extend N13 runner). P7 stays exploratory; family-cluster CI already present (n13_summary.json: +0.0056 [0.0013,0.0106]).
+
+### T8 sub-check plan (pre-stated, exploratory): modern6 controller pool
+Apply the identical T1 rule (tost_controllers.py, same seeds/B/margin) to results/raw/controllers_modern6.csv (S3-FIFO baseline from the same file's S3-FIFO controller rows? -> NO: use oracle_policy.csv S3-FIFO as in T1, since S3-FIFO static is pool-independent). Report non-superiority / equivalence counts for the 19 (17+2) and post-hoc rows. Exploratory; added to Limitations only.
