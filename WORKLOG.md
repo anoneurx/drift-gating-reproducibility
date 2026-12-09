@@ -59,3 +59,29 @@ Apply the identical T1 rule (tost_controllers.py, same seeds/B/margin) to result
 3. Limitations: rewrite as an enumerated list covering every Q1 risk in the task list, each "fixed" or "listed", incl. modern6 status (controllers WERE rerun on modern6: exploratory result equivalence 19/19) and the Bandit pre-specification issue.
 4. Conclusion: make consistent; remove all21-only and beam-only headline phrasing.
 5. Verify: word/number count script; build; check_paper_numbers.
+
+## 2026-12-09 - Revision session (REVISION_PLAN.md), user away; blanket go-ahead given
+### T1 result: done-verified, commit 2b8a296. 17 primary (protocol ab5841c) + 4 post hoc. All CIs byte-identical (frozen seed labels); only Holm families/labels changed. make verify 15/15.
+
+### T2 plan - libCacheSim cross-check of all 21 policies with a MATCHED measurement [PRE-STATED before running]
+Finding: reproduction/run_libcachesim_14policy_val.py compared our post-warm-up miss ratio with libCacheSim's
+whole-trace miss ratio (cold misses included). That is not a like-for-like comparison.
+Matched measurement: eval_mr_lcs = (MR_full*N - MR_prefix*N_warm)/(N - N_warm), N_warm = min(100000, floor(0.1N)),
+MR_prefix from `cachesim -n N_warm`. Exact for deterministic policies (cache state at the boundary is identical).
+cachesim prints 4 decimals -> eval-MR resolution ~ 6e-5.
+- libCacheSim: ~/libCacheSim commit 9fb64ef, _build/bin/cachesim, --ignore-obj-size=true, txt trace.
+- Traces: prog_bfs_s101, prog_btree_s101, prog_hashjoin_s101 (as before) + sqlite_oltp_scan_s101, pdl_msr, fiu_homes_test.
+- Capacities: 1%, 5%, 10% WSS (C exactly as in oracle_policy.csv).
+- Policies: core 7 (LRU, FIFO, ARC, SIEVE, 2Q, CAR, S3-FIFO) + the 14 with an lcs equivalent (CLOCK, CLOCK-Pro, LFU-A->lfuda, MRU, LIRS, LeCaR, CACHEUS, W-TinyLFU->wtinyLFU, LHD).
+- S3-FIFO primary params = S3-FIFO paper semantics (= ours): small-size-ratio=0.10, ghost-size-ratio=0.90, move-to-main-threshold=1. libCacheSim default (threshold=2) reported as sensitivity.
+- Known structural difference stated in advance: libCacheSim "2q" is documented in its source as "20% Ain + ARC", not classic 2Q -> 2Q mismatch is expected and will be reported as not-comparable if large.
+- Verdict per (policy, trace, C): PASS if |diff| <= 0.001 (same threshold as before). Per policy: "matches" if PASS on all configs that ran.
+- Report as-is in paper (Sec 6) and supplement; old unmatched CSV kept, not deleted.
+- Randomised policies (LeCaR, CACHEUS, LHD, W-TinyLFU) may differ by RNG; reported but threshold applied anyway.
+
+### T3 plan - modern6 state-aware beam search [PRE-STATED]
+Exploratory on the 88-trace corpus (D1 in REVISION_PLAN.md). Same config as controller6: W=50k, 264 primary pairs,
+B in {1,4}, beta in {0,1} -> results/raw/state_aware_modern6.csv; beta in {0.05,0.10,0.25} -> state_aware_mid_modern6.csv.
+Code change: --state-pools option only (default unchanged); regression check = one controller6 pair reproduces existing row.
+Analysis = analyze_state_aware.py logic (pair-weighted gain vs per-pair best static in pool, family-cluster CI, seed 20261201).
+Reported side by side with controller6 whatever the outcome.

@@ -1575,6 +1575,8 @@ static LiveScheduleResult executeScheduleLive(
 // -------------------------------------------------- Switching Controllers
 // Candidate pool for switching controller (6 diverse policies including S3-FIFO & ARC)
 static bool g_useModern6 = false;
+// Pools evaluated by --mode stateaware (default keeps the original two pools).
+static vector<string> g_statePools = {"controller6", "all21"};
 static const vector<string>& ctrlCands() {
     static const vector<string> v6 = {"LRU", "LFU-A", "2Q", "MRU", "S3-FIFO", "ARC"};
     static const vector<string> m6 = {"LRU", "2Q", "S3-FIFO", "ARC", "CAR", "SIEVE"};
@@ -2082,6 +2084,7 @@ int main(int argc, char** argv) {
     string mode = "all"; // oracle | controllers | all | finesweep | multifinesweep | live | ideal | calibrated | pool-oracle
     string tracePath, label = "trace", family = "", source = "", capFrac = "";
     string outPrefix;
+    string scheduleArg;  // --schedule P1|P2|... (one policy per window) for --mode schedlive
     double empiricalSwitchCost = -1.0, upperSwitchCost = -1.0;
     u64 seed = 99;
     int C = 1000, np = 1 << 20;
@@ -2103,6 +2106,14 @@ int main(int argc, char** argv) {
         else if (a == "--np") np = stoi(nx());
         else if (a == "--window") window = stoull(nx());
         else if (a == "--modern6") g_useModern6 = true;
+        else if (a == "--state-pools") {
+            g_statePools.clear();
+            string v = nx(), tok;
+            for (char ch : v + ",") {
+                if (ch == ',') { if (!tok.empty()) g_statePools.push_back(tok); tok.clear(); }
+                else tok += ch;
+            }
+        }
         else if (a == "--empirical-switch-cost") empiricalSwitchCost = stod(nx());
         else if (a == "--upper-switch-cost") upperSwitchCost = stod(nx());
         else if (a == "--seed") seed = stoull(nx());
@@ -2146,6 +2157,7 @@ int main(int argc, char** argv) {
             if (sweepWindows.empty()) { fprintf(stderr, "--windows requires at least one size\n"); return 2; }
         }
         else if (a == "--out-prefix") outPrefix = nx();
+        else if (a == "--schedule") scheduleArg = nx();
         else { fprintf(stderr, "unknown arg: %s\n", a.c_str()); return 2; }
     }
     if (tracePath.empty() || outPrefix.empty()) {
@@ -2371,7 +2383,7 @@ int main(int argc, char** argv) {
               "stateaware_gain_vs_independent_live,stateaware_gain_vs_independent_replay,"
               "beam_only_miss_ratio,beam_only_objective_ratio,beam_only_miss_ratio_gain,"
               "final_source,branch_simulations,cpu_ns,cpu_ns_per_ref,schedule\n";
-        const vector<string> statePools{"controller6", "all21"};
+        const vector<string>& statePools = g_statePools;
         const double evalRefsD = (double)evalRefs;
         for (const string& poolName : statePools) {
             auto poolIt = find_if(oraclePolicyPools().begin(), oraclePolicyPools().end(),
@@ -2630,6 +2642,45 @@ int main(int argc, char** argv) {
                << s3Ratio << ',' << ctrl.switches << ',' << setprecision(3)
                << (double)elapsed / (double)evalEnd << ',' << ctrl.shadowEvals << '\n';
         }
+        return 0;
+    }
+
+    if (mode == "winmatrix") {
+        // Per-window miss counts of every simulated policy (independent replay).
+        ofstream fw(outPrefix + "_winmatrix.csv");
+        fw << "trace,C,window,window_idx,policy,misses\n";
+        for (const PolicyRun& run : pruns)
+            for (size_t w = 0; w < nWin; w++)
+                fw << label << ',' << C << ',' << window << ',' << w << ',' << run.name << ',' << run.winMiss[w] << '\n';
+        return 0;
+    }
+
+    if (mode == "schedlive") {
+        // Execute a caller-supplied window schedule in one state-carrying cache
+        // (same migration path as --mode live / the controllers).
+        vector<string> names;
+        vector<size_t> sched;
+        string tok;
+        for (char ch : scheduleArg + "|") {
+            if (ch == '|') {
+                if (!tok.empty()) {
+                    auto it = find(names.begin(), names.end(), tok);
+                    if (it == names.end()) { names.push_back(tok); sched.push_back(names.size() - 1); }
+                    else sched.push_back((size_t)(it - names.begin()));
+                }
+                tok.clear();
+            } else tok += ch;
+        }
+        if (sched.size() != nWin) {
+            fprintf(stderr, "schedlive: schedule has %zu entries, need %zu windows\n", sched.size(), nWin);
+            return 1;
+        }
+        LiveScheduleResult res = executeScheduleLive(names, sched, refs, warm, window, nWin, C);
+        ofstream fo(outPrefix + "_schedlive.csv");
+        fo << "trace,C,window,nwin,eval_refs,total_miss,miss_ratio,switches\n";
+        fo << label << ',' << C << ',' << window << ',' << nWin << ',' << evalRefs << ','
+           << res.totalMiss << ',' << fixed << setprecision(9) << (double)res.totalMiss / (double)evalRefs << ','
+           << res.switches << '\n';
         return 0;
     }
 
