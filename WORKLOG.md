@@ -40,3 +40,6 @@ Skill read: /home/kashie/Sem 5/AGENT SKILLS/tos-paper-completion/SKILL.md + refe
 ### T4 plan - Naive vs HAP table (box 45 min; no compute)
 One table in Sec 9.2 (sec:res_naive), 5 rows (oracle as bound; no noise correction; all gap to switching; iid vs family-cluster CI; live vs replay). Each cell value copied from an existing output file (headroom_split.md, noise_floor_results.tex/noise_floor.csv, state_aware_summary.json, naive_pair_inference.csv, table_h2.tex, tost_controllers_vs_s3fifo.csv, live_oracle.csv, state_aware.csv). No new numbers. acmart only if article lacks Sec 9.2.
 ### T4 result: done-verified (acmart build clean; 0 undefined refs).
+
+### T5 plan - planted control (box 90 min compute cap)
+Spec pre-stated in PLANTED_CONTROL_SPEC.md and committed BEFORE generating/running any planted trace. Smoke test of simulator I/O used a uniform-random throwaway trace only (not the planted design). Est. compute: 36 traces x ~10 s = ~6 min.
