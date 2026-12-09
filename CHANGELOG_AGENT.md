@@ -68,3 +68,12 @@ One entry per change. Newest on top.
 - Both templates: MDE paragraph rewritten (non-superiority headline; equivalence not shown; "can rule out large regressions" deleted). acmart: "all 19 CIs include zero" -> "all 19 pair-weighted CIs in Table 12 include zero".
 - README: +1,211 -> +1,213 (2 places). Verified 967646/798 = 1212.589.
 - claims_to_sources.csv: old row 178 marked SUPERSEDED; 7 rows added.
+
+## 2026-12-09 - T2 number audit
+- make verify: 15/15 PASS. check_paper_numbers.py: 1 MISS (needle "online controllers" vs text "online switching controllers") -> needle fixed; added 4 checks + 3 stale-text guards; now OVERALL OK. Backup check_paper_numbers.py.bak-20261209.
+- main_template.tex (legacy): stale state-aware CIs synced to state_aware_summary.json: all21 excl-C1 [0.0009,0.0054]->[0.0008,0.0053], [0.0000,0.0029]->[0.0000,0.0028]; controller6 excl-C1 upper 0.0065->0.0066; controller6 beta=1 [0.0001,0.0034]->[0.0001,0.0032]. acmart already matched the JSON. 0.0064 (all pairs) vs 0.0066 (excl. C=1) are two different statistics; both labelled.
+- Sec 9.3 "Without P5": naive numbers recomputed with new reproduction/pathA_study/naive_pair_inference.py. Wilcoxon p reproduce exactly (0.0081, 0.561); iid CIs differ in 4th decimal (seed unknown) -> replaced with reproducible values. Added explanation: naive mean CI excludes 0 for 19/19 but pair Wilcoxon rejects 2/19 (median delta 0; minority of large losses drives the mean).
+- 151/264 scope: it is the all21 sensitivity pool. NEW derived count from existing state_aware.csv: controller6 live worse on 89/264, better 36, tied 139. Added next to every body use of 151/264 (acmart 4 places, article 2). Abstract/contributions left for T8.
+- Table 12 (tab:h2) caption: states pair-weighted statistic, B=3000, script; points to family-macro numbers in text.
+- Fixed undefined ref sec:hap-protocol -> sec:protocol. Article: added learning-augmented caching sentence (4 previously-uncited bib keys now cited; unused: []).
+- No P1-P6 / six-step leftovers found (grep of templates, README, REPRODUCIBILITY).
