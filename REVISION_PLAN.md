@@ -26,7 +26,7 @@ report bad results; keep paper trail; never delete user data).
 3. Every result is reported whichever way it falls, including failed hypotheses.
 4. Exploratory vs confirmatory is labelled in the text for every analysis.
 5. Never delete or overwrite user data; back up before regenerating a file by hand.
-6. Long jobs run detached (setsid nohup) so a session end does not kill them; never rebuild the simulator while simulations run.
+6. Long jobs run as systemd user services (systemd-run --user; setsid nohup was not enough: session teardown killed them twice); never rebuild the simulator while simulations run.
 7. One task at a time: finish, verify (build, make verify, check_paper_numbers.py), record (WORKLOG, CHANGELOG_AGENT, claims_to_sources), commit.
 8. Pushing only to branch fix/audit-p0; merging to main is the authors' decision.
 
