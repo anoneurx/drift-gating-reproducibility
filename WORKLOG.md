@@ -36,3 +36,7 @@ Skill read: /home/kashie/Sem 5/AGENT SKILLS/tos-paper-completion/SKILL.md + refe
 2. Verify example numbers by running make test (done: 7/7 oracle-bound PASS) and hand-trace the C=2 example.
 3. Article template: add amsthm + proposition env. Build both.
 ### T3 result: done-verified. make test PASS; both builds clean; examples only from tests/validate_oracle_bound.cpp.
+
+### T4 plan - Naive vs HAP table (box 45 min; no compute)
+One table in Sec 9.2 (sec:res_naive), 5 rows (oracle as bound; no noise correction; all gap to switching; iid vs family-cluster CI; live vs replay). Each cell value copied from an existing output file (headroom_split.md, noise_floor_results.tex/noise_floor.csv, state_aware_summary.json, naive_pair_inference.csv, table_h2.tex, tost_controllers_vs_s3fifo.csv, live_oracle.csv, state_aware.csv). No new numbers. acmart only if article lacks Sec 9.2.
+### T4 result: done-verified (acmart build clean; 0 undefined refs).
