@@ -77,3 +77,9 @@ One entry per change. Newest on top.
 - Table 12 (tab:h2) caption: states pair-weighted statistic, B=3000, script; points to family-macro numbers in text.
 - Fixed undefined ref sec:hap-protocol -> sec:protocol. Article: added learning-augmented caching sentence (4 previously-uncited bib keys now cited; unused: []).
 - No P1-P6 / six-step leftovers found (grep of templates, README, REPRODUCIBILITY).
+
+## 2026-12-09 - T3 formal propositions
+- Both templates, Sec 4: new subsection "Formal Properties of the Oracle and the Beam Search" (sec:propositions): Prop 4.1 independent replay bounds state-carrying execution in neither direction (C=2: 6 vs 5; C=6: 39 vs 63; remark C=4: 27 vs 20); Prop 4.2 break-even for the DP minimizer (exchange-argument proof; Eq. 3 is a corollary; C=6 example 39/43 at c=C); Prop 4.3 beam value is an achievable lower bound 0 <= g_hat <= G*_M, with an explicit "What is not claimed" list (no upper bound on state-carrying headroom; MIN gap not used as switching bound).
+- Old heading "Necessary break-even condition (Proposition 1)" -> "Break-even intuition" pointing to Prop 4.2. "optimal for this ... objective" -> "exact minimizer (checked against brute force in make test)". Sec 4 151/264 sentence now scoped by pool (all21 151; controller6 89).
+- Article template: added amsthm + proposition env.
+- All example numbers verified: make test oracle-bound 7/7 PASS.

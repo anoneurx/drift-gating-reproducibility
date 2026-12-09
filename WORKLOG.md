@@ -30,3 +30,9 @@ Skill read: /home/kashie/Sem 5/AGENT SKILLS/tos-paper-completion/SKILL.md + refe
 4. Fix missing label sec:hap-protocol (undefined ref found in T1 build).
 - T2 sub-check (pre-stated): naive pair-level inference recomputation. New script reproduction/pathA_study/naive_pair_inference.py. For each of 21 controllers (19 primary + 2 post-hoc EW): delta = MR_ctrl - MR_S3FIFO over 264 pairs (merge trace,cap_frac,window). (a) iid pair bootstrap 95% percentile CI of the mean, B=10,000, default_rng([20261201,k]); (b) two-sided Wilcoxon signed-rank on 264 pair deltas (zero_method='wilcox'). Purpose: verify text numbers in Sec 9.2 "Without P5" item. Recorded text values: Bandit-UCB +0.0091 [+0.0011,+0.0181] p=0.0081; PH-high +0.0166 [+0.0077,+0.0268] p=0.561. Original seed unknown -> CI may differ in 4th decimal; Wilcoxon p is deterministic and must match.
 ### T2 result: done-verified. checker OVERALL OK; make verify 15/15; both builds 0 undefined refs. No BLOCKED numeric disagreements (all mismatches had one source of truth).
+
+### T3 plan - formal propositions (box 60-90 min; no compute)
+1. Add subsection "Formal properties" to Sec 4 (Mathematical Model) in both templates: Prop 1 (independent replay bounds state-carrying execution in neither direction; C=2 example 6 vs 5 and C=6 example 39 vs 63 from tests/validate_oracle_bound.cpp), Prop 2 (break-even for DP minimizer, exchange-argument proof; example C=6: 39 vs 43 at c=C=6), Prop 3 (beam value = achievable lower bound; "what is not claimed" list).
+2. Verify example numbers by running make test (done: 7/7 oracle-bound PASS) and hand-trace the C=2 example.
+3. Article template: add amsthm + proposition env. Build both.
+### T3 result: done-verified. make test PASS; both builds clean; examples only from tests/validate_oracle_bound.cpp.

@@ -8,10 +8,11 @@
 \usepackage[utf8]{inputenc}
 \usepackage{mathptmx}
 \usepackage[letterpaper,top=0.75in,bottom=0.85in,left=0.65in,right=0.65in,columnsep=0.22in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,multirow,graphicx,xcolor,microtype,cite,url,array,enumitem,titlesec,balance}
+\usepackage{amsmath,amssymb,amsthm,booktabs,multirow,graphicx,xcolor,microtype,cite,url,array,enumitem,titlesec,balance}
 \usepackage[font=footnotesize,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false]{caption}
 \usepackage[colorlinks=true,allcolors=blue!50!black,breaklinks=true]{hyperref}
 \usepackage{xr}
+\newtheorem{proposition}{Proposition}
 \externaldocument[S-]{../supplement/supplement}
 \urlstyle{rm}
 
@@ -126,13 +127,47 @@ Under the independent-replay model, each policy $p \in \mathcal{P}$ processes th
 \end{align}
 for $t = 2,\dots,T$. Initial policy selection at $t=1$ is free. Ties in $\text{stay} \le \text{switch}$ break in favor of staying ($\mathbf{1}[p \ne q]=0$) to avoid zero-gain switches. Using running best and second-best predecessors $(q_1, q_2)$ per window, \eqref{eq:dp_rec} runs in $\mathcal{O}(TP)$ time and $\mathcal{O}(TP)$ space. Defining $S = \sum_{t=2}^T \mathbf{1}[p_t^* \ne p_{t-1}^*]$, the oracle objective ratio is $J^* = (\sum_{t=1}^T m_{t,p_t^*} + S \cdot c_{\text{switch}}) / (TW)$, and the net gain over the per-pair best static policy is $g(c_{\text{switch}}) = \text{MR}(p_{i,f}^*) - J^*$.
 
-\textbf{Necessary break-even condition (Proposition 1).} Suppose a switch enters a dwell segment of $L \in \{1,\dots,T-1\}$ consecutive windows ($L \cdot W$ references) and pays $c_{\text{switch}}$ miss-equivalents. Let $\Delta M = \sum_{t \in \text{dwell}} (m_{t,p^*} - m_{t,p_t^*})$ be the cumulative miss reduction over the dwell and $\overline{\Delta m} = \Delta M / (L \cdot W)$ be the mean per-window miss-ratio reduction. Positive net gain requires $\Delta M > c_{\text{switch}}$, i.e.:
+\textbf{Break-even intuition.} (Proposition~\ref{prop:breakeven} gives the formal version.) Suppose a switch enters a dwell segment of $L \in \{1,\dots,T-1\}$ consecutive windows ($L \cdot W$ references) and pays $c_{\text{switch}}$ miss-equivalents. Let $\Delta M = \sum_{t \in \text{dwell}} (m_{t,p^*} - m_{t,p_t^*})$ be the cumulative miss reduction over the dwell and $\overline{\Delta m} = \Delta M / (L \cdot W)$ be the mean per-window miss-ratio reduction. Positive net gain requires $\Delta M > c_{\text{switch}}$, i.e.:
 \begin{equation}
 \overline{\Delta m} > \frac{c_{\text{switch}}}{W \cdot L} = \frac{\beta C}{W \cdot L}. \label{eq:breakeven}
 \end{equation}
 Across $S$ switches over $T$ windows, positive trace-wide net gain requires $\sum_{t=1}^T (m_{t,p^*} - m_{t,p_t^*}) > S \cdot c_{\text{switch}}$. For $c_{\text{switch}} = C = 5{,}000$, $W = 50{,}000$, and $L=1$, breaking even requires $>10\%$ miss-ratio reduction in a single window.
 
-\textbf{Model scope and counterexample.} In the independent-replay model, every candidate policy replays the complete trace continuously with its own warm state; the DP chooses among its per-window miss counts and charges the specified switching cost. It does not simulate resident-state transfer. The resulting schedule is optimal for this standard offline tracking objective, but independent replay is \emph{not} a universal bound on a single state-carrying cache. For $C=2$ and segments $r^{(1)}=(1,2,3,4)$ and $r^{(2)}=(1,4,5,4,5)$, full-trace replay gives 6 independent-DP misses, while state-carrying \code{MRU} $\to$ \code{LRU} gives 5 (Table~\ref{tab:oracle-counterexamples}). In the primary workloads, state-carrying execution of the zero-cost DP schedule has more misses than independent replay on 151 of 264 pairs, fewer on 9, and ties on 104 (Section~\ref{sec:results}). The Phase~4 parallel-state result is an idealized counterfactual, not a shared-resident-set migration mechanism. Therefore, $g(c_{\text{switch}})$ is model-relative and should not be read as a bound for arbitrary state-carrying executions. The state-aware beam search in Section~\ref{sec:method} instead evaluates feasible state-carrying schedules directly, so its reported gains are achievable lower bounds rather than model-relative oracle values.
+\textbf{Model scope and counterexample.} In the independent-replay model, every candidate policy replays the complete trace continuously with its own warm state; the DP chooses among its per-window miss counts and charges the specified switching cost. It does not simulate resident-state transfer. The DP returns an exact minimizer of this offline tracking objective (checked against brute force in \texttt{make test}), but independent replay is \emph{not} a universal bound on a single state-carrying cache. For $C=2$ and segments $r^{(1)}=(1,2,3,4)$ and $r^{(2)}=(1,4,5,4,5)$, full-trace replay gives 6 independent-DP misses, while state-carrying \code{MRU} $\to$ \code{LRU} gives 5 (Table~\ref{tab:oracle-counterexamples}). In the case study, state-carrying execution of the zero-cost DP schedule has more misses than independent replay on 151 of 264 pairs in the \code{all21} sensitivity pool (fewer on 9, ties on 104) and on 89 of 264 in the primary \code{controller6} pool (fewer on 36, ties on 139; Section~\ref{sec:results}). The Phase~4 parallel-state result is an idealized counterfactual, not a shared-resident-set migration mechanism. Therefore, $g(c_{\text{switch}})$ is model-relative and should not be read as a bound for arbitrary state-carrying executions. The state-aware beam search in Section~\ref{sec:method} instead evaluates feasible state-carrying schedules directly, so its reported gains are achievable lower bounds rather than model-relative oracle values.
+
+\subsection{Formal Properties of the Oracle and the Beam Search}
+\label{sec:propositions}
+HAP relies on three properties, stated here with proofs. Let $\mathcal{M}$ be the state-carrying mechanism of Section~\ref{sec:problem}: one cache of capacity $C$; when the schedule changes policy at a window boundary, the resident page IDs (ordered by last access) and coarse access counts are loaded into the new policy. For a schedule $\sigma=(\sigma_1,\dots,\sigma_T)$ with $S(\sigma)$ switches, let $J_{\text{IR}}(\sigma)=\sum_t m_{t,\sigma_t}+S(\sigma)\,c_{\text{switch}}$ be its independent-replay objective, and let $J_{\mathcal{M}}(\sigma)$ be the misses of executing $\sigma$ under $\mathcal{M}$ plus $S(\sigma)\,c_{\text{switch}}$. All example numbers below are asserted in \texttt{tests/validate\_oracle\_bound.cpp} and checked by \texttt{make test}.
+
+\begin{proposition}[Independent replay bounds state-carrying execution in neither direction]\label{prop:nobound}
+(a) There are instances with $\min_\sigma J_{\mathcal{M}}(\sigma) < \min_\sigma J_{\text{IR}}(\sigma)$; hence the independent-replay oracle gain is not an upper bound on achievable state-carrying gain. (b) There are instances in which the independent-replay minimizer $\sigma^*$ satisfies $J_{\mathcal{M}}(\sigma^*) > J_{\text{IR}}(\sigma^*)$; hence the oracle value need not be achievable, even by its own schedule.
+\end{proposition}
+\begin{proof}
+(a) Take $C=2$, the two-policy pool \code{MRU} and \code{LRU}, $c_{\text{switch}}=0$, and segments $r^{(1)}=(1,2,3,4)$, $r^{(2)}=(1,4,5,4,5)$. Under independent replay each policy processes the whole trace with its own state. \code{MRU} misses all four references of $r^{(1)}$, holds $\{1,4\}$, and then misses on $5,4,5$ in $r^{(2)}$. \code{LRU} misses all four references of $r^{(1)}$, holds $\{3,4\}$, and then misses on $1$ and $5$. The per-segment counts are $(4,3)$ and $(4,2)$, so $\min_\sigma J_{\text{IR}}=4+2=6$. Under $\mathcal{M}$, run \code{MRU} on $r^{(1)}$ (4 misses; resident $\{1,4\}$) and switch to \code{LRU} with that resident set. \code{LRU} hits $1$ and $4$, misses once on $5$ (evicting $1$), then hits $4$ and $5$. The total is $4+1=5<6$.
+(b) Take the $C=6$ instance in the test file (four windows of $W=20$, pool \code{LRU}, \code{MRU}, \code{S3-FIFO}, \code{ARC}; $c_{\text{switch}}=0$). The independent-replay minimizer is (\code{LRU}, \code{MRU}, \code{MRU}, \code{MRU}) with $J_{\text{IR}}=39$; executing it under $\mathcal{M}$ costs $63$ misses.
+\end{proof}
+The same file also contains a $C=4$ instance in which executing the oracle's own schedule under $\mathcal{M}$ gives fewer misses than the oracle value ($20$ vs.\ $27$). In the case study both directions occur: see Section~\ref{sec:results} for the pair counts per pool.
+
+\begin{proposition}[Break-even condition]\label{prop:breakeven}
+Let $\sigma^*$ minimize $J_{\text{IR}}$ for a switch cost $c_{\text{switch}}\ge 0$. Split $[1,T]$ into maximal dwells $D_1,\dots,D_{S+1}$ on which $\sigma^*$ is constant, with policies $q_1,\dots,q_{S+1}$ and $q_k\ne q_{k+1}$. Then every dwell entered by a switch saves at least $c_{\text{switch}}$ misses compared with staying on the previous policy:
+\[
+\Delta M_k=\sum_{t\in D_k}\bigl(m_{t,q_{k-1}}-m_{t,q_k}\bigr)\;\ge\;c_{\text{switch}},\qquad k=2,\dots,S+1 .
+\]
+With $L_k=|D_k|$ windows, the mean miss-ratio reduction over the dwell is therefore at least $\beta C/(W L_k)$, which is Eq.~\eqref{eq:breakeven}. Moreover, $\sigma^*$ has positive net gain over a static policy $p$ if and only if $\sum_{t}(m_{t,p}-m_{t,\sigma^*_t})>S\,c_{\text{switch}}$.
+\end{proposition}
+\begin{proof}
+Fix $k\ge 2$ and form $\sigma'$ from $\sigma^*$ by running $q_{k-1}$ on $D_k$ as well. The switch into $D_k$ disappears. The switch out of $D_k$, if any, either remains (when $q_{k+1}\ne q_{k-1}$) or also disappears. Window costs change only on $D_k$, by $+\Delta M_k$. Hence $J_{\text{IR}}(\sigma')-J_{\text{IR}}(\sigma^*)\le\Delta M_k-c_{\text{switch}}$. If $\Delta M_k<c_{\text{switch}}$, then $J_{\text{IR}}(\sigma')<J_{\text{IR}}(\sigma^*)$, which contradicts minimality. The last claim follows from $J_{\text{IR}}(p)-J_{\text{IR}}(\sigma^*)=\sum_t(m_{t,p}-m_{t,\sigma^*_t})-S\,c_{\text{switch}}$.
+\end{proof}
+Example: in the $C=6$ test instance the zero-cost minimizer has one switch and $39$ misses, and the best static schedule has $43$. The switch saves $4<6=c_{\text{switch}}$ misses at $\beta=1$, so by Proposition~\ref{prop:breakeven} the $\beta=1$ minimizer cannot keep it; the DP indeed returns the static schedule ($43$).
+
+\begin{proposition}[The state-aware beam value is an achievable lower bound]\label{prop:beam}
+Fix a pair, a pool, and $c_{\text{switch}}$. Let $p^*$ be the per-pair best static policy, $\hat\sigma$ the schedule returned by the state-aware beam search, and $\hat g=J_{\mathcal{M}}(p^*)-J_{\mathcal{M}}(\hat\sigma)$ the reported gain. Let $G^*_{\mathcal{M}}=\max_\sigma\bigl[J_{\mathcal{M}}(p^*)-J_{\mathcal{M}}(\sigma)\bigr]$ over all window-boundary schedules. Then $0\le\hat g\le G^*_{\mathcal{M}}$.
+\end{proposition}
+\begin{proof}
+Each beam path stores the cache obtained by executing its prefix under $\mathcal{M}$ and is charged $c_{\text{switch}}$ per switch, so the returned value equals $J_{\mathcal{M}}(\hat\sigma)$ for a concrete window-boundary schedule $\hat\sigma$. That schedule is one candidate in the maximum that defines $G^*_{\mathcal{M}}$, so $\hat g\le G^*_{\mathcal{M}}$. The static schedule $p^*$ is evaluated and kept when the beam does not beat it, so $\hat g\ge 0$.
+\end{proof}
+\textbf{What is not claimed.} (i)~$\hat g$ is not an upper bound on $G^*_{\mathcal{M}}$: the beam keeps only $B\in\{1,4\}$ prefixes and may prune the best schedule. (ii)~$G^*_{\mathcal{M}}$ is specific to $\mathcal{M}$: a migration that also transfers ghost lists or full policy metadata is a different mechanism and may achieve more. (iii)~Switch points are restricted to window boundaries; finer switch points may achieve more. (iv)~By Proposition~\ref{prop:nobound}, the independent-replay oracle gain is not an upper bound either. This paper therefore gives no upper bound on state-carrying switching headroom. Belady's MIN gap ($0.0868$, Section~\ref{sec:discussion}) is reported only as an offline reference; we do not use it as a switching bound.
+
 
 % =====================================================================
 \section{Experimental Methodology}
