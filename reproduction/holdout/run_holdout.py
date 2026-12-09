@@ -131,7 +131,10 @@ def main():
                 with open(ROOT / "results/holdout/DEVIATIONS.md", "a") as fh:
                     fh.write(f"- run failure {futs[f]}: {str(exc)[:300]}\n")
                 continue
-            pair_file(*futs[f], phase).write_text(json.dumps(res))
+            target = pair_file(*futs[f], phase)
+            tmp = target.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(res))
+            os.replace(tmp, target)  # atomic: a power cut cannot leave a half-written result
             done += 1
             print(f"holdout: {done}/{len(jobs)} new pairs", flush=True)
     if os.environ.get("NO_AGGREGATE"):
