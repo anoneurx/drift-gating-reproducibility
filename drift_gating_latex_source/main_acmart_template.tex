@@ -373,6 +373,18 @@ Replay read as live & Replay miss ratio $0.5062$ (\texttt{all21}) / $0.5100$ (\t
 \end{tabular}
 \end{table}
 
+\subsection{Synthetic Positive Control (Known Ground Truth; Not a Real-Workload Result)}
+\label{sec:res_planted}
+We pre-stated a planted control and its pass criteria before running it (\code{PLANTED_CONTROL_SPEC.md}). Each synthetic trace joins two phase types with disjoint pages. Phase A is a cyclic loop over $1.5C$ pages. Phase B reuses a hot set of $0.5C$ pages (80\% of references) mixed with one-time cold pages. Phase boundaries are known. We used four layouts (A$\to$B aligned, A$\to$B mid-window, B$\to$A, and A/B/A/B), $C\in\{1000,4000\}$, and three seeds: 24 planted traces of $1.1$M references. Twelve single-phase traces (A only, B only) are negative controls with no phase change. P1 used the simulator's full pool; P2 executed the P1 schedule in one live cache.
+
+\textbf{The primary criterion failed.} At $\beta=0$ and $W=50{,}000$, the independent-replay oracle found a gain above $0.02$ on only $6/24$ planted traces; we required at least $16/24$. All six are A/B/A/B traces (three phase changes). With a single phase change, the best static policy in the pool (\code{DIP-set-duel} on 16 traces, \code{LIRS} on 8) adapts to both phases, and the oracle gain is $0.0002$--$0.0159$. At $W=5{,}000$ the oracle exceeds $0.02$ on $15/24$ planted traces. Gain does not increase with $\beta$ for any trace (mean $0.0121$ at $\beta=0$ vs.\ $0.0080$ at $\beta=1$, $W=50{,}000$), as the DP objective guarantees.
+
+\textbf{Negative controls.} All 12 single-phase traces stay at or below $0.02$ at $W=50{,}000$ (maximum $0.0022$). At $W=5{,}000$, however, 6 of 12 exceed $0.02$ (maximum $0.0573$, a deterministic loop with no phase change). This is a small-window false positive with a known null, and it supports HAP's caution about small windows (P3). The existing stationary Zipf controls (Table~\ref{tab:noise-floor-controls}) give $0/1{,}584$ observations at or above $0.02$ at $\beta=0$ for both $W=50{,}000$ and $W=5{,}000$.
+
+\textbf{Live execution (descriptive).} Executing the planted P1 schedules in one state-carrying cache (P2) retained a gain above $0.02$ on $0/24$ traces; on average the live miss ratio was $0.0651$ \emph{worse} than the best static policy. On this generator, the independent-replay oracle overstates achievable switching gain, which is the failure mode P2 is designed to catch.
+
+\textbf{Reading.} The control shows that P1 detects planted switching gain only when phases recur often enough that no single adaptive policy covers them, and that P2 can reverse an apparent gain. It does not show that HAP has high power to detect a single regime change against a strong self-adaptive pool. Script: \code{reproduction/pathA_study/planted_control.py}; outputs: \code{results/planted_control/}.
+
 \subsection{Component Ablation (P3, P4, P5)}
 \label{sec:res_ablation}
 

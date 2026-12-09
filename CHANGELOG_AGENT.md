@@ -94,3 +94,9 @@ One entry per change. Newest on top.
 - Inline "(exploratory)" tags: post-hoc EW rows, idealized state, calibrated costs, corpus skew, state-aware beam search, Naive-vs-HAP subsection, non-superiority check. P7 already labelled exploratory.
 - FINDING (BLOCKED): Bandit-UCB/EpsGreedy added 2026-12-04 (not in protocol ab5841c; first committed controllers.csv d1bcb6e has 17). "19 pre-specified" not rewritten; needs user decision.
 - Legacy article template: not synced for T6 (moves are acmart-only).
+
+## 2026-12-09 - T5 planted positive/negative control
+- Spec pre-stated and committed first (a14084e). Script reproduction/pathA_study/planted_control.py; outputs results/planted_control/ (oracle, live, summary JSON with provenance: commit, date, machine, versions, seeds).
+- Outcome: PC1 FAILED (6/24 > 0.02 at W=50k, beta=0; need >=16). PC2 PASS (monotone; 0.0121 -> 0.0080). NC1 PASS (12/12 <= 0.02 at W=50k) but 6/12 single-phase traces exceed 0.02 at W=5k (small-window false positive). NC2: 0/1584 Zipf obs >= 0.02 at W=50k and W=5k. P2 live: 0/24 retain >0.02; mean live -0.0651 vs best static.
+- Not redesigned after seeing the outcome (per spec). Paper: new Sec 9 subsection sec:res_planted labelled "Synthetic Positive Control (Known Ground Truth; Not a Real-Workload Result)".
+- Also (T8 prep, exploratory): tost_controllers.py --controllers option; modern6 run -> equivalence 19/19.
