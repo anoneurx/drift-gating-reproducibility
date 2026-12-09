@@ -102,3 +102,5 @@ Built to a separate binary src/pathA_sim_m5 (running jobs use src/pathA_sim). Re
 PHASE=secondary (controllers controller6; stateaware controller6) so HC1-HC5 inputs finish first. Per-pair cache in results/holdout/raw/pairs{,_secondary}/.
 Reason: ~half of held-out traces have WSS > 1M (C up to ~500k); single-pass cost 40-60 min/pair. Machine rebooted ~18:25 (uptime), which killed earlier jobs.
 ### T3b result (exploratory): modern5 B=4 beta=0 0.0030 [0.0009,0.0059] 11/264, 3/90; beta=1 0.0013 [0.0000,0.0034] 5/264, 1/90; live worse 83 / better 38 / tied 143.
+### T6 result (planted v2, pre-stated): PV1 PASS 18/18 (all AD); PV3 PASS (negatives 0 at W=50k; W=10k one neg P1=0.026, P6=0); PV2 not evaluable in modern6 (empty set); all21 PV2 set 12, P2<0.02 on 12/12.
+Unplanned: AB K>=3: P6 0.079-0.127 while g_true<0.02 and P1<0.02 (18/18). Diagnostic (one trace, AB K3 C1000 s0): beam = 2Q on A, SIEVE on B (live 0.372 vs best static 0.477); spec ground truth chose B:ARC by replay misses. Reported as replay understating achievable gain.
