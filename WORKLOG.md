@@ -85,3 +85,5 @@ B in {1,4}, beta in {0,1} -> results/raw/state_aware_modern6.csv; beta in {0.05,
 Code change: --state-pools option only (default unchanged); regression check = one controller6 pair reproduces existing row.
 Analysis = analyze_state_aware.py logic (pair-weighted gain vs per-pair best static in pool, family-cluster CI, seed 20261201).
 Reported side by side with controller6 whatever the outcome.
+### T3 result: done-verified. modern6 B=4: beta=0 gain 0.0031 [0.0011,0.0059], 12/264 pairs, 4/90 groups; beta=1 0.0014 [0.0000,0.0035], 5/264, 1/90.
+Live vs replay (beta=0): worse 100, better 33, tied 131. Old pools' summary rows byte-identical. First run crashed (binary rebuilt mid-run; PermissionError) -> rerun from scratch; mid-cost run used post-rebuild binary (stateaware code unchanged).

@@ -20,10 +20,10 @@ checks = [
     ('4{,}770', 'ContShadow evals count'),
     ('2{,}262/4{,}794', 'FullShadow mismatch count'),
     ('850 positive post-switch divergences', 'calibrated positive count'),
-    ('19 pre-specified but unregistered online switching controllers', 'controller accounting'),
+    ('We evaluate 17 pre-specified online switching controllers', 'controller accounting (protocol ab5841c)'),
     ('$89/264$', 'controller6 live worse than replay (state_aware.csv)'),
-    ('the largest improvement compatible with the data is $0.0066$', 'T1 non-superiority family-macro'),
-    ('$0.0252$ family-macro, $0.0333$ pair-weighted', 'T1 smallest upper bounds'),
+    ('the largest improvement compatible with the data is $0.0027$', 'T1 non-superiority family-macro (17 primary)'),
+    ('$0.0269$ family-macro, $0.0347$ pair-weighted', 'T1 smallest upper bounds (17 primary)'),
     ('$+1{,}213$', 'extra misses per switched window'),
 ]
 bad = [
@@ -31,6 +31,8 @@ bad = [
     ('1{,}211', 'stale extra-miss count'),
     ('can rule out large regressions', 'removed MDE wording'),
     ('P1--P6', 'stale six-step protocol label'),
+    ('19 pre-specified', 'stale controller count (protocol lists 17)'),
+    ('m=19', 'stale Holm family size'),
 ]
 ok=True
 for needle,label in checks:

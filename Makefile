@@ -40,7 +40,7 @@ LATEX_DIR  = drift_gating_latex_source
 CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
-.PHONY: all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
+.PHONY: libcachesim-val planted-v2 holdout all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
         live-cost-calibration \
         policy-pool-comparison \
         ideal-migration \
@@ -100,7 +100,24 @@ ideal-migration: build
 # State-aware beam search over switch points, carrying real cache state.
 state-aware: build
 	$(PYTHON) $(STUDY)/run_state_aware.py --workers 6 --force
+	cd $(STUDY) && $(PYTHON) run_state_aware.py --pools modern6 --workers 6 --force --output ../../results/raw/state_aware_modern6.csv
+	cd $(STUDY) && $(PYTHON) run_state_aware.py --pools modern6 --workers 6 --force --cost-fracs 0.05,0.10,0.25 --output ../../results/raw/state_aware_mid_modern6.csv
 	$(PYTHON) $(STUDY)/analyze_state_aware.py --force
+
+# Matched-span libCacheSim cross-check of 21 policies (needs libCacheSim cachesim; CACHESIM=path).
+libcachesim-val:
+	$(PYTHON) reproduction/run_libcachesim_matched_val.py
+
+# Planted control v2 (pre-stated in PLANTED_CONTROL_V2_SPEC.md).
+planted-v2: build
+	$(PYTHON) $(STUDY)/planted_control_v2.py
+
+# Pre-registered held-out production corpus (PREREGISTRATION_HOLDOUT.md).
+holdout: build
+	$(PYTHON) reproduction/holdout/select_and_fetch.py
+	$(PYTHON) reproduction/holdout/run_holdout.py
+	$(PYTHON) reproduction/holdout/analyze_holdout.py
+	$(PYTHON) reproduction/holdout/run_published_claims.py
 
 # Phase 5 hand-checked oracle examples, generated from asserted simulator tests.
 oracle-counterexamples:
@@ -208,7 +225,7 @@ documents: pdf
 # ---------------------------------------------------------------------------
 # all
 # ---------------------------------------------------------------------------
-all: build study ablation reviewer sensitivity realio stats tables figures pdf live-cost-calibration policy-pool-comparison ideal-migration state-aware oracle-counterexamples
+all: build study ablation reviewer sensitivity realio stats tables figures pdf live-cost-calibration policy-pool-comparison ideal-migration state-aware oracle-counterexamples planted-v2 holdout pdf-acmart
 
 # ---------------------------------------------------------------------------
 # verify  (compare freshly generated tables to stored baselines)
