@@ -87,3 +87,7 @@ Analysis = analyze_state_aware.py logic (pair-weighted gain vs per-pair best sta
 Reported side by side with controller6 whatever the outcome.
 ### T3 result: done-verified. modern6 B=4: beta=0 gain 0.0031 [0.0011,0.0059], 12/264 pairs, 4/90 groups; beta=1 0.0014 [0.0000,0.0035], 5/264, 1/90.
 Live vs replay (beta=0): worse 100, better 33, tied 131. Old pools' summary rows byte-identical. First run crashed (binary rebuilt mid-run; PermissionError) -> rerun from scratch; mid-cost run used post-rebuild binary (stateaware code unchanged).
+### 2026-12-09 session restart: background jobs were killed when the previous session ended.
+- Fetch resumed (existing prefixes reused; seeded order => identical selection). Jobs now launched with setsid nohup.
+- T2 DEVIATION: libCacheSim `lfuda` timeout lowered 1800 s -> 300 s (it did not finish 30,000-request prefixes within 1800 s in the first attempt). Reported as LCS_ERR:timeout.
+- Planted v2 rerun from scratch (no partial outputs had been written).
