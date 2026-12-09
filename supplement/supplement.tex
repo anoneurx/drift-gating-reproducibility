@@ -12,6 +12,7 @@
 \usepackage[colorlinks=true,allcolors=blue!50!black,breaklinks=true]{hyperref}
 \urlstyle{rm}
 \newcommand{\code}[1]{\path{#1}}
+\providecommand{\Description}[1]{}
 \providecommand{\us}{\ifmmode\,\mathrm{\mu s}\else\,\textmu s\fi}
 \hypersetup{
     pdftitle={Supplementary Material: Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol},
@@ -235,6 +236,48 @@ CACHEUS-EW & $-0.0101$ $[-0.0339, +0.0057]$ & $+0.0010$ $[-0.0098, +0.0180]$ & $
 \bottomrule
 \end{tabular}}
 \end{table*}
+
+\section{Controller Failure-Mode Details}
+\label{sec:supp-failure}
+Direct measurement across $9{,}564$ total evaluation windows ($4{,}770$ in \code{ContShadow-0.2C} + $4{,}794$ in \code{FullShadow-1.0C}; Fig.~\ref{fig:ranking}) shows that sampled \code{ContShadow-0.2C} agrees with the true full-cache window winner in only $45.1\%$ of windows ($54.9\%$ mis-ranked), while noise-free cold \code{FullShadow-1.0C} agrees in $52.8\%$ ($47.2\%$ mis-ranked). Table~\ref{tab:diag} reports exact policy time-shares: across all $264$ pairs, \code{ContShadow} spends $25.1\%$ of references in \code{S3-FIFO} ($45.2\%$ on \code{FIU} traces), $26.6\%$ in \code{LRU}, $18.7\%$ in \code{2Q}, $14.3\%$ in \code{MRU}, $10.7\%$ in \code{LFU-A}, and $4.6\%$ in \code{ARC}, losing by $+0.0140$ overall because mis-timed switches discard resident/ghost state.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../drift_gating_latex_source/figs/fig_shadow_ranking.pdf}
+\Description{Bar chart of top-1 shadow-cache ranking accuracy, comparing sampled 0.2-capacity shadow caches with full 1.0-capacity cold shadow caches across 9,564 evaluation windows.}
+\caption{Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows. The two modes have slightly different evaluation totals (4,770 vs.\ 4,794) because evaluation windows are emitted per trace--capacity run; the ``True window best is S3-FIFO'' shares are 26.1\% and 26.0\%, respectively.}
+\label{fig:ranking}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}
+\label{tab:diag}
+\resizebox{\columnwidth}{!}{\input{../drift_gating_latex_source/table_ctrl_diag}}
+\end{table}
+
+Shadow ablations are in Section~\ref{sec:supp-shadow}.
+
+\section{Capacity Scaling (1\%--50\% WSS)}
+\label{sec:supp-cap}
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Mean Miss Ratios and Oracle Gains Across $1\%$--$50\%$ WSS ($W=50\text{k}$, all21 pool, $n=88$/row)}
+\label{tab:cap}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrrrr}
+\toprule
+Pool & Cap. & S3-FIFO & Per-Pair Best & Oracle($0$) & Oracle($C$) & $g(0)$ & $g(C)$ \\
+\midrule
+all21 & 1\%  & 0.5920 & 0.5818 & 0.5811 & 0.5817 & 0.0007 & 0.0000 \\
+all21 & 5\%  & 0.4934 & 0.4863 & 0.4847 & 0.4862 & 0.0016 & 0.0000 \\
+all21 & 10\% & 0.4646 & 0.4555 & 0.4528 & 0.4554 & 0.0027 & 0.0001 \\
+all21 & 25\% & 0.3932 & 0.3762 & 0.3713 & 0.3762 & 0.0049 & 0.0000 \\
+all21 & 50\% & 0.2834 & 0.2510 & 0.2464 & 0.2510 & 0.0046 & 0.0000 \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \section{Shadow Ablation Details}
 \label{sec:supp-shadow}

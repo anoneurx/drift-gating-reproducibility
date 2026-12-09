@@ -432,25 +432,9 @@ We test HAP across three policy pools (\code{controller6}, \code{modern6}, \code
 \label{fig:ceiling}
 \end{figure}
 
-\textbf{Capacity Scaling ($1\%$--$50\%$ WSS) \& Best-Static Clarification.} Table~\ref{tab:cap} distinguishes \code{S3-FIFO} ($0.5166$ mean MR across $1\%$--$10\%$ WSS, winning $19/264$ primary pairs; global \#1 is \code{CAR} at $0.5151$, winning $35/264$) from \code{Per-Pair Best Static} (ex-post minimum of 21 policies per pair). At $25\%$ WSS ($W=50\text{k}$), $0/88$ pairs clear $g(C)\ge 0.02$ ($6/88$ at $c=0$); at $50\%$ WSS, $0/88$ clear at $c=C$ ($8/88$ at $c=0$). Across all $440$ pairs ($1\%$--$50\%$ WSS), \textbf{0 of 440} ($0.0\%$) clear $0.02$ at $c=C$.
+\textbf{Capacity Scaling ($1\%$--$50\%$ WSS) \& Best-Static Clarification.} Supplement Table~\ref{S-tab:cap} distinguishes \code{S3-FIFO} ($0.5166$ mean MR across $1\%$--$10\%$ WSS, winning $19/264$ primary pairs; global \#1 is \code{CAR} at $0.5151$, winning $35/264$) from \code{Per-Pair Best Static} (ex-post minimum of 21 policies per pair). At $25\%$ WSS ($W=50\text{k}$), $0/88$ pairs clear $g(C)\ge 0.02$ ($6/88$ at $c=0$); at $50\%$ WSS, $0/88$ clear at $c=C$ ($8/88$ at $c=0$). Across all $440$ pairs ($1\%$--$50\%$ WSS), \textbf{0 of 440} ($0.0\%$) clear $0.02$ at $c=C$.
 
-\begin{table}[t]
-\centering
-\footnotesize
-\caption{Mean Miss Ratios and Oracle Gains Across $1\%$--$50\%$ WSS ($W=50\text{k}$, all21 pool, $n=88$/row)}
-\label{tab:cap}
-\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrrrr}
-\toprule
-Pool & Cap. & S3-FIFO & Per-Pair Best & Oracle($0$) & Oracle($C$) & $g(0)$ & $g(C)$ \\
-\midrule
-all21 & 1\%  & 0.5920 & 0.5818 & 0.5811 & 0.5817 & 0.0007 & 0.0000 \\
-all21 & 5\%  & 0.4934 & 0.4863 & 0.4847 & 0.4862 & 0.0016 & 0.0000 \\
-all21 & 10\% & 0.4646 & 0.4555 & 0.4528 & 0.4554 & 0.0027 & 0.0001 \\
-all21 & 25\% & 0.3932 & 0.3762 & 0.3713 & 0.3762 & 0.0049 & 0.0000 \\
-all21 & 50\% & 0.2834 & 0.2510 & 0.2464 & 0.2510 & 0.0046 & 0.0000 \\
-\bottomrule
-\end{tabular}}
-\end{table}
+
 
 \textbf{Pool-matched headroom split ($W=50\text{k}$, $1\%$--$10\%$ WSS, $n=264$ pairs).} Table~\ref{tab:pool-comparison} and Table~\ref{tab:pool-headroom-split} show that the \code{all21} split pattern ($69.4\%$ per-trace static / $11.8\%$ per-pair static / $18.8\%$ within-trace switching) holds qualitatively in the validated pools, and is in fact even more skewed toward static per-trace selection: per-trace choice accounts for $76.2\%$ of the total gap in \code{controller6} and $80.4\%$ in \code{modern6}, while within-trace switching accounts for only $11.3\%$ ($0.0008$) and $8.1\%$ ($0.0005$), respectively. These are descriptive independent-replay results and are not noise-corrected. Only $1/264$ \code{controller6} pairs and $4/264$ \code{all21} pairs clear the per-pair $0.02$ gain threshold at zero cost; none do in \code{modern6}. At $\beta=0.25$, the mean switching headroom falls to $0.00018$, $0.00010$, and $0.00043$ for the three pools.
 
@@ -567,31 +551,11 @@ Table~\ref{tab:sweep} and Fig.~\ref{fig:sweep} report seven normalized costs, $\
 \textbf{Exploratory LOFO feature screening (moved to the supplement).} A separate leave-one-family-out screen of trace features did not give a useful binary classifier of zero-cost headroom ($F_1=0.125$); details are in Supplement Section~\ref{S-sec:h3_supp}.
 
 % =====================================================================
-\section{Controller Failure-Mode Analysis}
+\section{Controller Failure Modes (Summary)}
 \label{sec:failure}
 % =====================================================================
 
-Direct measurement across $9{,}564$ total evaluation windows ($4{,}770$ in \code{ContShadow-0.2C} + $4{,}794$ in \code{FullShadow-1.0C}; Fig.~\ref{fig:ranking}) shows that sampled \code{ContShadow-0.2C} agrees with the true full-cache window winner in only $45.1\%$ of windows ($54.9\%$ mis-ranked), while noise-free cold \code{FullShadow-1.0C} agrees in $52.8\%$ ($47.2\%$ mis-ranked). Table~\ref{tab:diag} reports exact policy time-shares: across all $264$ pairs, \code{ContShadow} spends $25.1\%$ of references in \code{S3-FIFO} ($45.2\%$ on \code{FIU} traces), $26.6\%$ in \code{LRU}, $18.7\%$ in \code{2Q}, $14.3\%$ in \code{MRU}, $10.7\%$ in \code{LFU-A}, and $4.6\%$ in \code{ARC}, losing by $+0.0140$ overall because mis-timed switches discard resident/ghost state.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/fig_shadow_ranking.pdf}
-\Description{Bar chart of top-1 shadow-cache ranking accuracy, comparing sampled 0.2-capacity shadow caches with full 1.0-capacity cold shadow caches across 9,564 evaluation windows.}
-\caption{Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows. The two modes have slightly different evaluation totals (4,770 vs.\ 4,794) because evaluation windows are emitted per trace--capacity run; the ``True window best is S3-FIFO'' shares are 26.1\% and 26.0\%, respectively.}
-\label{fig:ranking}
-\end{figure}
-
-\begin{table}[t]
-\centering
-\footnotesize
-\caption{Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}
-\label{tab:diag}
-\resizebox{\columnwidth}{!}{\input{table_ctrl_diag}}
-\end{table}
-
-Shadow ablations (full-cache and persistent shadow caches) did not improve on \code{S3-FIFO} after Holm correction and cost about $12.7$--$51\times$ more CPU per reference; details are in Supplement Section~\ref{S-sec:supp-shadow}.
-
-\textbf{Migration \& syscall microbenchmarks (moved to the supplement).} On one laptop-class machine, the state-transfer part of \code{switchTo()} has median cost $9.22$\us\ at $C=64$ and $648.90$\us\ at $C=16{,}384$; methods, end-to-end costs, and a \code{pread} benchmark are in Supplement Section~\ref{S-sec:supp-microbench}.
+Why do the controllers lose? Sampled \code{ContShadow-0.2C} shadow caches pick the true window winner in only $45.1\%$ of $4{,}770$ evaluation windows, and noise-free full-capacity cold shadows in only $52.8\%$ of $4{,}794$; \code{ContShadow} also spends $14.3\%$ of references in \code{MRU} and loses resident and ghost state at each mis-timed switch, ending $+0.0140$ above \code{S3-FIFO}. Full ranking data, policy time-shares, shadow ablations, and migration microbenchmarks are in Supplement Sections~\ref{S-sec:supp-failure}, \ref{S-sec:supp-shadow} and~\ref{S-sec:supp-microbench}.
 
 % =====================================================================
 \section{Confirmatory Study: HAP on a Held-Out Production Corpus}
