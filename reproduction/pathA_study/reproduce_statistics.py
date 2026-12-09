@@ -18,16 +18,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from headroom_bootstrap import cluster_ci, holm  # noqa: E402
 
-PRIMARY = [
-    "ADWIN-high", "ADWIN-low", "ADWIN-med",
-    "Bandit-EpsGreedy", "Bandit-UCB",
-    "CUSUM-high", "CUSUM-low", "CUSUM-med",
-    "ContShadow", "OracleTrig",
-    "PH-high", "PH-low", "PH-med",
-    "Periodic-high", "Periodic-low", "Periodic-med",
-    "Random-high", "Random-low", "Random-med",
-]
-POSTHOC = ["CACHEUS-EW", "LeCaR-EW"]
+from audit_headroom import PRIMARY, POSTHOC, CI_SEED_LABEL  # noqa: E402  (17 primary + 4 post hoc)
 
 
 def holm_correction(pvals):
@@ -122,7 +113,7 @@ def main():
             deltas = sub["delta"].to_numpy()
             clusters = {f: sub[sub["family"] == f]["delta"].to_numpy() for f in fams}
             fam_means = np.array([clusters[f].mean() for f in fams])
-            point, pw_lo, pw_hi = cluster_ci(clusters, ("h2", label, cname))
+            point, pw_lo, pw_hi = cluster_ci(clusters, ("h2", CI_SEED_LABEL[cname], cname))
 
             n_zeros_fam = int((fam_means == 0).sum())
             w_stat_fam, p_fam = stats.wilcoxon(fam_means, alternative="two-sided", zero_method="wilcox")
@@ -155,15 +146,15 @@ def main():
             })
         return rows, raw_p_fam, raw_p_pair
 
-    primary_rows, p_fam_19, p_pair_19 = compute_rows(PRIMARY, "primary19")
-    post_rows, p_fam_post, p_pair_post = compute_rows(POSTHOC, "all21")
-    holm_fam_19 = holm_correction(p_fam_19)
-    holm_pair_19 = holm_correction(p_pair_19)
-    holm_fam_21 = holm_correction(p_fam_19 + p_fam_post)
-    holm_pair_21 = holm_correction(p_pair_19 + p_pair_post)
-    for row, hf, hp in zip(primary_rows, holm_fam_19, holm_pair_19):
-        row["p_fam_holm_m19"] = hf
-        row["p_pair_holm_m19"] = hp
+    primary_rows, p_fam_17, p_pair_17 = compute_rows(PRIMARY, "primary17")
+    post_rows, p_fam_post, p_pair_post = compute_rows(POSTHOC, "posthoc4")
+    holm_fam_17 = holm_correction(p_fam_17)
+    holm_pair_17 = holm_correction(p_pair_17)
+    holm_fam_21 = holm_correction(p_fam_17 + p_fam_post)
+    holm_pair_21 = holm_correction(p_pair_17 + p_pair_post)
+    for row, hf, hp in zip(primary_rows, holm_fam_17, holm_pair_17):
+        row["p_fam_holm_m17"] = hf
+        row["p_pair_holm_m17"] = hp
     for row, hf, hp in zip(primary_rows + post_rows, holm_fam_21, holm_pair_21):
         row["p_fam_holm_m21"] = hf
         row["p_pair_holm_m21"] = hp
@@ -171,8 +162,8 @@ def main():
     h2_rows = primary_rows + post_rows
     h2_df = pd.DataFrame(h2_rows).sort_values(["group", "pair_mean_delta"])
     h2_df.to_csv(OUT / "h2_family_level_stats.csv", index=False)
-    print("\n=== 2. H2 Family-Level Statistics (n=30 families, 19 primary + 2 post-hoc) ===")
-    print(h2_df[["controller", "group", "pair_mean_delta", "fam_macro_delta", "pw_ci95_lo", "pw_ci95_hi", "p_fam_holm_m19", "p_fam_holm_m21", "rb_fam"]].to_string(index=False))
+    print("\n=== 2. H2 Family-Level Statistics (n=30 families, 17 primary + 4 post-hoc) ===")
+    print(h2_df[["controller", "group", "pair_mean_delta", "fam_macro_delta", "pw_ci95_lo", "pw_ci95_hi", "p_fam_holm_m17", "p_fam_holm_m21", "rb_fam"]].to_string(index=False))
     if extra:
         print(f"(excluded supplement-only/non-primary controllers: {extra})")
 

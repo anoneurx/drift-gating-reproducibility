@@ -3,8 +3,8 @@
 
 Recomputes, directly from ``results/raw/*.csv``:
 
-* controller accounting (19 prespecified + 2 post-hoc expert-weighted),
-* H2 pair/family deltas, family-cluster CIs, Wilcoxon p-values, Holm m=19/21,
+* controller accounting (17 prespecified + 4 post hoc: 2 bandit, 2 expert-weighted),
+* H2 pair/family deltas, family-cluster CIs, Wilcoxon p-values, Holm m=17/21,
 * trigger-family switch counts and effective comparison units,
 * the minimum detectable effect implied by the observed family dispersion,
 * the pool-matched headroom decomposition,
@@ -34,7 +34,21 @@ RAW = ROOT / "results" / "raw"
 sys.path.insert(0, str(HERE))
 from headroom_bootstrap import cluster_ci, holm  # noqa: E402
 
+# Protocol commit ab5841c lists 17 controllers (PATH_A_STUDY_PROTOCOL.md).
 PRIMARY = [
+    "ADWIN-high", "ADWIN-low", "ADWIN-med",
+    "CUSUM-high", "CUSUM-low", "CUSUM-med",
+    "ContShadow", "OracleTrig",
+    "PH-high", "PH-low", "PH-med",
+    "Periodic-high", "Periodic-low", "Periodic-med",
+    "Random-high", "Random-low", "Random-med",
+]
+# Added after the protocol commit: bandits (2026-12-04) and expert-weighted.
+POSTHOC = ["Bandit-EpsGreedy", "Bandit-UCB", "CACHEUS-EW", "LeCaR-EW"]
+# Seed-index order used by tost_controllers.py / naive_pair_inference.py and the
+# bootstrap seed label used by h2(); both are frozen at the earlier 19+2 layout so
+# that regrouping changes only the multiplicity families, never an interval.
+SEED_ORDER = [
     "ADWIN-high", "ADWIN-low", "ADWIN-med",
     "Bandit-EpsGreedy", "Bandit-UCB",
     "CUSUM-high", "CUSUM-low", "CUSUM-med",
@@ -42,8 +56,9 @@ PRIMARY = [
     "PH-high", "PH-low", "PH-med",
     "Periodic-high", "Periodic-low", "Periodic-med",
     "Random-high", "Random-low", "Random-med",
+    "CACHEUS-EW", "LeCaR-EW",
 ]
-POSTHOC = ["CACHEUS-EW", "LeCaR-EW"]
+CI_SEED_LABEL = {n: ("all21" if n.endswith("-EW") else "primary19") for n in SEED_ORDER}
 V2 = ["V2-gradual", "V2-gradual-cost", "V2-gradual-cost-persist"]
 
 TRIGGER_FAMILY = {
@@ -85,7 +100,8 @@ def h2(ctrl: pd.DataFrame, s3: pd.DataFrame, names, label: str):
         clusters = defaultdict(list)
         for _, row in sub.iterrows():
             clusters[row["family"]].append(row["delta"])
-        point, low, high = cluster_ci(clusters, ("h2", label, name))
+        seed_label = CI_SEED_LABEL[name] if label in ("primary17", "posthoc4") else label
+        point, low, high = cluster_ci(clusters, ("h2", seed_label, name))
         fam = {
             family: float(np.mean(values)) for family, values in clusters.items()
         }
@@ -301,7 +317,8 @@ def main():
                 {_controller_family(n) for n in PRIMARY}
             ),
         },
-        "h2_primary_19": h2(ctrl, s3, PRIMARY, "primary19"),
+        "h2_primary_17": h2(ctrl, s3, PRIMARY, "primary17"),
+        "h2_posthoc_4": h2(ctrl, s3, POSTHOC, "posthoc4"),
         "h2_all_21": h2(ctrl, s3, PRIMARY + POSTHOC, "all21"),
         "headroom_split": headroom_split(static, oracle),
         "corpus_skew": corpus_skew(ctrl, s3),

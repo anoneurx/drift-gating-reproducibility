@@ -182,20 +182,25 @@ def main():
     s3_ns_mean = np.mean([float(r["ns_per_ref"]) for r in pol if r["policy"] == "S3-FIFO"])
     s3_mr_mean = np.mean(list(s3_mr.values()))
 
-    # Two labelled blocks.  The 19 prespecified controllers form the primary
-    # multiplicity family (Holm over m=19).  The two expert-weighted variants
+    # Two labelled blocks.  Protocol commit ab5841c (PATH_A_STUDY_PROTOCOL.md)
+    # lists 17 controllers (5 triggers x 3 budgets + OracleTrig + ContShadow):
+    # these form the primary multiplicity family (Holm over m=17).  The two
+    # bandit selectors (added 2026-12-04) and the two expert-weighted variants
     # were added after the protocol commit and are reported post hoc; their
-    # Holm values are the sensitivity correction over m=21.
-    PRIMARY_19 = [
+    # Holm values are the sensitivity correction over all m=21.
+    PRIMARY_17 = [
         "ADWIN-high", "ADWIN-low", "ADWIN-med",
-        "Bandit-EpsGreedy", "Bandit-UCB",
         "CUSUM-high", "CUSUM-low", "CUSUM-med",
         "ContShadow", "OracleTrig",
         "PH-high", "PH-low", "PH-med",
         "Periodic-high", "Periodic-low", "Periodic-med",
         "Random-high", "Random-low", "Random-med",
     ]
-    POSTHOC_2 = ["CACHEUS-EW", "LeCaR-EW"]
+    POSTHOC_4 = ["Bandit-EpsGreedy", "Bandit-UCB", "CACHEUS-EW", "LeCaR-EW"]
+    # Bootstrap seed labels are kept from the earlier 19/2 grouping so that
+    # every per-controller CI is unchanged by the regrouping (only Holm changes).
+    CI_SEED_LABEL = {n: "primary19" for n in PRIMARY_17 + ["Bandit-EpsGreedy", "Bandit-UCB"]}
+    CI_SEED_LABEL.update({"CACHEUS-EW": "all21", "LeCaR-EW": "all21"})
 
     def controller_rows(names, label):
         """Return (rows, raw family p-values) for a block of controllers."""
@@ -207,7 +212,7 @@ def main():
                 clusters.setdefault(r["family"], []).append(
                     float(r["miss_ratio"]) - s3_mr[(r["trace"], r["cap_frac"])]
                 )
-            point, ci_lo, ci_hi = cluster_ci(clusters, ("h2", label, cname))
+            point, ci_lo, ci_hi = cluster_ci(clusters, ("h2", CI_SEED_LABEL[cname], cname))
             fam_means = np.array(
                 [np.mean(values) for _, values in sorted(clusters.items())]
             )
@@ -237,8 +242,8 @@ def main():
             })
         return rows, raw_p
 
-    primary_rows, primary_p = controller_rows(PRIMARY_19, "primary19")
-    post_rows, post_p = controller_rows(POSTHOC_2, "all21")
+    primary_rows, primary_p = controller_rows(PRIMARY_17, "primary17")
+    post_rows, post_p = controller_rows(POSTHOC_4, "posthoc4")
     primary_holm = holm(primary_p)
     all_holm = holm(primary_p + post_p)
     post_holm = all_holm[len(primary_p):]
@@ -269,12 +274,12 @@ def main():
         r"\midrule",
         f"controller6 & S3-FIFO (static) & 0.0000 [---] & --- & --- & 0.00 & 0.0 & {s3_ns_mean:.1f} \\\\",
         r"\midrule",
-        r"\multicolumn{8}{l}{\emph{Pre-specified but unregistered primary controllers ($m=19$; Holm over $m=19$)}} \\",
+        r"\multicolumn{8}{l}{\emph{Pre-specified (protocol commit) primary controllers ($m=17$; Holm over $m=17$)}} \\",
     ]
     lines += block_rows(primary_rows, primary_holm)
     lines += [
         r"\midrule",
-        r"\multicolumn{8}{l}{\emph{Post-hoc expert-weighted additions ($m=21$; Holm over $m=21$)}} \\",
+        r"\multicolumn{8}{l}{\emph{Post-hoc additions: bandit and expert-weighted (Holm over all $m=21$)}} \\",
     ]
     lines += block_rows(post_rows, post_holm)
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -464,13 +469,14 @@ def main():
         dx, dy = label_off.get(p, (4, 3))
         ax.annotate(p, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=6.3)
 
-    cx = [s["ns"] for s in primary_rows]
-    cy = [s3_mr_mean + s["dmean"] for s in primary_rows]
+    all_ctrl_rows = primary_rows + post_rows
+    cx = [s["ns"] for s in all_ctrl_rows]
+    cy = [s3_mr_mean + s["dmean"] for s in all_ctrl_rows]
     ax.scatter(cx, cy, s=26, color="#d62728", marker="o", alpha=0.85,
-               label="Switching controllers (19)", zorder=3)
+               label="Switching controllers (21)", zorder=3)
     ax.axhline(s3_mr_mean, color="#555555", linestyle="--", linewidth=0.9,
                label=f"S3-FIFO mean MR ({s3_mr_mean:.4f})")
-    ci_i = [s["name"] for s in primary_rows].index("ContShadow")
+    ci_i = [s["name"] for s in all_ctrl_rows].index("ContShadow")
     ax.annotate("ContShadow", (cx[ci_i], cy[ci_i]), xytext=(6, 6),
                 textcoords="offset points", fontsize=6.3, color="#d62728")
     ax.set_xscale("log")

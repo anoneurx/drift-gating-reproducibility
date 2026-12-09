@@ -17,7 +17,8 @@ Two estimands are reported and labelled:
 Both use the same resampled family indices per draw.
 
 RNG: numpy default_rng([20261201, controller_index]), B = 10,000 resamples,
-controller_index = position in PRIMARY + POSTHOC + V2 below.
+controller_index = position in SEED_ORDER + V2 (frozen 19+2+3 layout).
+Groups: 17 primary (protocol commit ab5841c); post hoc = 2 bandit + 2 EW + 3 V2.
 
 Usage: python3 reproduction/pathA_study/tost_controllers.py
 Output: results/reproduced_statistics/tost_controllers_vs_s3fifo.csv
@@ -37,7 +38,7 @@ RAW = ROOT / "results" / "raw"
 OUT = ROOT / "results" / "reproduced_statistics" / "tost_controllers_vs_s3fifo.csv"
 
 sys.path.insert(0, str(HERE))
-from audit_headroom import PRIMARY, POSTHOC, V2  # noqa: E402
+from audit_headroom import PRIMARY, POSTHOC, SEED_ORDER, V2  # noqa: E402
 
 BASE_SEED = 20261201
 B = 10_000
@@ -62,7 +63,7 @@ def main() -> None:
     if s3.duplicated(KEYS).any():
         raise SystemExit("duplicate S3-FIFO rows per key")
 
-    order = PRIMARY + POSTHOC + V2
+    order = SEED_ORDER + V2  # frozen seed-index order (see audit_headroom.py)
     groups = {n: "primary" for n in PRIMARY}
     groups.update({n: "post_hoc" for n in POSTHOC})
     groups.update({n: "post_hoc_v2" for n in V2})
@@ -121,8 +122,8 @@ def main() -> None:
     print(f"\nwrote {out_path} (commit {commit}, B={B}, margin={MARGIN})")
     for stat in ("family_macro", "pair_weighted"):
         s = out[out["stat"] == stat]
-        for label, mask in (("primary (19)", s["group"] == "primary"),
-                            ("post-hoc (5: 2 EW + 3 V2)", s["group"] != "primary")):
+        for label, mask in (("primary (17)", s["group"] == "primary"),
+                            ("post-hoc (7: 2 bandit + 2 EW + 3 V2)", s["group"] != "primary")):
             g = s[mask]
             worst = g.loc[g["ci95_low"].idxmin()]
             print(f"[{stat}] {label}: n={len(g)} "
