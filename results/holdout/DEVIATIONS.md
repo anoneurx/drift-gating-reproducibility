@@ -11,3 +11,4 @@
 - run failure ('tencentBlock__tencentBlock_8077', 0.05): Not enough free space to write 20000000 bytes after offset 0
 - run failure ('tencentBlock__tencentBlock_13198', 0.01): Not enough free space to write 20000000 bytes after offset 0
 - NOTE 2026-12-09 21:05: the run failures above were infrastructure failures (the /tmp partition, 437 MB, filled up). No result was written for those pairs; they were rerun with temporary files on /home. No setting changed.
+- 2026-12-10 02:50 PKT: integrity check (reproduction/holdout/validate_pairs.py) found 6 primary pairs with empty outputs written during the /tmp-full window (simulator exited 0). Quarantined (results/holdout/raw/quarantine/) and recomputed. No setting changed. The first analysis run (all HC supported) used these incomplete inputs and is superseded.

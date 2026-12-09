@@ -45,7 +45,11 @@ def sim(mode, trace, label, family, cap_frac, C, np_sz, pref, extra=()):
 
 def read(path):
     with open(path, newline="") as fh:
-        return list(csv.DictReader(fh))
+        rows = list(csv.DictReader(fh))
+    # Guard: a full disk made the simulator write empty/truncated CSVs while exiting 0.
+    if not rows or any(k is None or v is None for r in rows for k, v in r.items()):
+        raise RuntimeError(f"incomplete simulator output: {path}")
+    return rows
 
 
 def job(row, cap_frac, phase="primary"):
