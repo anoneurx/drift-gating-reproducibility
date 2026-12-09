@@ -20,3 +20,13 @@ Skill read: /home/kashie/Sem 5/AGENT SKILLS/tos-paper-completion/SKILL.md + refe
 6. Decision rules (pre-stated): pass_non_superiority = ci95_low > -m; pass_non_inferiority = ci95_high < m; pass_equivalence = both.
    NOTE: this uses 95% two-sided CI bounds, i.e. each one-sided test at alpha = 0.025 (conservative vs. 90%-CI TOST at alpha = 0.05). Stated as such.
 7. Print pass counts for the 19 primary and the 5 post-hoc/V2 rows separately. Headline = primary 19, family-macro statistic.
+
+### T1 result (2026-12-09): done-verified, commit a8c5a19. Rerun byte-identical. 19/19 non-superiority; 0/19 equivalence.
+
+### T2 plan - number audit (box 60 min; no new experiments)
+1. Run python3 check_paper_numbers.py and make verify; record output.
+2. Check the listed items: abstract/body 0.0064/0.0065 vs Table 7; Sec 9.3 PH-high Wilcoxon p=0.561 vs "every naive CI excludes zero"; 151/264 scope (all21) vs controller6 live result; unused bib entries in the article build; Table 12 statistic label; leftover "P1-P6"/"six-step".
+3. Text-only mismatches: fix in both templates. Numeric disagreements between two sources: log BLOCKED, do not pick a number.
+4. Fix missing label sec:hap-protocol (undefined ref found in T1 build).
+- T2 sub-check (pre-stated): naive pair-level inference recomputation. New script reproduction/pathA_study/naive_pair_inference.py. For each of 21 controllers (19 primary + 2 post-hoc EW): delta = MR_ctrl - MR_S3FIFO over 264 pairs (merge trace,cap_frac,window). (a) iid pair bootstrap 95% percentile CI of the mean, B=10,000, default_rng([20261201,k]); (b) two-sided Wilcoxon signed-rank on 264 pair deltas (zero_method='wilcox'). Purpose: verify text numbers in Sec 9.2 "Without P5" item. Recorded text values: Bandit-UCB +0.0091 [+0.0011,+0.0181] p=0.0081; PH-high +0.0166 [+0.0077,+0.0268] p=0.561. Original seed unknown -> CI may differ in 4th decimal; Wilcoxon p is deterministic and must match.
+### T2 result: done-verified. checker OVERALL OK; make verify 15/15; both builds 0 undefined refs. No BLOCKED numeric disagreements (all mismatches had one source of truth).
