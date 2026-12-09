@@ -87,3 +87,10 @@ One entry per change. Newest on top.
 ## 2026-12-09 - T4 Naive vs HAP table
 - acmart Sec 9.2: new Table tab:naive-vs-hap (5 rows: oracle as bound; no noise correction; all gap to switching; iid vs family-cluster CI; replay vs live). Each row cites its source file. No new numbers beyond T1/T2 outputs. Legacy article has no Sec 9.2 -> not synced (not cheap).
 - Notable: the naive iid CI reading over-states in the *opposite* direction (19/19 controllers "reliably worse"); the table says so.
+
+## 2026-12-09 - T6 cut and label
+- Moved to supplement (not deleted): LOFO feature-screen paragraph (merged into S4 sec:h3_supp), shadow-ablation details (new S13 sec:supp-shadow), switchTo()/pread microbenchmarks (new S14 sec:supp-microbench). One-sentence pointers left in main text. supplement.tex backup .bak-20261209; \us macro added to supplement.
+- New "Confirmatory vs. exploratory analyses" paragraph (Sec 3) listing protocol commit ab5841c contents and first-commit dates of every later analysis (verified with git log -S / changelog).
+- Inline "(exploratory)" tags: post-hoc EW rows, idealized state, calibrated costs, corpus skew, state-aware beam search, Naive-vs-HAP subsection, non-superiority check. P7 already labelled exploratory.
+- FINDING (BLOCKED): Bandit-UCB/EpsGreedy added 2026-12-04 (not in protocol ab5841c; first committed controllers.csv d1bcb6e has 17). "19 pre-specified" not rewritten; needs user decision.
+- Legacy article template: not synced for T6 (moves are acmart-only).

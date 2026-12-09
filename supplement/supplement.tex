@@ -12,6 +12,7 @@
 \usepackage[colorlinks=true,allcolors=blue!50!black,breaklinks=true]{hyperref}
 \urlstyle{rm}
 \newcommand{\code}[1]{\path{#1}}
+\providecommand{\us}{\ifmmode\,\mathrm{\mu s}\else\,\textmu s\fi}
 \hypersetup{
     pdftitle={Supplementary Material: Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol},
     pdfauthor={M. Qasim, H. Tahir, H. Ahmad, M. G. Ghouri}
@@ -62,6 +63,8 @@ The main fine-sweep evaluates $W\in\{5{,}000,10{,}000,25{,}000,50{,}000\}$. The 
 
 \section{Exploratory Feature Screening (H3)}
 \label{sec:h3_supp}
+\textbf{Summary (moved from the main text).} This experiment is distinct from the one-time prefix selector: it evaluates LOFO prediction of zero-cost headroom ($g(0)\ge 0.005$, 13/88 positives). The model obtained AUC 0.927/PR-AUC 0.573 but only 0.525 balanced accuracy and $F_1=0.125$ at $\tau=0.50$, below the majority-class baseline for accuracy; a single feature (\code{window\_reuse\_cv}) exceeded the 11-feature PR-AUC. This screening is exploratory and is not a useful binary classifier.
+
 Separate exploratory leave-one-family-out (LOFO) feature screening for zero-cost headroom ($g(0)\ge 0.005$, 13/88 positives; not the one-time prefix selector) obtained AUC 0.927/PR-AUC 0.573 but only 0.525 balanced accuracy and $F_1=0.125$ at $\tau=0.50$ ($\text{TP}=1,\text{FP}=2,\text{FN}=12,\text{TN}=73$), below the 0.852 majority-class accuracy baseline. On Real-app holdout (2 pos / 8 neg), AUC 0.625 and recall 0\%. A single feature (\path{window_reuse_cv}) achieved PR-AUC 0.643, exceeding the 11-feature model (0.573). This screening is not used as a main claim.
 
 \begin{table}[h]
@@ -232,6 +235,14 @@ CACHEUS-EW & $-0.0101$ $[-0.0339, +0.0057]$ & $+0.0010$ $[-0.0098, +0.0180]$ & $
 \bottomrule
 \end{tabular}}
 \end{table*}
+
+\section{Shadow Ablation Details}
+\label{sec:supp-shadow}
+Shadow ablations ($n=264$ pairs, $30$ families, Wilcoxon vs.\ \code{S3-FIFO} at $62.7$\,ns/ref) show that \code{FullShadow} (pair $\Delta=-0.0013$, family $\Delta=+0.0004$, $797.5$\,ns/ref, $p_{\text{raw}}=0.755$) and \code{FullShadow-CostAware} (pair $\Delta=-0.0009$, family $\Delta=+0.0011$, $777.3$\,ns/ref, $p_{\text{raw}}=0.981$) do not significantly improve on \code{S3-FIFO} at ${\sim}12.7\times$ CPU cost. \code{PersistentShadow} obtains the lowest mean miss ratio (pair $\Delta=-0.0062$, family $\Delta=-0.0060$, $3{,}279.1$\,ns/ref, $p_{\text{raw}}=0.055$), and \code{PersistentShadow-CostAware} shows pair $\Delta=-0.0039$ ($3{,}298.8$\,ns/ref, $p_{\text{raw}}=0.755$), both at ${\sim}51\times$ CPU overhead. Holm-correcting across the 4 shadow ablations alone yields $p_{\text{fam,Holm}}=0.218$ for \code{PersistentShadow} ($1.000$ when corrected across all 21 controller and ablation tests together), so \code{PersistentShadow}'s potential gain remains statistically inconclusive. Expanding the pool to all 21 policies including \code{CAR} and \code{SIEVE} (\code{ContShadow-21}: $\Delta=+0.0216$) degrades performance.
+
+\section{Migration and Syscall Microbenchmarks}
+\label{sec:supp-microbench}
+On an AMD Ryzen 5 3500U (Linux 7.1.5, \code{g++ 16.2.0 -O2}), \code{switchTo()} (\code{S3-FIFO} $\to$ \code{ARC}, \code{NP=100,000}, 5 warm-up trials, 50 timed trials interleaved across capacities to remove thermal bias) separates state transfer from policy construction. The state-transfer component (resident set, recency sort, access-count copy, and \code{load()}) has stable medians of $9.22$\us\ ($C=64$), $23.68$\us\ ($C=512$), $241.82$\us\ ($C=4{,}096$), and $648.90$\us\ ($C=16{,}384$), i.e., $0.144$, $0.046$, $0.059$, and $0.040$\us/page. End-to-end \code{switchTo()} additionally allocates a fresh policy whose \code{O(NP)} metadata arrays cost $79$--$472$\us\ and vary widely run-to-run(\code{tests/bench\_switchto.cpp}, \code{results/raw/switchto\_bench.csv}). Separately, an OS page-cache \code{pread} microbenchmark (\code{real_io_bench}, $p_{50}=1.47$--$4.82$\us, $p_{99}=4.75$--$21.86$\us) reflects kernel syscall/DRAM-cache overhead rather than NVMe storage or migration cost, and shows \code{PersistentShadow} cutting throughput from $332.9$\,kops/s to $167.4$\,kops/s on \code{sqlite\_join\_agg\_s101}.
 
 \section{Reproducibility Package}
 The following ordered commands regenerate the derived paper tables, figures, Belady CSV, and N13 summary from the checked-in raw CSVs and locally available traces. Wall times are measured in a clean local clone on the environment recorded in \path{REPRODUCIBILITY.md}: \path{make build} 21.3 s (initial cold build); \path{make stats} 5.0 s; \path{python3 reproduction/pathA_study/run_belady.py --workers 8} 36.5 s (264 rows); \path{python3 reproduction/run_n13_select_dont_switch.py} 86.4 s (264 pairs); \path{make tables} 4.6 s; \path{make noise-floor-assets} 21.4 s; \path{python3 reproduction/pathA_study/analyze_independent_drift.py --force} 86.4 s; \path{make verify} 5.0 s (15 PASS, 0 FAIL); and \path{make pdf-acmart} 4.9 s. These timings are environment-specific measurements, not guarantees.
