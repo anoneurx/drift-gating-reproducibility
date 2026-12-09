@@ -1,0 +1,117 @@
+{
+  "label": "synthetic positive control (known ground truth), not a real-workload result",
+  "spec": "PLANTED_CONTROL_SPEC.md",
+  "PC1": {
+    "rule": ">= 16/24 planted traces with gain > 0.02 at beta=0, W=50k",
+    "result": "6/24",
+    "pass": false
+  },
+  "PC2": {
+    "rule": "gain non-increasing in beta for every planted trace and W; mean(beta=1) < mean(beta=0)",
+    "monotone": true,
+    "mean_beta0": 0.01998191666666667,
+    "mean_beta1": 0.008235916666666667,
+    "pass": true
+  },
+  "NC1": {
+    "rule": "all 12 negative traces gain <= 0.02 at beta=0, W=50k",
+    "result": "12/12 <= 0.02",
+    "max_gain": 0.002194,
+    "pass": true
+  },
+  "NC2_existing_zipf_false_positive": {
+    "W50000": {
+      "ge_0.02": 0,
+      "n": 1584,
+      "rate": 0.0
+    },
+    "W5000": {
+      "ge_0.02": 0,
+      "n": 1584,
+      "rate": 0.0
+    }
+  },
+  "P2_live_descriptive_W50k_beta0": {
+    "live_gain_gt_0.02": "0/24",
+    "mean_live_gain": -0.065122,
+    "mean_independent_gain": 0.012059291666666661
+  },
+  "by_window": {
+    "W5000": {
+      "planted_gain_gt_0.02": "15/24",
+      "planted_mean_gain_beta0": 0.0277695,
+      "planted_min_gain_beta0": 0.000733,
+      "negative_gain_gt_0.02": "6/12",
+      "negative_max_gain_beta0": 0.057275,
+      "planted_mean_gain_by_beta": {
+        "0.0": 0.0277695,
+        "0.02": 0.024842125000000003,
+        "0.05": 0.02112775,
+        "0.1": 0.015763875,
+        "0.15": 0.012404791666666666,
+        "0.2": 0.011827833333333334,
+        "0.25": 0.011391499999999999,
+        "0.5": 0.010325,
+        "1.0": 0.008505666666666668
+      },
+      "planted_best_static_policies_beta0": {
+        "DIP-set-duel": 16,
+        "LIRS": 8
+      }
+    },
+    "W10000": {
+      "planted_gain_gt_0.02": "13/24",
+      "planted_mean_gain_beta0": 0.020116958333333334,
+      "planted_min_gain_beta0": 0.000664,
+      "negative_gain_gt_0.02": "3/12",
+      "negative_max_gain_beta0": 0.021596,
+      "planted_mean_gain_by_beta": {
+        "0.0": 0.020116958333333334,
+        "0.02": 0.018178708333333335,
+        "0.05": 0.015750708333333332,
+        "0.1": 0.01317625,
+        "0.15": 0.012153458333333334,
+        "0.2": 0.011680625,
+        "0.25": 0.011278458333333333,
+        "0.5": 0.010113083333333333,
+        "1.0": 0.008245
+      },
+      "planted_best_static_policies_beta0": {
+        "DIP-set-duel": 16,
+        "LIRS": 8
+      }
+    },
+    "W50000": {
+      "planted_gain_gt_0.02": "6/24",
+      "planted_mean_gain_beta0": 0.012059291666666666,
+      "planted_min_gain_beta0": 0.000212,
+      "negative_gain_gt_0.02": "0/12",
+      "negative_max_gain_beta0": 0.002194,
+      "planted_mean_gain_by_beta": {
+        "0.0": 0.012059291666666666,
+        "0.02": 0.011881125000000001,
+        "0.05": 0.011696125,
+        "0.1": 0.011413666666666667,
+        "0.15": 0.01116325,
+        "0.2": 0.010938583333333335,
+        "0.25": 0.010724708333333333,
+        "0.5": 0.009740125,
+        "1.0": 0.007957083333333333
+      },
+      "planted_best_static_policies_beta0": {
+        "DIP-set-duel": 16,
+        "LIRS": 8
+      }
+    }
+  },
+  "provenance": {
+    "command": "python3 reproduction/pathA_study/planted_control.py",
+    "commit": "a14084e",
+    "date_utc": "2026-12-09T14:51:31+00:00",
+    "machine": "anoneurx-edge-01 x86_64 Linux 7.1.5+kali-amd64",
+    "python": "3.14.7",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "base_seed": 20261209
+  }
+}

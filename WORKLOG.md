@@ -51,3 +51,4 @@ Spec pre-stated in PLANTED_CONTROL_SPEC.md and committed BEFORE generating/runni
 
 ### T8 sub-check plan (pre-stated, exploratory): modern6 controller pool
 Apply the identical T1 rule (tost_controllers.py, same seeds/B/margin) to results/raw/controllers_modern6.csv (S3-FIFO baseline from the same file's S3-FIFO controller rows? -> NO: use oracle_policy.csv S3-FIFO as in T1, since S3-FIFO static is pool-independent). Report non-superiority / equivalence counts for the 19 (17+2) and post-hoc rows. Exploratory; added to Limitations only.
+### T5 result: done-verified (criteria pre-stated; PC1 FAILED and reported). Compute ~7 min.
