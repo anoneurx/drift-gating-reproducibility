@@ -93,6 +93,13 @@ def main():
     PAIRS.mkdir(parents=True, exist_ok=True)
     manifest = read(ROOT / "results/holdout/manifest.csv")
     jobs = [(r, c) for r in manifest for c in CAPS if not pair_file(r["trace"], c).exists()]
+    # Optional scheduling filter: skip traces already listed in another runner's manifest snapshot
+    # (lets a second runner work on newly fetched traces in parallel; results are identical).
+    if os.environ.get("SKIP_TRACES_IN"):
+        skip = {r["trace"] for r in read(Path(os.environ["SKIP_TRACES_IN"]))}
+        jobs = [(r, c) for r, c in jobs if r["trace"] not in skip]
+    if os.environ.get("NO_AGGREGATE"):
+        print(f"holdout: {len(jobs)} jobs (no aggregation)", flush=True)
     done = 0
     with ProcessPoolExecutor(max_workers=int(os.environ.get("WORKERS", "6"))) as ex:
         futs = {ex.submit(job, r, c): (r["trace"], c) for r, c in jobs}
@@ -107,6 +114,8 @@ def main():
             pair_file(*futs[f]).write_text(json.dumps(res))
             done += 1
             print(f"holdout: {done}/{len(jobs)} new pairs", flush=True)
+    if os.environ.get("NO_AGGREGATE"):
+        return
     acc: dict[str, list] = {}
     for r in manifest:
         for c in CAPS:
