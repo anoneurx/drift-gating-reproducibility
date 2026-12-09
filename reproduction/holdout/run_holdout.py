@@ -13,6 +13,7 @@ Outputs in results/holdout/raw/.
 from __future__ import annotations
 
 import csv
+import json
 import os
 import subprocess
 import sys
@@ -80,11 +81,18 @@ def job(row, cap_frac):
     return out
 
 
+PAIRS = RAW / "pairs"  # per-pair cache: lets an interrupted run resume without recomputation
+
+
+def pair_file(trace, cap):
+    return PAIRS / f"{trace}__{cap:.2f}.json"
+
+
 def main():
     RAW.mkdir(parents=True, exist_ok=True)
+    PAIRS.mkdir(parents=True, exist_ok=True)
     manifest = read(ROOT / "results/holdout/manifest.csv")
-    jobs = [(r, c) for r in manifest for c in CAPS]
-    acc: dict[str, list] = {}
+    jobs = [(r, c) for r in manifest for c in CAPS if not pair_file(r["trace"], c).exists()]
     done = 0
     with ProcessPoolExecutor(max_workers=int(os.environ.get("WORKERS", "6"))) as ex:
         futs = {ex.submit(job, r, c): (r["trace"], c) for r, c in jobs}
@@ -96,10 +104,16 @@ def main():
                 with open(ROOT / "results/holdout/DEVIATIONS.md", "a") as fh:
                     fh.write(f"- run failure {futs[f]}: {str(exc)[:300]}\n")
                 continue
-            for k, v in res.items():
-                acc.setdefault(k, []).extend(v)
+            pair_file(*futs[f]).write_text(json.dumps(res))
             done += 1
-            print(f"holdout: {done}/{len(jobs)} pairs", flush=True)
+            print(f"holdout: {done}/{len(jobs)} new pairs", flush=True)
+    acc: dict[str, list] = {}
+    for r in manifest:
+        for c in CAPS:
+            fp = pair_file(r["trace"], c)
+            if fp.exists():
+                for k, v in json.loads(fp.read_text()).items():
+                    acc.setdefault(k, []).extend(v)
     for k, rows in acc.items():
         fields = list(rows[0].keys())
         for r in rows:
