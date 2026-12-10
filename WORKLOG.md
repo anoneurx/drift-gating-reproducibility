@@ -108,3 +108,4 @@ Unplanned: AB K>=3: P6 0.079-0.127 while g_true<0.02 and P1<0.02 (18/18). Diagno
 Now: temp files on /home/kashie/claude_work; jobs run as systemd user units holdout-pipeline.service and t7-claims.service (Linger=yes).
 Held-out primary: 109/159 pairs cached before relaunch.
 ### T7 ops: first T7 service OOM-killed (24.7 GB peak; libCacheSim memory ~2 GB per 1M requests on near-unique-object traces). Re-queued to start after holdout-pipeline, MemoryMax=24G, 2 workers. No setting changed.
+### T7 ops 2026-12-10: switched libCacheSim input to oracleGeneralBin (txt reader >8 GB/run; binary 0.18 GB). Same IDs/order; no analysis change. 3 workers.
