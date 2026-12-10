@@ -1,0 +1,89 @@
+{
+  "label": "exploratory",
+  "modern6": {
+    "ours_s3fifo_minus_lcs_s3fifo": {
+      "mean": 0.002301548465408801,
+      "ci_low": -0.00022509361902516348,
+      "ci_high": 0.005222439477987416,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "baseline_ours": {
+      "n_primary": 17,
+      "n_pairs": 159,
+      "delta_range": [
+        0.0018993981572327067,
+        0.004755768358490567
+      ],
+      "largest_compatible_improvement": 0.0017678043238993683,
+      "ci_above_zero": 7,
+      "ci_below_zero": 0,
+      "non_superior_at_0.02": 17,
+      "equivalent_at_0.02": 17,
+      "non_superior_at_0.01": 17,
+      "equivalent_at_0.01": 17,
+      "non_superior_at_0.005": 17,
+      "equivalent_at_0.005": 0
+    },
+    "baseline_libcachesim": {
+      "n_primary": 17,
+      "n_pairs": 159,
+      "delta_range": [
+        0.0042009466226415075,
+        0.007057316823899367
+      ],
+      "largest_compatible_improvement": 0.0007435441331761005,
+      "ci_above_zero": 14,
+      "ci_below_zero": 0,
+      "non_superior_at_0.02": 17,
+      "equivalent_at_0.02": 17,
+      "non_superior_at_0.01": 17,
+      "equivalent_at_0.01": 8,
+      "non_superior_at_0.005": 17,
+      "equivalent_at_0.005": 0
+    }
+  },
+  "controller6": {
+    "ours_s3fifo_minus_lcs_s3fifo": {
+      "mean": 0.002301548465408801,
+      "ci_low": -0.00022509361902516348,
+      "ci_high": 0.005222439477987416,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "baseline_ours": {
+      "n_primary": 17,
+      "n_pairs": 159,
+      "delta_range": [
+        0.01467645152201258,
+        0.02984915620754717
+      ],
+      "largest_compatible_improvement": -0.007900038108490565,
+      "ci_above_zero": 17,
+      "ci_below_zero": 0,
+      "non_superior_at_0.02": 17,
+      "equivalent_at_0.02": 0,
+      "non_superior_at_0.01": 17,
+      "equivalent_at_0.01": 0,
+      "non_superior_at_0.005": 17,
+      "equivalent_at_0.005": 0
+    },
+    "baseline_libcachesim": {
+      "n_primary": 17,
+      "n_pairs": 159,
+      "delta_range": [
+        0.016977999987421378,
+        0.032150704672955964
+      ],
+      "largest_compatible_improvement": -0.009661366556603768,
+      "ci_above_zero": 17,
+      "ci_below_zero": 0,
+      "non_superior_at_0.02": 17,
+      "equivalent_at_0.02": 0,
+      "non_superior_at_0.01": 17,
+      "equivalent_at_0.01": 0,
+      "non_superior_at_0.005": 17,
+      "equivalent_at_0.005": 0
+    }
+  }
+}

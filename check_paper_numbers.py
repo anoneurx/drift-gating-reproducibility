@@ -2,7 +2,7 @@ import re, csv, json, math
 from pathlib import Path
 
 root = Path('.')
-tex = (root/'drift_gating_latex_source/main_template.tex').read_text()
+tex = (root/'drift_gating_latex_source/main_acmart.tex').read_text()
 # key numbers that must appear and be sourced
 checks = [
     ('0.0089', 'global-best-static-to-oracle gap'),
@@ -15,16 +15,36 @@ checks = [
     ('0.5166', 'S3-FIFO mean'),
     ('0.5151', 'CAR mean'),
     ('0.023', 'MDE/power'),
-    ('54.9\\%', 'ContShadow mismatch'),
-    ('47.2\\%', 'FullShadow mismatch'),
+    ('45.1\\%', 'ContShadow top-1 agreement (=1-54.9%; details in supplement)'),
+    ('52.8\\%', 'FullShadow top-1 agreement (=1-47.2%)'),
     ('4{,}770', 'ContShadow evals count'),
-    ('2{,}262/4{,}794', 'FullShadow mismatch count'),
+    ('4{,}794', 'FullShadow evals count'),
+    ('850 positive post-switch divergences', 'calibrated positive count'),
+    ('We evaluate 17 pre-specified online switching controllers', 'controller accounting (protocol ab5841c)'),
+    ('$89/264$', 'controller6 live worse than replay (state_aware.csv)'),
+    ('the largest improvement compatible with the data is $0.0027$', 'T1 non-superiority family-macro (17 primary)'),
+    ('$0.0269$ family-macro, $0.0347$ pair-weighted', 'T1 smallest upper bounds (17 primary)'),
+    ('$+1{,}213$', 'extra misses per switched window'),
+]
+bad = [
+    ('849 positive post-switch divergences', 'stale calibrated positive count'),
+    ('1{,}211', 'stale extra-miss count'),
+    ('can rule out large regressions', 'removed MDE wording'),
+    ('P1--P6', 'stale six-step protocol label'),
+    ('19 pre-specified', 'stale controller count (protocol lists 17)'),
+    ('TODO(', 'unfilled placeholder'),
+    ('PLACEHOLDER', 'unfilled placeholder'),
+    ('m=19', 'stale Holm family size'),
 ]
 ok=True
 for needle,label in checks:
     found = needle in tex
     print(('OK' if found else 'MISS') + '\t' + label + '\t' + needle)
     if not found: ok=False
+for needle,label in bad:
+    found = needle in tex
+    print(('BAD' if found else 'OK') + '\t' + label + '\t' + needle)
+    if found: ok=False
 
 # verify shadow numbers from raw
 import pandas as pd
@@ -53,5 +73,70 @@ s3 = s3[(s3['cap_frac'].isin([0.01,0.05,0.10]))&(s3['window']==50000)&(s3['contr
 ps=sub[sub['controller']=='PersistentShadow']
 print(f'RAW\tPersistentShadow\tmean_miss={ps["miss_ratio"].mean():.6f}\tdelta_vs_s3={(ps["miss_ratio"]-ps["s3fifo_miss_ratio"]).mean():.6f}\tn={len(ps)}')
 print(f'RAW\tS3FIFO_controllers\tmean_miss={s3["miss_ratio"].mean():.6f}\tn={len(s3)}')
+
+
+# Phase 2 (PREREG_ADDENDUM_REALSYSTEM.md): every number below is formatted from the result JSON and must appear in the paper.
+def _f(x, sign=False): return (f"{x:+.4f}" if sign else f"{x:.4f}")
+def _ci(c): return f"[{c[0]:.4f}, {c[1]:.4f}]"
+R = json.load(open('results/redis_study/summary.json'))
+Bz = json.load(open('results/bytesim/summary.json'))
+U2 = json.load(open('results/holdout/published_claims2.json'))
+S2 = json.load(open('results/holdout/published_claims2_sized.json'))
+ph2 = []
+for k, lab in (('RS1_live_minus_replay', 'RS1'), ('RS2_live_minus_replay_on_B', 'RS2'), ('RS3_gain_best_static_minus_live', 'RS3')):
+    t = R[k]['trace_cluster']; st = R[k]['stratum_cluster_sensitivity']
+    ph2 += [(f"${_f(t['mean'], True)}$ ${_ci((t['ci_low'], t['ci_high']))}$ (${_ci((st['ci_low'], st['ci_high']))}$)", lab)]
+for k, lab in (('BH1_live_minus_replay_bmr', 'BH1'), ('BH2_beam_gain_bmr', 'BH2')):
+    t = Bz[k]['trace_cluster']; st = Bz[k]['stratum_cluster_sensitivity']
+    ph2 += [(f"${_f(t['mean'], k.startswith('BH1'))}$ ${_ci((t['ci_low'], t['ci_high']))}$ (${_ci((st['ci_low'], st['ci_high']))}$)", lab)]
+c = R['RS1_live_minus_replay']['counts']; ph2 += [(f"live worse on {c['live_worse']}, better on {c['live_better']}", 'RS1 counts')]
+c = Bz['BH1_live_minus_replay_bmr']['counts']; ph2 += [(f"live worse on {c['live_worse']}, better on {c['live_better']}", 'BH1 counts')]
+r4 = R['RS4_noise_floor']; ph2 += [(f"mean ${r4['noise_gain']['mean']:.4f}$, max ${r4['noise_gain_max']:.4f}$", 'RS4 noise gain')]
+ph2 += [(f"{100*Bz['descriptive']['share_best_static_differs_bmr_vs_omr']:.1f}\\%", 'byte vs object best-static share')]
+names = {'s3fifo': 'S3-FIFO', 'sieve': 'SIEVE', 'arc': 'ARC', 'lru': 'LRU', 'wtinyLFU': 'W-TinyLFU'}
+def _cell(v):
+    lo, hi = v['trace_cluster_ci']; star = '$^{\\ast}$' if v['claim_supported_cluster'] else ''
+    return f"${v['mean']:+.4f}${star} $[{lo:+.4f}, {hi:+.4f}]$"
+for k in ['s3fifo_minus_lru', 's3fifo_minus_wtinyLFU', 's3fifo_minus_arc', 'sieve_minus_lru', 'sieve_minus_arc']:
+    a, b = k.split('_minus_')
+    ph2 += [(f"{names[a]} $-$ {names[b]} & {_cell(U2[k])} & {_cell(S2['omr'][k])} & {_cell(S2['bmr'][k])}", f'claims2 row {k}')]
+v = S2['bmr']['sieve_minus_arc']
+ph2 += [(f"${_ci(v['naive_pair_ci']).replace('[', '[').replace(', ', ', ')}$".replace(f"{v['naive_pair_ci'][0]:.4f}", f"{v['naive_pair_ci'][0]:.4f}"), 'P5 flip naive CI (sieve-arc bmr)'),
+        (f"${_ci(v['trace_cluster_ci'])}$", 'P5 flip cluster CI'), (f"${_ci(v['stratum_cluster_ci'])}$", 'P5 flip stratum CI')]
+for needle, label in ph2:
+    found = needle in tex
+    print(('OK' if found else 'MISS') + '\tphase2 ' + label + '\t' + needle[:90])
+    if not found: ok = False
+
+
+# Review fixes (2026-12-10 night): numbers formatted from the exploratory JSONs.
+EL = json.load(open('results/holdout/exploratory_lcs_s3fifo_baseline.json'))
+EM = json.load(open('results/exploratory_margin_sensitivity.json'))
+EF = json.load(open('results/bytesim/exploratory_floor.json'))
+fg = EF['floored_gain']
+rv = [(f"${fg['mean']:.4f}$ $[{fg['ci_low']:.4f}, {fg['ci_high']:.4f}]$", 'P6 byte gain with fallback'),
+      (f"happened on {EF['beam_below_static_pairs']} pairs", 'beam below static count'),
+      (f"at most ${EM['upper_bounds']['HC2']:.4f}$", 'margin: HC2 upper bound'),
+      (f"at most ${EM['upper_bounds']['BH2_floored']:.4f}$", 'margin: P6 byte upper bound'),
+      (f"${100*EM['rows']['0.005']['RS4 share same-policy noise gain >= d (<=5%)']:.1f}\\%$ of pairs", 'margin: RS4 at 0.005')]
+assert EL['modern6']['baseline_libcachesim']['non_superior_at_0.005'] == 17
+assert not EM['rows']['0.005']['HC2 beam gain upper CI < d'] and all(v is True or v == 0.0 for k, v in EM['rows']['0.01'].items())
+for needle, label in rv:
+    found = needle in tex
+    print(('OK' if found else 'MISS') + '\treview ' + label + '\t' + needle[:80])
+    if not found: ok = False
+
+
+# Second review: CAR diagnosis and HC4 without CAR.
+import pandas as _pd
+_c = _pd.read_csv('tests/external_validation/car_diff_diagnosis.csv')
+_d1, _d2 = _c.ours_sim - _c.model_paper, _c.lcs_sim - _c.model_paper
+_h = json.load(open('results/holdout/exploratory_hc4_modern5.json'))['T_minus_S']['trace_cluster']
+for needle, label in ((f"${_d1.mean():+.4f}$ on average (at most ${_d1.abs().max():.4f}$)", 'CAR ours vs published'),
+                      (f"by ${_d2.mean():+.4f}$ (at most ${_d2.abs().max():.4f}$)", 'CAR lcs vs published'),
+                      (f"${_h['mean']:.4f}$ $[{_h['ci_low']:.4f}, {_h['ci_high']:.4f}]$ still excludes 0", 'HC4 without CAR')):
+    found = needle in tex
+    print(('OK' if found else 'MISS') + '\treview2 ' + label + '\t' + needle[:80])
+    if not found: ok = False
 
 print('OVERALL','OK' if ok else 'MISS')

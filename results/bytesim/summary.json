@@ -1,0 +1,120 @@
+{
+  "n_rows": 318,
+  "BH1_live_minus_replay_bmr": {
+    "trace_cluster": {
+      "mean": 0.004937276729559744,
+      "ci_low": 0.0032523644654087994,
+      "ci_high": 0.006913349842767289,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.004937276729559744,
+      "ci_low": 0.002411084696048631,
+      "ci_high": 0.007818521212121208,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "counts": {
+      "live_worse": 132,
+      "live_better": 9,
+      "tied": 18
+    },
+    "supported": true
+  },
+  "BH2_beam_gain_bmr": {
+    "trace_cluster": {
+      "mean": 0.0021474654088050335,
+      "ci_low": 0.0001999424528301935,
+      "ci_high": 0.004475367610062898,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.0021474654088050335,
+      "ci_low": 0.0001289559501262617,
+      "ci_high": 0.004071531167438672,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "pairs_ge_delta": 4,
+    "supported": true
+  },
+  "descriptive": {
+    "BH1_on_omr": {
+      "trace_cluster": {
+        "mean": 0.005235383647798742,
+        "ci_low": 0.003421657389937104,
+        "ci_high": 0.00732052044025157,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.005235383647798742,
+        "ci_low": 0.0026387644230769255,
+        "ci_high": 0.008012222619047611,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "counts": {
+        "live_worse": 136,
+        "live_better": 5,
+        "tied": 18
+      },
+      "supported": true
+    },
+    "BH2_on_omr": {
+      "trace_cluster": {
+        "mean": 0.0030832138364779885,
+        "ci_low": 0.0007721081761006339,
+        "ci_high": 0.006141334905660381,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0030832138364779885,
+        "ci_low": 0.0005280134943181792,
+        "ci_high": 0.005579883965418808,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "pairs_ge_delta": 7,
+      "supported": true
+    },
+    "share_best_static_differs_bmr_vs_omr": 0.20754716981132076,
+    "best_static_by_bmr": {
+      "S3-FIFO": 96,
+      "LRU": 26,
+      "2Q": 23,
+      "CLOCK": 10,
+      "SIEVE": 4
+    },
+    "best_static_by_omr": {
+      "S3-FIFO": 92,
+      "LRU": 21,
+      "2Q": 20,
+      "CLOCK": 13,
+      "SIEVE": 13
+    },
+    "mean_bmr": {
+      "LRU": 0.6147420440251572,
+      "CLOCK": 0.6125741886792453,
+      "2Q": 0.5995861949685535,
+      "S3-FIFO": 0.5948683396226415,
+      "SIEVE": 0.608186358490566
+    },
+    "mean_omr": {
+      "LRU": 0.5641204716981131,
+      "CLOCK": 0.5610155849056604,
+      "2Q": 0.5480865031446541,
+      "S3-FIFO": 0.5399593962264151,
+      "SIEVE": 0.5506188050314467
+    },
+    "mean_replay_live_beam_static_bmr": [
+      0.586326251572327,
+      0.5912635283018868,
+      0.5868966352201258,
+      0.5890441006289308
+    ]
+  }
+}

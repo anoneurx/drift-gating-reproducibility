@@ -4,21 +4,21 @@
 
 ## Test Results (all on `dev`)
 - `make test`: **18 passed, 0 failed** ✅
-- `python3 tests/verify_tables.py`: **13/13 PASS** ✅
+- `python3 tests/verify_tables.py`: **15/15 PASS** ✅
 - `python3 -m unittest tests.test_independent_drift -v`: **37/37 OK** ✅
 - PDF built from final source; contains Phase 6 body ✅
 
 ## Manuscript Technical State
-- Abstract: **176 words** (ACM TOS limit 200) ✅
+- Abstract: **191 words** (ACM TOS limit 200) ✅
 - S3-FIFO mean miss ratio: **0.5166** (canonical, post-fix) ✅
-- `TODO:` strings: **0** in source or PDF ✅  
+- `TODO:` strings: **0** in source or PDF ✅
 - `REF-TODO` / `UNVERIFIED`: **0** remaining ✅
 - 18.8% within-trace switch: labeled **hindsight oracle** (not achievable by online controllers) ✅
 - Effect size: **0.0089** miss ratio gap, **below 0.02** materiality threshold ✅
 - Power/MDE: study can detect ~0.023 shift with 80% power (above 0.02 materiality) ✅
 - PDL WSS: **171,824** (generated from canonical data) ✅
 - Part 2 replication: 38 real-app traces from 17 families, gap 0.0508, 76.2/12.4/11.4 split ✅
-- References: 40/41 verified; 1 author correction (`lecar`: G. Vietri vs K. Vietri) ✅
+- References: **45/45 verified**; author corrections (`lecar`: G. Vietri vs K. Vietri) recorded ✅
 
 ## ACM TOS Policy Status (Q1 target journal)
 
@@ -29,7 +29,7 @@
 | **COI declaration** | ✅ **REQUIRED** | Listed under "Declarations" alongside data availability, funding, ethics |
 | **Data availability statement** | ✅ **REQUIRED** | Listed under Declarations; exact minimum format to be confirmed |
 | **Page limit** | ✅ **CONFIRMED** | 35 pages maximum, excluding references; appendices unbounded |
-| **Abstract ≤200 words** | ✅ **CONFIRMED** | Manuscript abstract: 176 words |
+| **Abstract ≤200 words** | ✅ **CONFIRMED** | Manuscript abstract: 191 words |
 | **Blinding model (U1)** | ❌ **UNRESOLVED** | Not specified in official author guidelines; must contact `tos-admin@acm.org` |
 | **References in page count (U2)** | ❓ **Partially confirmed** | "35 pages, excluding references" → references excluded; need clarification on separate limit |
 

@@ -5,6 +5,7 @@ Independent reproduction of all primary, sensitivity, and controller statistics
 directly from results/raw/*.csv into results/reproduced_statistics/.
 """
 from pathlib import Path
+import sys
 import numpy as np
 import pandas as pd
 import scipy.stats as stats
@@ -14,18 +15,14 @@ RAW = ROOT / "results" / "raw"
 OUT = ROOT / "results" / "reproduced_statistics"
 OUT.mkdir(parents=True, exist_ok=True)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from headroom_bootstrap import cluster_ci, holm  # noqa: E402
+
+from audit_headroom import PRIMARY, POSTHOC, CI_SEED_LABEL  # noqa: E402  (17 primary + 4 post hoc)
+
 
 def holm_correction(pvals):
-    n = len(pvals)
-    indexed = sorted(enumerate(pvals), key=lambda x: x[1])
-    corrected = [0.0] * n
-    for rank, (orig_i, p) in enumerate(indexed):
-        corrected[orig_i] = min(1.0, p * (n - rank))
-    mx = 0.0
-    for orig_i, _ in indexed:
-        corrected[orig_i] = max(corrected[orig_i], mx)
-        mx = corrected[orig_i]
-    return corrected
+    return holm(pvals)
 
 
 def main():
@@ -103,68 +100,72 @@ def main():
     merged["delta"] = merged["miss_ratio"] - merged["s3_mr"]
 
     fams = sorted(merged["family"].unique())
-    rng = np.random.default_rng(42)
+    names = [n for n in PRIMARY + POSTHOC if n in set(merged["controller"])]
+    extra = sorted(set(merged["controller"]) - set(names))
+    # V2 variants remain supplement-only; exclude from primary table.
 
-    h2_rows = []
-    raw_p_fam = []
-    raw_p_pair = []
-    for cname, sub in merged.groupby("controller"):
-        deltas = sub["delta"].to_numpy()
-        fam_arrs = [sub[sub["family"] == f]["delta"].to_numpy() for f in fams]
-        fam_means = np.array([fa.mean() for fa in fam_arrs])
+    def compute_rows(name_list, label):
+        rows = []
+        raw_p_fam = []
+        raw_p_pair = []
+        for cname in name_list:
+            sub = merged[merged["controller"] == cname]
+            deltas = sub["delta"].to_numpy()
+            clusters = {f: sub[sub["family"] == f]["delta"].to_numpy() for f in fams}
+            fam_means = np.array([clusters[f].mean() for f in fams])
+            point, pw_lo, pw_hi = cluster_ci(clusters, ("h2", CI_SEED_LABEL[cname], cname))
 
-        # Pair-weighted cluster bootstrap (matches generate_paper_assets.py)
-        boots_pw = [
-            np.concatenate([fam_arrs[i] for i in rng.integers(0, len(fams), size=len(fams))]).mean()
-            for _ in range(3000)
-        ]
-        # Family-equal-weighted cluster bootstrap
-        boots_fw = [
-            fam_means[rng.integers(0, len(fams), size=len(fams))].mean()
-            for _ in range(3000)
-        ]
+            n_zeros_fam = int((fam_means == 0).sum())
+            w_stat_fam, p_fam = stats.wilcoxon(fam_means, alternative="two-sided", zero_method="wilcox")
+            w_stat_pair, p_pair = stats.wilcoxon(deltas, alternative="two-sided", zero_method="wilcox")
 
-        n_zeros_fam = int((fam_means == 0).sum())
-        w_stat_fam, p_fam = stats.wilcoxon(fam_means, alternative="two-sided", zero_method="wilcox")
-        w_stat_pair, p_pair = stats.wilcoxon(deltas, alternative="two-sided", zero_method="wilcox")
+            ranks = stats.rankdata(np.abs(fam_means))
+            w_pos = ranks[fam_means > 0].sum()
+            w_neg = ranks[fam_means < 0].sum()
+            rb_fam = (w_pos - w_neg) / max(1e-12, w_pos + w_neg)
 
-        ranks = stats.rankdata(np.abs(fam_means))
-        w_pos = ranks[fam_means > 0].sum()
-        w_neg = ranks[fam_means < 0].sum()
-        rb_fam = (w_pos - w_neg) / max(1e-12, w_pos + w_neg)
+            raw_p_fam.append(float(p_fam))
+            raw_p_pair.append(float(p_pair))
+            rows.append({
+                "controller": cname,
+                "group": "posthoc" if cname in POSTHOC else "primary",
+                "n_pairs": len(deltas),
+                "n_families": len(fams),
+                "n_zeros_fam": n_zeros_fam,
+                "pair_mean_delta": float(deltas.mean()),
+                "fam_macro_delta": float(fam_means.mean()),
+                "pw_ci95_lo": float(pw_lo),
+                "pw_ci95_hi": float(pw_hi),
+                "wilcoxon_W_fam": float(w_stat_fam),
+                "p_fam_raw": float(p_fam),
+                "p_pair_raw": float(p_pair),
+                "rb_fam": float(rb_fam),
+                "switches_mean": float(sub["switches"].mean()),
+                "evals_mean": float(sub["shadow_evals"].mean()),
+                "ns_per_ref_mean": float(sub["ns_per_ref"].mean()),
+            })
+        return rows, raw_p_fam, raw_p_pair
 
-        raw_p_fam.append(float(p_fam))
-        raw_p_pair.append(float(p_pair))
-        h2_rows.append({
-            "controller": cname,
-            "n_pairs": len(deltas),
-            "n_families": len(fams),
-            "n_zeros_fam": n_zeros_fam,
-            "pair_mean_delta": deltas.mean(),
-            "fam_macro_delta": fam_means.mean(),
-            "pw_ci95_lo": np.quantile(boots_pw, 0.025),
-            "pw_ci95_hi": np.quantile(boots_pw, 0.975),
-            "fw_ci95_lo": np.quantile(boots_fw, 0.025),
-            "fw_ci95_hi": np.quantile(boots_fw, 0.975),
-            "wilcoxon_W_fam": float(w_stat_fam),
-            "p_fam_raw": float(p_fam),
-            "p_pair_raw": float(p_pair),
-            "rb_fam": float(rb_fam),
-            "switches_mean": sub["switches"].mean(),
-            "evals_mean": sub["shadow_evals"].mean(),
-            "ns_per_ref_mean": sub["ns_per_ref"].mean(),
-        })
+    primary_rows, p_fam_17, p_pair_17 = compute_rows(PRIMARY, "primary17")
+    post_rows, p_fam_post, p_pair_post = compute_rows(POSTHOC, "posthoc4")
+    holm_fam_17 = holm_correction(p_fam_17)
+    holm_pair_17 = holm_correction(p_pair_17)
+    holm_fam_21 = holm_correction(p_fam_17 + p_fam_post)
+    holm_pair_21 = holm_correction(p_pair_17 + p_pair_post)
+    for row, hf, hp in zip(primary_rows, holm_fam_17, holm_pair_17):
+        row["p_fam_holm_m17"] = hf
+        row["p_pair_holm_m17"] = hp
+    for row, hf, hp in zip(primary_rows + post_rows, holm_fam_21, holm_pair_21):
+        row["p_fam_holm_m21"] = hf
+        row["p_pair_holm_m21"] = hp
 
-    holm_fam = holm_correction(raw_p_fam)
-    holm_pair = holm_correction(raw_p_pair)
-    for row, hf, hp in zip(h2_rows, holm_fam, holm_pair):
-        row["p_fam_holm"] = hf
-        row["p_pair_holm"] = hp
-
-    h2_df = pd.DataFrame(h2_rows).sort_values("pair_mean_delta")
+    h2_rows = primary_rows + post_rows
+    h2_df = pd.DataFrame(h2_rows).sort_values(["group", "pair_mean_delta"])
     h2_df.to_csv(OUT / "h2_family_level_stats.csv", index=False)
-    print("\n=== 2. H2 Family-Level Statistics (n=30 families, 17 controllers) ===")
-    print(h2_df[["controller", "pair_mean_delta", "fam_macro_delta", "pw_ci95_lo", "pw_ci95_hi", "p_fam_holm", "rb_fam"]].to_string(index=False))
+    print("\n=== 2. H2 Family-Level Statistics (n=30 families, 17 primary + 4 post-hoc) ===")
+    print(h2_df[["controller", "group", "pair_mean_delta", "fam_macro_delta", "pw_ci95_lo", "pw_ci95_hi", "p_fam_holm_m17", "p_fam_holm_m21", "rb_fam"]].to_string(index=False))
+    if extra:
+        print(f"(excluded supplement-only/non-primary controllers: {extra})")
 
     # ── 3. Controller Diagnosis Time-Shares ─────────────────────────────────
     diag_rows = []

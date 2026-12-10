@@ -27,7 +27,7 @@ DEFAULT_OUTPUT = ROOT / "results" / "raw" / "state_aware.csv"
 
 
 def run_job(job):
-    label, family, source, path, cap_frac, cap, np_sz, window, beam, costs = job
+    label, family, source, path, cap_frac, cap, np_sz, window, beam, costs, pools = job
     TMP_ROOT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=TMP_ROOT) as td:
         pref = Path(td) / "out"
@@ -38,6 +38,8 @@ def run_job(job):
             "--window", str(window), "--beam", beam, "--cost-fracs", costs,
             "--out-prefix", str(pref),
         ]
+        if pools:
+            cmd += ["--state-pools", pools]
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"{label} C={cap}: {proc.stderr.strip()}")
@@ -54,6 +56,7 @@ def main():
     ap.add_argument("--window", type=int, default=50000)
     ap.add_argument("--beam", default="1,4")
     ap.add_argument("--cost-fracs", default="0,1")
+    ap.add_argument("--pools", default="", help="comma list, e.g. modern6 (default: controller6,all21)")
     ap.add_argument("--force", action="store_true", help="replace an existing output CSV")
     args = ap.parse_args()
 
@@ -67,7 +70,7 @@ def main():
         for cf, cap in info["caps"]:
             jobs.append((
                 label, family, source, path, cf, cap, info["np"],
-                args.window, args.beam, args.cost_fracs,
+                args.window, args.beam, args.cost_fracs, args.pools,
             ))
 
     rows = []
