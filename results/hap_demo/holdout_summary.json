@@ -1,0 +1,305 @@
+{
+ "P1": {
+  "mean": 0.002729427691823899,
+  "ci_low": 0.0018454260463836509,
+  "ci_high": 0.0036987521639937093,
+  "n_pairs": 159,
+  "n_clusters": 53,
+  "pairs_ge_delta": 1,
+  "beta1_mean": 0.00012236980503144634
+ },
+ "P2": {
+  "mean": 0.008356351188679246,
+  "ci_low": 0.0050975592907232725,
+  "ci_high": 0.011761781262735851,
+  "n_pairs": 159,
+  "n_clusters": 53,
+  "counts": {
+   "live_worse": 130,
+   "live_better": 10,
+   "tied": 19
+  },
+  "ci_excludes_zero": true
+ },
+ "P3": {
+  "n_control_pairs": 159,
+  "n_ge_delta": 0,
+  "share_ge_delta": 0.0,
+  "max_gain": 0.0007718360000000257,
+  "mean_gain": 5.4336333333334774e-05,
+  "corrected_gain": 0.002675091358490564,
+  "mean": 0.002675091358490564
+ },
+ "P4": {
+  "global_best_static": "CAR",
+  "total": {
+   "mean": 0.009044733094339624,
+   "ci_low": 0.006850220709119497,
+   "ci_high": 0.011574507655817612,
+   "n_pairs": 159,
+   "n_clusters": 53
+  },
+  "T": {
+   "mean": 0.005198137157232704,
+   "ci_low": 0.0033798397935534594,
+   "ci_high": 0.007334718815094336,
+   "n_pairs": 159,
+   "n_clusters": 53
+  },
+  "P": {
+   "mean": 0.0011171682452830202,
+   "ci_low": 0.0006753212878930824,
+   "ci_high": 0.0016407599366352248,
+   "n_pairs": 159,
+   "n_clusters": 53
+  },
+  "S": {
+   "mean": 0.002729427691823899,
+   "ci_low": 0.0018393087726415096,
+   "ci_high": 0.0036989579308176115,
+   "n_pairs": 159,
+   "n_clusters": 53
+  },
+  "T_minus_S": {
+   "mean": 0.0024687094654088047,
+   "ci_low": 0.0006254435235849056,
+   "ci_high": 0.00463707991619497,
+   "n_pairs": 159,
+   "n_clusters": 53
+  },
+  "shares_pct": {
+   "T": 57.471426774172066,
+   "P": 12.351588859843378,
+   "S": 30.176984365984552
+  }
+ },
+ "P5": {
+  "n": 17,
+  "gain_claimed": 0,
+  "non_superior": 17,
+  "equivalent": 17,
+  "largest_compatible_improvement": 0.0017678043238993683,
+  "controllers": [
+   {
+    "controller": "ADWIN-high",
+    "mean": 0.004014045610062892,
+    "ci_low": 0.0009534175998427637,
+    "ci_high": 0.007358526733647794,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.15300000000000002,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "ADWIN-low",
+    "mean": 0.004381933081761005,
+    "ci_low": 0.0012325584091194928,
+    "ci_high": 0.007824567926572323,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.1056,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "ADWIN-med",
+    "mean": 0.003932324226415093,
+    "ci_low": 0.0007809773963836434,
+    "ci_high": 0.007322816298427668,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.21839999999999998,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "CUSUM-high",
+    "mean": 0.002189038132075472,
+    "ci_low": -0.0011097156421383614,
+    "ci_high": 0.00550202402531446,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.6859999999999999,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "CUSUM-low",
+    "mean": 0.0025749182264150953,
+    "ci_low": -0.0010234641599056607,
+    "ci_high": 0.006280403157704403,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.6859999999999999,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "CUSUM-med",
+    "mean": 0.0018993981572327067,
+    "ci_low": -0.0016209901133647762,
+    "ci_high": 0.005443002519811324,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.6859999999999999,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "ContShadow",
+    "mean": 0.0021075331069182407,
+    "ci_low": -0.0017678043238993683,
+    "ci_high": 0.005549354790094345,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.6859999999999999,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "OracleTrig",
+    "mean": 0.0027997451635220143,
+    "ci_low": -0.00019529107248427463,
+    "ci_high": 0.0058350271121069205,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.552,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "PH-high",
+    "mean": 0.002769016446540881,
+    "ci_low": -0.00027627295754717066,
+    "ci_high": 0.006060877881446541,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.552,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "PH-low",
+    "mean": 0.0036980068490566034,
+    "ci_low": 0.000641066783805032,
+    "ci_high": 0.0070550761004716965,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.21839999999999998,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "PH-med",
+    "mean": 0.00468336403773585,
+    "ci_low": 0.0017764447309748434,
+    "ci_high": 0.007882919115723273,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.017,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "Periodic-high",
+    "mean": 0.004482953867924529,
+    "ci_low": -7.355848097484013e-05,
+    "ci_high": 0.009303463050314462,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.546,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "Periodic-low",
+    "mean": 0.00221539593081761,
+    "ci_low": -0.0006795974562893052,
+    "ci_high": 0.005187803534119497,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.6859999999999999,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "Periodic-med",
+    "mean": 0.0038250485471698127,
+    "ci_low": 0.00031806219323899276,
+    "ci_high": 0.00739724593584906,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.3432,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "Random-high",
+    "mean": 0.004755768358490566,
+    "ci_low": 0.0008274847471698098,
+    "ci_high": 0.008882737710220127,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.21839999999999998,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "Random-low",
+    "mean": 0.0027359737044025147,
+    "ci_low": -0.0004091283196540865,
+    "ci_high": 0.006124999210849054,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.552,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   },
+   {
+    "controller": "Random-med",
+    "mean": 0.0038077240251572354,
+    "ci_low": -0.0001056565707547166,
+    "ci_high": 0.007748450897641512,
+    "n_pairs": 159,
+    "n_clusters": 53,
+    "p_holm": 0.546,
+    "gain_claimed": false,
+    "non_superior": true,
+    "equivalent": true
+   }
+  ],
+  "mean": 0.0033454227924528306
+ },
+ "P6": {
+  "mean": 0.003920493591194969,
+  "ci_low": 0.001377082461163522,
+  "ci_high": 0.00740452043946541,
+  "n_pairs": 159,
+  "n_clusters": 53,
+  "pairs_ge_delta": 9,
+  "max_gain": 0.201808163
+ },
+ "meta": {
+  "pool": "modern6",
+  "delta": 0.02,
+  "n_pairs": 159,
+  "n_clusters": 53
+ }
+}
