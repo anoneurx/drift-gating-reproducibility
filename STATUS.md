@@ -8,7 +8,8 @@ Updated: 2026-12-10   Session: Q1 revision (REVISION_PLAN.md)
 ## Revision state (see REVISION_PLAN.md for the todo table)
 - Done: T0-T4, T5 (held-out primary, HC1-HC5 supported), T6 (planted v2), T7 (published claims), T8a-c (structure, sections, framing), README.
 - Held-out secondary phase (S1) complete 2026-12-10; reported in sec:holdout (HC4 does not replicate in controller6).
-- All agent tasks done; final gate passed (0 undefined refs, make verify 15/15, check_paper_numbers OVERALL OK, 32 pp). Left for authors: merge PR, Zenodo DOI, confirm TOS page limit.
+- Phase 2 (PREREG_ADDENDUM_REALSYSTEM.md) complete 2026-12-10: Redis RS1-RS4 supported; object-size BH1-BH2 supported; second published-claims audit (+ sized secondary) done. New sec:realsystem, tab:published2, supplement S-sec:supp-realsystem.
+- Final gate passed after Phase 2 (0 undefined refs, make verify 15/15, check_paper_numbers OVERALL OK incl. 17 JSON-derived phase-2 checks; main 33 pp, supplement 12 pp). Left for authors: merge PR, Zenodo DOI, confirm TOS page limit.
 
 
 ## Orient (2026-12-08)

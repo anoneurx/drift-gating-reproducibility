@@ -112,3 +112,9 @@ One entry per change. Newest on top.
 ## 2026-12-10 — S1 filled, final gate
 - Held-out S1 (controller6) results written into sec:holdout and synthesis; HC4 not replicated in controller6, reported as such.
 - README key-results row filled. Final gate passed: main 32 pp, supplement 8 pp, 0 undefined refs, make verify 15/15, check_paper_numbers OVERALL OK.
+
+## 2026-12-10 — Phase 2 (real system, object sizes, second claims audit)
+- Added: reproduction/redis_study/*, src/bytesim.cpp, reproduction/bytesim/*, reproduction/holdout/run_published_claims2{,_sized}.py, PREREG_ADDENDUM_REALSYSTEM.md; results/redis_study/, results/bytesim/, results/holdout/published_claims2*.json.
+- Paper: sec:realsystem, tab:realsystem, tab:published2; abstract, contributions, discussion, limitations, conclusion updated. Supplement: sec:supp-realsystem; out-of-scope note updated.
+- Deviations logged: 2026-12-10 (value byte, pacing), 2026-12-10c (calibration prefix), 2026-12-10d (window rounding), bytesim parameter alignment, sized-C settings.
+- Backups: *.bak-20261210-phase2sec, *.bak-20261210-p2.

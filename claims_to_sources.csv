@@ -230,3 +230,16 @@ Held-out S1 controller6 HC1,"live-replay 0.0131 [0.0099,0.0164]; 135/159 live wo
 Held-out S1 controller6 HC2,"beam gain 0.0027 [0.0007,0.0059]",results/holdout/summary.json (S1_controller6.HC2),same
 Held-out S1 controller6 HC3,"17/17 non-superior, 0 equivalent; deltas 0.015-0.030; min ci_low 0.0079",results/holdout/hc3_controllers_controller6.csv,same
 Held-out S1 controller6 HC4,"global best S3-FIFO; T 56.3%, S 32.8%; T-S 0.0025 [-0.0005,0.0058] not supported",results/holdout/summary.json (S1_controller6.HC4),same
+"Redis RS1 live-replay (L-R_A)","+0.0045 [0.0027,0.0065]; 124/31/4",results/redis_study/summary.json,"python3 reproduction/redis_study/analyze_redis.py (trace-cluster B=10000, rng [20261210,7,1])"
+"Redis RS2 live-replay on repeat B (L-R_B)","+0.0040 [0.0023,0.0060]; selection bias 0.0005 [0.0002,0.0008]",results/redis_study/summary.json,"analyze_redis.py rng [20261210,7,2] / [20261210,7,21]"
+"Redis RS3 gain best static (B) minus live","-0.0028 [-0.0047,-0.0012]; 1/159 >= 0.02 (msr proj_0 1%, 0.0277)",results/redis_study/summary.json; pairs.csv,"analyze_redis.py rng [20261210,7,3]"
+"Redis RS4 same-policy noise gain / oracle gain G","0/159 >= 0.02; mean 0.0012 [0.0009,0.0015], max 0.0072; G 0.0016 [0.0009,0.0025]",results/redis_study/summary.json,"analyze_redis.py rng [20261210,7,4] / [20261210,7,41]"
+"Redis descriptive: DBSIZE/C mean; Redis LRU - sim LRU median; switches median; elapsed/nominal","0.994; +0.0016; 9; median 1.07x, max 1.49x",results/redis_study/summary.json,analyze_redis.py (descriptive)
+"Redis overhead: alternate/static throughput median; CONFIG SET / PING median latency","0.989 (0.941-1.071); 49 us / 48 us",results/redis_study/overhead_summary.json,python3 reproduction/redis_study/overhead_bench.py
+"Bytes BH1 live-replay byte MR","+0.0049 [0.0033,0.0069]; 132/9/18",results/bytesim/summary.json,"python3 reproduction/bytesim/analyze_bytes.py rng [20261210,8,1]"
+"Bytes BH2 beam gain byte MR","0.0021 [0.0002,0.0045]; 4/159 >= 0.02 (max 0.0883 msr web_2 10%)",results/bytesim/summary.json; rows.csv,"analyze_bytes.py rng [20261210,8,2]"
+"Bytes object-MR versions of BH1/BH2","+0.0052 [0.0034,0.0073]; 0.0031 [0.0008,0.0061]",results/bytesim/summary.json,analyze_bytes.py rng [20261210,8,11]/[20261210,8,12]
+"Bytes exploratory floored beam gain; beam below static pairs","0.0034 [0.0018,0.0055]; 50 pairs",results/bytesim/exploratory_floor.json,python3 reproduction/bytesim/exploratory_floor.py (EXPLORATORY)
+"Bytes best static differs byte vs object MR","20.8%",results/bytesim/summary.json,analyze_bytes.py (descriptive)
+"Claims2 (unit size / sized object / sized byte) table rows","see tab:published2",results/holdout/published_claims2.json; published_claims2_sized.json,"python3 reproduction/holdout/run_published_claims2.py; run_published_claims2_sized.py"
+"P5 flip: SIEVE-ARC byte MR naive vs trace vs stratum CI","[-0.0186,-0.0011] vs [-0.0238,0.0029] vs [-0.0440,0.0095]",results/holdout/published_claims2_sized.json,"run_published_claims2_sized.py rng [20261210,9,4,20..22]"

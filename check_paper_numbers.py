@@ -74,4 +74,38 @@ ps=sub[sub['controller']=='PersistentShadow']
 print(f'RAW\tPersistentShadow\tmean_miss={ps["miss_ratio"].mean():.6f}\tdelta_vs_s3={(ps["miss_ratio"]-ps["s3fifo_miss_ratio"]).mean():.6f}\tn={len(ps)}')
 print(f'RAW\tS3FIFO_controllers\tmean_miss={s3["miss_ratio"].mean():.6f}\tn={len(s3)}')
 
+
+# Phase 2 (PREREG_ADDENDUM_REALSYSTEM.md): every number below is formatted from the result JSON and must appear in the paper.
+def _f(x, sign=False): return (f"{x:+.4f}" if sign else f"{x:.4f}")
+def _ci(c): return f"[{c[0]:.4f}, {c[1]:.4f}]"
+R = json.load(open('results/redis_study/summary.json'))
+Bz = json.load(open('results/bytesim/summary.json'))
+U2 = json.load(open('results/holdout/published_claims2.json'))
+S2 = json.load(open('results/holdout/published_claims2_sized.json'))
+ph2 = []
+for k, lab in (('RS1_live_minus_replay', 'RS1'), ('RS2_live_minus_replay_on_B', 'RS2'), ('RS3_gain_best_static_minus_live', 'RS3')):
+    t = R[k]['trace_cluster']; st = R[k]['stratum_cluster_sensitivity']
+    ph2 += [(f"${_f(t['mean'], True)}$ ${_ci((t['ci_low'], t['ci_high']))}$ (${_ci((st['ci_low'], st['ci_high']))}$)", lab)]
+for k, lab in (('BH1_live_minus_replay_bmr', 'BH1'), ('BH2_beam_gain_bmr', 'BH2')):
+    t = Bz[k]['trace_cluster']; st = Bz[k]['stratum_cluster_sensitivity']
+    ph2 += [(f"${_f(t['mean'], k.startswith('BH1'))}$ ${_ci((t['ci_low'], t['ci_high']))}$ (${_ci((st['ci_low'], st['ci_high']))}$)", lab)]
+c = R['RS1_live_minus_replay']['counts']; ph2 += [(f"live worse on {c['live_worse']}, better on {c['live_better']}", 'RS1 counts')]
+c = Bz['BH1_live_minus_replay_bmr']['counts']; ph2 += [(f"live worse on {c['live_worse']}, better on {c['live_better']}", 'BH1 counts')]
+r4 = R['RS4_noise_floor']; ph2 += [(f"mean ${r4['noise_gain']['mean']:.4f}$, max ${r4['noise_gain_max']:.4f}$", 'RS4 noise gain')]
+ph2 += [(f"{100*Bz['descriptive']['share_best_static_differs_bmr_vs_omr']:.1f}\\%", 'byte vs object best-static share')]
+names = {'s3fifo': 'S3-FIFO', 'sieve': 'SIEVE', 'arc': 'ARC', 'lru': 'LRU', 'wtinyLFU': 'W-TinyLFU'}
+def _cell(v):
+    lo, hi = v['trace_cluster_ci']; star = '$^{\\ast}$' if v['claim_supported_cluster'] else ''
+    return f"${v['mean']:+.4f}${star} $[{lo:+.4f}, {hi:+.4f}]$"
+for k in ['s3fifo_minus_lru', 's3fifo_minus_wtinyLFU', 's3fifo_minus_arc', 'sieve_minus_lru', 'sieve_minus_arc']:
+    a, b = k.split('_minus_')
+    ph2 += [(f"{names[a]} $-$ {names[b]} & {_cell(U2[k])} & {_cell(S2['omr'][k])} & {_cell(S2['bmr'][k])}", f'claims2 row {k}')]
+v = S2['bmr']['sieve_minus_arc']
+ph2 += [(f"${_ci(v['naive_pair_ci']).replace('[', '[').replace(', ', ', ')}$".replace(f"{v['naive_pair_ci'][0]:.4f}", f"{v['naive_pair_ci'][0]:.4f}"), 'P5 flip naive CI (sieve-arc bmr)'),
+        (f"${_ci(v['trace_cluster_ci'])}$", 'P5 flip cluster CI'), (f"${_ci(v['stratum_cluster_ci'])}$", 'P5 flip stratum CI')]
+for needle, label in ph2:
+    found = needle in tex
+    print(('OK' if found else 'MISS') + '\tphase2 ' + label + '\t' + needle[:90])
+    if not found: ok = False
+
 print('OVERALL','OK' if ok else 'MISS')

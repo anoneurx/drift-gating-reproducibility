@@ -183,7 +183,7 @@ DIP-set-duel & Unvalidated & approximation \\
 
 \section{Remaining Scope Boundaries}
 \label{sec:q1_status}
-Live state-carrying DP schedule execution (\path{results/raw/live_oracle.csv}), Belady MIN across all 264 primary pairs (\path{results/reproduced_statistics/belady_min.csv}), and $W=100\text{k}$ sensitivity (\path{results/raw/oracle_summary_w100000.csv}) are verified in this revision. Remaining out-of-scope items are: object-size and byte miss ratio evaluations (beyond the single-trace check in Section~\ref{sec:supp-byte}), implementations of the policies that disagree with or have no counterpart in \code{libCacheSim} (Section~\ref{sec:supp-lcs}), tuned controllers with train/test family splits, and end-to-end throughput/tail-latency evaluation in a production cache server. A pre-registered confirmation on held-out production traces is reported in the main paper.
+Live state-carrying DP schedule execution (\path{results/raw/live_oracle.csv}), Belady MIN across all 264 primary pairs (\path{results/reproduced_statistics/belady_min.csv}), and $W=100\text{k}$ sensitivity (\path{results/raw/oracle_summary_w100000.csv}) are verified in this revision. Object-size and byte miss ratio evaluation on the held-out corpus, and a real-cache (Redis) check, are reported in the main paper (details in Section~\ref{sec:supp-realsystem}). Remaining out-of-scope items are: implementations of the policies that disagree with or have no counterpart in \code{libCacheSim} (Section~\ref{sec:supp-lcs}), tuned controllers with train/test family splits, and end-to-end application throughput/tail-latency evaluation. A pre-registered confirmation on held-out production traces is reported in the main paper.
 
 \section{Calibrated Transition Costs and Idealized Policy-Local State Details}
 \label{sec:supp-calibrated-ideal}
@@ -349,6 +349,43 @@ Kernel-only 60 traces ($180, 15$) & $+0.0002$ $[+0.0000, +0.0003]$ & $+0.0015$ $
 \label{fig:sweep}
 \end{figure}
 
+
+\section{Second-Implementation Cross-Check and Pool Comparison}
+\label{sec:supp-extval}
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Independent Cross-Validation (\texttt{pathA\_sim} vs.\ Python Reference)}
+\label{tab:extval}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrr}
+\toprule
+Trace & $C$ & \code{pathA\_sim} EvalM & Ref EvalM & Diff & $|\Delta\text{MR}|$ (pp) \\
+\midrule
+\multicolumn{6}{l}{\emph{LRU, FIFO, ARC, SIEVE, 2Q, CAR: $0$ miss difference in all 11 configurations}}\\
+\midrule
+\code{synth\_zipf} & 10 & 2,136 & 2,043 & $+93$ & 0.52 \\
+\code{synth\_zipf} & 50 & 588 & 585 & $+3$ & 0.02 \\
+\code{btree\_s101} & 113 & 133,839 & 133,761 & $+78$ & 0.03 \\
+\code{btree\_s101} & 565 & 86,879 & 86,811 & $+68$ & 0.03 \\
+\code{btree\_s101} & 1,130 & 66,532 & 66,508 & $+24$ & 0.01 \\
+\code{hashjoin\_s101} & 10 & 267,030 & 266,997 & $+33$ & 0.01 \\
+\code{hashjoin\_s101} & 50 & 254,748 & 254,714 & $+34$ & 0.01 \\
+\code{hashjoin\_s101} & 101 & 239,322 & 239,245 & $+77$ & 0.03 \\
+\code{bfs\_s101} & 11 & 62,847 & 62,384 & $+463$ & 0.17 \\
+\code{bfs\_s101} & 53 & 11,165 & 11,161 & $+4$ & 0.00 \\
+\code{bfs\_s101} & 106 & 9,090 & 9,090 & $0$ & 0.00 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[h]
+\centering
+\footnotesize
+\caption{Oracle headroom by candidate pool ($W=50{,}000$, 264 trace-capacity pairs). Global static policy and per-pair best static are pool-specific. Gains are pair-weighted means; intervals are pair-weighted family-cluster bootstrap 95\% CIs.}
+\label{tab:pool-comparison}
+\resizebox{\textwidth}{!}{\input{../drift_gating_latex_source/policy_pool_results}}
+\end{table*}
+
 \section{Held-Out Confirmation: Per-Source Results}
 \label{sec:supp-holdout}
 Means over pairs per stratum (\code{modern6}, $W=50{,}000$, $\beta=0$, beam width 4). ``P1 gain'' is the independent-replay oracle gain over the per-pair best static policy; ``Live$-$replay'' is the live miss ratio of that schedule minus its replay miss ratio; ``P6 gain'' is the achievable state-aware gain. Pre-registration: \code{PREREGISTRATION_HOLDOUT.md}; selection log: \code{results/holdout/selection_log.csv}; deviations: \code{results/holdout/DEVIATIONS.md}.
@@ -360,6 +397,61 @@ Means over pairs per stratum (\code{modern6}, $W=50{,}000$, $\beta=0$, beam widt
 \label{tab:holdout-strata}
 \resizebox{\columnwidth}{!}{\input{holdout_strata_table}}
 \end{table}
+
+\section{Real-System and Object-Size Checks: Details}
+\label{sec:supp-realsystem}
+These tables give the details behind the paper's section ``Real-System and Object-Size Checks''; the hypothesis decisions are in that section's table. Sources: \path{results/redis_study/summary.json}, \path{overhead_summary.json}, \path{overhead.csv}, \path{results/bytesim/summary.json}, \path{results/holdout/published_claims2.json} and \path{published_claims2_sized.json}.
+
+\begin{table*}[t]\centering\footnotesize\caption{Redis study, descriptive (159 pairs). Miss ratio on repeat A, pair-weighted mean, and number of pairs where the policy is the best static one.}\label{tab:supp-redis-desc}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrr@{}}\toprule Policy & Mean miss ratio & Best static (pairs)\\\midrule
+\code{allkeys-lru} & $0.5734$ & 68\\
+\code{allkeys-lfu} & $0.5686$ & 86\\
+\code{allkeys-random} & $0.5824$ & 5\\
+\midrule \multicolumn{3}{@{}l@{}}{Redis \code{allkeys-lru} $-$ simulator LRU: median $+0.0016$, mean $+0.0050$, 5th--95th pct.\ $-0.0035$ to $+0.0343$}\\
+\multicolumn{3}{@{}l@{}}{DBSIZE$/C$: mean $0.994$, range $0.819$--$1.031$; median oracle switches 9}\\
+\bottomrule\end{tabular}}\end{table*}
+\begin{table*}[t]\centering\footnotesize\caption{Redis overhead microbenchmark (unpaced, median of 3 repeats; median-WSS trace of each stratum at 5\% WSS). Throughput in thousand requests/s; latency of 1{,}000 unpipelined commands in $\mu$s.}\label{tab:supp-redis-overhead}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}\toprule Stratum & Static & Alternating & Ratio & PING med. & CONFIG SET med. & CONFIG SET p99\\\midrule
+alibabaBlock & 165.1 & 156.9 & 0.950 & 40.1 & 39.5 & 53.4\\
+cloudphysics & 116.5 & 122.1 & 1.048 & 39.7 & 40.2 & 62.7\\
+metaCDN & 112.5 & 111.2 & 0.989 & 48.8 & 49.2 & 66.7\\
+metaStorage & 126.1 & 126.1 & 1.000 & 48.7 & 46.8 & 75.9\\
+msr & 87.2 & 82.1 & 0.941 & 53.6 & 54.3 & 93.8\\
+tencentBlock & 157.5 & 149.3 & 0.948 & 47.9 & 49.5 & 85.4\\
+tencentPhoto & 91.1 & 90.5 & 0.994 & 43.9 & 49.9 & 108.0\\
+twitter & 199.7 & 213.9 & 1.071 & 51.0 & 50.4 & 87.9\\
+wiki & 101.4 & 99.7 & 0.983 & 44.5 & 47.5 & 76.7\\
+\bottomrule\end{tabular}}\end{table*}
+\begin{table*}[t]\centering\footnotesize\caption{Object-size study, descriptive (159 pairs). Pair-weighted mean byte and object miss ratio of each static policy, and number of pairs where it is the best static policy by each metric. The best policy differs between the metrics on 20.8\% of pairs.}\label{tab:supp-bytes-desc}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrr@{}}\toprule Policy & Byte MR & Object MR & Best (byte) & Best (object)\\\midrule
+\code{LRU} & $0.6147$ & $0.5641$ & 26 & 21\\
+\code{CLOCK} & $0.6126$ & $0.5610$ & 10 & 13\\
+\code{2Q} & $0.5996$ & $0.5481$ & 23 & 20\\
+\code{S3-FIFO} & $0.5949$ & $0.5400$ & 96 & 92\\
+\code{SIEVE} & $0.6082$ & $0.5506$ & 4 & 13\\
+\midrule\multicolumn{5}{@{}l@{}}{Byte MR: replay oracle $0.5863$, live $0.5913$, beam $0.5869$, best static $0.5890$}\\
+\bottomrule\end{tabular}}\end{table*}
+\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}\caption{S3-FIFO and SIEVE claims (\texttt{libCacheSim}, 159 pairs): mean difference, naive pair-level, trace-cluster and stratum-cluster 95\% CIs, and pairs better/worse.}\label{tab:supp-claims2}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llrcccr@{}}\toprule Setting & Comparison & Mean & Pair CI & Trace CI & Stratum CI & B/W\\\midrule
+Unit size & S3-FIFO $-$ LRU & $-0.0219$ & $[-0.0279, -0.0162]$ & $[-0.0310, -0.0131]$ & $[-0.0352, -0.0073]$ & 116/35\\
+ & S3-FIFO $-$ W-TinyLFU & $-0.0273$ & $[-0.0357, -0.0188]$ & $[-0.0408, -0.0154]$ & $[-0.0404, -0.0158]$ & 130/22\\
+ & S3-FIFO $-$ ARC & $-0.0027$ & $[-0.0056, +0.0003]$ & $[-0.0069, +0.0014]$ & $[-0.0080, +0.0045]$ & 90/60\\
+ & SIEVE $-$ LRU & $-0.0048$ & $[-0.0120, +0.0038]$ & $[-0.0154, +0.0084]$ & $[-0.0192, +0.0113]$ & 103/50\\
+ & SIEVE $-$ ARC & $+0.0145$ & $[+0.0087, +0.0217]$ & $[+0.0066, +0.0266]$ & $[+0.0048, +0.0288]$ & 24/120\\
+\midrule
+Sized, object & S3-FIFO $-$ LRU & $-0.0226$ & $[-0.0287, -0.0167]$ & $[-0.0315, -0.0137]$ & $[-0.0372, -0.0074]$ & 112/39\\
+ & S3-FIFO $-$ W-TinyLFU & $-0.0332$ & $[-0.0405, -0.0264]$ & $[-0.0439, -0.0233]$ & $[-0.0466, -0.0228]$ & 134/20\\
+ & S3-FIFO $-$ ARC & $-0.0202$ & $[-0.0254, -0.0154]$ & $[-0.0288, -0.0127]$ & $[-0.0396, -0.0104]$ & 122/36\\
+ & SIEVE $-$ LRU & $-0.0135$ & $[-0.0195, -0.0074]$ & $[-0.0222, -0.0045]$ & $[-0.0245, -0.0036]$ & 102/50\\
+ & SIEVE $-$ ARC & $-0.0111$ & $[-0.0179, -0.0043]$ & $[-0.0222, -0.0010]$ & $[-0.0379, +0.0047]$ & 78/67\\
+\midrule
+Sized, byte & S3-FIFO $-$ LRU & $-0.0199$ & $[-0.0262, -0.0140]$ & $[-0.0287, -0.0111]$ & $[-0.0336, -0.0034]$ & 119/31\\
+ & S3-FIFO $-$ W-TinyLFU & $-0.0402$ & $[-0.0546, -0.0282]$ & $[-0.0563, -0.0259]$ & $[-0.0624, -0.0282]$ & 119/32\\
+ & S3-FIFO $-$ ARC & $-0.0230$ & $[-0.0292, -0.0171]$ & $[-0.0332, -0.0137]$ & $[-0.0479, -0.0097]$ & 115/39\\
+ & SIEVE $-$ LRU & $-0.0066$ & $[-0.0130, +0.0005]$ & $[-0.0149, +0.0019]$ & $[-0.0174, +0.0018]$ & 98/50\\
+ & SIEVE $-$ ARC & $-0.0097$ & $[-0.0186, -0.0011]$ & $[-0.0238, +0.0029]$ & $[-0.0440, +0.0095]$ & 64/79\\
+
+\bottomrule\end{tabular}}\end{table*}
 
 \section{Reproducibility Package}
 The following ordered commands regenerate the derived paper tables, figures, Belady CSV, and N13 summary from the checked-in raw CSVs and locally available traces. Wall times are measured in a clean local clone on the environment recorded in \path{REPRODUCIBILITY.md}: \path{make build} 21.3 s (initial cold build); \path{make stats} 5.0 s; \path{python3 reproduction/pathA_study/run_belady.py --workers 8} 36.5 s (264 rows); \path{python3 reproduction/run_n13_select_dont_switch.py} 86.4 s (264 pairs); \path{make tables} 4.6 s; \path{make noise-floor-assets} 21.4 s; \path{python3 reproduction/pathA_study/analyze_independent_drift.py --force} 86.4 s; \path{make verify} 5.0 s (15 PASS, 0 FAIL); and \path{make pdf-acmart} 4.9 s. These timings are environment-specific measurements, not guarantees.

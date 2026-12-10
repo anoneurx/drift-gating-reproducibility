@@ -127,3 +127,10 @@ LeCaR-ARC +0.0149 [0.0095,0.0206]; CACHEUS-ARC +0.0079 [0.0022,0.0126]. Naive an
 - Redis study: code check of 64 finished pairs (scratch copy of the locked analysis) found calibration overshoot when the warm-up + 2W prefix has < C distinct keys. Fixed (prefix extended to >= 1.25*C distinct keys), 5 affected finished pairs superseded, 98 pairs rerunning via phase2-pipeline. DEVIATIONS 2026-12-10c; commit f01cd40.
 - Added run_published_claims2_sized.py (addendum C secondary, which run_published_claims2.py lacked); settings fixed before running (DEVIATIONS); unit phase2b runs it after phase2-pipeline. Commit cb2ae20.
 - bytesim timing: 24 s (msr_prxy_1, f=0.05), 3 min (twitter cluster39, f=0.10, beam 4).
+
+## 2026-12-10 16:45-20:15 PKT — Phase 2 results and write-up
+- Redis 159/159; one pair (cloudphysics w51 0.05) failed the registered calibration criterion -> window-rounding fix, rerun (DEVIATIONS 2026-12-10d). RS1-RS4 supported. Overhead bench done.
+- Remaining jobs run in parallel (bytesim 4 workers, claims2 2, claims2-sized 2) at user request; 0 failures.
+- Bytes: BH1, BH2 supported; exploratory floored gain added (beam pruned the static path on 50 pairs).
+- Claims2: P5 flips SIEVE-ARC on byte MR (naive excludes 0, cluster does not).
+- Paper: new sec:realsystem (Redis + bytes, tab:realsystem), tab:published2 + paragraph, abstract/contributions/discussion/limitations/conclusion updated (methodology framing per user). Supplement S-sec:supp-realsystem (4 tables generated from JSON). check_paper_numbers: 17 JSON-derived checks. Gate: 0 undefined refs, verify 15/15, OVERALL OK; 33 pp main, 12 pp supplement.
