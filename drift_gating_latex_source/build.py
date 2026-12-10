@@ -35,6 +35,9 @@ REFS = {
  "belady": r"L. A. Belady, ``A study of replacement algorithms for a virtual-storage computer,'' \emph{IBM Syst. J.}, vol. 5, no. 2, pp. 78--101, 1966.",
  "mts": r"A. Borodin, N. Linial, and M. E. Saks, ``An optimal on-line algorithm for metrical task system,'' \emph{J. ACM}, vol. 39, no. 4, pp. 745--763, 1992.",
 "chledowski": r"J. Ch{\l}\k{e}dowski, A. Polak, B. Szabucki, and K. \.{Z}o{\l}na, ``Robust learning-augmented caching: An experimental study,'' in \emph{Proc. 38th Int. Conf. Mach. Learn. (ICML)}, 2021, pp. 1920--1930.",
+ "lykouris": r"T. Lykouris and S. Vassilvitskii, ``Competitive caching with machine learned advice,'' \emph{J. ACM}, vol. 68, no. 4, Art. no. 24, 2021, doi: 10.1145/3447579.",
+ "rohatgi": r"D. Rohatgi, ``Near-optimal bounds for online caching with machine learned advice,'' in \emph{Proc. ACM-SIAM Symp. Discrete Algorithms (SODA)}, 2020, pp. 1834--1845.",
+ "wei": r"A. Wei, ``Better and simpler learning-augmented online caching,'' in \emph{Proc. APPROX/RANDOM}, 2020, pp. 60:1--60:17.",
  "blumburch": r"A. Blum and C. Burch, ``On-line learning and the metrical task system problem,'' \emph{Mach. Learn.}, vol. 39, no. 1, pp. 35--58, 2000.",
  "herbsterwarmuth": r"M. Herbster and M. K. Warmuth, ``Tracking the best expert,'' \emph{Mach. Learn.}, vol. 32, no. 2, pp. 151--178, 1998, doi: 10.1023/A:1007424614876.",
  "wilcoxon": r"F. Wilcoxon, ``Individual comparisons by ranking methods,'' \emph{Biometrics Bull.}, vol. 1, no. 6, pp. 80--83, 1945.",
@@ -42,9 +45,13 @@ REFS = {
  "clockpro": r"S. Jiang, F. Chen, and X. Zhang, ``CLOCK-Pro: An effective improvement of the CLOCK replacement,'' in \emph{Proc. USENIX Annu. Tech. Conf. (ATC)}, 2005, pp. 323--336.",
  "dip": r"M. K. Qureshi, A. Jaleel, Y. N. Patt, S. C. Steely Jr., and J. Emer, ``Adaptive insertion policies for high performance caching,'' in \emph{Proc. 34th Int. Symp. Comput. Archit. (ISCA)}, 2007, pp. 381--391, doi: 10.1145/1250662.1250709.",
  "mglru": r"Linux Kernel Organization, ``Multi-gen LRU,'' Linux kernel documentation, 2026. [Online]. Available: \url{https://docs.kernel.org/mm/multigen_lru.html}",
+ "libcachesim": r"J. Yang \emph{et al.}, ``libCacheSim: a high-performance library for building cache simulators,'' software, commit 9fb64ef (Dec.~2, 2026), Apache-2.0. [Online]. Available: \url{https://github.com/1a1a11a/libCacheSim}.",
  "pdl": r"CMU Parallel Data Laboratory, ``Cache eviction tactics: cacheDatasets trace collection,'' accessed Nov. 24, 2026. [Online]. Available: \url{https://pdl.cmu.edu/CacheEviction/index.shtml}.",
  # Added in this revision; verified against the publisher and conference records.
  "sieve": r"Y. Zhang, J. Yang, Y. Yue, Y. Vigfusson, and K. V. Rashmi, ``SIEVE is simpler than LRU: An efficient turn-key eviction algorithm for web caches,'' in \emph{Proc. 21st USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2024, pp. 1229--1246.",
+ "georges07": r"A. Georges, D. Buytaert, and L. Eeckhout, ``Statistically rigorous Java performance evaluation,'' in \emph{Proc. 22nd ACM SIGPLAN Conf. Object-Oriented Programming, Systems, Languages, and Applications (OOPSLA)}, 2007, pp. 57--76, doi: 10.1145/1297027.1297033.",
+ "kalibera13": r"T. Kalibera and R. Jones, ``Rigorous benchmarking in reasonable time,'' in \emph{Proc. 2013 Int. Symp. Memory Management (ISMM)}, 2013, pp. 63--74.",
+ "hoefler15": r"T. Hoefler and R. Belli, ``Scientific benchmarking of parallel computing systems: Twelve ways to tell the masses when reporting performance results,'' in \emph{Proc. Int. Conf. High Performance Computing, Networking, Storage and Analysis (SC)}, 2015, Art. no. 73.",
  "wtinylfu": r"G. Einziger, R. Friedman, and B. Manes, ``TinyLFU: A highly efficient cache admission policy,'' \emph{ACM Trans. Storage}, vol. 13, no. 4, pp. 1--31, 2017, doi: 10.1145/3149371.",
  "lhd": r"N. Beckmann, H. Chen, and A. Cidon, ``LHD: Improving cache hit rate by maximizing hit density,'' in \emph{Proc. 15th USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2018, pp. 389--403.",
 }

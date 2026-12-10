@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -12,6 +13,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+from headroom_bootstrap import cluster_ci  # noqa: E402
+
 CONFIG = ROOT / "configs" / "policy_pool_comparison.json"
 DEFAULT_STATIC = ROOT / "results" / "raw" / "policy_pool_static.csv"
 DEFAULT_ORACLE = ROOT / "results" / "raw" / "policy_pool_oracle.csv"
@@ -19,30 +23,25 @@ DEFAULT_SUMMARY = ROOT / "results" / "reproduced_statistics" / "policy_pool_summ
 DEFAULT_TEX = ROOT / "drift_gating_latex_source" / "policy_pool_results.tex"
 
 
-def _family_ci(rows, field, seed, resamples):
+def _family_ci(rows, field, seed, resamples, seed_parts):
     by_family = defaultdict(list)
     for row in rows:
         by_family[row["family"]].append(float(row[field]))
-    family_values = list(by_family.values())
-    family_means = np.asarray([np.mean(values) for values in family_values])
-    if not family_values:
+    if not by_family:
         raise ValueError("no family clusters in aggregate")
-    rng = np.random.default_rng(seed)
-    indexes = rng.integers(
-        0, len(family_values), size=(resamples, len(family_values))
+    family_means = np.asarray(
+        [np.mean(values) for values in by_family.values()]
     )
-    boot = np.empty(resamples, dtype=float)
-    for sample_index, sample in enumerate(indexes):
-        boot[sample_index] = np.mean(
-            [value for family_index in sample for value in family_values[family_index]]
-        )
+    _, low, high = cluster_ci(
+        by_family,
+        seed_parts,
+        base_seed=seed,
+        resamples=resamples,
+    )
     return {
         "family_count": int(family_means.size),
         "family_macro_mean": float(family_means.mean()),
-        "pair_weighted_cluster_bootstrap_95ci": [
-            float(np.quantile(boot, 0.025)),
-            float(np.quantile(boot, 0.975)),
-        ],
+        "pair_weighted_cluster_bootstrap_95ci": [low, high],
     }
 
 
@@ -133,15 +132,31 @@ def summarize(static_rows, oracle_rows, config):
                 )
             ) > 2e-8:
                 raise ValueError(f"{pool}/beta={beta}: reported gain is inconsistent")
+        global_policy = global_best[pool]["policy"]
         global_ratio = global_best[pool]["mean_miss_ratio"]
         for row in rows:
+            # Use the global policy's miss ratio *on this pair*, not the pooled
+            # mean, so that family-cluster resampling compares like with like.
+            pair_global_static = static_lookup[
+                (row["trace"], row["cap_frac"], global_policy)
+            ]
             row["gain_vs_global_static"] = (
-                global_ratio - float(row["oracle_objective_ratio"])
+                pair_global_static - float(row["oracle_objective_ratio"])
             )
             row["selection_headroom"] = (
-                global_ratio - float(row["per_pair_best_static_miss_ratio"])
+                pair_global_static
+                - float(row["per_pair_best_static_miss_ratio"])
             )
             row["switching_headroom"] = float(row["gain_vs_per_pair_best"])
+        if beta == 0.0:
+            total_parts = ("headroom", pool, "total")
+            switching_parts = ("headroom", pool, "pair_to_oracle")
+        else:
+            total_parts = ("pool_comparison", pool, f"{beta:.2f}", "total")
+            switching_parts = (
+                "pool_comparison", pool, f"{beta:.2f}", "switching"
+            )
+        selection_parts = ("pool_comparison", pool, f"{beta:.2f}", "selection")
         mean_total_headroom = float(
             np.mean([row["gain_vs_global_static"] for row in rows])
         )
@@ -182,15 +197,15 @@ def summarize(static_rows, oracle_rows, config):
             },
             "gain_vs_global_static_cluster_bootstrap": _family_ci(
                 rows, "gain_vs_global_static", int(config["seed"]),
-                int(config["bootstrap_resamples"]),
+                int(config["bootstrap_resamples"]), total_parts,
             ),
             "selection_headroom_cluster_bootstrap": _family_ci(
                 rows, "selection_headroom", int(config["seed"]),
-                int(config["bootstrap_resamples"]),
+                int(config["bootstrap_resamples"]), selection_parts,
             ),
             "switching_headroom_cluster_bootstrap": _family_ci(
                 rows, "switching_headroom", int(config["seed"]),
-                int(config["bootstrap_resamples"]),
+                int(config["bootstrap_resamples"]), switching_parts,
             ),
         }
     return summary
@@ -228,9 +243,10 @@ def main():
     parser.add_argument("--oracle", type=Path, default=DEFAULT_ORACLE)
     parser.add_argument("--json-output", type=Path, default=DEFAULT_SUMMARY)
     parser.add_argument("--tex-output", type=Path, default=DEFAULT_TEX)
+    parser.add_argument("--force", action="store_true", help="overwrite existing outputs")
     args = parser.parse_args()
-    if args.json_output.exists() or args.tex_output.exists():
-        raise FileExistsError("refusing to overwrite policy-pool summary outputs")
+    if (args.json_output.exists() or args.tex_output.exists()) and not args.force:
+        raise FileExistsError("refusing to overwrite policy-pool summary outputs (use --force)")
     with args.static.open(newline="", encoding="utf-8") as stream:
         static_rows = list(csv.DictReader(stream))
     with args.oracle.open(newline="", encoding="utf-8") as stream:

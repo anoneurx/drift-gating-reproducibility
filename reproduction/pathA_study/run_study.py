@@ -2,6 +2,7 @@
 """Run the unified Path A study across all local real-application and public traces."""
 import argparse
 import csv
+import os
 import subprocess
 import sys
 import tempfile
@@ -14,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 # Prefer the binary built by `make build`; fall back to the local copy for
 # standalone use of this directory.
-BIN = ROOT / "src" / "pathA_sim"
+BIN = Path(os.environ["PATHA_SIM"]) if os.environ.get("PATHA_SIM") else ROOT / "src" / "pathA_sim"
 if not BIN.exists():
     BIN = HERE / "pathA_sim"
 RESULTS = HERE / "results"

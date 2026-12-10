@@ -36,3 +36,85 @@ One entry per change. Newest on top.
 - Title: keep "When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study"; decline both N1 rename options. N1's overclaim fix stays as body-level wording (Independent-Replay Oracle Gain, model-relative reference). No manuscript/PDF change.
 - Build source: keep `drift_gating_latex_source/main_template.tex` as canonical. `build.py` generates `main.tex`; make targets remain `make pdf` / `make pdf-acmart`. No code change.
 - Cleanup completed: archived the stale reviewed draft at `reports/archive/main_template_reviewed_2026-11-29.pdf`; regenerated `main.txt` from the current `main.pdf`; moved the legacy IEEE generator to `reproduction/legacy/` (with a `LEGACY / NOT CANONICAL` header, a README, and corrected title/N1 wording); regenerated `artifact_anonymous/`.
+
+## 2026-12-08 - Orient + Phase 1 Task 1 (title/abstract)
+- Decision override (user, 2026-12-08): override 2026-12-05 "keep title" decision. TOS source of truth = `drift_gating_latex_source/main_acmart_template.tex`; keep `drift_gating_latex_source/main_template.tex` in sync. Title kept as "Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol" (no factual problem found); synced to main_template.tex comment/hypersetup/visible title.
+- Task: Phase 1 Task 1 (title + abstract) only. No other manuscript sections edited.
+- Abstract rewritten (methodology-first, names HAP, case study as validation). Word count 136, numeric tokens 3 (151/264, 0.0033, 0.023) verified against manuscript/claims: 151/264 = live_oracle.csv all21 zero-cost DP live execution worse on 151/264 pairs (claims row added); 0.0033 = controller6 state-aware beta=0 mean gain (claims rows 157/167, [0.0011,0.0064] in body); 0.023 = 80%-power MDE (n=30 families, SD~0.045) already stated in manuscript (claims row added, source script reproduction/pathA_study/audit_headroom.py; TODO pin exact output row).
+- Removed numbers from abstract remain in body with existing mappings (0.0064/0.0065/0.0089/69.4%/11.8%/18.8%/13/264/0.0013/5/264/0.50C/MDE/0.0056/0.02 etc.).
+- Files changed: drift_gating_latex_source/main_acmart_template.tex (abstract + header comment), drift_gating_latex_source/main_template.tex (title/hypersetup/abstract/index terms), STATUS.md, WORKLOG.md, claims_to_sources.csv (2 rows added), CHANGELOG_AGENT.md.
+- Verification: python word/number count check (136 words, 3 numbers). No make verify / no build run (no result numbers changed; templates edited only). Existing dirty working-tree changes left untouched.
+
+## 2026-12-08 - Phase 1 Task 2 (+ pre-fixes)
+- Fix 1 (beam-search CI audit): replaced 3 occurrences of controller6 B4 beta=0 CI `[0.0010,0.0064]` with source-verified `[0.0011,0.0064]` in `drift_gating_latex_source/main_acmart_template.tex` (H1 paragraph, state-aware paragraph, conclusion). Source: `results/reproduced_statistics/state_aware_summary.json` controller6 beam_width=4 cost_frac=0.0 gain_vs_best_static_ci95_low=0.001032 -> rounds to 0.0011 (claims 157/167). main_template.tex already had [0.0011,0.0064].
+- Fix 2 (abstract pool scope): added "in the 21-policy pool" to the 151/264 live-execution clause in both abstracts. Word count now 140; numeric tokens now 4 (21, 151/264, 0.0033, 0.023) — exceeds <=3-number target by 1 because the requested scope token is numeric; reported to user.
+- Fix 3 (MDE pinned): updated claims_to_sources.csv MDE row with exact script output: `python3 reproduction/pathA_study/audit_headroom.py` -> mde.mde_from_within_sd=0.023175679528027647, mde_from_pooled_centered_sd=0.022806158750790374, within_controller_sd_rms=0.04530949971088678, pooled_centered_sd=0.044587069909889976, n_families=30.
+- Task 2 (contributions + P1-P7 consistency): rewrote contributions in main_acmart_template.tex to protocol-first/case-study-last structure; kept P1-P7 explicit (P7 labelled exploratory). Synced main_template.tex contributions/intro framing to same HAP P1-P7 structure. Fixed mixed wording: "six-step (P1--P6, plus optional exploratory baseline P7)" -> "seven-step (P1--P7; P7 exploratory)"; removed "P1--P6" in positioning paragraph. Made P7 a numbered protocol step (exploratory) in HAP section and added P7 to pipeline figure.
+- Builds: `python3 build.py --acmart` and `python3 build.py` both compiled. No result numbers changed.
+
+## 2026-12-08 - TASK 0 correction + TASK 1 equivalence/non-superiority check
+- TASK 0 (beam-search CI revert): reverted 3+3 occurrences of controller6 B4 beta=0 CI from `[0.0011,0.0064]` back to `[0.0010,0.0064]` in both templates. Source: `results/reproduced_statistics/state_aware_summary.json` controller6 beam_width=4 cost_frac=0.0 gain_vs_best_static_ci95_low=0.001032, high=0.006442 (rounds to 0.0010, 0.0064). Previous 2026-12-08 "fix" incorrectly rounded low bound up to 0.0011.
+- TASK 0 (claims map): corrected row 157 from [0.001059,0.006400] to [0.001032,0.006442] to match current JSON (same file/command; prior value was stale/different run). Corrected row 167 rounded CI to [0.0010,0.0064].
+- TASK 0 (+1,211 vs +1,213 audit): source `results/raw/live_oracle.csv` (cost_frac==0, cap_frac in 1/5/10%, W=50000, n=264): sum(extra_misses_after_switch)=967646, sum(switched_windows)=798, ratio=1212.589 => rounds to 1,213. main_template already had 1,213; acmart had 1,211. Fixed acmart to 1,213. (README still says 1,211 - not edited.)
+- TASK 1 (equivalence/non-superiority, pre-stated): margin=0.02 (pre-stated materiality threshold already used in paper). Test: CI-based non-superiority using 95% family-cluster bootstrap upper bound for delta = MR_controller - MR_S3FIFO (B=3000, seed 20261201, family-level means, same resampling design as audit_headroom.py). Pass criterion pre-stated: upper 95% CI < 0.02. Result: 0/19 primary and 0/4 post-hoc/V2 controllers passed. Smallest upper bound among 19 primary = 0.024599 (Bandit-UCB); post-hoc LeCaR-EW 0.024431. No new compute/experiments.
+- Files: main_acmart_template.tex, main_template.tex, claims_to_sources.csv, results/reproduced_statistics/tost_controllers_vs_s3fifo.csv, CHANGELOG_AGENT.md.
+- Verification: both templates compiled (build.py / build.py --acmart). No make verify.
+
+## 2026-12-09 - T1 equivalence analysis fix
+- NEW reproduction/pathA_study/tost_controllers.py (replaces an inline/tmp script). Merge on trace,cap_frac,window=50000 (264 rows/controller asserted). RNG default_rng([20261201,k]), B=10,000, 95% percentile family-cluster bootstrap. Reports family_macro AND pair_weighted estimands.
+- Why: old check labelled "non-superiority" but used the non-inferiority rule (ci95_high < 0.02). Correct non-superiority rule: ci95_low > -0.02.
+- Result: non-superiority 19/19 primary, 5/5 post-hoc; non-inferiority/equivalence 0/19, 0/5. Largest compatible improvement 0.0066 (family-macro) / 0.0062 (pair-weighted), Bandit-UCB. Surprise reported: 6/19 primary family-macro CIs lie entirely above 0 (controller worse than S3-FIFO); 0/19 pair-weighted.
+- results/reproduced_statistics/tost_controllers_vs_s3fifo.csv regenerated (old copy .bak-20261209). S3-FIFO self row removed.
+- Both templates: MDE paragraph rewritten (non-superiority headline; equivalence not shown; "can rule out large regressions" deleted). acmart: "all 19 CIs include zero" -> "all 19 pair-weighted CIs in Table 12 include zero".
+- README: +1,211 -> +1,213 (2 places). Verified 967646/798 = 1212.589.
+- claims_to_sources.csv: old row 178 marked SUPERSEDED; 7 rows added.
+
+## 2026-12-09 - T2 number audit
+- make verify: 15/15 PASS. check_paper_numbers.py: 1 MISS (needle "online controllers" vs text "online switching controllers") -> needle fixed; added 4 checks + 3 stale-text guards; now OVERALL OK. Backup check_paper_numbers.py.bak-20261209.
+- main_template.tex (legacy): stale state-aware CIs synced to state_aware_summary.json: all21 excl-C1 [0.0009,0.0054]->[0.0008,0.0053], [0.0000,0.0029]->[0.0000,0.0028]; controller6 excl-C1 upper 0.0065->0.0066; controller6 beta=1 [0.0001,0.0034]->[0.0001,0.0032]. acmart already matched the JSON. 0.0064 (all pairs) vs 0.0066 (excl. C=1) are two different statistics; both labelled.
+- Sec 9.3 "Without P5": naive numbers recomputed with new reproduction/pathA_study/naive_pair_inference.py. Wilcoxon p reproduce exactly (0.0081, 0.561); iid CIs differ in 4th decimal (seed unknown) -> replaced with reproducible values. Added explanation: naive mean CI excludes 0 for 19/19 but pair Wilcoxon rejects 2/19 (median delta 0; minority of large losses drives the mean).
+- 151/264 scope: it is the all21 sensitivity pool. NEW derived count from existing state_aware.csv: controller6 live worse on 89/264, better 36, tied 139. Added next to every body use of 151/264 (acmart 4 places, article 2). Abstract/contributions left for T8.
+- Table 12 (tab:h2) caption: states pair-weighted statistic, B=3000, script; points to family-macro numbers in text.
+- Fixed undefined ref sec:hap-protocol -> sec:protocol. Article: added learning-augmented caching sentence (4 previously-uncited bib keys now cited; unused: []).
+- No P1-P6 / six-step leftovers found (grep of templates, README, REPRODUCIBILITY).
+
+## 2026-12-09 - T3 formal propositions
+- Both templates, Sec 4: new subsection "Formal Properties of the Oracle and the Beam Search" (sec:propositions): Prop 4.1 independent replay bounds state-carrying execution in neither direction (C=2: 6 vs 5; C=6: 39 vs 63; remark C=4: 27 vs 20); Prop 4.2 break-even for the DP minimizer (exchange-argument proof; Eq. 3 is a corollary; C=6 example 39/43 at c=C); Prop 4.3 beam value is an achievable lower bound 0 <= g_hat <= G*_M, with an explicit "What is not claimed" list (no upper bound on state-carrying headroom; MIN gap not used as switching bound).
+- Old heading "Necessary break-even condition (Proposition 1)" -> "Break-even intuition" pointing to Prop 4.2. "optimal for this ... objective" -> "exact minimizer (checked against brute force in make test)". Sec 4 151/264 sentence now scoped by pool (all21 151; controller6 89).
+- Article template: added amsthm + proposition env.
+- All example numbers verified: make test oracle-bound 7/7 PASS.
+
+## 2026-12-09 - T4 Naive vs HAP table
+- acmart Sec 9.2: new Table tab:naive-vs-hap (5 rows: oracle as bound; no noise correction; all gap to switching; iid vs family-cluster CI; replay vs live). Each row cites its source file. No new numbers beyond T1/T2 outputs. Legacy article has no Sec 9.2 -> not synced (not cheap).
+- Notable: the naive iid CI reading over-states in the *opposite* direction (19/19 controllers "reliably worse"); the table says so.
+
+## 2026-12-09 - T6 cut and label
+- Moved to supplement (not deleted): LOFO feature-screen paragraph (merged into S4 sec:h3_supp), shadow-ablation details (new S13 sec:supp-shadow), switchTo()/pread microbenchmarks (new S14 sec:supp-microbench). One-sentence pointers left in main text. supplement.tex backup .bak-20261209; \us macro added to supplement.
+- New "Confirmatory vs. exploratory analyses" paragraph (Sec 3) listing protocol commit ab5841c contents and first-commit dates of every later analysis (verified with git log -S / changelog).
+- Inline "(exploratory)" tags: post-hoc EW rows, idealized state, calibrated costs, corpus skew, state-aware beam search, Naive-vs-HAP subsection, non-superiority check. P7 already labelled exploratory.
+- FINDING (BLOCKED): Bandit-UCB/EpsGreedy added 2026-12-04 (not in protocol ab5841c; first committed controllers.csv d1bcb6e has 17). "19 pre-specified" not rewritten; needs user decision.
+- Legacy article template: not synced for T6 (moves are acmart-only).
+
+## 2026-12-09 - T5 planted positive/negative control
+- Spec pre-stated and committed first (a14084e). Script reproduction/pathA_study/planted_control.py; outputs results/planted_control/ (oracle, live, summary JSON with provenance: commit, date, machine, versions, seeds).
+- Outcome: PC1 FAILED (6/24 > 0.02 at W=50k, beta=0; need >=16). PC2 PASS (monotone; 0.0121 -> 0.0080). NC1 PASS (12/12 <= 0.02 at W=50k) but 6/12 single-phase traces exceed 0.02 at W=5k (small-window false positive). NC2: 0/1584 Zipf obs >= 0.02 at W=50k and W=5k. P2 live: 0/24 retain >0.02; mean live -0.0651 vs best static.
+- Not redesigned after seeing the outcome (per spec). Paper: new Sec 9 subsection sec:res_planted labelled "Synthetic Positive Control (Known Ground Truth; Not a Real-Workload Result)".
+- Also (T8 prep, exploratory): tost_controllers.py --controllers option; modern6 run -> equivalence 19/19.
+
+## 2026-12-09 - Revision session (REVISION_PLAN.md)
+- T0 (9e2dbbd): committed T8 abstract/contributions/limitations; restored PATH_A_STUDY_PROTOCOL.md (byte-identical to ab5841c).
+- T1 (2b8a296): primary controller family = 17 (protocol file); bandits + EW post hoc. audit_headroom/generate_paper_assets/reproduce_statistics/tost/naive scripts regrouped with frozen seed labels/order -> every CI identical; Holm families m=17 / m=21. tests/verify_tables.py expectations updated (17/4; primary min delta 0.0109; min zero-family count 3).
+- T4 (625925b, pushed): PREREGISTRATION_HOLDOUT.md, PLANTED_CONTROL_V2_SPEC.md, bucket listing snapshot; simulator modes --state-pools, winmatrix, schedlive (regression-checked).
+- T3 (861b947): modern6 state-aware beam; configs/state_aware.json backed up (.bak-20261209) then modern6 added; analyze_state_aware.py writes modern6 rows to state_aware_results.tex; old pools unchanged.
+- T8a (861b947): HAP section moved to Sec 3 (Definitions + Protocol Steps + Table tab:hap-steps + guidance); pipeline figure got \Description; 17/4 wording throughout main + supplement; libcachesim bib entry added (build.py).
+- Session restart: background jobs lost; relaunched detached. Deviation: libCacheSim lfuda timeout 300 s.
+
+## 2026-12-10 — S1 filled, final gate
+- Held-out S1 (controller6) results written into sec:holdout and synthesis; HC4 not replicated in controller6, reported as such.
+- README key-results row filled. Final gate passed: main 32 pp, supplement 8 pp, 0 undefined refs, make verify 15/15, check_paper_numbers OVERALL OK.
+
+## 2026-12-10 — Phase 2 (real system, object sizes, second claims audit)
+- Added: reproduction/redis_study/*, src/bytesim.cpp, reproduction/bytesim/*, reproduction/holdout/run_published_claims2{,_sized}.py, PREREG_ADDENDUM_REALSYSTEM.md; results/redis_study/, results/bytesim/, results/holdout/published_claims2*.json.
+- Paper: sec:realsystem, tab:realsystem, tab:published2; abstract, contributions, discussion, limitations, conclusion updated. Supplement: sec:supp-realsystem; out-of-scope note updated.
+- Deviations logged: 2026-12-10 (value byte, pacing), 2026-12-10c (calibration prefix), 2026-12-10d (window rounding), bytesim parameter alignment, sized-C settings.
+- Backups: *.bak-20261210-phase2sec, *.bak-20261210-p2.

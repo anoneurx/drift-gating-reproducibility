@@ -1,6 +1,6 @@
 % =====================================================================
 %  Supplementary Material for:
-%  When Does Policy Switching Beat the Best Static Policy?
+%  Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol
 % =====================================================================
 \documentclass[10pt,twocolumn]{article}
 \usepackage[T1]{fontenc}
@@ -8,19 +8,25 @@
 \usepackage{mathptmx}
 \usepackage[letterpaper,top=0.75in,bottom=0.9in,left=0.65in,right=0.65in,columnsep=0.22in]{geometry}
 \usepackage{amsmath,amssymb,booktabs,longtable,graphicx,xcolor,microtype,url,array,enumitem,titlesec}
+\graphicspath{{../drift_gating_latex_source/}}
 \usepackage[font=footnotesize,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false]{caption}
 \usepackage[colorlinks=true,allcolors=blue!50!black,breaklinks=true]{hyperref}
 \urlstyle{rm}
 \newcommand{\code}[1]{\path{#1}}
+\providecommand{\Description}[1]{}
+\providecommand{\us}{\ifmmode\,\mathrm{\mu s}\else\,\textmu s\fi}
 \hypersetup{
-    pdftitle={Supplementary Material: When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study},
+    pdftitle={Supplementary Material: Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol},
     pdfauthor={M. Qasim, H. Tahir, H. Ahmad, M. G. Ghouri}
 }
 
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
-\renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\thefigure}{S\arabic{figure}}
+\usepackage[section]{placeins}  % floats stay inside their own section
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+\renewcommand{\thetable}{S\arabic{section}.\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{section}.\arabic{figure}}
 \titleformat{\section}{\centering\normalfont\small\scshape}{\thesection.}{0.6em}{}
 \titleformat{\subsection}{\normalfont\small\itshape}{\thesubsection.}{0.6em}{}
 \captionsetup[table]{labelsep=newline,justification=centering,textfont=sc,labelfont=sc,singlelinecheck=true}
@@ -32,7 +38,7 @@
 \twocolumn[
 \begin{center}
 {\LARGE Supplementary Material:\\\medskip
-When Does Policy Switching Beat the Best Static Policy?\\A Reproducible Headroom Study\par}
+Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol\par}
 \vspace{6pt}
 {\large Muhammad Qasim, Hunain Tahir, Hussain Ahmad, and Mohsin Ghaffar Ghouri\par}
 \end{center}
@@ -41,7 +47,7 @@ When Does Policy Switching Beat the Best Static Policy?\\A Reproducible Headroom
 
 \section{Local Protocol Record (Post Hoc Status)}
 \label{sec:protocol}
-The study hypotheses (H1--H3), endpoints, smallest worthwhile gain ($\ge 0.02$ net miss-ratio reduction on $\ge 2/3$ of traces in a family--capacity group), capacity levels ($1\%$, $5\%$, $10\%$ WSS), and controller configurations were recorded in the project git repository in \path{PATH_A_STUDY_PROTOCOL.md} (commit \path{ab5841c}) prior to executing \path{run_study.py}. Because there was no external third-party preregistration, all results are reported with post hoc status.
+The study hypotheses (H1--H3), endpoints, smallest worthwhile gain ($\ge 0.02$ net miss-ratio reduction on $\ge 2/3$ of traces in a family--capacity group), capacity levels ($1\%$, $5\%$, $10\%$ WSS), and controller configurations were recorded in the project git repository in \path{PATH_A_STUDY_PROTOCOL.md} (commit \path{ab5841c}) prior to executing \path{run_study.py}. Because this protocol file was not externally registered, the 88-trace results are reported with post hoc status. The held-out confirmation in the main paper was pre-specified in a public git commit (\path{PREREGISTRATION_HOLDOUT.md}) before its traces were downloaded.
 
 \section{Full 21-Policy Comparison}
 \label{sec:policies}
@@ -62,12 +68,14 @@ The main fine-sweep evaluates $W\in\{5{,}000,10{,}000,25{,}000,50{,}000\}$. The 
 
 \section{Exploratory Feature Screening (H3)}
 \label{sec:h3_supp}
-Leak-free LOFO prediction of zero-cost headroom ($g(0)\ge 0.005$, 13/88 positives) obtained AUC 0.927/PR-AUC 0.573 but only 0.525 balanced accuracy and $F_1=0.125$ at $\tau=0.50$ ($\text{TP}=1,\text{FP}=2,\text{FN}=12,\text{TN}=73$), below the 0.852 majority-class accuracy baseline. On Real-app holdout (2 pos / 8 neg), AUC 0.625 and recall 0\%. A single feature (\path{window_reuse_cv}) achieved LOFO PR-AUC 0.643, exceeding the 11-feature model (0.573). This screening is not used as a main claim.
+\textbf{Summary (moved from the main text).} This experiment is distinct from the one-time prefix selector: it evaluates LOFO prediction of zero-cost headroom ($g(0)\ge 0.005$, 13/88 positives). The model obtained AUC 0.927/PR-AUC 0.573 but only 0.525 balanced accuracy and $F_1=0.125$ at $\tau=0.50$, below the majority-class baseline for accuracy; a single feature (\code{window\_reuse\_cv}) exceeded the 11-feature PR-AUC. This screening is exploratory and is not a useful binary classifier.
+
+Separate exploratory leave-one-family-out (LOFO) feature screening for zero-cost headroom ($g(0)\ge 0.005$, 13/88 positives; not the one-time prefix selector) obtained AUC 0.927/PR-AUC 0.573 but only 0.525 balanced accuracy and $F_1=0.125$ at $\tau=0.50$ ($\text{TP}=1,\text{FP}=2,\text{FN}=12,\text{TN}=73$), below the 0.852 majority-class accuracy baseline. On Real-app holdout (2 pos / 8 neg), AUC 0.625 and recall 0\%. A single feature (\path{window_reuse_cv}) achieved PR-AUC 0.643, exceeding the 11-feature model (0.573). This screening is not used as a main claim.
 
 \begin{table}[h]
 \centering
 \footnotesize
-\caption{Exploratory H3 Screening (Leak-Free Standardization, $n=88$)}
+\caption{Exploratory H3 Screening ($n=88$)}
 \label{tab:h3}
 \input{table_h3}
 \end{table}
@@ -116,7 +124,7 @@ V(t,p)=m_{t,p}+\min_{q\in\mathcal{P}}\left(V(t-1,q)+c\cdot \mathbf{1}[p\neq q]\r
 
 \textbf{Proof.} Base case $t=1$ holds by definition. Assume the claim holds at $t-1$. For any schedule with $\pi_t=p$, $J_t(\pi)=J_{t-1}(\pi_{1:t-1})+m_{t,p}+c\cdot\mathbf{1}[p\neq \pi_{t-1}] \ge m_{t,p}+\min_q (V(t-1,q)+c\cdot\mathbf{1}[p\neq q])=V(t,p)$ by the induction hypothesis. Conversely, let $q^*$ attain the minimum in the recurrence and let $\pi^*$ be an optimal $(t-1)$-prefix ending in $q^*$; extending by $p$ gives $J_t=V(t,p)$. Thus the recurrence is exact. Taking $\min_p V(T,p)$ over the terminal state gives the global optimum. $\square$
 
-\textbf{Complexity and verification.} The recurrence evaluates $P$ predecessors per $(t,p)$ state, giving $O(TP^2)$ time and $O(P)$ space. \path{tests/validate_simulator.cpp} exhaustively enumerates all $P^T$ schedules for $P=4,T=5$ and matches \path{solveDPOracle()} to $10^{-12}$ over multiple switch costs.
+\textbf{Complexity and verification.} Evaluated directly, the recurrence takes $O(TP^2)$ time. Because the switch cost is the same for every pair of policies, the implementation keeps only the best and second-best predecessor of each window, which gives $O(TP)$ time; storing the back-pointers for schedule recovery takes $O(TP)$ space ($O(P)$ for the optimal value alone). \path{tests/validate_simulator.cpp} exhaustively enumerates all $P^T$ schedules for $P=4,T=5$ and matches \path{solveDPOracle()} to $10^{-12}$ over multiple switch costs.
 
 \textbf{Belady MIN.} Belady's MIN algorithm (Belady, \emph{IBM Syst. J.}, 1966) is the offline optimal algorithm for a \emph{fixed} cache under complete future knowledge. Computed across all 264 primary \code{(trace, capacity)} pairs (\path{results/reproduced_statistics/belady_min.csv}), MIN achieves a mean miss ratio of $0.4211$, versus $0.5078$ for the per-pair best static policy (gap $0.0868$) and $0.4740$ vs.\ $0.5256$ (gap $0.0516$) on the 28 non-instrumented-program traces ($84$ pairs). MIN has strictly fewer misses on $235/264$ pairs, exact ties on $29/264$ (compulsory-miss-dominated or working-set-fitting traces), and more misses on $0/264$.
 
@@ -142,7 +150,7 @@ S3-FIFO reference & 0.516655 & -0.001550 \\
 \end{tabular}
 \end{table}
 
-The within-trace switching gain over per-pair best static is $0.001681$ before state-carrying/transition penalties. Executing the $c_{\text{switch}}=0$ DP schedules in a live state-carrying cache (\path{results/raw/live_oracle.csv}) raises mean miss ratio from $0.5062$ (independent replay) to $0.5120$ ($151/264$ higher, $104/264$ tied, $9/264$ lower; $+1{,}211$ extra misses per switched window), erasing the within-trace switching gain.
+The within-trace switching gain over per-pair best static is $0.001681$ before state-carrying/transition penalties. Executing the $c_{\text{switch}}=0$ DP schedules in a live state-carrying cache (\path{results/raw/live_oracle.csv}) raises mean miss ratio from $0.5062$ (independent replay) to $0.5120$ ($151/264$ higher, $104/264$ tied, $9/264$ lower; $+1{,}213$ extra misses per switched window), erasing the within-trace switching gain.
 
 \section{Controller/Ablation Confidence Intervals (Family Bootstrap)}
 \label{sec:ctrl_cis}
@@ -151,7 +159,7 @@ Table~\ref{tab:ctrl_cis} reports family-macro means and 3,000-resample family-bo
 \begin{table}[h]
 \centering
 \scriptsize
-\caption{Family-bootstrap 95\% CIs (existing data).}
+\caption{Family-bootstrap 95\% CIs of controller mean miss ratios (controller6 pool). Differences from \texttt{S3-FIFO} are in the main paper's H2 table.}
 \label{tab:ctrl_cis}
 \resizebox{\columnwidth}{!}{\input{table_controller_cis.tex}}
 \end{table}
@@ -161,29 +169,31 @@ Table~\ref{tab:ctrl_cis} reports family-macro means and 3,000-resample family-bo
 \begin{table}[h]
 \centering
 \scriptsize
-\caption{Policy validation status. ``Bit-for-bit'' means 0 miss difference vs. independent Python reference across 11 configs.}
+\caption{Policy validation status. Python reference: a second implementation written by the authors (0 miss difference over 11 configurations = bit-for-bit). \texttt{libCacheSim}: matched-span check of Section~\ref{sec:supp-lcs} (pass = difference $\le 0.001$ on each of 18 configurations).}
 \label{tab:validation_status}
 \resizebox{\columnwidth}{!}{\begin{tabular}{lll}
 \toprule
-Policy & Status & Evidence \\
+Policy & Python reference & \code{libCacheSim} (of 18) \\
 \midrule
-LRU,FIFO,ARC,SIEVE,2Q,CAR & Bit-for-bit & \path{tests/external_validation/} \\
-S3-FIFO & Residual 0.00--0.52 pp & worst +463 misses (0.17 pp) \\
-CLOCK,CLOCK-Pro,LFU-A,MRU & Unvalidated & no third-party/author code \\
-LeCaR,CACHEUS,LHD,LIRS,W-TinyLFU & Unvalidated & no third-party/author code \\
-DIP-set-duel & Unvalidated & approximation \\
-3L-style,LPR-style,LRB-style,MGLRU-style & Unvalidated (in 21-policy pool) & ``-style'' approximations \\
+LRU, FIFO, ARC, SIEVE, 2Q & Bit-for-bit & 18 \\
+CLOCK, MRU & -- & 18 \\
+S3-FIFO & 10 of 11 exact; 1 differs by 42 misses (0.0002) & 13; all 5 differences explained (see text) \\
+CAR & Bit-for-bit & 2 (shared interpretation differs) \\
+LeCaR & -- & 12 (randomised) \\
+LFU-A, LIRS, CLOCK-Pro, W-TinyLFU, LHD & -- & $\le 3$ \\
+CACHEUS & -- & $\le 3$; degenerate, identical to LRU \\
+DIP-set-duel, 3L-, LPR-, LRB-, MGLRU-style & -- & no counterpart \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \section{Remaining Scope Boundaries}
 \label{sec:q1_status}
-Live state-carrying DP schedule execution (\path{results/raw/live_oracle.csv}), Belady MIN across all 264 primary pairs (\path{results/reproduced_statistics/belady_min.csv}), and $W=100\text{k}$ sensitivity (\path{results/raw/oracle_summary_w100000.csv}) are verified in this revision. Remaining out-of-scope items are: object-size and byte miss ratio evaluations, \code{libCacheSim}/author-code validation for the 14 unvalidated policies in the 21-policy pool, pre-registered tune/test family splits with CIs for all controllers/ablations, and end-to-end throughput/tail-latency evaluation in a production cache server.
+Live state-carrying DP schedule execution (\path{results/raw/live_oracle.csv}), Belady MIN across all 264 primary pairs (\path{results/reproduced_statistics/belady_min.csv}), and $W=100\text{k}$ sensitivity (\path{results/raw/oracle_summary_w100000.csv}) are verified in this revision. Object-size and byte miss ratio evaluation on the held-out corpus, and a real-cache (Redis) check, are reported in the main paper (details in Section~\ref{sec:supp-realsystem}). Remaining out-of-scope items are: implementations of the policies that disagree with or have no counterpart in \code{libCacheSim} (Section~\ref{sec:supp-lcs}), tuned controllers with train/test family splits, and end-to-end application throughput/tail-latency evaluation. A pre-specified confirmation on held-out production traces is reported in the main paper.
 
 \section{Calibrated Transition Costs and Idealized Policy-Local State Details}
 \label{sec:supp-calibrated-ideal}
-\textbf{Calibrated transition costs.} The cost calibration uses 1,320 trace-capacity-window observations over 30 families. The zero-cost schedule switched in 865 observations; 849 had positive signed post-switch divergence. Across those positive observations, the median cost was 154 misses per switch, the 90th percentile was 1,353, and the maximum was 11,481. The descriptive log-linear fit explains $63.4\%$ of log-scale variation ($n=849$); it is not a causal model. Table~\ref{tab:calibrated-cost} reports family-macro gains and family-cluster bootstrap intervals at the empirical and window-p90 costs. Under the $\beta=1$ full-refill stress test, $C \geq W$ for 33, 19, 6, 2, and 0 of 264 pairs at $W=5{,}000$, $10{,}000$, $25{,}000$, $50{,}000$, and $100{,}000$, respectively.
+\textbf{Calibrated transition costs.} The cost calibration uses 1,320 trace-capacity-window observations over 30 families. The zero-cost schedule switched in 866 observations; 850 had positive signed post-switch divergence. Across those positive observations, the median cost was 154 misses per switch, the 90th percentile was 1,353, and the maximum was 11,481. The descriptive log-linear fit explains $63.4\%$ of log-scale variation ($n=850$); it is not a causal model. Table~\ref{tab:calibrated-cost} reports family-macro gains and family-cluster bootstrap intervals at the empirical and window-p90 costs. Under the $\beta=1$ full-refill stress test, $C \geq W$ for 33, 19, 6, 2, and 0 of 264 pairs at $W=5{,}000$, $10{,}000$, $25{,}000$, $50{,}000$, and $100{,}000$, respectively.
 
 \begin{table*}[t]
 \centering
@@ -200,36 +210,347 @@ Live state-carrying DP schedule execution (\path{results/raw/live_oracle.csv}), 
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Full 19-controller corpus skew comparison (\texttt{S3-FIFO} minus controller, $W=50{,}000$). Means and $95\%$ family-cluster bootstrap CIs ($3{,}000$ resamples, seed $20261201$).}
+\caption{Corpus skew comparison for the 17 pre-specified controllers (protocol file) plus four post-hoc controllers (two bandit, two expert-weighted) (\texttt{S3-FIFO} minus controller, $W=50{,}000$). Means and $95\%$ family-cluster bootstrap CIs ($3{,}000$ resamples, seed $20261201$). The post-hoc rows are a sensitivity and are not part of the pre-specified Holm family ($m=17$).}
 \label{tab:supp-corpus-skew-all}
 \resizebox{\textwidth}{!}{\begin{tabular}{lrrr}
 \toprule
 Controller & All 88 traces ($264, 30$) & Non-kernel 28 traces ($84, 15$) & Kernel-only 60 traces ($180, 15$) \\
 \midrule
-ADWIN-high & $-0.0154$ $[-0.0401, +0.0010]$ & $-0.0153$ $[-0.0320, +0.0040]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
-ADWIN-low & $-0.0147$ $[-0.0398, +0.0010]$ & $-0.0131$ $[-0.0291, +0.0033]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
-ADWIN-med & $-0.0141$ $[-0.0389, +0.0016]$ & $-0.0113$ $[-0.0275, +0.0052]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
-Bandit-EpsGreedy & $-0.0097$ $[-0.0337, +0.0049]$ & $+0.0020$ $[-0.0056, +0.0108]$ & $-0.0152$ $[-0.0484, +0.0054]$ \\
-Bandit-UCB & $-0.0091$ $[-0.0332, +0.0060]$ & $+0.0040$ $[-0.0054, +0.0161]$ & $-0.0152$ $[-0.0485, +0.0054]$ \\
-CUSUM-high & $-0.0109$ $[-0.0351, +0.0037]$ & $-0.0019$ $[-0.0096, +0.0070]$ & $-0.0151$ $[-0.0483, +0.0054]$ \\
-CUSUM-low & $-0.0120$ $[-0.0367, +0.0030]$ & $-0.0054$ $[-0.0168, +0.0065]$ & $-0.0151$ $[-0.0482, +0.0054]$ \\
-CUSUM-med & $-0.0121$ $[-0.0367, +0.0030]$ & $-0.0056$ $[-0.0159, +0.0054]$ & $-0.0151$ $[-0.0482, +0.0054]$ \\
-ContShadow & $-0.0140$ $[-0.0379, +0.0015]$ & $-0.0073$ $[-0.0185, +0.0067]$ & $-0.0171$ $[-0.0502, +0.0042]$ \\
-OracleTrig & $-0.0128$ $[-0.0370, +0.0021]$ & $-0.0072$ $[-0.0163, +0.0051]$ & $-0.0155$ $[-0.0485, +0.0051]$ \\
-PH-high & $-0.0166$ $[-0.0415, -0.0000]$ & $-0.0193$ $[-0.0378, -0.0007]$ & $-0.0153$ $[-0.0484, +0.0052]$ \\
-PH-low & $-0.0149$ $[-0.0397, +0.0008]$ & $-0.0137$ $[-0.0283, +0.0025]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
-PH-med & $-0.0138$ $[-0.0385, +0.0018]$ & $-0.0102$ $[-0.0264, +0.0052]$ & $-0.0155$ $[-0.0484, +0.0051]$ \\
-Periodic-high & $-0.0159$ $[-0.0400, +0.0009]$ & $-0.0109$ $[-0.0266, +0.0059]$ & $-0.0182$ $[-0.0517, +0.0038]$ \\
-Periodic-low & $-0.0122$ $[-0.0363, +0.0025]$ & $-0.0054$ $[-0.0132, +0.0051]$ & $-0.0154$ $[-0.0485, +0.0049]$ \\
-Periodic-med & $-0.0114$ $[-0.0355, +0.0034]$ & $-0.0036$ $[-0.0118, +0.0063]$ & $-0.0151$ $[-0.0482, +0.0054]$ \\
-Random-high & $-0.0149$ $[-0.0388, +0.0008]$ & $-0.0135$ $[-0.0245, +0.0009]$ & $-0.0155$ $[-0.0485, +0.0048]$ \\
-Random-low & $-0.0124$ $[-0.0364, +0.0025]$ & $-0.0057$ $[-0.0144, +0.0054]$ & $-0.0155$ $[-0.0486, +0.0048]$ \\
-Random-med & $-0.0117$ $[-0.0356, +0.0029]$ & $-0.0036$ $[-0.0108, +0.0061]$ & $-0.0154$ $[-0.0485, +0.0049]$ \\
+PH-high & $-0.0166$ $[-0.0403, +0.0002]$ & $-0.0193$ $[-0.0376, +0.0004]$ & $-0.0153$ $[-0.0478, +0.0053]$ \\
+Periodic-high & $-0.0159$ $[-0.0405, +0.0011]$ & $-0.0109$ $[-0.0275, +0.0058]$ & $-0.0182$ $[-0.0502, +0.0037]$ \\
+ADWIN-high & $-0.0154$ $[-0.0384, +0.0014]$ & $-0.0153$ $[-0.0303, +0.0037]$ & $-0.0155$ $[-0.0481, +0.0052]$ \\
+PH-low & $-0.0149$ $[-0.0378, +0.0010]$ & $-0.0137$ $[-0.0282, +0.0020]$ & $-0.0155$ $[-0.0478, +0.0049]$ \\
+Random-high & $-0.0149$ $[-0.0376, +0.0006]$ & $-0.0135$ $[-0.0248, +0.0006]$ & $-0.0155$ $[-0.0498, +0.0046]$ \\
+ADWIN-low & $-0.0147$ $[-0.0392, +0.0012]$ & $-0.0131$ $[-0.0283, +0.0036]$ & $-0.0155$ $[-0.0510, +0.0052]$ \\
+ADWIN-med & $-0.0141$ $[-0.0373, +0.0016]$ & $-0.0113$ $[-0.0266, +0.0051]$ & $-0.0155$ $[-0.0485, +0.0053]$ \\
+ContShadow & $-0.0140$ $[-0.0377, +0.0020]$ & $-0.0073$ $[-0.0186, +0.0077]$ & $-0.0171$ $[-0.0506, +0.0045]$ \\
+PH-med & $-0.0138$ $[-0.0380, +0.0020]$ & $-0.0102$ $[-0.0260, +0.0054]$ & $-0.0155$ $[-0.0480, +0.0052]$ \\
+OracleTrig & $-0.0128$ $[-0.0356, +0.0023]$ & $-0.0072$ $[-0.0167, +0.0053]$ & $-0.0155$ $[-0.0490, +0.0051]$ \\
+Random-low & $-0.0124$ $[-0.0362, +0.0025]$ & $-0.0057$ $[-0.0146, +0.0057]$ & $-0.0155$ $[-0.0508, +0.0047]$ \\
+Periodic-low & $-0.0122$ $[-0.0349, +0.0027]$ & $-0.0054$ $[-0.0134, +0.0053]$ & $-0.0154$ $[-0.0479, +0.0049]$ \\
+CUSUM-med & $-0.0121$ $[-0.0358, +0.0028]$ & $-0.0056$ $[-0.0163, +0.0060]$ & $-0.0151$ $[-0.0482, +0.0060]$ \\
+CUSUM-low & $-0.0120$ $[-0.0358, +0.0030]$ & $-0.0054$ $[-0.0175, +0.0068]$ & $-0.0151$ $[-0.0488, +0.0054]$ \\
+Random-med & $-0.0117$ $[-0.0353, +0.0030]$ & $-0.0036$ $[-0.0106, +0.0064]$ & $-0.0154$ $[-0.0505, +0.0051]$ \\
+Periodic-med & $-0.0114$ $[-0.0343, +0.0034]$ & $-0.0036$ $[-0.0120, +0.0067]$ & $-0.0151$ $[-0.0485, +0.0055]$ \\
+CUSUM-high & $-0.0109$ $[-0.0351, +0.0038]$ & $-0.0019$ $[-0.0095, +0.0068]$ & $-0.0151$ $[-0.0474, +0.0058]$ \\
+\midrule
+\multicolumn{4}{l}{\emph{Post-hoc additions: bandit (2026-12-04) and expert-weighted (sensitivity)}} \\
+Bandit-EpsGreedy & $-0.0097$ $[-0.0341, +0.0050]$ & $+0.0020$ $[-0.0056, +0.0110]$ & $-0.0152$ $[-0.0494, +0.0053]$ \\
+Bandit-UCB & $-0.0091$ $[-0.0330, +0.0065]$ & $+0.0040$ $[-0.0053, +0.0179]$ & $-0.0152$ $[-0.0508, +0.0057]$ \\
+LeCaR-EW & $-0.0090$ $[-0.0330, +0.0061]$ & $+0.0042$ $[-0.0052, +0.0172]$ & $-0.0152$ $[-0.0481, +0.0052]$ \\
+CACHEUS-EW & $-0.0101$ $[-0.0339, +0.0057]$ & $+0.0010$ $[-0.0098, +0.0180]$ & $-0.0153$ $[-0.0502, +0.0054]$ \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
+\section{Controller Failure-Mode Details}
+\label{sec:supp-failure}
+Direct measurement across $9{,}564$ total evaluation windows ($4{,}770$ in \code{ContShadow-0.2C} + $4{,}794$ in \code{FullShadow-1.0C}; Fig.~\ref{fig:ranking}) shows that sampled \code{ContShadow-0.2C} agrees with the true full-cache window winner in only $45.1\%$ of windows ($54.9\%$ mis-ranked), while noise-free cold \code{FullShadow-1.0C} agrees in $52.8\%$ ($47.2\%$ mis-ranked). Table~\ref{tab:diag} reports exact policy time-shares: across all $264$ pairs, \code{ContShadow} spends $25.1\%$ of references in \code{S3-FIFO} ($45.2\%$ on \code{FIU} traces), $26.6\%$ in \code{LRU}, $18.7\%$ in \code{2Q}, $14.3\%$ in \code{MRU}, $10.7\%$ in \code{LFU-A}, and $4.6\%$ in \code{ARC}, losing by $+0.0140$ overall because mis-timed switches discard resident/ghost state.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../drift_gating_latex_source/figs/fig_shadow_ranking.pdf}
+\Description{Bar chart of top-1 shadow-cache ranking accuracy, comparing sampled 0.2-capacity shadow caches with full 1.0-capacity cold shadow caches across 9,564 evaluation windows.}
+\caption{Shadow-cache top-1 ranking accuracy across $9{,}564$ evaluation windows. The two modes have slightly different evaluation totals (4,770 vs.\ 4,794) because evaluation windows are emitted per trace--capacity run; the ``True window best is S3-FIFO'' shares are 26.1\% and 26.0\%, respectively.}
+\label{fig:ranking}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Controller Policy Time-Shares and Excess Miss Ratio vs.\ S3-FIFO}
+\label{tab:diag}
+\resizebox{\columnwidth}{!}{\input{../drift_gating_latex_source/table_ctrl_diag}}
+\end{table}
+
+Shadow ablations are in Section~\ref{sec:supp-shadow}.
+
+\section{Capacity Scaling (1\%--50\% WSS)}
+\label{sec:supp-cap}
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Mean Miss Ratios and Oracle Gains Across $1\%$--$50\%$ WSS ($W=50\text{k}$, all21 pool, $n=88$/row)}
+\label{tab:cap}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrrrr}
+\toprule
+Pool & Cap. & S3-FIFO & Per-Pair Best & Oracle($0$) & Oracle($C$) & $g(0)$ & $g(C)$ \\
+\midrule
+all21 & 1\%  & 0.5920 & 0.5818 & 0.5811 & 0.5817 & 0.0007 & 0.0000 \\
+all21 & 5\%  & 0.4934 & 0.4863 & 0.4847 & 0.4862 & 0.0016 & 0.0000 \\
+all21 & 10\% & 0.4646 & 0.4555 & 0.4528 & 0.4554 & 0.0027 & 0.0001 \\
+all21 & 25\% & 0.3932 & 0.3762 & 0.3713 & 0.3762 & 0.0049 & 0.0000 \\
+all21 & 50\% & 0.2834 & 0.2510 & 0.2464 & 0.2510 & 0.0046 & 0.0000 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Shadow Ablation Details}
+\label{sec:supp-shadow}
+Shadow ablations ($n=264$ pairs, $30$ families, Wilcoxon vs.\ \code{S3-FIFO} at $62.7$\,ns/ref) show that \code{FullShadow} (pair $\Delta=-0.0013$, family $\Delta=+0.0004$, $797.5$\,ns/ref, $p_{\text{raw}}=0.755$) and \code{FullShadow-CostAware} (pair $\Delta=-0.0009$, family $\Delta=+0.0011$, $777.3$\,ns/ref, $p_{\text{raw}}=0.981$) do not significantly improve on \code{S3-FIFO} at ${\sim}12.7\times$ CPU cost. \code{PersistentShadow} obtains the lowest mean miss ratio (pair $\Delta=-0.0062$, family $\Delta=-0.0060$, $3{,}279.1$\,ns/ref, $p_{\text{raw}}=0.055$), and \code{PersistentShadow-CostAware} shows pair $\Delta=-0.0039$ ($3{,}298.8$\,ns/ref, $p_{\text{raw}}=0.755$), both at ${\sim}51\times$ CPU overhead. Holm-correcting across the 4 shadow ablations alone yields $p_{\text{fam,Holm}}=0.218$ for \code{PersistentShadow} ($1.000$ when corrected across all 21 controller and ablation tests together), so \code{PersistentShadow}'s potential gain remains statistically inconclusive. Expanding the pool to all 21 policies including \code{CAR} and \code{SIEVE} (\code{ContShadow-21}: $\Delta=+0.0216$) degrades performance.
+
+\section{Migration and Syscall Microbenchmarks}
+\label{sec:supp-microbench}
+On an AMD Ryzen 5 3500U (Linux 7.1.5, \code{g++ 16.2.0 -O2}), \code{switchTo()} (\code{S3-FIFO} $\to$ \code{ARC}, \code{NP=100,000}, 5 warm-up trials, 50 timed trials interleaved across capacities to remove thermal bias) separates state transfer from policy construction. The state-transfer component (resident set, recency sort, access-count copy, and \code{load()}) has stable medians of $9.22$\us\ ($C=64$), $23.68$\us\ ($C=512$), $241.82$\us\ ($C=4{,}096$), and $648.90$\us\ ($C=16{,}384$), i.e., $0.144$, $0.046$, $0.059$, and $0.040$\us/page. End-to-end \code{switchTo()} additionally allocates a fresh policy whose \code{O(NP)} metadata arrays cost $79$--$472$\us\ and vary widely run-to-run(\code{tests/bench\_switchto.cpp}, \code{results/raw/switchto\_bench.csv}). Separately, an OS page-cache \code{pread} microbenchmark (\code{real_io_bench}, $p_{50}=1.47$--$4.82$\us, $p_{99}=4.75$--$21.86$\us) reflects kernel syscall/DRAM-cache overhead rather than NVMe storage or migration cost, and shows \code{PersistentShadow} cutting throughput from $332.9$\,kops/s to $167.4$\,kops/s on \code{sqlite\_join\_agg\_s101}.
+
+\section{Third-Party Cross-Check Against libCacheSim}
+\label{sec:supp-lcs}
+Six traces (\code{prog_bfs_s101}, \code{prog_btree_s101}, \code{prog_hashjoin_s101}, \code{sqlite_oltp_scan_s101}, \code{pdl_msr}, \code{fiu_homes_test}) at $1\%$, $5\%$, $10\%$ WSS; \code{libCacheSim} commit \code{9fb64ef}, \code{--ignore-obj-size}. Evaluation-span miss counts are matched to \code{pathA_sim} by differencing two prefix runs (first $N_{\text{warm}}$ and first $N_{\text{warm}}+TW$ requests). PASS means $|\Delta\text{MR}|\le0.001$. \code{libCacheSim}'s \code{lfuda} was capped at 300\,s per run (it did not finish $30{,}000$ requests in 1{,}800\,s in a first attempt). Raw rows: \code{results/raw/libcachesim_matched_validation.csv}; script \code{reproduction/run_libcachesim_matched_val.py}.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Matched-span cross-check against \texttt{libCacheSim} (18 configurations per policy).}
+\label{tab:lcs-matched}
+\resizebox{\columnwidth}{!}{\input{libcachesim_matched_table}}
+\end{table}
+
+\section{Diagnosis of the \texttt{S3-FIFO} and \texttt{CAR} Differences from \texttt{libCacheSim}}
+\label{sec:supp-diag}
+For each policy we wrote one unit-size model in which every implementation difference between \texttt{pathA\_sim} and \texttt{libCacheSim} (commit \texttt{9fb64ef}) is a switch (\path{tests/external_validation/s3fifo_diff_diagnosis.py}, \path{car_diff_diagnosis.py}). With all switches set to one side the model reproduces that simulator's evaluation-span miss ratio on the matched cross-check configurations (ours exactly; \texttt{libCacheSim} within its 4-decimal output rounding). Flipping one switch then shows which choice causes a difference.
+
+\textbf{S3-FIFO} (Table~\ref{tab:supp-diag-s3}). Every failing configuration is closed by flipping a single \texttt{libCacheSim} choice to ours: refusing to admit an object whose size is at least the small queue's size (at $C\in\{10,11\}$ the small queue holds one object, so nothing is admitted); promoting into a full main queue without evicting from it first; and filling the main queue before the first eviction.
+
+\textbf{CAR} (Table~\ref{tab:supp-diag-car}). Here no single switch explains the differences, so we also modelled the published pseudocode of CAR (Bansal and Modha, FAST 2004, Fig.~2) line by line; this model is our reading of the paper. Neither simulator is that algorithm. Ours keeps a referenced page at the $T_1$ clock head in $T_1$ (published CAR moves it to $T_2$), chooses the victim list with ARC's rule $|T_1|>p$ once per eviction (published: $|T_1|\ge\max(1,p)$, re-checked at every clock step), gives a page re-entering from a ghost list reference bit 1 (published: 0), and caps $|B_1|+|B_2|$ at $c$. \texttt{libCacheSim} follows the published replacement rule but never trims $B_2$ and adapts $p$ with integer division.
+
+\begin{table}[!htbp]\centering\scriptsize\caption{S3-FIFO: evaluation-span miss ratio of each simulator, of the two models, and of the libCacheSim model with one switch set to ours.}\label{tab:supp-diag-s3}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lrrrrrl@{}}\toprule Trace & $C$ & Ours & LCS & Model ours & Model LCS & Closing switch\\\midrule
+\code{prog\_bfs\_s101} & 11 & 0.2304 & 1.0000 & 0.2304 & 1.0000 & tiny-queue admission (0.2314)\\
+\code{prog\_bfs\_s101} & 53 & 0.0413 & 0.0457 & 0.0413 & 0.0457 & promotion eviction (0.0412)\\
+\code{prog\_hashjoin\_s101} & 10 & 0.9889 & 1.0000 & 0.9889 & 1.0000 & tiny-queue admission (0.9889)\\
+\code{fiu\_homes\_test} & 12,274 & 0.5617 & 0.5738 & 0.5617 & 0.5738 & main-first fill (0.5617)\\
+\code{fiu\_homes\_test} & 24,548 & 0.5577 & 0.5503 & 0.5577 & 0.5503 & main-first fill (0.5577)\\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[!htbp]\centering\scriptsize\caption{CAR: evaluation-span miss ratio of each simulator and of the published-pseudocode model on the 18 matched configurations; the two simulator models reproduce their simulators (not shown; see the CSV).}\label{tab:supp-diag-car}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}\toprule Trace & $f$ & Ours & LCS & Published & Ours$-$Pub. & LCS$-$Pub.\\\midrule
+\code{prog\_bfs\_s101} & 0.01 & 0.1712 & 0.1625 & 0.1721 & $-0.0009$ & $-0.0096$\\
+\code{prog\_bfs\_s101} & 0.05 & 0.0447 & 0.0574 & 0.0664 & $-0.0217$ & $-0.0090$\\
+\code{prog\_bfs\_s101} & 0.10 & 0.0319 & 0.0349 & 0.0382 & $-0.0064$ & $-0.0033$\\
+\code{prog\_btree\_s101} & 0.01 & 0.5019 & 0.5541 & 0.5029 & $-0.0009$ & $+0.0513$\\
+\code{prog\_btree\_s101} & 0.05 & 0.3303 & 0.3623 & 0.3264 & $+0.0040$ & $+0.0360$\\
+\code{prog\_btree\_s101} & 0.10 & 0.2544 & 0.2732 & 0.2513 & $+0.0031$ & $+0.0219$\\
+\code{prog\_hashjoin\_s101} & 0.01 & 0.9885 & 0.9899 & 0.9889 & $-0.0004$ & $+0.0009$\\
+\code{prog\_hashjoin\_s101} & 0.05 & 0.9420 & 0.9485 & 0.9452 & $-0.0032$ & $+0.0032$\\
+\code{prog\_hashjoin\_s101} & 0.10 & 0.8845 & 0.8933 & 0.8911 & $-0.0066$ & $+0.0021$\\
+\code{sqlite\_oltp\_scan\_s101} & 0.01 & 0.4303 & 0.4315 & 0.4301 & $+0.0002$ & $+0.0014$\\
+\code{sqlite\_oltp\_scan\_s101} & 0.05 & 0.4110 & 0.4138 & 0.4116 & $-0.0005$ & $+0.0023$\\
+\code{sqlite\_oltp\_scan\_s101} & 0.10 & 0.3882 & 0.3889 & 0.3889 & $-0.0007$ & $+0.0000$\\
+\code{pdl\_msr} & 0.01 & 0.3595 & 0.3395 & 0.3458 & $+0.0137$ & $-0.0063$\\
+\code{pdl\_msr} & 0.05 & 0.2810 & 0.2805 & 0.2831 & $-0.0021$ & $-0.0025$\\
+\code{pdl\_msr} & 0.10 & 0.2549 & 0.2497 & 0.2487 & $+0.0062$ & $+0.0010$\\
+\code{fiu\_homes\_test} & 0.01 & 0.6405 & 0.6291 & 0.6308 & $+0.0098$ & $-0.0017$\\
+\code{fiu\_homes\_test} & 0.05 & 0.5528 & 0.5549 & 0.5560 & $-0.0032$ & $-0.0011$\\
+\code{fiu\_homes\_test} & 0.10 & 0.5449 & 0.5377 & 0.5377 & $+0.0072$ & $+0.0000$\\
+\midrule Mean & & & & & $-0.0001$ & $+0.0048$\\
+Max $|\cdot|$ & & & & & $0.0217$ & $0.0513$\\
+\bottomrule\end{tabular}}\end{table}
+
+\section{Planted Control v2: Detection Rates}
+\label{sec:supp-planted-v2}
+Share of the 18 planted traces per $K$ (three phase pairs $\times$ two capacities $\times$ three seeds) with gain $\ge 0.02$ for the ground truth and for HAP steps P1, P2 and P6 ($\beta=0$). Design and criteria: \code{PLANTED_CONTROL_V2_SPEC.md}; data: \code{results/planted_control_v2/}.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Planted control v2 detection rates by number of phase changes $K$.}
+\label{tab:planted-v2}
+\input{planted_v2_table}
+\end{table}
+
+\section{Single-Trace Byte Miss Ratio Check}
+\label{sec:supp-byte}
+To test whether object-size heterogeneity alters static policy rankings at larger cache sizes, we evaluated \code{libCacheSim} (\code{cachesim}) on the \code{cloudPhysicsIO.oracleGeneral.bin} block trace ($113{,}872$ requests with object sizes) at $100\text{MiB}$, $500\text{MiB}$, and $1024\text{MiB}$ (\code{results/raw/n12_production_byte_mr.csv}). At $1024\text{MiB}$, \code{S3-FIFO} achieves both the lowest object miss ratio ($0.4922$) and lowest byte miss ratio ($0.5329$), outperforming \code{SIEVE} ($0.5653$ / $0.6173$), \code{ARC} ($0.5688$ / $0.6211$), \code{LRU} ($0.6297$ / $0.7009$), and \code{FIFO} ($0.6335$ / $0.7046$).
+
+\section{Additional Case-Study Figures and Tables}
+\label{sec:supp-extra}
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Corpus skew sensitivity ($W=50{,}000$, \texttt{controller6}). Means and $95\%$ family-cluster bootstrap CIs ($3{,}000$ resamples, seed $20261201$). Note: the $28$-trace non-kernel subset ($n=15$ families) has low statistical power.}
+\label{tab:corpus-skew}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrr}
+\toprule
+Subset ($n_{\text{pairs}}, n_{\text{fam}}$) & Oracle Gain ($\beta=0$) & State-Aware ($\beta=0$) & State-Aware ($\beta=1$) & S3-FIFO $-$ ContShadow & S3-FIFO $-$ Bandit-UCB \\
+\midrule
+All 88 traces ($264, 30$)       & $+0.0008$ $[+0.0003, +0.0014]$ & $+0.0033$ $[+0.0010, +0.0064]$ & $+0.0013$ $[+0.0001, +0.0032]$ & $-0.0140$ $[-0.0377, +0.0020]$ & $-0.0091$ $[-0.0330, +0.0065]$ \\
+Non-kernel 28 traces ($84, 15$) & $+0.0020$ $[+0.0009, +0.0038]$ & $+0.0072$ $[+0.0016, +0.0147]$ & $+0.0014$ $[+0.0002, +0.0028]$ & $-0.0073$ $[-0.0186, +0.0077]$ & $+0.0040$ $[-0.0053, +0.0179]$ \\
+Kernel-only 60 traces ($180, 15$) & $+0.0002$ $[+0.0000, +0.0003]$ & $+0.0015$ $[+0.0001, +0.0040]$ & $+0.0013$ $[+0.0000, +0.0038]$ & $-0.0171$ $[-0.0506, +0.0045]$ & $-0.0152$ $[-0.0508, +0.0057]$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../drift_gating_latex_source/figs/fig_oracle_ceiling.pdf}
+\Description{Bar chart of independent-replay oracle gain across the four trace sources at zero switch cost and at the full-refill switch cost.}
+\caption{Independent-replay oracle gain ($W=50\text{k}$) across trace sources at $c=C$ and $c=0$.}
+\label{fig:ceiling}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../drift_gating_latex_source/figs/fig_cost_sweep.pdf}
+\Description{Line chart of the share of 264 trace-capacity pairs that clear a 0.02 net miss-ratio gain as the normalized switch cost increases.}
+\caption{Share of $264$ pairs clearing $\ge 0.02$ net gain across normalized switch-cost fractions.}
+\label{fig:sweep}
+\end{figure}
+
+
+\section{Second-Implementation Cross-Check and Pool Comparison}
+\label{sec:supp-extval}
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Cross-check of \texttt{pathA\_sim} against a second implementation written by the authors (Python; \texttt{tests/external\_validation/}), rerun on 2026-12-10. S3-FIFO rows shown; EvalM = evaluation-span misses.}
+\label{tab:extval}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrr}
+\toprule
+Trace & $C$ & \code{pathA\_sim} EvalM & Ref EvalM & Diff & $|\Delta\text{MR}|$ (pp) \\
+\midrule
+\multicolumn{6}{l}{\emph{2Q, ARC, CAR, FIFO, LRU, SIEVE: $0$ miss difference in all 11 configurations}}\\
+\midrule
+\code{synth\_zipf} & 10 & 2,043 & 2,043 & $+0$ & 0.00 \\
+\code{synth\_zipf} & 50 & 585 & 585 & $+0$ & 0.00 \\
+\code{btree\_s101} & 113 & 133,761 & 133,761 & $+0$ & 0.00 \\
+\code{btree\_s101} & 565 & 86,853 & 86,811 & $+42$ & 0.02 \\
+\code{btree\_s101} & 1,130 & 66,508 & 66,508 & $+0$ & 0.00 \\
+\code{hashjoin\_s101} & 10 & 266,997 & 266,997 & $+0$ & 0.00 \\
+\code{hashjoin\_s101} & 50 & 254,714 & 254,714 & $+0$ & 0.00 \\
+\code{hashjoin\_s101} & 101 & 239,245 & 239,245 & $+0$ & 0.00 \\
+\code{bfs\_s101} & 11 & 62,384 & 62,384 & $+0$ & 0.00 \\
+\code{bfs\_s101} & 53 & 11,161 & 11,161 & $+0$ & 0.00 \\
+\code{bfs\_s101} & 106 & 9,090 & 9,090 & $+0$ & 0.00 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[h]
+\centering
+\footnotesize
+\caption{Oracle headroom by candidate pool ($W=50{,}000$, 264 trace-capacity pairs). Global static policy and per-pair best static are pool-specific. Gains are pair-weighted means; intervals are pair-weighted family-cluster bootstrap 95\% CIs.}
+\label{tab:pool-comparison}
+\resizebox{\textwidth}{!}{\input{../drift_gating_latex_source/policy_pool_results}}
+\end{table*}
+
+\section{Held-Out Confirmation: Per-Source Results}
+\label{sec:supp-holdout}
+Means over pairs per stratum (\code{modern6}, $W=50{,}000$, $\beta=0$, beam width 4). ``P1 gain'' is the independent-replay oracle gain over the per-pair best static policy; ``Live$-$replay'' is the live miss ratio of that schedule minus its replay miss ratio; ``P6 gain'' is the achievable state-aware gain. Pre-specification: \code{PREREGISTRATION_HOLDOUT.md}; selection log: \code{results/holdout/selection_log.csv}; deviations: \code{results/holdout/DEVIATIONS.md}.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Held-out results by source stratum.}
+\label{tab:holdout-strata}
+\resizebox{\columnwidth}{!}{\input{holdout_strata_table}}
+\end{table}
+
+\section{Case-Study H1, Cost-Sweep and Controller Pareto Views}
+\label{sec:supp-h1-pareto}
+Table~\ref{tab:h1} gives the case-study H1 oracle gain by source and window (main paper, Section ``Robustness and Generality''); Fig.~\ref{fig:pareto} plots each controller's miss ratio against its CPU cost; Table~\ref{tab:sweep} gives the switch-cost $\times$ window sensitivity (main paper, Section ``Sensitivity Analysis'').
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{H1 Independent-Replay Oracle Gain by Source and Window (all21 pool)}
+\label{tab:h1}
+\resizebox{\columnwidth}{!}{\input{../drift_gating_latex_source/table_h1}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{../drift_gating_latex_source/figs/fig_controllers_vs_s3fifo.pdf}
+\caption{Pareto view on a log-scale CPU axis: static baselines vs.\ 21 switching controllers (17 pre-specified, 4 post hoc). The dashed line is the fixed-capacity \texttt{S3-FIFO} mean miss ratio ($0.5166$); every evaluated controller sits above it (higher miss ratio) at higher CPU cost.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Switch-Cost $\times$ Window Sensitivity (all21 pool; $n=264$, $1\%$--$10\%$ WSS)}
+\label{tab:sweep}
+\resizebox{\columnwidth}{!}{\input{../drift_gating_latex_source/table_cost_sweep}}
+\end{table}
+
+\section{Trace-Only Drift Metrics (Exploratory)}
+\label{sec:supp-drift}
+\input{../drift_gating_latex_source/phase6_results}
+
+\section{Real-System and Object-Size Checks: Details}
+\label{sec:supp-realsystem}
+These tables give the details behind the paper's section ``Real-System and Object-Size Checks''; the hypothesis decisions are in that section's table. Sources: \path{results/redis_study/summary.json}, \path{overhead_summary.json}, \path{overhead.csv}, \path{results/bytesim/summary.json}, \path{results/holdout/published_claims2.json} and \path{published_claims2_sized.json}.
+
+\begin{table*}[t]\centering\footnotesize\caption{Redis study, descriptive (159 pairs). Miss ratio on repeat A, pair-weighted mean, and number of pairs where the policy is the best static one.}\label{tab:supp-redis-desc}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrr@{}}\toprule Policy & Mean miss ratio & Best static (pairs)\\\midrule
+\code{allkeys-lru} & $0.5734$ & 68\\
+\code{allkeys-lfu} & $0.5686$ & 86\\
+\code{allkeys-random} & $0.5824$ & 5\\
+\midrule \multicolumn{3}{@{}l@{}}{Redis \code{allkeys-lru} $-$ simulator LRU: median $+0.0016$, mean $+0.0050$, 5th--95th pct.\ $-0.0035$ to $+0.0343$}\\
+\multicolumn{3}{@{}l@{}}{DBSIZE$/C$: mean $0.994$, range $0.819$--$1.031$; median oracle switches 9}\\
+\bottomrule\end{tabular}}\end{table*}
+\begin{table*}[t]\centering\footnotesize\caption{Redis overhead microbenchmark (unpaced, median of 3 repeats; median-WSS trace of each stratum at 5\% WSS). Throughput in thousand requests/s; latency of 1{,}000 unpipelined commands in $\mu$s.}\label{tab:supp-redis-overhead}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}\toprule Stratum & Static & Alternating & Ratio & PING med. & CONFIG SET med. & CONFIG SET p99\\\midrule
+alibabaBlock & 165.1 & 156.9 & 0.950 & 40.1 & 39.5 & 53.4\\
+cloudphysics & 116.5 & 122.1 & 1.048 & 39.7 & 40.2 & 62.7\\
+metaCDN & 112.5 & 111.2 & 0.989 & 48.8 & 49.2 & 66.7\\
+metaStorage & 126.1 & 126.1 & 1.000 & 48.7 & 46.8 & 75.9\\
+msr & 87.2 & 82.1 & 0.941 & 53.6 & 54.3 & 93.8\\
+tencentBlock & 157.5 & 149.3 & 0.948 & 47.9 & 49.5 & 85.4\\
+tencentPhoto & 91.1 & 90.5 & 0.994 & 43.9 & 49.9 & 108.0\\
+twitter & 199.7 & 213.9 & 1.071 & 51.0 & 50.4 & 87.9\\
+wiki & 101.4 & 99.7 & 0.983 & 44.5 & 47.5 & 76.7\\
+\bottomrule\end{tabular}}\end{table*}
+\begin{table*}[t]\centering\footnotesize\caption{Object-size study, descriptive (159 pairs). Pair-weighted mean byte and object miss ratio of each static policy, and number of pairs where it is the best static policy by each metric. The best policy differs between the metrics on 20.8\% of pairs.}\label{tab:supp-bytes-desc}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrr@{}}\toprule Policy & Byte MR & Object MR & Best (byte) & Best (object)\\\midrule
+\code{LRU} & $0.6147$ & $0.5641$ & 26 & 21\\
+\code{CLOCK} & $0.6126$ & $0.5610$ & 10 & 13\\
+\code{2Q} & $0.5996$ & $0.5481$ & 23 & 20\\
+\code{S3-FIFO} & $0.5949$ & $0.5400$ & 96 & 92\\
+\code{SIEVE} & $0.6082$ & $0.5506$ & 4 & 13\\
+\midrule\multicolumn{5}{@{}l@{}}{Byte MR: replay oracle $0.5863$, live $0.5913$, beam $0.5869$, best static $0.5890$}\\
+\bottomrule\end{tabular}}\end{table*}
+\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}\caption{S3-FIFO and SIEVE claims (\texttt{libCacheSim}, 159 pairs): mean difference, naive pair-level, trace-cluster and stratum-cluster 95\% CIs, and pairs better/worse.}\label{tab:supp-claims2}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llrcccr@{}}\toprule Setting & Comparison & Mean & Pair CI & Trace CI & Stratum CI & B/W\\\midrule
+Unit size & S3-FIFO $-$ LRU & $-0.0219$ & $[-0.0279, -0.0162]$ & $[-0.0310, -0.0131]$ & $[-0.0352, -0.0073]$ & 116/35\\
+ & S3-FIFO $-$ W-TinyLFU & $-0.0273$ & $[-0.0357, -0.0188]$ & $[-0.0408, -0.0154]$ & $[-0.0404, -0.0158]$ & 130/22\\
+ & S3-FIFO $-$ ARC & $-0.0027$ & $[-0.0056, +0.0003]$ & $[-0.0069, +0.0014]$ & $[-0.0080, +0.0045]$ & 90/60\\
+ & SIEVE $-$ LRU & $-0.0048$ & $[-0.0120, +0.0038]$ & $[-0.0154, +0.0084]$ & $[-0.0192, +0.0113]$ & 103/50\\
+ & SIEVE $-$ ARC & $+0.0145$ & $[+0.0087, +0.0217]$ & $[+0.0066, +0.0266]$ & $[+0.0048, +0.0288]$ & 24/120\\
+\midrule
+Sized, object & S3-FIFO $-$ LRU & $-0.0226$ & $[-0.0287, -0.0167]$ & $[-0.0315, -0.0137]$ & $[-0.0372, -0.0074]$ & 112/39\\
+ & S3-FIFO $-$ W-TinyLFU & $-0.0332$ & $[-0.0405, -0.0264]$ & $[-0.0439, -0.0233]$ & $[-0.0466, -0.0228]$ & 134/20\\
+ & S3-FIFO $-$ ARC & $-0.0202$ & $[-0.0254, -0.0154]$ & $[-0.0288, -0.0127]$ & $[-0.0396, -0.0104]$ & 122/36\\
+ & SIEVE $-$ LRU & $-0.0135$ & $[-0.0195, -0.0074]$ & $[-0.0222, -0.0045]$ & $[-0.0245, -0.0036]$ & 102/50\\
+ & SIEVE $-$ ARC & $-0.0111$ & $[-0.0179, -0.0043]$ & $[-0.0222, -0.0010]$ & $[-0.0379, +0.0047]$ & 78/67\\
+\midrule
+Sized, byte & S3-FIFO $-$ LRU & $-0.0199$ & $[-0.0262, -0.0140]$ & $[-0.0287, -0.0111]$ & $[-0.0336, -0.0034]$ & 119/31\\
+ & S3-FIFO $-$ W-TinyLFU & $-0.0402$ & $[-0.0546, -0.0282]$ & $[-0.0563, -0.0259]$ & $[-0.0624, -0.0282]$ & 119/32\\
+ & S3-FIFO $-$ ARC & $-0.0230$ & $[-0.0292, -0.0171]$ & $[-0.0332, -0.0137]$ & $[-0.0479, -0.0097]$ & 115/39\\
+ & SIEVE $-$ LRU & $-0.0066$ & $[-0.0130, +0.0005]$ & $[-0.0149, +0.0019]$ & $[-0.0174, +0.0018]$ & 98/50\\
+ & SIEVE $-$ ARC & $-0.0097$ & $[-0.0186, -0.0011]$ & $[-0.0238, +0.0029]$ & $[-0.0440, +0.0095]$ & 64/79\\
+
+\bottomrule\end{tabular}}\end{table*}
+
 \section{Reproducibility Package}
-To regenerate the manuscript and supplement PDFs from the checked-in results, run \path{make pdf} from the repository root. To rerun the complete experiment and regenerate results and assets, run \path{make all}; see \path{REPRODUCIBILITY.md} for trace acquisition and environment details.
+The following ordered commands regenerate the derived paper tables, figures, Belady CSV, and N13 summary from the checked-in raw CSVs and locally available traces. Wall times were measured on 2026-12-10 in a fresh shallow clone of the public repository (branch \path{fix/audit-p0}, commit \path{523ea63}) on the machine recorded in \path{REPRODUCIBILITY.md}: \path{make build} 22.1 s; \path{make stats} 5.1 s; \path{run_belady.py} 36.1 s (264 rows); \path{run_n13_select_dont_switch.py} 88.0 s (264 pairs); \path{make tables} 5.7 s; \path{make noise-floor-assets} 3.8 s; \path{analyze_independent_drift.py} 22.9 s; \path{make verify} 6.2 s (15 PASS, 0 FAIL); \path{make pdf-acmart} 6.0 s; and \path{check_paper_numbers.py} (OVERALL OK). Every step succeeded. The regenerated files matched the committed ones except the noise-floor table and two $\beta=1$ values in the noise-floor text, which were stale; they were regenerated from the current raw data and the paper now uses the regenerated values. These timings are environment-specific measurements, not guarantees.
+
+{\scriptsize
+\begin{verbatim}
+make build
+make stats
+python3 reproduction/pathA_study/run_belady.py \
+    --workers 8
+python3 reproduction/run_n13_select_dont_switch.py
+make tables
+make noise-floor-assets
+python3 \
+  reproduction/pathA_study/analyze_independent_drift.py \
+  --force
+make verify
+make pdf-acmart
+\end{verbatim}}
+
+The Belady command writes \path{results/reproduced_statistics/belady_min.csv}; the N13 command writes \path{results/raw/n13_select_dont_switch.csv} and \path{results/reproduced_statistics/n13_summary.json}. \path{make tables} generates LaTeX table inputs and the paper-asset PDFs from existing raw CSVs. The Phase 6 command regenerates \path{phase6_results.tex} and \path{figs/fig_drift_gain.pdf}. Figures 2--7 are generated by \path{make tables}, \path{make noise-floor-assets}, and the Phase 6 command.
+
+This tested subset regenerates every derived table, figure and checked number from the archived raw results; it does not rerun the primary, ablation, reviewer, sensitivity, held-out, Redis or object-size experiments, each of which was run once from the scripts listed in \path{REPRODUCIBILITY.md}. The runtime of the full \path{make all} is not verified. Consult \path{REPRODUCIBILITY.md} for the expanded Makefile target sequence and trace/environment requirements. The ACM manuscript PDF is built by \path{make pdf-acmart}; the supplementary PDF is built by the same command.
 
 \end{document}

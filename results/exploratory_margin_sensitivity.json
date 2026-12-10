@@ -1,0 +1,42 @@
+{
+  "label": "exploratory",
+  "deltas": [
+    0.02,
+    0.01,
+    0.005
+  ],
+  "rows": {
+    "0.02": {
+      "HC2 beam gain upper CI < d": true,
+      "HC5 share of control pairs with P1 gain >= d (<=5%)": 0.0,
+      "RS3 upper CI < d": true,
+      "RS4 share same-policy noise gain >= d (<=5%)": 0.0,
+      "BH2 upper CI < d": true,
+      "BH2 floored upper CI < d": true
+    },
+    "0.01": {
+      "HC2 beam gain upper CI < d": true,
+      "HC5 share of control pairs with P1 gain >= d (<=5%)": 0.0,
+      "RS3 upper CI < d": true,
+      "RS4 share same-policy noise gain >= d (<=5%)": 0.0,
+      "BH2 upper CI < d": true,
+      "BH2 floored upper CI < d": true
+    },
+    "0.005": {
+      "HC2 beam gain upper CI < d": false,
+      "HC5 share of control pairs with P1 gain >= d (<=5%)": 0.0,
+      "RS3 upper CI < d": true,
+      "RS4 share same-policy noise gain >= d (<=5%)": 0.05660377358490566,
+      "BH2 upper CI < d": true,
+      "BH2 floored upper CI < d": false
+    }
+  },
+  "upper_bounds": {
+    "HC2": 0.00740452043946541,
+    "RS3": -0.0011778238585387593,
+    "BH2": 0.004475367610062898,
+    "BH2_floored": 0.00550681320754717,
+    "HC5_max_P1_gain": 0.0007718360000000257,
+    "RS4_max_noise": 0.0071687755102041
+  }
+}

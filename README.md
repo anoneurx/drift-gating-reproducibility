@@ -1,35 +1,33 @@
-# When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study
-### A Reproducible Headroom Study Artifact README
-
-><small>Submission-ready manuscript ACM Transactions on Storage long paper.</small>
-><small> corresponding author: Anonymous Author (anonymous@review.blind, )</small>
-><small> other authors: Anonymous Author, Anonymous Author, Anonymous Author (Anonymous Institution, Lahore)</small>
-><small> Funding: Anonymous Research Lab</small>
+# Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol
+### Artifact for the ACM TOS submission (manuscript: `drift_gating_latex_source/main_acmart.pdf`, supplement: `supplement/supplement.pdf`)
 
 ## 1. Summary
 
-We study whether online cache-policy switching can materially improve on the best single static policy on the same workload. Using an exact Viterbi DP hindsight oracle over 88 traces, 21 replacement policies, 17 online switching controllers (choosing from a 6-policy pool **excluding CAR and SIEVE**), cache capacities from 1% to 50% WSS, five window sizes (W ∈ {5k, 10k, 25k, 50k, 100k}), and nine switch-cost fractions (0–C), we find the independent-replay switching headroom is small in practice once realistic switch costs are applied.
+The paper contributes the **Headroom Audit Protocol (HAP)**, a seven-step method (P1-P7) for deciding whether switching between
+cache-replacement policies beats the best static policy: an independent-replay DP oracle (P1), a live state-carrying audit (P2),
+noise-floor controls (P3), a headroom decomposition (P4), family-cluster inference with non-superiority/equivalence margins (P5),
+a state-aware beam search that returns achievable schedules (P6), and an optional prefix selector (P7). Three propositions show
+that independent replay bounds state-carrying execution in neither direction and that the beam value is an achievable lower bound.
 
-**Central finding:** Of the 0.0089 miss-ratio gap between global best static (CAR, 0.5151) and the zero-cost independent-replay oracle (0.5062, 1%–10% WSS), **69.4%** (+0.00620) comes from choosing a fixed policy per trace, **11.8%** (+0.00105) from per-pair static selection, and only **18.8%** (+0.00168) from within-trace switching. Live state-carrying execution of those zero-cost DP schedules (`results/raw/live_oracle.csv`) raises mean miss ratio to **0.5120** (higher on 151/264 pairs, tied on 104, lower on 9), incurring +1,211 extra misses per switched window and erasing the within-trace switching gain.
-
-All 17 online controllers show no significant difference from static S3-FIFO under family-level Holm-corrected Wilcoxon tests (n=30 families; adjusted p = 1.000 across 17 controllers — **not establishing equivalence**). PersistentShadow obtains Δ=−0.0062 (p_raw=0.055, p_fam_Holm=0.218 across 4 ablations, 1.000 across all 21 tests), remaining **inconclusive** at ~58× CPU overhead (3,279 ns/ref vs. 56.7 ns/ref baseline).
-
-**Simulator:** C++17 single-file `src/pathA_sim.cpp` (approximately 2,060 lines).
-**Oracle:** Exact under the *independent-replay model* (each policy runs with its own warm cache; real switching incurs additional cold-start misses — see `results/raw/live_oracle.csv`).
-
+HAP is validated on (i) an 88-trace case study (exploratory), (ii) two pre-stated planted controls with known ground truth, and
+(iii) a **pre-registered confirmation on 53 held-out production traces** (`PREREGISTRATION_HOLDOUT.md`, registered by public git
+push before any held-out trace was downloaded).
 
 ## 2. Key Results
 
-| # | Finding | Paper Reference |
-|---|---------|-----------------|
-| 1 | **Central result: 69.4%** of the 0.0089 gap from CAR to the zero-cost oracle comes from per-trace static selection; only **18.8%** from within-trace switching. Live state-carrying execution (c=0) erases the within-trace gain (MR 0.5120 vs. 0.5078 per-pair best static). | Sec. VIII (Results/Headroom split), `results/raw/live_oracle.csv` |
-| 2 | **0 of 264 pairs** clear ≥ 2% net gain at c = C (full refill); **0 of 440** across the extended 1%–50% WSS grid; **0 of 264** at c ≥ 0.50C | Table III (H1), Fig. 2 |
-| 3 | **At c = 0, W = 5k:** 18/264 pairs clear the 2% threshold (W=100k also verified: 1/264) | Table III (H1), Table V (cost sweep) |
-| 4 | **No online controller shows a significant improvement over static S3-FIFO** (family-level mean miss-ratio excess +0.0091 to +0.0162; pair-level +0.0109 to +0.0165; Holm-adjusted p = 1.000 — not establishing equivalence). Controllers select from 6-policy pool **excluding CAR and SIEVE**. | `drift_gating_latex_source/table_h2.tex`, Fig. 3 |
-| 5 | **PersistentShadow** achieves Δ=−0.0062 (p_raw=0.055, p_fam_Holm=0.218 across 4 ablations) — **inconclusive** at ~58× CPU overhead | `results/reproduced_statistics/controller_ablation_cis.csv` |
-| 6 | **Belady MIN** achieves 0.4211 mean MR across 264 pairs (gap 0.0868 vs. per-pair best static 0.5078); strictly fewer misses on 235/264 pairs (29 ties, 0 worse) | `results/reproduced_statistics/belady_min.csv` |
+| # | Finding | Source |
+|---|---------|--------|
+| 1 | Held-out confirmation (pre-registered HC1-HC5): all 5 supported on 53 traces / 159 pairs (live-minus-replay +0.0084 [0.0051, 0.0118]; beam gain 0.0039; 17/17 controllers equivalent to S3-FIFO at ±0.02). Secondary S1 (controller6): HC1-HC3 hold, HC4 does not (CI includes 0) | `results/holdout/summary.json` |
+| 1b | Redis 8.0.6 real-system check (pre-specified addendum, not blind to corpus): RS1-RS4 all supported on 159 pairs (live-minus-replay +0.0045 [0.0027, 0.0065]; live switching worse than best static, -0.0028 [-0.0047, -0.0012]; same-policy noise gain never reaches 0.02); CONFIG SET costs ~ a PING | `results/redis_study/summary.json`, `overhead_summary.json` |
+| 1c | Object-size check (byte capacity, 5 policies): BH1, BH2 supported (live-minus-replay +0.0049 byte MR; beam gain 0.0021 [0.0002, 0.0045]); best static differs between byte and object MR on 20.8% of pairs | `results/bytesim/summary.json` |
+| 1d | P5 on S3-FIFO/SIEVE claims (libCacheSim, unit size and with sizes): S3-FIFO < LRU and < W-TinyLFU in all settings; SIEVE vs ARC reverses with object sizes; on byte MR the naive interval accepts SIEVE < ARC but the trace-cluster interval does not | `results/holdout/published_claims2.json`, `published_claims2_sized.json` |
+| 2 | Planted control v2 (pre-stated): sensitivity PV1 passed 18/18, specificity PV3 passed; independent replay missed achievable gain of 0.08-0.13 that only the state-aware search (P6) found | `results/planted_control_v2/summary.json` |
+| 3 | Planted control v1 (pre-stated): primary criterion failed (6/24); reported as-is | `results/planted_control/planted_summary.json` |
+| 4 | 88-trace case study: state-aware achievable gain over best static 0.0033 (controller6), 0.0031 (modern6), 0.0030 (modern5) at zero switch cost | `results/reproduced_statistics/state_aware_summary.csv` |
+| 5 | 17 pre-specified controllers: none improves on static S3-FIFO by 0.02 or more (95% family-cluster non-superiority); equivalence not shown in controller6 | `results/reproduced_statistics/tost_controllers_vs_s3fifo.csv` |
+| 6 | Third-party check (libCacheSim, matched span): LRU, FIFO, CLOCK, ARC, SIEVE, 2Q, MRU 18/18; S3-FIFO 13/18; CAR 2/18 | `results/raw/libcachesim_matched_validation.csv` |
 
----
+All numbers in the manuscript map to files in `claims_to_sources.csv`; `python3 check_paper_numbers.py` and `make verify` check them.
 
 ## 3. Requirements
 
@@ -48,7 +46,7 @@ All 17 online controllers show no significant difference from static S3-FIFO und
 | Disk | 2 GB (without traces) | — |
 | CPU | x86-64 | Intel/AMD, 8+ cores recommended |
 
-**Expected runtime:** ~4–8 hours for `make all` on 8 cores (dominated by the oracle simulation over 88 traces).
+**Expected runtime:** ~4–8 hours for the 88-trace study on 8 cores; the held-out study (`make holdout`) needs ~15-20 CPU-hours, ~1.5 GB of downloads, and up to ~10 GB RAM per libCacheSim run. The real-system/object-size studies (`make redis-study bytesim claims2`; needs `redis-server` 8.x) take ~4 h for Redis (paced replay, 5 workers) plus ~2.5 h on 8 cores for the rest, and re-download sized trace prefixes (~1 GB).
 
 ---
 
@@ -248,7 +246,7 @@ As disclosed in the paper:
 
 4. **Controller pool** — the 17 primary controllers choose from a **6-policy pool** (LRU, LFU-A, 2Q, MRU, S3-FIFO, ARC) that **excludes CAR and SIEVE**. Only ContShadow-21 includes all 21 policies (and degrades to +0.0216).
 
-5. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle shows +1,211 extra misses per switched window (global mean across the 264 primary pairs at c=0; FIU-homes alone gives 1,213 extra-total / 1,163 after-switch). Migration latency medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16,384).
+5. **Switching cost** — migration/end-to-end switchTo() microbenchmarks and real-IO syscall benchmark are reported; live oracle shows +1,213 extra misses per switched window (global mean across the 264 primary pairs at c=0; FIU-homes alone gives 1,213 extra-total / 1,163 after-switch). Migration latency medians: 9.22μs (C=64), 23.68μs (C=512), 241.82μs (C=4096), 648.90μs (C=16,384).
 
 6. **Statistical interpretation** — Holm p=1.000 for 17 controllers does NOT establish equivalence; it means none shows a statistically reliable improvement at this sample size. PersistentShadow's p_raw=0.055 gives p_fam_Holm=0.218 across 4 ablations (1.000 when corrected across all 21 tests).
 

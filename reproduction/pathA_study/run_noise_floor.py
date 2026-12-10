@@ -586,6 +586,9 @@ def write_paper_assets(rows, config):
     figure_path = ROOT / "supplement" / "fig_noise_floor.pdf"
     fig.savefig(figure_path, bbox_inches="tight")
     plt.close(fig)
+    # the ACM manuscript includes the copy under drift_gating_latex_source/supplement/
+    (ROOT / "drift_gating_latex_source" / "supplement").mkdir(parents=True, exist_ok=True)
+    (ROOT / "drift_gating_latex_source" / "supplement" / "fig_noise_floor.pdf").write_bytes(figure_path.read_bytes())
 
     zipf_wss = {
         (r["control_type"], float(r["alpha"])): r
@@ -631,21 +634,21 @@ def write_paper_assets(rows, config):
         float(r["net_gain_vs_best"]) >= 0.02 for r in real_5k_zero
     )
     corrected_results = (
-        r"\textbf{Noise-floor controls.} Table~\ref{tab:noise-floor-controls} reports "
-        "the four control types separately. The shuffled controls preserve original "
-        "$50{,}000$-reference blocks, so they are not stationary nulls when "
-        "$W<50{,}000$; below that window size, the primary correction uses only the "
-        "three stationary Zipf controls. At $W=50{,}000$ and $\\beta=0$, the real-trace "
+        r"\textbf{Noise-floor controls (primary null: stationary Zipf).} Table~\ref{tab:noise-floor-controls} reports "
+        "the four control types separately. We pre-specify the \\emph{stationary Zipf} controls (iid Zipf + "
+        "support-matched Zipf) as the primary null because they remove temporal structure without preserving "
+        "real $50{,}000$-reference blocks; shuffled controls are reported as a sensitivity because they preserve "
+        "block structure and are not stationary nulls when $W<50{,}000$. Below $W=50{,}000$, the primary "
+        "correction uses only the three stationary Zipf controls. At $W=50{,}000$ and $\\beta=0$, the real-trace "
         f"family-macro gain was ${primary_iid['real_family_macro_mean']:.4f}$. "
         f"Stationary iid Zipf and support-matched Zipf controls alone leave "
         f"${primary_iid['noise_corrected_family_macro_mean']:.4f}$ and "
-        f"${primary_matched['noise_corrected_family_macro_mean']:.4f}$, respectively. "
-        "Including the two shuffle controls changes those estimates to "
+        f"${primary_matched['noise_corrected_family_macro_mean']:.4f}$, respectively (primary). "
+        "Including the two shuffle controls (sensitivity) changes those estimates to "
         f"${primary_iid_shuffled['noise_corrected_family_macro_mean']:.4f}$ and "
-        f"${primary_matched_shuffled['noise_corrected_family_macro_mean']:.4f}$. "
-        "The controls therefore do not support a single correction that is robust to "
-        "null construction; the shuffle-inclusive estimate should not be summarized "
-        "as a universal fraction of selection noise. At $W=5{,}000$ and $\\beta=0$, "
+        f"${primary_matched_shuffled['noise_corrected_family_macro_mean']:.4f}$; "
+        "this shuffle-inclusive estimate is not summarized as a universal fraction of selection noise. "
+        "At $W=5{,}000$ and $\\beta=0$, "
         f"neither stationary control type had observations at $g\\ge .02$ "
         f"({iid_5k['count_ge_0_02']}/{iid_5k['n_pairs']} iid; "
         f"{matched_5k['count_ge_0_02']}/{matched_5k['n_pairs']} support-matched), "
@@ -656,8 +659,8 @@ def write_paper_assets(rows, config):
         "structure and are reported separately. The largest control observation was "
         f"$g={float(max_control['net_gain_vs_best']):.4f}$ for {max_control_label} "
         f"at $W={int(max_control['window']):,}$, $\\beta={float(max_control['cost_frac']):.2f}$, "
-        f"$C={int(max_control['C']):,}$ ({float(max_control['cap_frac']):.0%} WSS; "
-        f"trace {max_control['trace']}). "
+        f"$C={int(max_control['C']):,}$ ({float(max_control['cap_frac']) * 100:.0f}\\% WSS; "
+        f"trace {max_control['trace'].replace('_', chr(92) + '_')}). "
         "At $\\beta=1$ and $W=50{,}000$, stationary-control-corrected gains were "
         f"${high_iid['noise_corrected_family_macro_mean']:.6f}$ (iid) and "
         f"${high_matched['noise_corrected_family_macro_mean']:.6f}$ (support-matched). "
@@ -669,7 +672,8 @@ def write_paper_assets(rows, config):
             corrected_results,
             r"\begin{figure*}[t]",
             r"\centering",
-            r"\includegraphics[width=0.98\textwidth]{../supplement/fig_noise_floor.pdf}",
+            r"\includegraphics[width=0.98\textwidth]{supplement/fig_noise_floor.pdf}",
+            r"\Description{Line and bar plots of real-trace family-macro gain, each of the four noise-control types, and gains corrected using stationary Zipf controls; shaded bands are 95 percent bootstrap intervals.}",
             r"\caption{Real-trace family-macro gain, each control type separately, and family-macro gains corrected using stationary Zipf controls. Shading is the 95\% family-cluster bootstrap interval. The dashed line marks $0.02$, which is a threshold on individual pair gains, not on the family-macro means plotted here.}",
             r"\label{fig:noise-floor-correction}",
             r"\end{figure*}",

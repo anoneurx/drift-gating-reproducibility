@@ -1,0 +1,356 @@
+{
+  "PV1_sensitivity_gtrue_ge_0.04": {
+    "n": 18,
+    "detected": 18,
+    "pass": true
+  },
+  "PV2_p2_catches_overstatement": {
+    "n": 0,
+    "p2_below_0.02": 0,
+    "pass": null
+  },
+  "PV3_specificity_negatives": {
+    "n": 18,
+    "p6_ge_0.02": 0,
+    "p1_ge_0.02": 0,
+    "pass": true
+  },
+  "power_curve": [
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "K",
+      "level": 1,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.3333333333333333,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "K",
+      "level": 3,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "K",
+      "level": 7,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "K",
+      "level": 15,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0,0.02)",
+      "n": 45,
+      "p1_gain_rate": 0.0,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 0.4
+    },
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0.02,0.04)",
+      "n": 6,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 1.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0.04,0.1)",
+      "n": 6,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 1.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "modern6",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0.1,9)",
+      "n": 12,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 1.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "K",
+      "level": 1,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.3333333333333333,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "K",
+      "level": 3,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "K",
+      "level": 7,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "K",
+      "level": 15,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0,0.02)",
+      "n": 45,
+      "p1_gain_rate": 0.0,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 0.4
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0.02,0.04)",
+      "n": 6,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 1.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0.04,0.1)",
+      "n": 6,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 1.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "modern6",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0.1,9)",
+      "n": 12,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 1.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "K",
+      "level": 1,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.16666666666666666,
+      "p6_gain_rate": 0.3333333333333333,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "K",
+      "level": 3,
+      "n": 18,
+      "p1_gain_rate": 0.6666666666666666,
+      "p2_live_gain_rate": 0.16666666666666666,
+      "p6_gain_rate": 0.6111111111111112,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "K",
+      "level": 7,
+      "n": 18,
+      "p1_gain_rate": 0.6111111111111112,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "K",
+      "level": 15,
+      "n": 18,
+      "p1_gain_rate": 0.5555555555555556,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.5
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0,0.02)",
+      "n": 45,
+      "p1_gain_rate": 0.26666666666666666,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 0.3111111111111111
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0.02,0.04)",
+      "n": 3,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0.04,0.1)",
+      "n": 24,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 0.25,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "all21",
+      "window": 10000,
+      "by": "g_true_bin",
+      "level": "[0.1,9)",
+      "n": 0,
+      "p1_gain_rate": null,
+      "p2_live_gain_rate": null,
+      "p6_gain_rate": null
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "K",
+      "level": 1,
+      "n": 18,
+      "p1_gain_rate": 0.3333333333333333,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.3333333333333333,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "K",
+      "level": 3,
+      "n": 18,
+      "p1_gain_rate": 0.6666666666666666,
+      "p2_live_gain_rate": 0.3333333333333333,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "K",
+      "level": 7,
+      "n": 18,
+      "p1_gain_rate": 0.6111111111111112,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.3333333333333333
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "K",
+      "level": 15,
+      "n": 18,
+      "p1_gain_rate": 0.5555555555555556,
+      "p2_live_gain_rate": 0.16666666666666666,
+      "p6_gain_rate": 0.6666666666666666,
+      "g_true_rate": 0.5
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0,0.02)",
+      "n": 45,
+      "p1_gain_rate": 0.26666666666666666,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 0.3333333333333333
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0.02,0.04)",
+      "n": 3,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 0.0,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0.04,0.1)",
+      "n": 24,
+      "p1_gain_rate": 1.0,
+      "p2_live_gain_rate": 0.625,
+      "p6_gain_rate": 1.0
+    },
+    {
+      "pool": "all21",
+      "window": 50000,
+      "by": "g_true_bin",
+      "level": "[0.1,9)",
+      "n": 0,
+      "p1_gain_rate": null,
+      "p2_live_gain_rate": null,
+      "p6_gain_rate": null
+    }
+  ]
+}
