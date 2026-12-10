@@ -126,7 +126,110 @@
     "mean_gain": 5.4336333333334774e-05,
     "supported": true
   },
-  "S1_controller6": "pending: controller6 pairs 8/159",
+  "S1_controller6": {
+    "HC1": {
+      "trace_cluster": {
+        "mean": 0.013070132974842772,
+        "ci_low": 0.009850561780345919,
+        "ci_high": 0.016425350914937107,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.013070132974842772,
+        "ci_low": 0.008745569552173921,
+        "ci_high": 0.01766423920325328,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "counts": {
+        "live_worse": 135,
+        "live_better": 8,
+        "tied": 16
+      },
+      "supported": true
+    },
+    "HC2": {
+      "trace_cluster": {
+        "mean": 0.0027071195157232705,
+        "ci_low": 0.0006959031963836478,
+        "ci_high": 0.005906908584119493,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0027071195157232705,
+        "ci_low": 0.0004298239215686274,
+        "ci_high": 0.005826238905402542,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "pairs_ge_delta": 4,
+      "supported": true
+    },
+    "HC4": {
+      "global_best_static": "S3-FIFO",
+      "total": {
+        "mean": 0.010555499150943396,
+        "ci_low": 0.0075631602632075514,
+        "ci_high": 0.014080676071698111,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T": {
+        "mean": 0.005941363597484276,
+        "ci_low": 0.0034040234212264135,
+        "ci_high": 0.009051150847169809,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "P": {
+        "mean": 0.001147178176100628,
+        "ci_low": 0.0006246586028301876,
+        "ci_high": 0.0017755523691823855,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "S": {
+        "mean": 0.003466957377358493,
+        "ci_low": 0.0021369362444968554,
+        "ci_high": 0.005006057526886795,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T_minus_S": {
+        "trace_cluster": {
+          "mean": 0.0024744062201257845,
+          "ci_low": -0.0005096390196540867,
+          "ci_high": 0.0057502110756289275,
+          "n_pairs": 159,
+          "n_clusters": 53
+        },
+        "stratum_cluster_sensitivity": {
+          "mean": 0.0024744062201257845,
+          "ci_low": -0.0023964224990713563,
+          "ci_high": 0.006976924332122081,
+          "n_pairs": 159,
+          "n_clusters": 9
+        }
+      },
+      "shares_pct": {
+        "T": 56.28690327688831,
+        "P": 10.868061848104068,
+        "S": 32.845034875007634
+      },
+      "supported": false
+    },
+    "HC3": {
+      "n_primary": 17,
+      "non_superiority": 17,
+      "equivalence": 0,
+      "ci_below_zero (controller better)": 0,
+      "ci_above_zero (controller worse)": 17,
+      "largest_compatible_improvement": -0.007900038108490565,
+      "supported": true
+    }
+  },
   "S2_beta1_modern6": {
     "HC1": {
       "trace_cluster": {

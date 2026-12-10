@@ -116,3 +116,8 @@ S2 beta=1: HC1 not supported (-0.0003 [-0.0010,0.0000]); HC2 0.0011. Beam MR 0.5
 Superseded: first analysis at 02:45 used 6 incomplete pairs (see DEVIATIONS.md).
 ### T7 result (pre-registered S3; libCacheSim oracleGeneralBin; 636/636 configs): LeCaR-LRU -0.0044 [-0.0083,-0.0020]; CACHEUS-LRU -0.0113 [-0.0185,-0.0052] (median -0.0001);
 LeCaR-ARC +0.0149 [0.0095,0.0206]; CACHEUS-ARC +0.0079 [0.0022,0.0126]. Naive and cluster CIs agree in sign.
+
+## 2026-12-10 12:3x PKT — held-out secondary phase complete
+- holdout-secondary (systemd user unit, restarted 10:28 after power cut) finished 148/148 new pairs; aggregated; validate_pairs: 315 files, 0 incomplete.
+- analyze_holdout: HC1-HC5 (modern6) unchanged, all supported. S1 (controller6): HC1, HC2, HC3 (non-superiority) hold; equivalence 0/17 (all controllers reliably worse than S3-FIFO); HC4 NOT supported (T-S CI [-0.0005, 0.0058]). Reported as-is in sec:holdout; synthesis point (iii) qualified.
+- PLACEHOLDER-S1 filled; README key-results row 1 filled. Backups: main_acmart_template.tex.bak-20261210-s1, README.md.bak-20261210-s1.

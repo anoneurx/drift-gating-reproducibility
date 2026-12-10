@@ -30,7 +30,7 @@ report bad results; keep paper trail; never delete user data).
 7. One task at a time: finish, verify (build, make verify, check_paper_numbers.py), record (WORKLOG, CHANGELOG_AGENT, claims_to_sources), commit.
 8. Pushing only to branch fix/audit-p0; merging to main is the authors' decision.
 
-## TODO (status as of 2026-12-09 18:40)
+## TODO (status as of 2026-12-10 12:40)
 | # | Task | Audit issue | Status |
 |---|---|---|---|
 | T0 | Commit pending T8 text edits | #5 | done (9e2dbbd) |
@@ -38,18 +38,18 @@ report bad results; keep paper trail; never delete user data).
 | T3 | modern6 state-aware beam; side-by-side | #2, #7 | done (861b947) |
 | T4 | Pre-registration (held-out + planted v2), pushed before data | #1, #4, #8 | done (625925b) |
 | T8a | HAP to Sec 3 + per-step table; 17/4 wording | framing | done (861b947) |
-| T2 | Matched-span libCacheSim cross-check of 21 policies | #3 | running |
-| T5a | Fetch held-out corpus (53 traces by seeded rule) | #4 | running |
-| T5b | Run held-out P1-P6 + controllers (run_holdout.py) | #4 | todo (after T5a) |
-| T5c | Pre-registered analysis (analyze_holdout.py) | #4 | todo |
-| T6 | Planted control v2 run + summary | #1 | running |
-| T7 | Published-claim audit, libCacheSim LeCaR/Cacheus vs ARC/LRU (S3) | impact | todo (after T5a) |
-| T8b | Paper: Validation section (T2), Planted v2 section, Held-out section, Published-claim section | all | todo |
-| T8c | Paper: abstract, intro contributions, discussion/limitations, conclusion rewritten around HAP + confirmatory result | framing | todo |
-| T8d | Supplement: matched libCacheSim table, planted v2 power curve, held-out per-stratum tables | all | todo |
-| T9a | README title/results, REPRODUCIBILITY, STATUS, CHANGELOG_AGENT, claims_to_sources | #5 | todo |
-| T9b | Rebuild main + supplement; make verify; check_paper_numbers; 0 undefined refs; page count | gate | todo |
-| T9c | Commit, push, open PR to main; final readiness verdict + checklist | #5 | todo |
+| T2 | Matched-span libCacheSim cross-check of 21 policies | #3 | done |
+| T5a | Fetch held-out corpus (53 traces by seeded rule) | #4 | done |
+| T5b | Run held-out P1-P6 + controllers (run_holdout.py) | #4 | done |
+| T5c | Pre-registered analysis (analyze_holdout.py) | #4 | done |
+| T6 | Planted control v2 run + summary | #1 | done |
+| T7 | Published-claim audit, libCacheSim LeCaR/Cacheus vs ARC/LRU (S3) | impact | done |
+| T8b | Paper: Validation section (T2), Planted v2 section, Held-out section, Published-claim section | all | done |
+| T8c | Paper: abstract, intro contributions, discussion/limitations, conclusion rewritten around HAP + confirmatory result | framing | done |
+| T8d | Supplement: matched libCacheSim table, planted v2 power curve, held-out per-stratum tables | all | done |
+| T9a | README title/results, REPRODUCIBILITY, STATUS, CHANGELOG_AGENT, claims_to_sources | #5 | done |
+| T9b | Rebuild main + supplement; make verify; check_paper_numbers; 0 undefined refs; page count | gate | done |
+| T9c | Commit, push, open PR to main; final readiness verdict + checklist | #5 | done (this commit) |
 
 ## Needs the authors (cannot be done by the agent)
 - Merge the PR into main (paper links to main).

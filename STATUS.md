@@ -7,8 +7,8 @@ Updated: 2026-12-10   Session: Q1 revision (REVISION_PLAN.md)
 
 ## Revision state (see REVISION_PLAN.md for the todo table)
 - Done: T0-T4, T5 (held-out primary, HC1-HC5 supported), T6 (planted v2), T7 (published claims), T8a-c (structure, sections, framing), README.
-- Running: held-out secondary phase (S1, controller6 sensitivity) as systemd user unit `holdout-secondary`.
-- Left: fill S1 slot (PLACEHOLDER-S1), final page trim (32 pp), final gate (build, make verify, check_paper_numbers), PR.
+- Held-out secondary phase (S1) complete 2026-12-10; reported in sec:holdout (HC4 does not replicate in controller6).
+- All agent tasks done; final gate passed (0 undefined refs, make verify 15/15, check_paper_numbers OVERALL OK, 32 pp). Left for authors: merge PR, Zenodo DOI, confirm TOS page limit.
 
 
 ## Orient (2026-12-08)

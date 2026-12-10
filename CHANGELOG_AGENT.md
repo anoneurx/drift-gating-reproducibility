@@ -108,3 +108,7 @@ One entry per change. Newest on top.
 - T3 (861b947): modern6 state-aware beam; configs/state_aware.json backed up (.bak-20261209) then modern6 added; analyze_state_aware.py writes modern6 rows to state_aware_results.tex; old pools unchanged.
 - T8a (861b947): HAP section moved to Sec 3 (Definitions + Protocol Steps + Table tab:hap-steps + guidance); pipeline figure got \Description; 17/4 wording throughout main + supplement; libcachesim bib entry added (build.py).
 - Session restart: background jobs lost; relaunched detached. Deviation: libCacheSim lfuda timeout 300 s.
+
+## 2026-12-10 — S1 filled, final gate
+- Held-out S1 (controller6) results written into sec:holdout and synthesis; HC4 not replicated in controller6, reported as such.
+- README key-results row filled. Final gate passed: main 32 pp, supplement 8 pp, 0 undefined refs, make verify 15/15, check_paper_numbers OVERALL OK.
