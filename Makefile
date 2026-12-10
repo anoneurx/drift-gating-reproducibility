@@ -139,6 +139,7 @@ bytesim: src/bytesim
 
 claims2:
 	$(PYTHON) reproduction/holdout/run_published_claims2.py
+	$(PYTHON) reproduction/holdout/run_published_claims2_sized.py
 
 # Phase 5 hand-checked oracle examples, generated from asserted simulator tests.
 oracle-counterexamples:
