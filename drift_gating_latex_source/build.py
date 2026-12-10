@@ -4,6 +4,11 @@ import subprocess
 import sys
 
 REFS = {
+ "merlin": r"L. Li, J. Guo, Y. Fan, J. Wu, Z. Wang, J. Zhang, Y. Tamir, X. Wang, Y. Luo, and D. Zhou, ``Merlin: An efficient adaptive cache eviction algorithm via fine-grained characterization,'' in \emph{Proc. 20th USENIX Symp. Oper. Syst. Design Implement. (OSDI)}, 2026, pp. 2223--2239.",
+ "scion": r"Q. Wang, ``SCION: Size-aware policy orchestration for nonstationary object caches,'' arXiv:2605.01055, 2026.",
+ "wakman": r"S. K. Morisetty, V. Lokegaonkar, S. M. Varghese, and W. Harris, ``WAKMan: Workload aware KVCache manager,'' arXiv:2610.36355, 2026.",
+ "beyondstatic": r"Y. Zhang, I. McDougall, J. Li, S. Wadle, V. Singh, and K. Sankaralingam, ``Beyond static policies: Exploring dynamic policy selection for single-thread performance optimization,'' arXiv:2605.05471, 2026.",
+ "moereplay": r"Y. Zhang, ``Reproducible evaluation of MoE expert caching: Replay semantics, workload contamination, and operating regimes,'' arXiv:2608.07911, 2026.",
  "arc": r"N. Megiddo and D. S. Modha, ``ARC: A self-tuning, low overhead replacement cache,'' in \emph{Proc. 2nd USENIX Conf. File Storage Technol. (FAST)}, 2003, pp. 115--130.",
  "car": r"S. Bansal and D. S. Modha, ``CAR: Clock with adaptive replacement,'' in \emph{Proc. 3rd USENIX Conf. File Storage Technol. (FAST)}, 2004, pp. 187--200.",
  "lirs": r"S. Jiang and X. Zhang, ``LIRS: An efficient low inter-reference recency set replacement policy to improve buffer cache performance,'' in \emph{Proc. ACM SIGMETRICS}, 2002, pp. 31--42.",
