@@ -1,0 +1,70 @@
+% C1 draft: HAP applied to a published switching system (for Section 12).
+% Every number comes from results/c1_published_switching/summary.json
+% (key paths in comments). Pre-specification: PREREG_C1_PUBLISHED_SWITCHING.md, commit b5cfdc0.
+% Needs a bib entry: wakman = Morisetty, Lokegaonkar, Varghese, Harris, "WAKMan: Workload Aware
+% KVCache Manager", arXiv:2610.36355, 2026.
+
+\subsection{Auditing a Published Switching System}
+\label{sec:c1-wakman}
+
+To test whether HAP changes the conclusion about a published \emph{switching} system, and not
+only about static-policy comparisons, we applied it to the switching rule of
+WAKMan~\cite{wakman}. Every $T$ minutes, WAKMan replays the last $T$ minutes of requests through
+shadow LRU and shadow S3-FIFO caches and serves the next $T$ minutes with the policy that had the
+higher hit rate. It starts with LRU and drops the S3-FIFO ghost queue when it switches back. The
+paper reports a mean gain of 5 percentage points in hit rate over LRU and the lowest mean regret of
+all policies on 20 synthetic vLLM KV-cache mixes. No code was released, so we reimplemented the
+rule from its description. We pre-specified the audit in a public commit before writing any code
+(\texttt{PREREG\_C1\_PUBLISHED\_SWITCHING.md}). The setup was the 159 held-out pairs, the pool
+\{LRU, S3-FIFO\}, intervals of $W = 50{,}000$ references, shadow caches of capacity $C$, and the
+same migration path as P2. Because the corpus had already been used, the audit is not blind to it.
+It tests whether the rule transfers to block, CDN and key-value traces, not the original system in
+its own setting.
+
+The published claim holds against the weaker baseline and fails against the stronger one.
+\begin{itemize}
+\item \emph{Against LRU (the paper's baseline).} The rule beats LRU by $0.0059$ miss ratio
+  $[0.0026, 0.0106]$ (WK1).
+  % primary_W50000.WK1_delta_vs_LRU.trace_cluster
+\item \emph{Against S3-FIFO, the global best static policy of the pool.} The rule is worse by
+  $0.0137$ $[0.0077, 0.0197]$ (WK2).
+  % primary_W50000.WK2_delta_vs_global_best.trace_cluster
+\item \emph{Regret.} Its mean regret against the per-pair best static policy is $0.0167$, against
+  $0.0030$ for static S3-FIFO and $0.0226$ for static LRU. The claim of the lowest mean regret is
+  therefore not supported.
+  % primary_W50000.mean_regret, lowest_mean_regret_claim_supported
+\end{itemize}
+
+The failure comes from the estimator, not from switching itself. On all 76 pairs with
+$C \geq W$, a cold shadow never fills within one interval, the two shadows tie, and the tie rule
+keeps LRU. In total, 102 of the 159 pairs never leave LRU.
+% primary_W50000.diagnosis_cold_shadow_ties
+If the estimator instead reads the hits of continuously warm shadows (pre-specified exploratory
+reading E1), the rule is indistinguishable from S3-FIFO ($-0.0013$ $[-0.0038, +0.0009]$).
+% primary_W50000.E1_warm_shadows.delta_vs_global_best
+With intervals of $250{,}000$ references it is still worse than S3-FIFO, by $0.0046$
+$[0.0009, 0.0082]$.
+% E2_W250000.WK2_delta_vs_global_best.trace_cluster
+
+The other HAP steps give the same picture as Section~8.
+\begin{itemize}
+\item \emph{P2.} Executed live, WAKMan's schedules miss more than their replay value, by $+0.0011$
+  $[0.0006, 0.0017]$: worse on 48 pairs, better on 9 (WK3).
+  % primary_W50000.WK3_live_minus_replay
+\item \emph{P6.} The achievable switching gain in this two-policy pool is $0.0034$
+  $[0.0013, 0.0063]$, with 6 of 159 pairs at or above $0.02$. It is not material at $\delta = 0.02$
+  and not established as immaterial at $\delta = 0.005$ (WK4).
+  % primary_W50000.WK4_P6_gain, P6_pairs_ge_0.02, WK4_not_material
+\end{itemize}
+
+The lesson for evaluating switching systems is the one HAP encodes. A gain over the default policy
+says little unless it is compared with the best static policy of the same pool, at the cluster
+level, and with the selector's estimator executed live. Here a reported improvement becomes a loss
+of $0.0137$ against S3-FIFO. These results do not refute WAKMan on its own KV-cache workloads.
+
+% ---- Table 10 (threats) row ----
+% Published switching system audited only once & WAKMan rule reimplemented from its description
+%   (no public code), on held-out block/CDN/KV traces rather than its vLLM KV-cache setting;
+%   pre-specified but not blind to the corpus (Section~\ref{sec:c1-wakman})
+%   & Other switching systems and the original vLLM setting are untested; the cold-shadow reading
+%   of the estimator decides the WK2 result (warm shadows: no difference from S3-FIFO) \\

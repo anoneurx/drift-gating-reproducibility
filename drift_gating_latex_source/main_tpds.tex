@@ -29,7 +29,7 @@
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Policy-switching caches are usually evaluated by trace replay: each candidate policy is replayed on its own, and a hindsight schedule over the per-policy miss counts is read as the gain that switching could deliver over the best static policy. We show that this estimate can be wrong in both directions, and we give a protocol that tells which. The Headroom Audit Protocol (HAP) has seven steps, each with a validity condition and a decision rule: a replay screen, a live audit of the replay schedule in one state-carrying cache, noise-floor controls, a decomposition that separates per-workload static choice from switching, family-cluster inference with materiality margins, and a state-aware search that returns achievable schedules. In a study pre-specified in a public commit before its 53 production traces were downloaded, executing the replay oracle's schedule live was worse than replay on 130 of 159 trace--capacity pairs (+0.0084 miss ratio, about 1.6\% relative) and worse than the best static policy, while state-aware search beat the replay oracle's own value. The overstatement recurred on a Redis server and with byte capacities; it arises because one cache cannot carry every policy's private state. The achievable gain was 0.0039, and no online controller beat static S3-FIFO by the 0.02 margin. HAP was assembled on an exploratory 88-trace corpus dominated by self-generated program kernels; its achievable gain is a lower bound for one migration mechanism, not an upper bound.
+Policy-switching caches are usually evaluated by trace replay: each candidate policy is replayed on its own, and a hindsight schedule over the per-policy miss counts is read as the gain that switching could deliver over the best static policy. We show that this estimate can be wrong in both directions, and we give a protocol that tells which. The Headroom Audit Protocol (HAP) has seven steps, each with a validity condition and a decision rule: a replay screen, a live audit of the replay schedule in one state-carrying cache, noise-floor controls, a decomposition that separates per-workload static choice from switching, family-cluster inference with materiality margins, and a state-aware search that returns achievable schedules. In a study pre-specified in a public commit before its 53 production traces were downloaded, executing the replay oracle's schedule live was worse than replay on 130 of 159 trace--capacity pairs (+0.0084 miss ratio, about 1.6\% relative) and worse than the best static policy, while state-aware search beat the replay oracle's own value. The overstatement recurred on a Redis server and with byte capacities; it arises because one cache cannot carry every policy's private state. The achievable gain was 0.0039, and no online controller beat static S3-FIFO by the 0.02 margin. Applied to a published switching rule, HAP turns its reported gain over LRU into a loss against static S3-FIFO. HAP was assembled on an exploratory 88-trace corpus dominated by self-generated program kernels; its achievable gain is a lower bound for one migration mechanism, not an upper bound.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -58,7 +58,7 @@ We address a methodological gap: naive evaluation of policy switching---relying 
 \item \textbf{Evidence that independent replay misjudges switching headroom.} Executing an independent-replay oracle's schedule in one state-carrying cache can lose the replay gain, and a schedule optimized for that cache can exceed the replay value. Both occur on 53 held-out production traces (live worse than replay on 130 of 159 pairs; state-aware search $0.5382$ against the replay oracle's $0.5394$) and in a planted control in which replay missed achievable gains of $0.079$--$0.127$. The overstatement recurs on Redis~8 (live worse than replay on 124 of 159 pairs) and with byte capacities (132 of 159). The loss arises because one cache cannot carry every policy's private state (ghost lists, adaptation parameters): keeping a full replica per policy reproduces replay exactly but costs about $7{,}200$\,ns per reference, against $62.7$\,ns for static S3-FIFO (Supplement Section~\ref{S-sec:supp-calibrated-ideal}). Small constructed instances (Proposition~\ref{prop:nobound}) show that neither direction is an artefact of one corpus (Sections~\ref{sec:model}, \ref{sec:planted}--\ref{sec:realsystem}).
 \item \textbf{HAP, a seven-step audit protocol (P1--P7) with validity conditions and decision rules.} Each step states its input, its output, when that output is valid, and which conclusion it licenses (Section~\ref{sec:protocol}, Table~\ref{tab:hap-steps}). The protocol separates per-workload static choice from within-trace switching, calibrates the noise floor, and infers at the level of independent workload families with stated materiality margins. Its components---an offline tracking-the-best-expert DP, cluster bootstrap, Holm adjustment, margin-based non-superiority---are standard; what is new is their combination for switching claims and the rules for what each may be used to conclude.
 \item \textbf{Validation against known ground truth, including a failure.} Two planted controls were specified before they were run (Section~\ref{sec:planted}). The first failed its primary criterion and is reported as such. In the second, HAP detected every planted gain of at least $0.04$ and stayed silent on negative controls; one criterion (PV2) was not evaluable, and the detection result rests on 18 traces of one phase type.
-\item \textbf{Pre-specified confirmation and transfer.} The held-out study met all five pre-specified decision rules; its traces come from the same public collection as 18 case-study traces, and the expected directions were known from the case study (Section~\ref{sec:holdout}). Follow-ups pre-specified after that corpus had been used, and therefore not blind to it, cover Redis, byte capacities, and an audit of nine published policy comparisons, in which one borderline verdict (SIEVE vs.\ ARC) depends on whether intervals are computed per pair or per trace cluster (Sections~\ref{sec:realsystem}--\ref{sec:published}).
+\item \textbf{Pre-specified confirmation and transfer.} The held-out study met all five pre-specified decision rules; its traces come from the same public collection as 18 case-study traces, and the expected directions were known from the case study (Section~\ref{sec:holdout}). Follow-ups pre-specified after that corpus had been used, and therefore not blind to it, cover Redis, byte capacities, and an audit of nine published policy comparisons, in which one borderline verdict (SIEVE vs.\ ARC) depends on whether intervals are computed per pair or per trace cluster, and a publicly pre-specified audit of a published switching rule (WAKMan), which beats LRU but is reliably worse than static S3-FIFO by $0.0137$ (Sections~\ref{sec:realsystem}--\ref{sec:published}).
 \item \textbf{An exploratory case study and an open artifact.} The 88-trace study that motivated HAP (Section~\ref{sec:results}; 60 of its traces are instrumented kernels we generated), with every policy that has a \code{libCacheSim} counterpart cross-checked against it (7 match on all 18 configurations, \code{S3-FIFO} on 13 and \code{CAR} on 2, with the differences diagnosed; \code{LFU-A} fails, and our \code{CACHEUS} reproduces \code{LRU}; Section~\ref{sec:validation}), and code, data, pre-specification commits (archived in Software Heritage) and checks in the public repository.
 \end{enumerate}
 
@@ -403,6 +403,57 @@ HAP's inference step (P5) also applies to static-policy comparisons. As pre-spec
 
 For S3-FIFO~\cite{s3fifo} and SIEVE~\cite{sieve} (with \code{libCacheSim}'s \code{wtinyLFU}~\cite{wtinylfu}) we ran the audit with unit-size objects and with the object sizes of Section~\ref{sec:bytes} (Table~\ref{tab:published2}). S3-FIFO's advantage over LRU and W-TinyLFU holds in all three settings; its advantage over ARC holds only with sizes. SIEVE is reliably worse than ARC with unit sizes ($+0.0145$) and reliably better on object miss ratio with sizes, so the verdict depends on the object-size model as well as on the corpus. SIEVE versus ARC is also the one comparison where the resampling unit decides the verdict: on byte miss ratio the naive pair-level interval $[-0.0186, -0.0011]$ excludes 0 but the trace-cluster interval $[-0.0238, 0.0029]$ does not (stratum clusters: $[-0.0440, 0.0095]$), and on object miss ratio the trace-cluster interval excludes 0 but the stratum-cluster interval $[-0.0379, +0.0047]$ does not. The lesson is modest: state the resampling unit, because for small effects it can determine the conclusion.
 
+\subsection{Auditing a Published Switching System}
+\label{sec:c1-wakman}
+
+To test whether HAP changes the conclusion about a published \emph{switching} system, and not
+only about static-policy comparisons, we applied it to the switching rule of
+WAKMan~\cite{wakman}. Every $T$ minutes, WAKMan replays the last $T$ minutes of requests through
+shadow LRU and shadow S3-FIFO caches and serves the next $T$ minutes with the policy that had the
+higher hit rate. It starts with LRU and drops the S3-FIFO ghost queue when it switches back. The
+paper reports a mean gain of 5 percentage points in hit rate over LRU and the lowest mean regret of
+all policies on 20 synthetic vLLM KV-cache mixes. No code was released, so we reimplemented the
+rule from its description. We pre-specified the audit in a public commit before writing any code
+(\texttt{PREREG\_C1\_PUBLISHED\_SWITCHING.md}). The setup was the 159 held-out pairs, the pool
+\{LRU, S3-FIFO\}, intervals of $W = 50{,}000$ references, shadow caches of capacity $C$, and the
+same migration path as P2. Because the corpus had already been used, the audit is not blind to it.
+It tests whether the rule transfers to block, CDN and key-value traces, not the original system in
+its own setting.
+
+The published claim holds against the weaker baseline and fails against the stronger one.
+\begin{itemize}
+\item \emph{Against LRU (the paper's baseline).} The rule beats LRU by $0.0059$ miss ratio
+  $[0.0026, 0.0106]$ (WK1).
+\item \emph{Against S3-FIFO, the global best static policy of the pool.} The rule is worse by
+  $0.0137$ $[0.0077, 0.0197]$ (WK2).
+\item \emph{Regret.} Its mean regret against the per-pair best static policy is $0.0167$, against
+  $0.0030$ for static S3-FIFO and $0.0226$ for static LRU. The claim of the lowest mean regret is
+  therefore not supported.
+\end{itemize}
+
+The failure comes from the estimator, not from switching itself. On all 76 pairs with
+$C \geq W$, a cold shadow never fills within one interval, the two shadows tie, and the tie rule
+keeps LRU. In total, 102 of the 159 pairs never leave LRU.
+If the estimator instead reads the hits of continuously warm shadows (pre-specified exploratory
+reading E1), the rule is indistinguishable from S3-FIFO ($-0.0013$ $[-0.0038, +0.0009]$).
+With intervals of $250{,}000$ references it is still worse than S3-FIFO, by $0.0046$
+$[0.0009, 0.0082]$.
+
+The other HAP steps give the same picture as Section~8.
+\begin{itemize}
+\item \emph{P2.} Executed live, WAKMan's schedules miss more than their replay value, by $+0.0011$
+  $[0.0006, 0.0017]$: worse on 48 pairs, better on 9 (WK3).
+\item \emph{P6.} The achievable switching gain in this two-policy pool is $0.0034$
+  $[0.0013, 0.0063]$, with 6 of 159 pairs at or above $0.02$. It is not material at $\delta = 0.02$
+  and not established as immaterial at $\delta = 0.005$ (WK4).
+\end{itemize}
+
+The lesson for evaluating switching systems is the one HAP encodes. A gain over the default policy
+says little unless it is compared with the best static policy of the same pool, at the cluster
+level, and with the selector's estimator executed live. Here a reported improvement becomes a loss
+of $0.0137$ against S3-FIFO. These results do not refute WAKMan on its own KV-cache workloads.
+
+
 \begin{table*}[t]
 \centering
 \scriptsize
@@ -479,6 +530,7 @@ Protocol assembled after seeing case-study data & Commit dates of every explorat
 Lenient margin $\delta=0.02$ & Upper CI bounds reported; Table~\ref{tab:margins} at $0.01$ and $0.005$ & At $\delta=0.005$, HC2, the P6 byte gain and RS4 fail, and case-study \texttt{modern6} non-superiority fails \\
 Policy implementation fidelity & \texttt{libCacheSim} matched-span check: 7 policies 18/18, \texttt{S3-FIFO} 13/18 (diagnosed); \texttt{modern5} rerun without \texttt{CAR} & \texttt{CAR} (2/18, \texttt{modern6}) and \texttt{LFU-A} (\texttt{controller6}) disagree, by up to $0.052$ and $0.084$; \texttt{CACHEUS} reproduces \texttt{LRU}; \texttt{all21} has 7 failing and 5 uncheckable policies and stays a sensitivity \\
 Live loss depends on migration & Full per-policy replicas reproduce replay exactly (Supplement Section~\ref{S-sec:supp-calibrated-ideal}); Redis's native switch also loses (RS1, RS2); ghost-list transfer barely helps & HC1 applies to single-cache switching; ghost-list transfer recovers only $3.9\%$ $[-2.9\%, 10.3\%]$ of the gap (exploratory); replicas cost about $7{,}200$\,ns per reference; a migration that also reconstructs resident ordering and marks is untested \\
+Published switching system audited once & WAKMan's rule reimplemented from its description (no public code) and pre-specified publicly before any code (Section~\ref{sec:c1-wakman}) & Not its vLLM KV-cache setting; not blind to the corpus; the cold-shadow reading of its estimator decides WK2 (warm shadows: no difference from S3-FIFO); other switching systems untested \\
 Lower bound only; one lossy migration & Proposition~\ref{prop:beam}; beam widths 1 and 4 barely differ ($0.0030$ vs.\ $0.0033$) & Ghost-list-preserving migration, wider search or finer switch points may find more; no upper bound is given \\
 Controller class & 17 pre-specified and 4 post-hoc epoch-based controllers; shadow ranking picks the window winner in $45.1\%$ / $52.8\%$ of windows & Tuned or continuously adapting controllers not tested; budgets fixed in advance, no train/test tuning \\
 Unit-size simulation & Redis~8 (P1--P3); size-aware simulator with 5 policies (P1, P2, P6) & Redis policies are sampled approximations; one laptop-class machine; no end-to-end latency; size fixed at first appearance \\
