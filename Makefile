@@ -212,6 +212,7 @@ stats: build
 # ---------------------------------------------------------------------------
 tables figures: build
 	$(PYTHON) $(STUDY)/generate_paper_assets.py --results-dir $(RAW)
+	$(PYTHON) reproduction/make_pool_controller_table.py > /dev/null
 
 # Figure-only rebuild: regenerates figs/fig_{oracle_ceiling,controllers_vs_s3fifo,
 # lofo_roc,cost_sweep,shadow_ranking}.pdf from results/raw/*.csv without

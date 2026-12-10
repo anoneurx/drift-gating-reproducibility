@@ -34,3 +34,13 @@ The addendum names this run but no settings, so they were fixed here before it r
 
 ## 2026-12-10 17:05 PKT — Redis study: calibration prefix rounded to a full window (deviation 2026-12-10d)
 After the run, a check of the calibration result (`calib_dbsize`) against C found 158/159 pairs within the registered tolerance (1% or 5 keys). The exception was cloudphysics__w51 at f = 0.05: `calib_dbsize` 79329 for C = 83443, and mean DBSIZE/C 1.43. Cause: the extended prefix of deviation 2026-12-10c (236890 requests) ends inside a window, and the client reports full windows only. The last reported window therefore ended at request 200000, before the cache had filled. Fix: the extended prefix is rounded up to a window boundary. Only this pair was rerun; its earlier file is in results/redis_study/superseded_calib_window/. The other 158 pairs met the registered calibration criterion and are kept. Hypothesis outcomes computed before this rerun (all four supported, 159 pairs incl. the unconverged one) are superseded by the analysis after it.
+
+## 2026-12-10 night — after supervisor review: P6 definition in the object-size study; exploratory additions
+- **P6 fallback.** HAP's P6 (paper Table 1, and src/pathA_sim.cpp, which reports `final_source = no-switch-best-static`) falls back to the best static schedule when the beam ends worse. src/bytesim.cpp did not, and the registered BH2 scored the raw beam (0.0021 [0.0002, 0.0045]; beam worse than static on 50 pairs). The paper now reports both. The registered BH2 is unchanged. The P6-consistent value 0.0034 [0.0018, 0.0055] (results/bytesim/exploratory_floor.json) is identical to flooring each pair's gain at 0. Both are below delta.
+- **Exploratory, added after outcomes were known (labelled as such in the paper):**
+  - HC3 with libCacheSim's S3-FIFO as the baseline (reproduction/holdout/exploratory_lcs_s3fifo_baseline.py);
+  - margin sensitivity at delta 0.01 / 0.005 (reproduction/exploratory_margin_sensitivity.py);
+  - S3-FIFO difference diagnosis (tests/external_validation/s3fifo_diff_diagnosis.py);
+  - two-pool controller table (reproduction/make_pool_controller_table.py).
+- **Disclosure.** The all21 `CACHEUS` in src/pathA_sim.cpp is degenerate: identical weight updates make it always pick the LRU victim, so it equals LRU on all 264 pairs. It is not fixed, because it is used only in the all21 sensitivity pool; the paper discloses it.
+- **Supplement.** It had been reading stale local copies of table_policies.tex and table_all_families.tex (from 2026-11-29). These were replaced by the current generated files (old copies kept as *.bak-20261210-stale).

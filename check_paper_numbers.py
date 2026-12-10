@@ -108,4 +108,22 @@ for needle, label in ph2:
     print(('OK' if found else 'MISS') + '\tphase2 ' + label + '\t' + needle[:90])
     if not found: ok = False
 
+
+# Review fixes (2026-12-10 night): numbers formatted from the exploratory JSONs.
+EL = json.load(open('results/holdout/exploratory_lcs_s3fifo_baseline.json'))
+EM = json.load(open('results/exploratory_margin_sensitivity.json'))
+EF = json.load(open('results/bytesim/exploratory_floor.json'))
+fg = EF['floored_gain']
+rv = [(f"${fg['mean']:.4f}$ $[{fg['ci_low']:.4f}, {fg['ci_high']:.4f}]$", 'P6 byte gain with fallback'),
+      (f"happened on {EF['beam_below_static_pairs']} pairs", 'beam below static count'),
+      (f"at most ${EM['upper_bounds']['HC2']:.4f}$", 'margin: HC2 upper bound'),
+      (f"at most ${EM['upper_bounds']['BH2_floored']:.4f}$", 'margin: P6 byte upper bound'),
+      (f"${100*EM['rows']['0.005']['RS4 share same-policy noise gain >= d (<=5%)']:.1f}\\%$ of pairs", 'margin: RS4 at 0.005')]
+assert EL['modern6']['baseline_libcachesim']['non_superior_at_0.005'] == 17
+assert not EM['rows']['0.005']['HC2 beam gain upper CI < d'] and all(v is True or v == 0.0 for k, v in EM['rows']['0.01'].items())
+for needle, label in rv:
+    found = needle in tex
+    print(('OK' if found else 'MISS') + '\treview ' + label + '\t' + needle[:80])
+    if not found: ok = False
+
 print('OVERALL','OK' if ok else 'MISS')

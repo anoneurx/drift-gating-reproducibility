@@ -49,6 +49,9 @@ REFS = {
  "pdl": r"CMU Parallel Data Laboratory, ``Cache eviction tactics: cacheDatasets trace collection,'' accessed Nov. 24, 2026. [Online]. Available: \url{https://pdl.cmu.edu/CacheEviction/index.shtml}.",
  # Added in this revision; verified against the publisher and conference records.
  "sieve": r"Y. Zhang, J. Yang, Y. Yue, Y. Vigfusson, and K. V. Rashmi, ``SIEVE is simpler than LRU: An efficient turn-key eviction algorithm for web caches,'' in \emph{Proc. 21st USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2024, pp. 1229--1246.",
+ "georges07": r"A. Georges, D. Buytaert, and L. Eeckhout, ``Statistically rigorous Java performance evaluation,'' in \emph{Proc. 22nd ACM SIGPLAN Conf. Object-Oriented Programming, Systems, Languages, and Applications (OOPSLA)}, 2007, pp. 57--76, doi: 10.1145/1297027.1297033.",
+ "kalibera13": r"T. Kalibera and R. Jones, ``Rigorous benchmarking in reasonable time,'' in \emph{Proc. 2013 Int. Symp. Memory Management (ISMM)}, 2013, pp. 63--74.",
+ "hoefler15": r"T. Hoefler and R. Belli, ``Scientific benchmarking of parallel computing systems: Twelve ways to tell the masses when reporting performance results,'' in \emph{Proc. Int. Conf. High Performance Computing, Networking, Storage and Analysis (SC)}, 2015, Art. no. 73.",
  "wtinylfu": r"G. Einziger, R. Friedman, and B. Manes, ``TinyLFU: A highly efficient cache admission policy,'' \emph{ACM Trans. Storage}, vol. 13, no. 4, pp. 1--31, 2017, doi: 10.1145/3149371.",
  "lhd": r"N. Beckmann, H. Chen, and A. Cidon, ``LHD: Improving cache hit rate by maximizing hit density,'' in \emph{Proc. 15th USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2018, pp. 389--403.",
 }
