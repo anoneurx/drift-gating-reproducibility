@@ -32,15 +32,23 @@ B = 10_000
 
 
 def txt(name, path):
+    """Write the trace as libCacheSim oracleGeneral binary (24-byte records; same IDs and order).
+    libCacheSim's txt reader needed >8 GB on 5M-request traces; the binary reader needs ~0.2 GB."""
     TMP.mkdir(parents=True, exist_ok=True)
-    out = TMP / f"{name}.txt"
+    out = TMP / f"{name}.oracleGeneral.bin"
     if not out.exists():
-        np.savetxt(out, np.fromfile(path, dtype="<u4"), fmt="%d")
+        ids = np.fromfile(path, dtype="<u4")
+        rec = np.zeros(len(ids), dtype=[("ts", "<u4"), ("id", "<u8"), ("sz", "<u4"), ("nx", "<i8")])
+        rec["ts"] = np.arange(len(ids), dtype="<u4")
+        rec["id"] = ids
+        rec["sz"] = 1
+        rec["nx"] = -1
+        rec.tofile(out)
     return out
 
 
 def run(t, algo, C, n):
-    cmd = [CACHESIM, str(t), "txt", algo, str(C), "--ignore-obj-size=true", "-n", str(n)]
+    cmd = [CACHESIM, str(t), "oracleGeneralBin", algo, str(C), "--ignore-obj-size=true", "-n", str(n)]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
     except subprocess.TimeoutExpired:
