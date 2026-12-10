@@ -18,6 +18,9 @@ push before any held-out trace was downloaded).
 | # | Finding | Source |
 |---|---------|--------|
 | 1 | Held-out confirmation (pre-registered HC1-HC5): all 5 supported on 53 traces / 159 pairs (live-minus-replay +0.0084 [0.0051, 0.0118]; beam gain 0.0039; 17/17 controllers equivalent to S3-FIFO at ±0.02). Secondary S1 (controller6): HC1-HC3 hold, HC4 does not (CI includes 0) | `results/holdout/summary.json` |
+| 1b | Redis 8.0.6 real-system check (pre-specified addendum, not blind to corpus): RS1-RS4 all supported on 159 pairs (live-minus-replay +0.0045 [0.0027, 0.0065]; live switching worse than best static, -0.0028 [-0.0047, -0.0012]; same-policy noise gain never reaches 0.02); CONFIG SET costs ~ a PING | `results/redis_study/summary.json`, `overhead_summary.json` |
+| 1c | Object-size check (byte capacity, 5 policies): BH1, BH2 supported (live-minus-replay +0.0049 byte MR; beam gain 0.0021 [0.0002, 0.0045]); best static differs between byte and object MR on 20.8% of pairs | `results/bytesim/summary.json` |
+| 1d | P5 on S3-FIFO/SIEVE claims (libCacheSim, unit size and with sizes): S3-FIFO < LRU and < W-TinyLFU in all settings; SIEVE vs ARC reverses with object sizes; on byte MR the naive interval accepts SIEVE < ARC but the trace-cluster interval does not | `results/holdout/published_claims2.json`, `published_claims2_sized.json` |
 | 2 | Planted control v2 (pre-stated): sensitivity PV1 passed 18/18, specificity PV3 passed; independent replay missed achievable gain of 0.08-0.13 that only the state-aware search (P6) found | `results/planted_control_v2/summary.json` |
 | 3 | Planted control v1 (pre-stated): primary criterion failed (6/24); reported as-is | `results/planted_control/planted_summary.json` |
 | 4 | 88-trace case study: state-aware achievable gain over best static 0.0033 (controller6), 0.0031 (modern6), 0.0030 (modern5) at zero switch cost | `results/reproduced_statistics/state_aware_summary.csv` |
@@ -43,7 +46,7 @@ All numbers in the manuscript map to files in `claims_to_sources.csv`; `python3 
 | Disk | 2 GB (without traces) | — |
 | CPU | x86-64 | Intel/AMD, 8+ cores recommended |
 
-**Expected runtime:** ~4–8 hours for the 88-trace study on 8 cores; the held-out study (`make holdout`) needs ~15-20 CPU-hours, ~1.5 GB of downloads, and up to ~10 GB RAM per libCacheSim run.
+**Expected runtime:** ~4–8 hours for the 88-trace study on 8 cores; the held-out study (`make holdout`) needs ~15-20 CPU-hours, ~1.5 GB of downloads, and up to ~10 GB RAM per libCacheSim run. The real-system/object-size studies (`make redis-study bytesim claims2`; needs `redis-server` 8.x) take ~4 h for Redis (paced replay, 5 workers) plus ~2.5 h on 8 cores for the rest, and re-download sized trace prefixes (~1 GB).
 
 ---
 
