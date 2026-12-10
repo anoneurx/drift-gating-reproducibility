@@ -226,3 +226,7 @@ Held-out HC5 P3 controls,0/159 >= 0.02; max 0.0008,results/holdout/summary.json;
 Held-out S2 beta=1,"live-replay -0.0003 [-0.0010,0.0000], 153 tied; beam 0.0011 [0.0000,0.0032]",results/holdout/summary.json,same
 Held-out mean MR: replay / live / best static / beam,0.5394 / 0.5478 / 0.5422 / 0.5382,results/holdout/raw/state_aware.csv,pandas mean over modern6 beta=0 B=4 rows
 Published claims (S3) LeCaR/CACHEUS vs LRU/ARC,"LeCaR-LRU -0.0044 [-0.0083,-0.0020]; CACHEUS-LRU -0.0113 [-0.0185,-0.0052]; LeCaR-ARC +0.0149 [0.0095,0.0206]; CACHEUS-ARC +0.0079 [0.0022,0.0126]",results/holdout/published_claims.json; raw/libcachesim_policies.csv,"python3 reproduction/holdout/run_published_claims.py (libCacheSim 9fb64ef, oracleGeneralBin)"
+Held-out S1 controller6 HC1,"live-replay 0.0131 [0.0099,0.0164]; 135/159 live worse",results/holdout/summary.json (S1_controller6.HC1),python3 reproduction/holdout/analyze_holdout.py
+Held-out S1 controller6 HC2,"beam gain 0.0027 [0.0007,0.0059]",results/holdout/summary.json (S1_controller6.HC2),same
+Held-out S1 controller6 HC3,"17/17 non-superior, 0 equivalent; deltas 0.015-0.030; min ci_low 0.0079",results/holdout/hc3_controllers_controller6.csv,same
+Held-out S1 controller6 HC4,"global best S3-FIFO; T 56.3%, S 32.8%; T-S 0.0025 [-0.0005,0.0058] not supported",results/holdout/summary.json (S1_controller6.HC4),same

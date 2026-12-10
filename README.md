@@ -17,7 +17,7 @@ push before any held-out trace was downloaded).
 
 | # | Finding | Source |
 |---|---------|--------|
-| 1 | Held-out confirmation (pre-registered HC1-HC5): HELDOUT_RESULT_PENDING | `results/holdout/summary.json` |
+| 1 | Held-out confirmation (pre-registered HC1-HC5): all 5 supported on 53 traces / 159 pairs (live-minus-replay +0.0084 [0.0051, 0.0118]; beam gain 0.0039; 17/17 controllers equivalent to S3-FIFO at ±0.02). Secondary S1 (controller6): HC1-HC3 hold, HC4 does not (CI includes 0) | `results/holdout/summary.json` |
 | 2 | Planted control v2 (pre-stated): sensitivity PV1 passed 18/18, specificity PV3 passed; independent replay missed achievable gain of 0.08-0.13 that only the state-aware search (P6) found | `results/planted_control_v2/summary.json` |
 | 3 | Planted control v1 (pre-stated): primary criterion failed (6/24); reported as-is | `results/planted_control/planted_summary.json` |
 | 4 | 88-trace case study: state-aware achievable gain over best static 0.0033 (controller6), 0.0031 (modern6), 0.0030 (modern5) at zero switch cost | `results/reproduced_statistics/state_aware_summary.csv` |
