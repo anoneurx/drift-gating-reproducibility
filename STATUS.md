@@ -1,5 +1,15 @@
 # STATUS (agent keeps this current)
-Updated: 2026-12-08   Agent session: orient-for-TOS-methodology-reframe
+Updated: 2026-12-10   Session: Q1 revision (REVISION_PLAN.md)
+
+## Submission manuscript
+- **ONLY submission source:** `drift_gating_latex_source/main_acmart_template.tex` -> `python3 build.py --acmart` -> `main_acmart.pdf` (+ `supplement/supplement.pdf`).
+- `main_template.tex` / `main.pdf` (article format) is LEGACY and out of date (old framing, no held-out study). Do not submit it.
+
+## Revision state (see REVISION_PLAN.md for the todo table)
+- Done: T0-T4, T5 (held-out primary, HC1-HC5 supported), T6 (planted v2), T7 (published claims), T8a-c (structure, sections, framing), README.
+- Running: held-out secondary phase (S1, controller6 sensitivity) as systemd user unit `holdout-secondary`.
+- Left: fill S1 slot (PLACEHOLDER-S1), final page trim (32 pp), final gate (build, make verify, check_paper_numbers), PR.
+
 
 ## Orient (2026-12-08)
 - **Goal (user):** Turn draft into a METHODOLOGY paper for ACM TOS. Contribution = Headroom Audit Protocol (HAP): definitions, validity conditions, proofs, decision rules, runnable tool. 88-trace results = VALIDATION CASE STUDY only.
