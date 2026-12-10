@@ -86,6 +86,8 @@ def calibrate_live(trace: Path, C: int, tol: float = 0.01, iters: int = 6) -> tu
         plen = warm + 2 * 50000
         if np.searchsorted(first, plen) < k:
             plen = int(first[k - 1]) + 1 if k <= len(first) else len(refs)
+            # the client reports full windows only: round up to a window boundary (deviation 2026-12-10d)
+            plen = min(len(refs), warm + -(-(plen - warm) // 50000) * 50000)
         refs[:plen].tofile(sl)
         lo = calibrate(C)
         slope = max(1.0, (calibrate(2 * C) - lo) / C)
