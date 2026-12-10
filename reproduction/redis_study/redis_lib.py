@@ -69,7 +69,8 @@ def calibrate(C: int) -> int:
 
 
 def calibrate_live(trace: Path, C: int, tol: float = 0.01, iters: int = 6) -> tuple[int, int]:
-    """Iterate maxmemory until a static allkeys-lru replay of the trace's first warm-up + 2 windows ends
+    """Iterate maxmemory until a static allkeys-lru replay of the trace's first warm-up + 2 windows (extended,
+    if needed, until it holds >= 1.25*C distinct keys) ends
     with DBSIZE within tol of C (client buffers count toward used_memory, so a key-only calibration
     undershoots). Returns (maxmemory, final dbsize). Engineering step only: no miss counts are used."""
     import numpy as np
@@ -78,7 +79,14 @@ def calibrate_live(trace: Path, C: int, tol: float = 0.01, iters: int = 6) -> tu
     TMPROOT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=TMPROOT) as td:
         sl = Path(td) / "cal.bin"
-        refs[: warm + 2 * 50000].tofile(sl)
+        # The prefix must contain >= 1.25*C distinct keys so the cache fills and evicts during calibration;
+        # otherwise DBSIZE < C regardless of maxmemory and the iteration overshoots (deviation 2026-12-10c).
+        first = np.sort(np.unique(refs, return_index=True)[1])
+        k = int(np.ceil(1.25 * C))
+        plen = warm + 2 * 50000
+        if np.searchsorted(first, plen) < k:
+            plen = int(first[k - 1]) + 1 if k <= len(first) else len(refs)
+        refs[:plen].tofile(sl)
         lo = calibrate(C)
         slope = max(1.0, (calibrate(2 * C) - lo) / C)
         mm = lo
