@@ -102,3 +102,13 @@ whether a Q1 reviewer sees the work as novel.
 | D3 M16 timezone | OPEN: needs the authors' explanation | commit 625925b is +0100 |
 | D4 cover letter | Done except author-only slots | AI-use disclosure, suggested reviewers |
 | D5 final checks | Done | make test PASS (stale pool test fixed), make verify 15/15 PASS |
+
+## Final status (2026-12-11, commit 0da318a)
+
+- D3 timezone: resolved. 234 of 278 commits carry +0100 and 44 carry +0500; 625925b matches every commit around it, so it reflects the machine's timezone setting at the time, not an edit.
+- Page limit: IEEE CS policy covering TPDS sets 12 formatted pages (references included; charged up to 18). Manuscript is now 12 pages. Wide tables (margins, pools, decomposition, threats, sources, published claims, Redis/bytes) moved verbatim to supplement Section "Extended Tables for the Main Paper"; full power and margin paragraphs and SWHIDs moved to the supplement.
+- AI disclosure (IEEE policy): in Acknowledgments and cover letter (Draft A, approved by the user).
+- Suggested reviewers: methodology-focused list in the cover letter (check conflicts before submitting).
+- Package: submission/tpds/ (manuscript, supplement, cover letter, source zip that compiles standalone to 12 pages). make test and make verify pass; check_paper_numbers OVERALL OK.
+
+Left for the authors (cannot be done from here): confirm the page limit on the TPDS author page; check reviewer conflicts and enter contact details; merge q1-revision-tpds, tag the submitted version and request a Software Heritage save; submit via ScholarOne.
