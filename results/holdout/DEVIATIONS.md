@@ -48,3 +48,10 @@ After the run, a check of the calibration result (`calib_dbsize`) against C foun
   - The committed noise-floor table and two beta=1 values in noise_floor_results.tex were stale relative to results/raw/noise_floor.csv. The beta=1 stationary-corrected gains were -0.000047 / -0.000040 and are now -0.000053 / -0.000047; several table entries changed in the 4th decimal. They were regenerated, and the paper uses the regenerated values.
   - run_noise_floor.py emitted older wording with an unescaped % and _ and no \Description. It now emits the manuscript's text, so regeneration is idempotent.
   - analyze_independent_drift.py recorded absolute machine paths; it now records repo-relative paths.
+
+## 2026-12-10 night — second supervisor review
+- **Second-implementation table (Supplement).** The table was stale: it showed S3-FIFO numbers from before the ghost-queue fix (e.g. 2,136 vs 2,043; +463). A fresh rerun of tests/external_validation/run_cross_validation.py matches the committed CSV: S3-FIFO is exact on 10 of 11 configurations and differs by 42 misses on btree C=565. The table and the main text ("within 0.52 pp") are corrected. The Python reference is described as a second implementation written by the authors.
+- **CAR diagnosis (exploratory).** tests/external_validation/car_diff_diagnosis.py models ours, libCacheSim, and the published pseudocode. Ours vs published: mean -0.0001, max 0.0217. libCacheSim vs published: mean +0.0048, max 0.0513.
+- **HC4 without CAR (exploratory).** Pool modern5, reproduction/holdout/exploratory_hc4_modern5.py, 159 pairs. Global best static is S3-FIFO; T-S is 0.0023 [0.0004, 0.0044]. HC4 holds.
+- **End-to-end spot check.** reproduction/end_to_end_spotcheck.py reran pathA_sim in a fresh clone for 3 pairs. All 144 archived rows (policies, oracle, controllers) matched exactly.
+- **Supplement.** Floats are kept within their sections (placeins), and tables are numbered per section.
