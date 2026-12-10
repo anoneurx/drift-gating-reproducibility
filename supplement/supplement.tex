@@ -8,6 +8,7 @@
 \usepackage{mathptmx}
 \usepackage[letterpaper,top=0.75in,bottom=0.9in,left=0.65in,right=0.65in,columnsep=0.22in]{geometry}
 \usepackage{amsmath,amssymb,booktabs,longtable,graphicx,xcolor,microtype,url,array,enumitem,titlesec}
+\graphicspath{{../drift_gating_latex_source/}}
 \usepackage[font=footnotesize,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false]{caption}
 \usepackage[colorlinks=true,allcolors=blue!50!black,breaklinks=true]{hyperref}
 \urlstyle{rm}
@@ -397,6 +398,37 @@ Means over pairs per stratum (\code{modern6}, $W=50{,}000$, $\beta=0$, beam widt
 \label{tab:holdout-strata}
 \resizebox{\columnwidth}{!}{\input{holdout_strata_table}}
 \end{table}
+
+\section{Case-Study H1, Cost-Sweep and Controller Pareto Views}
+\label{sec:supp-h1-pareto}
+Table~\ref{tab:h1} gives the case-study H1 oracle gain by source and window (main paper, Section ``Robustness and Generality''); Fig.~\ref{fig:pareto} plots each controller's miss ratio against its CPU cost; Table~\ref{tab:sweep} gives the switch-cost $\times$ window sensitivity (main paper, Section ``Sensitivity Analysis'').
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{H1 Independent-Replay Oracle Gain by Source and Window (all21 pool)}
+\label{tab:h1}
+\resizebox{\columnwidth}{!}{\input{../drift_gating_latex_source/table_h1}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{../drift_gating_latex_source/figs/fig_controllers_vs_s3fifo.pdf}
+\caption{Pareto view on a log-scale CPU axis: static baselines vs.\ 21 switching controllers (17 pre-specified, 4 post hoc). The dashed line is the fixed-capacity \texttt{S3-FIFO} mean miss ratio ($0.5166$); every evaluated controller sits above it (higher miss ratio) at higher CPU cost.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Switch-Cost $\times$ Window Sensitivity (all21 pool; $n=264$, $1\%$--$10\%$ WSS)}
+\label{tab:sweep}
+\resizebox{\columnwidth}{!}{\input{../drift_gating_latex_source/table_cost_sweep}}
+\end{table}
+
+\section{Trace-Only Drift Metrics (Exploratory)}
+\label{sec:supp-drift}
+\input{../drift_gating_latex_source/phase6_results}
 
 \section{Real-System and Object-Size Checks: Details}
 \label{sec:supp-realsystem}
