@@ -121,7 +121,7 @@ V(t,p)=m_{t,p}+\min_{q\in\mathcal{P}}\left(V(t-1,q)+c\cdot \mathbf{1}[p\neq q]\r
 
 \textbf{Proof.} Base case $t=1$ holds by definition. Assume the claim holds at $t-1$. For any schedule with $\pi_t=p$, $J_t(\pi)=J_{t-1}(\pi_{1:t-1})+m_{t,p}+c\cdot\mathbf{1}[p\neq \pi_{t-1}] \ge m_{t,p}+\min_q (V(t-1,q)+c\cdot\mathbf{1}[p\neq q])=V(t,p)$ by the induction hypothesis. Conversely, let $q^*$ attain the minimum in the recurrence and let $\pi^*$ be an optimal $(t-1)$-prefix ending in $q^*$; extending by $p$ gives $J_t=V(t,p)$. Thus the recurrence is exact. Taking $\min_p V(T,p)$ over the terminal state gives the global optimum. $\square$
 
-\textbf{Complexity and verification.} The recurrence evaluates $P$ predecessors per $(t,p)$ state, giving $O(TP^2)$ time and $O(P)$ space. \path{tests/validate_simulator.cpp} exhaustively enumerates all $P^T$ schedules for $P=4,T=5$ and matches \path{solveDPOracle()} to $10^{-12}$ over multiple switch costs.
+\textbf{Complexity and verification.} Evaluated directly, the recurrence takes $O(TP^2)$ time. Because the switch cost is the same for every pair of policies, the implementation keeps only the best and second-best predecessor of each window, which gives $O(TP)$ time; storing the back-pointers for schedule recovery takes $O(TP)$ space ($O(P)$ for the optimal value alone). \path{tests/validate_simulator.cpp} exhaustively enumerates all $P^T$ schedules for $P=4,T=5$ and matches \path{solveDPOracle()} to $10^{-12}$ over multiple switch costs.
 
 \textbf{Belady MIN.} Belady's MIN algorithm (Belady, \emph{IBM Syst. J.}, 1966) is the offline optimal algorithm for a \emph{fixed} cache under complete future knowledge. Computed across all 264 primary \code{(trace, capacity)} pairs (\path{results/reproduced_statistics/belady_min.csv}), MIN achieves a mean miss ratio of $0.4211$, versus $0.5078$ for the per-pair best static policy (gap $0.0868$) and $0.4740$ vs.\ $0.5256$ (gap $0.0516$) on the 28 non-instrumented-program traces ($84$ pairs). MIN has strictly fewer misses on $235/264$ pairs, exact ties on $29/264$ (compulsory-miss-dominated or working-set-fitting traces), and more misses on $0/264$.
 
@@ -156,7 +156,7 @@ Table~\ref{tab:ctrl_cis} reports family-macro means and 3,000-resample family-bo
 \begin{table}[h]
 \centering
 \scriptsize
-\caption{Family-bootstrap 95\% CIs (existing data).}
+\caption{Family-bootstrap 95\% CIs of controller mean miss ratios (controller6 pool). Differences from \texttt{S3-FIFO} are in the main paper's H2 table.}
 \label{tab:ctrl_cis}
 \resizebox{\columnwidth}{!}{\input{table_controller_cis.tex}}
 \end{table}
@@ -166,18 +166,20 @@ Table~\ref{tab:ctrl_cis} reports family-macro means and 3,000-resample family-bo
 \begin{table}[h]
 \centering
 \scriptsize
-\caption{Policy validation status. ``Bit-for-bit'' means 0 miss difference vs. independent Python reference across 11 configs.}
+\caption{Policy validation status. Python reference: our second, independent implementation (0 miss difference over 11 configurations = bit-for-bit). \texttt{libCacheSim}: matched-span check of Section~\ref{sec:supp-lcs} (pass = difference $\le 0.001$ on each of 18 configurations).}
 \label{tab:validation_status}
 \resizebox{\columnwidth}{!}{\begin{tabular}{lll}
 \toprule
-Policy & Status & Evidence \\
+Policy & Python reference & \code{libCacheSim} (of 18) \\
 \midrule
-LRU,FIFO,ARC,SIEVE,2Q,CAR & Bit-for-bit & \path{tests/external_validation/} \\
-S3-FIFO & Residual 0.00--0.52 pp & worst +463 misses (0.17 pp) \\
-CLOCK,CLOCK-Pro,LFU-A,MRU & Unvalidated & no third-party/author code \\
-LeCaR,CACHEUS,LHD,LIRS,W-TinyLFU & Unvalidated & no third-party/author code \\
-DIP-set-duel & Unvalidated & approximation \\
-3L-style,LPR-style,LRB-style,MGLRU-style & Unvalidated (in 21-policy pool) & ``-style'' approximations \\
+LRU, FIFO, ARC, SIEVE, 2Q & Bit-for-bit & 18 \\
+CLOCK, MRU & -- & 18 \\
+S3-FIFO & 10 of 11 exact; 1 differs by 42 misses (0.0002) & 13; all 5 differences explained (see text) \\
+CAR & Bit-for-bit & 2 (shared interpretation differs) \\
+LeCaR & -- & 12 (randomised) \\
+LFU-A, LIRS, CLOCK-Pro, W-TinyLFU, LHD & -- & $\le 3$ \\
+CACHEUS & -- & $\le 3$; degenerate, identical to LRU \\
+DIP-set-duel, 3L-, LPR-, LRB-, MGLRU-style & -- & no counterpart \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -297,7 +299,7 @@ Six traces (\code{prog_bfs_s101}, \code{prog_btree_s101}, \code{prog_hashjoin_s1
 \footnotesize
 \caption{Matched-span cross-check against \texttt{libCacheSim} (18 configurations per policy).}
 \label{tab:lcs-matched}
-\input{libcachesim_matched_table}
+\resizebox{\columnwidth}{!}{\input{libcachesim_matched_table}}
 \end{table}
 
 \section{Planted Control v2: Detection Rates}
@@ -318,12 +320,12 @@ To test whether object-size heterogeneity alters static policy rankings at large
 
 \section{Additional Case-Study Figures and Tables}
 \label{sec:supp-extra}
-\begin{table}[h]
+\begin{table*}[t]
 \centering
 \footnotesize
 \caption{Corpus skew sensitivity ($W=50{,}000$, \texttt{controller6}). Means and $95\%$ family-cluster bootstrap CIs ($3{,}000$ resamples, seed $20261201$). Note: the $28$-trace non-kernel subset ($n=15$ families) has low statistical power.}
 \label{tab:corpus-skew}
-\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrr}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrr}
 \toprule
 Subset ($n_{\text{pairs}}, n_{\text{fam}}$) & Oracle Gain ($\beta=0$) & State-Aware ($\beta=0$) & State-Aware ($\beta=1$) & S3-FIFO $-$ ContShadow & S3-FIFO $-$ Bandit-UCB \\
 \midrule
@@ -332,7 +334,7 @@ Non-kernel 28 traces ($84, 15$) & $+0.0020$ $[+0.0009, +0.0038]$ & $+0.0072$ $[+
 Kernel-only 60 traces ($180, 15$) & $+0.0002$ $[+0.0000, +0.0003]$ & $+0.0015$ $[+0.0001, +0.0040]$ & $+0.0013$ $[+0.0000, +0.0038]$ & $-0.0171$ $[-0.0506, +0.0045]$ & $-0.0152$ $[-0.0508, +0.0057]$ \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
 \begin{figure}[h]
 \centering
@@ -488,17 +490,21 @@ Sized, byte & S3-FIFO $-$ LRU & $-0.0199$ & $[-0.0262, -0.0140]$ & $[-0.0287, -0
 \section{Reproducibility Package}
 The following ordered commands regenerate the derived paper tables, figures, Belady CSV, and N13 summary from the checked-in raw CSVs and locally available traces. Wall times are measured in a clean local clone on the environment recorded in \path{REPRODUCIBILITY.md}: \path{make build} 21.3 s (initial cold build); \path{make stats} 5.0 s; \path{python3 reproduction/pathA_study/run_belady.py --workers 8} 36.5 s (264 rows); \path{python3 reproduction/run_n13_select_dont_switch.py} 86.4 s (264 pairs); \path{make tables} 4.6 s; \path{make noise-floor-assets} 21.4 s; \path{python3 reproduction/pathA_study/analyze_independent_drift.py --force} 86.4 s; \path{make verify} 5.0 s (15 PASS, 0 FAIL); and \path{make pdf-acmart} 4.9 s. These timings are environment-specific measurements, not guarantees.
 
+{\scriptsize
 \begin{verbatim}
 make build
 make stats
-python3 reproduction/pathA_study/run_belady.py --workers 8
+python3 reproduction/pathA_study/run_belady.py \
+    --workers 8
 python3 reproduction/run_n13_select_dont_switch.py
 make tables
 make noise-floor-assets
-python3 reproduction/pathA_study/analyze_independent_drift.py --force
+python3 \
+  reproduction/pathA_study/analyze_independent_drift.py \
+  --force
 make verify
 make pdf-acmart
-\end{verbatim}
+\end{verbatim}}
 
 The Belady command writes \path{results/reproduced_statistics/belady_min.csv}; the N13 command writes \path{results/raw/n13_select_dont_switch.csv} and \path{results/reproduced_statistics/n13_summary.json}. \path{make tables} generates LaTeX table inputs and the paper-asset PDFs from existing raw CSVs. The Phase 6 command regenerates \path{phase6_results.tex} and \path{figs/fig_drift_gain.pdf}. Figures 2--7 are generated by \path{make tables}, \path{make noise-floor-assets}, and the Phase 6 command.
 
