@@ -1,6 +1,7 @@
 // Replay a dense-ID uint32 trace against a real redis-server over a unix socket.
 //
-// Each request is one `SET <key> 1 NX GET`: a nil reply means the key was absent (miss, and it is
+// Each request is one `SET <key> x NX GET` (non-integer value: redis shares small-integer value objects
+// only under non-LRU/LFU policies, which would give allkeys-random ~1/3 more keys per byte): a nil reply means the key was absent (miss, and it is
 // inserted); a bulk reply means a hit (the key is touched, like GET). Because the command stream does
 // not depend on replies, it can be pipelined without changing semantics: redis executes pipelined
 // commands one at a time and runs eviction before each.
@@ -164,7 +165,7 @@ int main(int argc, char** argv) {
             snprintf(key, sizeof key, "%08x", refs[i]);
             buf += "*5\r\n$3\r\nSET\r\n$8\r\n";
             buf.append(key, 8);
-            buf += "\r\n$1\r\n1\r\n$2\r\nNX\r\n$3\r\nGET\r\n";
+            buf += "\r\n$1\r\nx\r\n$2\r\nNX\r\n$3\r\nGET\r\n";
             kinds.push_back(0);
             kindWin.push_back(i >= warm ? (long long)((i - warm) / window) : -2);
             if (i + 1 > warm && (i + 1 - warm) % window == 0) {
