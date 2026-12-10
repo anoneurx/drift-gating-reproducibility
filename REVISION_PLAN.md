@@ -55,3 +55,15 @@ report bad results; keep paper trail; never delete user data).
 - Merge the PR into main (paper links to main).
 - Zenodo: enable GitHub integration and create a release -> DOI; put DOI in Data availability.
 - Optional: mirror PREREGISTRATION_HOLDOUT.md to OSF (git push timestamp is the registration record used).
+
+## Phase 2 (2026-12-10): toward 9+ — rules unchanged (no invented numbers; pre-specify before running; report negatives; backups; paper trail)
+| # | Task | Status |
+|---|---|---|
+| R0 | Redis replay client (pipelined SET NX GET, paced, live CONFIG SET switching) + engineering pilot (capacity calibration only) | in progress |
+| R1 | PREREG_ADDENDUM_REALSYSTEM.md committed + pushed before any Redis outcome is computed | todo |
+| R2 | Redis study: static x2 repeats + live replay-oracle schedule, 53 traces x 3 caps; overhead microbenchmark | todo |
+| B1 | Re-fetch held-out prefixes with object sizes; size-aware simulator (LRU, FIFO, SIEVE, S3-FIFO, 2Q) P1/P2/P6 byte-capacity | todo |
+| B2 | Byte study run + analysis (pre-specified in same addendum) | todo |
+| C1 | Second published-claim audit (S3-FIFO SOSP'23, SIEVE NSDI'24 headline comparisons) via libCacheSim, P5 inference | todo |
+| U1 | Upper-bound attempt for state-carrying switching (theory; reported only if proven) | todo |
+| W1 | Paper: real-system + byte sections, trim to <=28 pp, final gate, push, PR update | todo |
