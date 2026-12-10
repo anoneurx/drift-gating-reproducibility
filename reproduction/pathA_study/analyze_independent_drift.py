@@ -74,6 +74,17 @@ CDF_SERIES_FIELDS = {
 }
 
 
+
+def _relpath(p):
+    """Repository-relative path for provenance records (no machine-specific prefix)."""
+    from pathlib import Path as _P
+    p = _P(p).resolve()
+    root = _P(__file__).resolve().parents[2]
+    try:
+        return str(p.relative_to(root))
+    except ValueError:
+        return p.name
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as stream:
@@ -1221,7 +1232,7 @@ def build_summary(trace_rows, pair_records, control_records, pool_info,
         "phase": 6,
         "status": "generated",
         "config": {
-            "path": str(config_path),
+            "path": _relpath(config_path),
             "sha256": _sha256(config_path),
         },
         "inputs": input_metadata,
@@ -2037,13 +2048,13 @@ def main():
     csv_sha = _sha256(args.csv_output)
 
     input_metadata = {
-        "manifest": {"path": str(args.manifest), "sha256": _sha256(args.manifest),
+        "manifest": {"path": _relpath(args.manifest), "sha256": _sha256(args.manifest),
                      "rows": len(manifest), "columns": manifest_fields},
-        "policy_pool_static": {"path": str(args.static), "sha256": _sha256(args.static),
+        "policy_pool_static": {"path": _relpath(args.static), "sha256": _sha256(args.static),
                                "rows": len(static_rows), "columns": static_fields},
-        "policy_pool_oracle": {"path": str(args.oracle), "sha256": _sha256(args.oracle),
+        "policy_pool_oracle": {"path": _relpath(args.oracle), "sha256": _sha256(args.oracle),
                                "rows": len(oracle_rows), "columns": oracle_fields},
-        "noise_floor": {"path": str(args.noise_floor), "sha256": _sha256(args.noise_floor),
+        "noise_floor": {"path": _relpath(args.noise_floor), "sha256": _sha256(args.noise_floor),
                         "rows": len(noise_rows), "columns": noise_fields},
         "trace_root": str(args.trace_root),
     }

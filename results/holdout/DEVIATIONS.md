@@ -44,3 +44,7 @@ After the run, a check of the calibration result (`calib_dbsize`) against C foun
   - two-pool controller table (reproduction/make_pool_controller_table.py).
 - **Disclosure.** The all21 `CACHEUS` in src/pathA_sim.cpp is degenerate: identical weight updates make it always pick the LRU victim, so it equals LRU on all 264 pairs. It is not fixed, because it is used only in the all21 sensitivity pool; the paper discloses it.
 - **Supplement.** It had been reading stale local copies of table_policies.tex and table_all_families.tex (from 2026-11-29). These were replaced by the current generated files (old copies kept as *.bak-20261210-stale).
+- **Clean-clone reproduction (2026-12-10 night).** The documented asset sequence was run in a fresh shallow clone of the public branch (commit 523ea63). All steps succeeded: make verify 15/15, check_paper_numbers OVERALL OK. Problems found and fixed:
+  - The committed noise-floor table and two beta=1 values in noise_floor_results.tex were stale relative to results/raw/noise_floor.csv. The beta=1 stationary-corrected gains were -0.000047 / -0.000040 and are now -0.000053 / -0.000047; several table entries changed in the 4th decimal. They were regenerated, and the paper uses the regenerated values.
+  - run_noise_floor.py emitted older wording with an unescaped % and _ and no \Description. It now emits the manuscript's text, so regeneration is idempotent.
+  - analyze_independent_drift.py recorded absolute machine paths; it now records repo-relative paths.
