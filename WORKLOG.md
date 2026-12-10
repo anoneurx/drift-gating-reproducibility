@@ -138,3 +138,13 @@ LeCaR-ARC +0.0149 [0.0095,0.0206]; CACHEUS-ARC +0.0079 [0.0022,0.0126]. Naive an
 ## 2026-12-10 night — final polish
 - Trimmed main paper 33 -> 30 pp: phase6 drift-metric analysis (exploratory), H1-by-source table, cost-sweep table and (previously unreferenced) Pareto figure moved to the supplement; main text keeps summaries and points to S-sec:supp-drift, S-tab:h1, S-tab:sweep, S-fig:pareto. No numbers changed. Gate: 0 undefined refs (main + supplement), verify 15/15, check_paper_numbers OVERALL OK.
 - Cover letter drafted at submission/cover_letter.md (not committed).
+
+## 2026-12-10 night — supervisor review fixes
+- S3-FIFO 13/18: all 5 differences traced (tests/external_validation/s3fifo_diff_diagnosis.py) to libCacheSim choices (tiny-small-queue admission refusal; promotion without main eviction; fill-main-first). HC3 vs libCacheSim S3-FIFO: 17/17 non-superior even at 0.005 (exploratory).
+- Found: all21 CACHEUS == LRU on 264/264 pairs (identical weight updates). Disclosed in paper/S7.
+- Margin sensitivity (exploratory): all decisions hold at 0.01; at 0.005 HC2, P6 byte and RS4 fail. Reported.
+- P6 fallback alignment in byte study (0.0034 [0.0018,0.0055]); BH2 registered value kept.
+- Pool table (tab:pools) in main; Holm vs family-macro sentence; softened P5 and abstract; "pre-specified" wording; methodology refs (Georges 2007, Kalibera & Jones 2013, Hoefler & Belli 2015); few-clusters and lower-bound limitations.
+- Supplement: stale table copies replaced; S6 empty column removed; S7 rewritten; complexity corrected; S13/S15 layout; verbatim wrap.
+- Clean clone (fresh shallow clone of 523ea63): all documented steps succeed; stale noise-floor values found and regenerated; generator fixed.
+- Main 31 pp, supplement 13 pp; gate: 0 undefined, verify 15/15, check_paper_numbers OK.
