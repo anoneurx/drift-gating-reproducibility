@@ -126,4 +126,17 @@ for needle, label in rv:
     print(('OK' if found else 'MISS') + '\treview ' + label + '\t' + needle[:80])
     if not found: ok = False
 
+
+# Second review: CAR diagnosis and HC4 without CAR.
+import pandas as _pd
+_c = _pd.read_csv('tests/external_validation/car_diff_diagnosis.csv')
+_d1, _d2 = _c.ours_sim - _c.model_paper, _c.lcs_sim - _c.model_paper
+_h = json.load(open('results/holdout/exploratory_hc4_modern5.json'))['T_minus_S']['trace_cluster']
+for needle, label in ((f"${_d1.mean():+.4f}$ on average (at most ${_d1.abs().max():.4f}$)", 'CAR ours vs published'),
+                      (f"by ${_d2.mean():+.4f}$ (at most ${_d2.abs().max():.4f}$)", 'CAR lcs vs published'),
+                      (f"${_h['mean']:.4f}$ $[{_h['ci_low']:.4f}, {_h['ci_high']:.4f}]$ still excludes 0", 'HC4 without CAR')):
+    found = needle in tex
+    print(('OK' if found else 'MISS') + '\treview2 ' + label + '\t' + needle[:80])
+    if not found: ok = False
+
 print('OVERALL','OK' if ok else 'MISS')
