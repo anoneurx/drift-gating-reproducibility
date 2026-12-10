@@ -112,3 +112,16 @@ whether a Q1 reviewer sees the work as novel.
 - Package: submission/tpds/ (manuscript, supplement, cover letter, source zip that compiles standalone to 12 pages). make test and make verify pass; check_paper_numbers OVERALL OK.
 
 Left for the authors (cannot be done from here): confirm the page limit on the TPDS author page; check reviewer conflicts and enter contact details; merge q1-revision-tpds, tag the submitted version and request a Software Heritage save; submit via ScholarOne.
+
+## Supervisor feedback round (paused 2026-12-11 ~01:00; resume next session)
+
+Done and pushed (commit 83674af):
+- Point 5: beam vs replay CI = -0.0012 [-0.0046, +0.0014] (not significant; beam worse on 117/159). All "beam beats replay" claims corrected (abstract, contributions, Sec. 8, discussion, conclusion, cover letter).
+- Point 4 (part): supplement title fixed; "three V2 variants" defined; US spelling; Evaluation Design condensed (noise-floor method -> supplement).
+
+Stopped mid-run (partial outputs, NOT committed; rerun rather than trust):
+- Point 1 independent source: pre-spec PREREG_INDEPENDENT_SOURCE.md pushed (commit 833b060, UMass SPC traces) BEFORE download. 5 trace files downloaded and checksummed in traces_independent/ (117 MB); conversion (reproduction/independent/convert_spc.py) was in progress; no results yet. Resume: convert, run holdout pipeline + WAKMan rule, results/independent/.
+- Point 2 CAR-free headline: reproduction/holdout/headline_modern5.py written; partial raw in results/holdout/raw/headline_modern5/; HC3 (controllers with modern5 candidates) and HC5 not finished. HC1/HC2/HC4 modern5 already done.
+- Point 3 WAKMan broadening: reproduction/c1_broaden/ (wak_broaden.cpp etc.); partial results/c1_broaden/ (two-policy W=50k done; modern5 pool and W=10k/250k incomplete); reports/c1_broaden_table.tex draft.
+
+Still to do after runs: rewrite Sec. 6 and Sec. 8 around the CAR-free headline; promote WAKMan reversal to intro/abstract with claim-vs-verdict table; add independent-source results; shorten intro (1,091 words) and keep TPDS at 12 pages; rerun check_paper_numbers, make test, make verify; rebuild supervisor PDF.
