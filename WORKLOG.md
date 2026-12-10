@@ -134,3 +134,7 @@ LeCaR-ARC +0.0149 [0.0095,0.0206]; CACHEUS-ARC +0.0079 [0.0022,0.0126]. Naive an
 - Bytes: BH1, BH2 supported; exploratory floored gain added (beam pruned the static path on 50 pairs).
 - Claims2: P5 flips SIEVE-ARC on byte MR (naive excludes 0, cluster does not).
 - Paper: new sec:realsystem (Redis + bytes, tab:realsystem), tab:published2 + paragraph, abstract/contributions/discussion/limitations/conclusion updated (methodology framing per user). Supplement S-sec:supp-realsystem (4 tables generated from JSON). check_paper_numbers: 17 JSON-derived checks. Gate: 0 undefined refs, verify 15/15, OVERALL OK; 33 pp main, 12 pp supplement.
+
+## 2026-12-10 night — final polish
+- Trimmed main paper 33 -> 30 pp: phase6 drift-metric analysis (exploratory), H1-by-source table, cost-sweep table and (previously unreferenced) Pareto figure moved to the supplement; main text keeps summaries and points to S-sec:supp-drift, S-tab:h1, S-tab:sweep, S-fig:pareto. No numbers changed. Gate: 0 undefined refs (main + supplement), verify 15/15, check_paper_numbers OVERALL OK.
+- Cover letter drafted at submission/cover_letter.md (not committed).

@@ -66,4 +66,4 @@ report bad results; keep paper trail; never delete user data).
 | B2 | Byte study run + analysis (pre-specified in same addendum) | done: BH1, BH2 supported (results/bytesim/) |
 | C1 | Second published-claim audit (S3-FIFO SOSP'23, SIEVE NSDI'24 headline comparisons) via libCacheSim, P5 inference; sized secondary | done: P5 changes one verdict (SIEVE-ARC byte MR) |
 | U1 | Upper-bound attempt for state-carrying switching (theory; reported only if proven) | not attempted: no tractable bound found; paper keeps Belady MIN as offline reference only |
-| W1 | Paper: real-system + byte sections, trim to <=28 pp, final gate, push, PR update | done except trim: 33 pp (sec:realsystem + tab:published2 added) |
+| W1 | Paper: real-system + byte sections, trim to <=28 pp, final gate, push, PR update | done: 30 pp after moving drift metrics, H1 table, cost-sweep table and Pareto figure to the supplement |
