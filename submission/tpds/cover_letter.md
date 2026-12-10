@@ -1,0 +1,24 @@
+Dear Editor-in-Chief,
+
+We submit "Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol" for consideration as a regular paper in *IEEE Transactions on Parallel and Distributed Systems*.
+
+Policy-switching caches are usually evaluated by trace replay: each candidate policy is replayed on its own, and a hindsight schedule over the per-policy miss counts is read as the gain that switching could deliver. We show that this estimate can be wrong in both directions, and we give a protocol that tells which. On 53 held-out production traces, executing the replay oracle's schedule live was worse than replay on 130 of 159 pairs and worse than the best static policy, while a state-aware search beat the replay oracle's own value; the overstatement recurred on a Redis server and with byte capacities. Concurrent systems and studies rely on exactly these replay estimates (Section 2). The Headroom Audit Protocol (HAP) gives every step a validity condition and a decision rule, and ships as a one-command tool with all code, data and analysis scripts.
+
+Applied to a published switching rule (WAKMan), in an audit pre-specified in a public commit before any code was written, HAP shows that its gain over LRU becomes a loss of 0.0137 miss ratio against the best static policy, because its replay estimator ties and keeps LRU whenever the cache outgrows one interval.
+
+We state the strength of the evidence precisely. The held-out study was pre-specified in a public git commit before its traces were downloaded; it was not registered with an external registry, and its traces come from the same public collection as 18 traces of our exploratory corpus. Follow-up analyses on Redis and with object sizes were pre-specified after that corpus had been used. Our first planted control failed its primary criterion, and one criterion of the second could not be evaluated; both are reported. The live-versus-replay loss arises because one cache cannot carry every policy's private state, and HAP's achievable gain is a lower bound for one migration mechanism, not an upper bound. Two policies in our pools (CAR, LFU-A) disagree with an independent implementation; we disclose this and report checks without CAR.
+
+The manuscript is not under consideration elsewhere. As required by IEEE policy, the Acknowledgments disclose that the authors used Claude (Anthropic), an AI system, to help revise the text, search and summarize related literature, and write and run analysis and simulation code; the authors reviewed all AI-generated text and code and take full responsibility for the content. The authors declare no competing interests.
+
+Suggested reviewers (none authored a policy that the paper audits; contact details to be entered in the submission system):
+- Lieven Eeckhout, Ghent University (statistically rigorous performance evaluation)
+- Tomas Kalibera (rigorous benchmarking methodology)
+- Carl A. Waldspurger (cache modeling: SHARDS, miniature simulation)
+- Nathan Beckmann, Carnegie Mellon University (cache replacement: LHD)
+- Daniel S. Berger (learned caching: LRB)
+
+Sincerely,
+
+Muhammad Qasim (corresponding author), on behalf of all authors
+University of Management and Technology (UMT) and Anoneurx Research Lab, Lahore, Pakistan
+itskashie@anoneurx.com
