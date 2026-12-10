@@ -612,7 +612,7 @@ HC5 (P3) & $\le 5\%$ of control pairs reach $0.02$ & $0/159$ (maximum P1 gain $0
 
 \textbf{Controllers.} On this corpus every pre-specified controller is within $\pm 0.02$ of static \code{S3-FIFO} (equivalence, not only non-superiority), and none is reliably better. Among the post-hoc controllers, \code{Bandit-EpsGreedy} is reliably worse ($+0.0080$ $[0.0031, 0.0128]$); \code{Bandit-UCB}, \code{LeCaR-EW} and \code{CACHEUS-EW} have CIs that include 0.
 
-\textbf{Secondary analyses.} At full refill ($\beta=1$, S2) the live and replay schedules nearly coincide (difference $-0.0003$ $[-0.0010, 0.0000]$; 153 of 159 pairs tied), so the HC1 effect is specific to schedules that switch, and the beam gain falls to $0.0011$ $[0.0000, 0.0032]$. HOLDOUT_S1_PLACEHOLDER
+\textbf{Secondary analyses.} At full refill ($\beta=1$, S2) the live and replay schedules nearly coincide (difference $-0.0003$ $[-0.0010, 0.0000]$; 153 of 159 pairs tied), so the HC1 effect is specific to schedules that switch, and the beam gain falls to $0.0011$ $[0.0000, 0.0032]$. PLACEHOLDER-S1
 
 \textbf{Caveat.} HC4's global best static policy is \code{CAR}, which disagrees with \code{libCacheSim} (Section~\ref{sec:validation}); the decomposition is a statement about our implementations. The modern6 pool and all decision rules were fixed before the data were seen, as registered.
 
