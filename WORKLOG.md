@@ -121,3 +121,9 @@ LeCaR-ARC +0.0149 [0.0095,0.0206]; CACHEUS-ARC +0.0079 [0.0022,0.0126]. Naive an
 - holdout-secondary (systemd user unit, restarted 10:28 after power cut) finished 148/148 new pairs; aggregated; validate_pairs: 315 files, 0 incomplete.
 - analyze_holdout: HC1-HC5 (modern6) unchanged, all supported. S1 (controller6): HC1, HC2, HC3 (non-superiority) hold; equivalence 0/17 (all controllers reliably worse than S3-FIFO); HC4 NOT supported (T-S CI [-0.0005, 0.0058]). Reported as-is in sec:holdout; synthesis point (iii) qualified.
 - PLACEHOLDER-S1 filled; README key-results row 1 filled. Backups: main_acmart_template.tex.bak-20261210-s1, README.md.bak-20261210-s1.
+
+## 2026-12-10 14:3x-14:45 PKT — Phase 2 runs
+- fetch-sizes finished: 53/53 sized prefixes (traces_holdout_sized/, gitignored); lengths match the ID files, no zero sizes.
+- Redis study: code check of 64 finished pairs (scratch copy of the locked analysis) found calibration overshoot when the warm-up + 2W prefix has < C distinct keys. Fixed (prefix extended to >= 1.25*C distinct keys), 5 affected finished pairs superseded, 98 pairs rerunning via phase2-pipeline. DEVIATIONS 2026-12-10c; commit f01cd40.
+- Added run_published_claims2_sized.py (addendum C secondary, which run_published_claims2.py lacked); settings fixed before running (DEVIATIONS); unit phase2b runs it after phase2-pipeline. Commit cb2ae20.
+- bytesim timing: 24 s (msr_prxy_1, f=0.05), 3 min (twitter cluster39, f=0.10, beam 4).
