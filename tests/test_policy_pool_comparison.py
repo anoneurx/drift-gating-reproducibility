@@ -108,6 +108,18 @@ class PolicyPoolComparisonTest(unittest.TestCase):
                 static = list(csv.DictReader(stream))
             with Path(f"{prefix}_pool_oracle.csv").open(newline="") as stream:
                 oracle = list(csv.DictReader(stream))
+            # The simulator also emits the exploratory modern5 pool (added in 2d1ebe8),
+            # which is not in the config; check the configured pools and that any extra
+            # pool is modern5 = modern6 without CAR.
+            extra = {row["pool"] for row in static} - set(CONFIG["pools"])
+            self.assertLessEqual(extra, {"modern5"})
+            if "modern5" in extra:
+                self.assertEqual(
+                    {row["policy"] for row in static if row["pool"] == "modern5"},
+                    set(CONFIG["pools"]["modern6"]) - {"CAR"},
+                )
+            static = [row for row in static if row["pool"] in CONFIG["pools"]]
+            oracle = [row for row in oracle if row["pool"] in CONFIG["pools"]]
             self.assertEqual(len(static), sum(len(p) for p in CONFIG["pools"].values()))
             self.assertEqual(len(oracle), 3 * len(CONFIG["switch_cost_fractions"]))
             for pool, policies in CONFIG["pools"].items():

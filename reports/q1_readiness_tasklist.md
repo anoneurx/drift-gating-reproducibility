@@ -76,3 +76,29 @@ references verified (3L-Cache, S4-FIFO OSDI '26, LPR Sci. Rep., EACLOCK TKDE, Cl
 ## Expected effect
 Phase B only: ~7/10 (major revision). B + C1 + C2: ~8.5/10. The M2 positioning (B9) and C1 decide
 whether a Q1 reviewer sees the work as novel.
+
+## Status (2026-12-11, branch q1-revision-tpds)
+
+| Task | Status | Evidence |
+|---|---|---|
+| A1 venue | Done: IEEE TPDS | `make pdf-tpds` -> main_tpds.pdf, 15 pp, abstract 249 words |
+| A2 C1 target | Done: WAKMan (no public code; rule reimplemented) | PREREG_C1_PUBLISHED_SWITCHING.md, commit b5cfdc0 pushed before any code |
+| B1 M6 leftovers | Done | no "previous/this version", "moved" wording in main or supplement |
+| B2 M7 cross-refs | Done | S24, S27.2 fixed |
+| B3 M8 duplicate | Done | S4 deduplicated |
+| B4 M4 lossy migration | Done | Sec. 8 + threats row; S12 replicas + C3 ghost transfer |
+| B5 M10 abstract | Done | protocol first |
+| B6 M11 title | Done | "Cache Replacement" |
+| B7 M12 hedging | Partly: abstract/contributions trimmed; table labels kept (needed) | |
+| B8 M13 relative effects | Done | 1.6% (HC1), 0.7% (HC2) |
+| B9 M2 related work | Done | 5 papers read in full; P7 credited to SCION |
+| B10 M9 table style | Resolved by venue: supplement's IEEE-style tables match TPDS | |
+| B11 checks | Done | check_paper_numbers OVERALL OK |
+| C1 M3 | Done | Sec. 12 subsection; results/c1_published_switching/summary.json |
+| C2 M5 | Done | results/holdout/exploratory_hc12_modern5.json; Sec. 6 |
+| C3 | Done (exploratory) | results/c3_ghost_migration/summary.json; Sec. 8 |
+| D1 M14 tool | Done | tools/hap_audit.py, tests/test_hap_audit.py, make hap-demo |
+| D2 M15 repo name | Done | README note |
+| D3 M16 timezone | OPEN: needs the authors' explanation | commit 625925b is +0100 |
+| D4 cover letter | Done except author-only slots | AI-use disclosure, suggested reviewers |
+| D5 final checks | Done | make test PASS (stale pool test fixed), make verify 15/15 PASS |

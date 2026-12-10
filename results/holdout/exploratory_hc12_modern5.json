@@ -1,0 +1,49 @@
+{
+  "label": "exploratory",
+  "pool": "modern5 (LRU, 2Q, S3-FIFO, ARC, SIEVE)",
+  "settings": "W=50000, beta=0, beam width 4, 159 pairs, 53 trace clusters",
+  "HC1_live_vs_replay_modern5": {
+    "trace_cluster": {
+      "mean": 0.007254395742138369,
+      "ci_low": 0.0046924686272012605,
+      "ci_high": 0.010025931038050318,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.007254395742138369,
+      "ci_low": 0.003993179287779976,
+      "ci_high": 0.011135484162962957,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "counts": {
+      "live_worse": 126,
+      "live_better": 13,
+      "tied": 20
+    },
+    "supported": true,
+    "mean_replay_mr": 0.5409609796289309,
+    "mean_live_mr": 0.5482153753710693
+  },
+  "HC2_beam_gain_modern5": {
+    "trace_cluster": {
+      "mean": 0.003269037880503145,
+      "ci_low": 0.0012106530146226413,
+      "ci_high": 0.006198386103773584,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.003269037880503145,
+      "ci_low": 0.0006134833058943091,
+      "ci_high": 0.006642286776119402,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "pairs_ge_delta": 6,
+    "supported": true,
+    "mean_best_static_mr": 0.5431117734591195,
+    "mean_stateaware_mr": 0.5398427355660378
+  }
+}
