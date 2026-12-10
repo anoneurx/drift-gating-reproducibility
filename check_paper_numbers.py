@@ -33,6 +33,7 @@ bad = [
     ('P1--P6', 'stale six-step protocol label'),
     ('19 pre-specified', 'stale controller count (protocol lists 17)'),
     ('TODO(', 'unfilled placeholder'),
+    ('PLACEHOLDER', 'unfilled placeholder'),
     ('m=19', 'stale Holm family size'),
 ]
 ok=True

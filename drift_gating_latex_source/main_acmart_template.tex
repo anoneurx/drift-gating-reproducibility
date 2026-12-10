@@ -583,11 +583,38 @@ v1 asked a pass/fail question with a single phase pair and the \code{all21} pool
 
 Every analysis of the 88-trace corpus beyond H1--H3 is exploratory, and HAP itself was assembled after those data were seen (Section~\ref{sec:results}). To test the fixed protocol on data it had not touched, we registered a second study before downloading any of its traces: the selection rule, settings, five hypotheses, decision rules, and secondary analyses were committed and pushed to the public repository first (\code{PREREGISTRATION_HOLDOUT.md}; the push time is the registration record), and the analysis script was committed and pushed before the first held-out simulation.
 
-\textbf{Corpus.} The traces come from the public libCacheSim/CMU PDL trace collection~\cite{pdl,libcachesim}. From a snapshot of its listing, a seeded rule drew 8 traces each from MSR Cambridge~\cite{msr}, CloudPhysics, Twitter~\cite{twitter}, Alibaba block and Tencent block, and took every trace of Meta Storage, Meta CDN, Wikipedia and Tencent Photo, excluding every file used in the 88-trace study. Each trace contributes its first $5$M requests (accepted if it has at least $1$M requests and $10{,}000$ distinct objects); objects are unit-size, as before. TODO(NUMBER: accepted traces, strata, pairs, request and WSS summary).
+\textbf{Corpus.} The traces come from the public libCacheSim/CMU PDL trace collection~\cite{pdl,libcachesim}. From a snapshot of its listing, a seeded rule drew 8 traces each from MSR Cambridge~\cite{msr}, CloudPhysics, Twitter~\cite{twitter}, Alibaba block and Tencent block, and took every trace of Meta Storage, Meta CDN, Wikipedia and Tencent Photo, excluding every file used in the 88-trace study. Each trace contributes its first $5$M requests (accepted if it has at least $1$M requests and $10{,}000$ distinct objects); objects are unit-size, as before. All 53 drawn traces met the acceptance rule (no rejections): 8 each from MSR, CloudPhysics, Twitter, Alibaba and Tencent block, 5 Meta Storage, 3 Meta CDN, 3 Wikipedia and 2 Tencent Photo, giving 159 trace--capacity pairs and $259.9$M requests (median prefix $5$M requests, median WSS $1.77$M objects). Unlike the 88-trace corpus, every trace is a production trace and none is an instrumented kernel.
 
 \textbf{Settings and hypotheses.} Capacities, warm-up and $W=50{,}000$ are as in Section~\ref{sec:problem}. The primary pool is \code{modern6}, whose six policies are all cross-checked; \code{controller6} is a sensitivity. The 17 pre-specified controllers run with \code{modern6} candidates. Inference resamples traces (each trace's three capacities form one cluster; $B=10{,}000$), with the nine strata as a sensitivity clustering. The confirmatory hypotheses are: \textbf{HC1} (P2) live execution of the $\beta=0$ replay schedule differs from replay (CI of the mean difference excludes 0); \textbf{HC2} (P6) the beam gain over the per-pair best static policy has upper CI bound below $\delta=0.02$; \textbf{HC3} (P5) all 17 controllers are non-superior to static \code{S3-FIFO} at margin $\delta$; \textbf{HC4} (P4) per-trace static choice exceeds within-trace switching (CI of the difference above 0); \textbf{HC5} (P3) at most 5\% of support-matched Zipf control pairs reach $\delta$.
 
-\textbf{Results.} TODO(NUMBER: HC1--HC5 outcomes, secondary S1/S2).
+\textbf{Results.} All five confirmatory hypotheses are supported (Table~\ref{tab:holdout}).
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Pre-registered confirmatory results on the held-out production corpus (\code{modern6}, $W=50{,}000$, 159 pairs, 53 traces). Pair-weighted means with 95\% trace-cluster bootstrap CIs ($B=10{,}000$); the stratum-cluster sensitivity (9 clusters) is in brackets after the main CI. Source: \texttt{results/holdout/summary.json}.}
+\label{tab:holdout}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}@{}}
+\toprule
+Hyp. & Decision rule & Result & Outcome \\
+\midrule
+HC1 (P2) & CI of mean (live $-$ replay) excludes 0 & $+0.0084$ $[0.0051, 0.0118]$ ($[0.0039, 0.0135]$); live worse on 130, better on 10, tied on 19 pairs & Supported \\
+HC2 (P6) & Upper CI bound of beam gain $<0.02$ & $0.0039$ $[0.0014, 0.0074]$ ($[0.0006, 0.0082]$); 9/159 pairs $\ge 0.02$ & Supported \\
+HC3 (P5) & All 17 controllers: lower CI bound of $\Delta$ vs.\ \code{S3-FIFO} $>-0.02$ & 17/17 non-superior; 17/17 also equivalent within $\pm0.02$; $\Delta$ from $+0.0019$ to $+0.0048$; largest compatible improvement $0.0018$; 7 CIs above 0 (worse) & Supported \\
+HC4 (P4) & CI of (per-trace static $-$ within-trace switching) $>0$ & Gap over global best static (\code{CAR}) $0.0090$: per-trace $0.0052$ ($57.5\%$), per-pair $0.0011$ ($12.4\%$), within-trace $0.0027$ ($30.2\%$); difference $0.0025$ $[0.0006, 0.0046]$ & Supported \\
+HC5 (P3) & $\le 5\%$ of control pairs reach $0.02$ & $0/159$ (maximum P1 gain $0.0008$) & Supported \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Replay is neither achievable nor a ceiling on production traces.} Executing the zero-cost independent-replay schedule live gives a mean miss ratio of $0.5478$, which is worse than the per-pair best static policy ($0.5422$), not better (HC1). At the same time the state-aware search reaches $0.5382$, below the replay oracle's own value ($0.5394$), and finds $9$ pairs with gain $\ge 0.02$ where replay finds one. The largest achievable gain is $0.2018$ (MSR \code{prxy_0} at $1\%$ WSS). Both directions of Proposition~\ref{prop:nobound} therefore occur in production data: replay overstates what its own schedule achieves and understates what a state-aware schedule achieves, as in planted control v2. Achievable gain is concentrated by source: per-stratum mean beam gain is $0.0158$ on MSR, $0.0059$ on Alibaba, $0.0024$ on CloudPhysics, $0.0019$ on Tencent block, and $0.0000$ on Twitter, Meta Storage, Meta CDN, Wikipedia and Tencent Photo.
+
+\textbf{Controllers.} On this corpus every pre-specified controller is within $\pm 0.02$ of static \code{S3-FIFO} (equivalence, not only non-superiority), and none is reliably better. Among the post-hoc controllers, \code{Bandit-EpsGreedy} is reliably worse ($+0.0080$ $[0.0031, 0.0128]$); \code{Bandit-UCB}, \code{LeCaR-EW} and \code{CACHEUS-EW} have CIs that include 0.
+
+\textbf{Secondary analyses.} At full refill ($\beta=1$, S2) the live and replay schedules nearly coincide (difference $-0.0003$ $[-0.0010, 0.0000]$; 153 of 159 pairs tied), so the HC1 effect is specific to schedules that switch, and the beam gain falls to $0.0011$ $[0.0000, 0.0032]$. HOLDOUT_S1_PLACEHOLDER
+
+\textbf{Caveat.} HC4's global best static policy is \code{CAR}, which disagrees with \code{libCacheSim} (Section~\ref{sec:validation}); the decomposition is a statement about our implementations. The modern6 pool and all decision rules were fixed before the data were seen, as registered.
 
 % =====================================================================
 \section{Applying HAP to Published Adaptive-Policy Claims}

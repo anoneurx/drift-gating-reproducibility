@@ -109,3 +109,8 @@ Now: temp files on /home/kashie/claude_work; jobs run as systemd user units hold
 Held-out primary: 109/159 pairs cached before relaunch.
 ### T7 ops: first T7 service OOM-killed (24.7 GB peak; libCacheSim memory ~2 GB per 1M requests on near-unique-object traces). Re-queued to start after holdout-pipeline, MemoryMax=24G, 2 workers. No setting changed.
 ### T7 ops 2026-12-10: switched libCacheSim input to oracleGeneralBin (txt reader >8 GB/run; binary 0.18 GB). Same IDs/order; no analysis change. 3 workers.
+### T5c result (pre-registered, official run on 159/159 validated pairs): HC1-HC5 all SUPPORTED.
+HC1 live-replay +0.0084 [0.0051,0.0118] (130 worse/10 better/19 tied); HC2 beam 0.0039 [0.0014,0.0074], 9/159 >=0.02;
+HC3 17/17 non-sup, 17/17 equivalence, largest compat. improvement 0.0018; HC4 T 57.5% S 30.2%, T-S 0.0025 [0.0006,0.0046]; HC5 0/159.
+S2 beta=1: HC1 not supported (-0.0003 [-0.0010,0.0000]); HC2 0.0011. Beam MR 0.5382 < replay 0.5394 (replay understates achievable).
+Superseded: first analysis at 02:45 used 6 incomplete pairs (see DEVIATIONS.md).
