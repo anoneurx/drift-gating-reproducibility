@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_published_claims as S3  # noqa: E402  (ci, CAPS, RAW, W, CACHESIM)
 
 ROOT = S3.ROOT
-TMP = Path(os.environ.get("LCS_TMP_SIZED", "/home/kashie/claude_work/lcs_holdout_sized"))
+TMP = Path(os.environ.get("LCS_TMP_SIZED", str(ROOT / ".work/lcs_holdout_sized")))
 ALGOS = ["lru", "arc", "s3fifo", "sieve", "wtinyLFU"]
 COMPARISONS = [("s3fifo", "arc"), ("s3fifo", "lru"), ("s3fifo", "wtinyLFU"), ("sieve", "arc"), ("sieve", "lru")]
 OUT_CSV = S3.RAW / "libcachesim_policies2_sized.csv"
