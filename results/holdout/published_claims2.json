@@ -1,0 +1,114 @@
+{
+  "n_pairs_complete": 159,
+  "n_errors": 0,
+  "s3fifo_minus_arc": {
+    "mean": -0.0026545849056603715,
+    "median": -0.0008650000000000047,
+    "n_pairs": 159,
+    "pairs_better": 90,
+    "pairs_worse": 60,
+    "naive_pair_ci": [
+      -0.005592430974842761,
+      0.0003055033018867978
+    ],
+    "trace_cluster_ci": [
+      -0.006883813993710691,
+      0.001418135849056612
+    ],
+    "stratum_cluster_ci": [
+      -0.0079600754032258,
+      0.004548478432971016
+    ],
+    "naive_excludes_zero": false,
+    "cluster_excludes_zero": false,
+    "claim_supported_cluster": false
+  },
+  "s3fifo_minus_lru": {
+    "mean": -0.021870358490566035,
+    "median": -0.014218999999999982,
+    "n_pairs": 159,
+    "pairs_better": 116,
+    "pairs_worse": 35,
+    "naive_pair_ci": [
+      -0.02793490754716981,
+      -0.016153488836477978
+    ],
+    "trace_cluster_ci": [
+      -0.03097508301886793,
+      -0.013107402830188674
+    ],
+    "stratum_cluster_ci": [
+      -0.035234207978723404,
+      -0.007270191892502254
+    ],
+    "naive_excludes_zero": true,
+    "cluster_excludes_zero": true,
+    "claim_supported_cluster": true
+  },
+  "s3fifo_minus_wtinyLFU": {
+    "mean": -0.02727952830188679,
+    "median": -0.01683699999999999,
+    "n_pairs": 159,
+    "pairs_better": 130,
+    "pairs_worse": 22,
+    "naive_pair_ci": [
+      -0.035671034119496854,
+      -0.018827856446540878
+    ],
+    "trace_cluster_ci": [
+      -0.04083501635220126,
+      -0.015382163522012575
+    ],
+    "stratum_cluster_ci": [
+      -0.04042290894733386,
+      -0.01579024366341991
+    ],
+    "naive_excludes_zero": true,
+    "cluster_excludes_zero": true,
+    "claim_supported_cluster": true
+  },
+  "sieve_minus_arc": {
+    "mean": 0.0144627106918239,
+    "median": 0.0029600000000000737,
+    "n_pairs": 159,
+    "pairs_better": 24,
+    "pairs_worse": 120,
+    "naive_pair_ci": [
+      0.008727438050314468,
+      0.021681319496855343
+    ],
+    "trace_cluster_ci": [
+      0.0065680506289308264,
+      0.02663145644654087
+    ],
+    "stratum_cluster_ci": [
+      0.004821904922385625,
+      0.02878954944474057
+    ],
+    "naive_excludes_zero": true,
+    "cluster_excludes_zero": true,
+    "claim_supported_cluster": false
+  },
+  "sieve_minus_lru": {
+    "mean": -0.00475306289308176,
+    "median": -0.0034689999999999444,
+    "n_pairs": 159,
+    "pairs_better": 103,
+    "pairs_worse": 50,
+    "naive_pair_ci": [
+      -0.012005138679245282,
+      0.0038185067610062907
+    ],
+    "trace_cluster_ci": [
+      -0.01542577924528301,
+      0.008397145283018858
+    ],
+    "stratum_cluster_ci": [
+      -0.01917819565217391,
+      0.011270126666666663
+    ],
+    "naive_excludes_zero": false,
+    "cluster_excludes_zero": false,
+    "claim_supported_cluster": false
+  }
+}

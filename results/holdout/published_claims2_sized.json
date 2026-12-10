@@ -1,0 +1,229 @@
+{
+  "n_errors": 0,
+  "omr": {
+    "n_pairs_complete": 159,
+    "s3fifo_minus_arc": {
+      "mean": -0.020242408805031448,
+      "median": -0.010960999999999999,
+      "n_pairs": 159,
+      "pairs_better": 122,
+      "pairs_worse": 36,
+      "naive_pair_ci": [
+        -0.02539810125786163,
+        -0.015359945754716978
+      ],
+      "trace_cluster_ci": [
+        -0.02880790471698113,
+        -0.012720189150943403
+      ],
+      "stratum_cluster_ci": [
+        -0.03956756195652173,
+        -0.01039771666666666
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    },
+    "s3fifo_minus_lru": {
+      "mean": -0.02261099371069182,
+      "median": -0.016701999999999995,
+      "n_pairs": 159,
+      "pairs_better": 112,
+      "pairs_worse": 39,
+      "naive_pair_ci": [
+        -0.02867332374213836,
+        -0.01671761619496855
+      ],
+      "trace_cluster_ci": [
+        -0.031520458333333334,
+        -0.013650742924528314
+      ],
+      "stratum_cluster_ci": [
+        -0.03719258536585365,
+        -0.007444151573426576
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    },
+    "s3fifo_minus_wtinyLFU": {
+      "mean": -0.033205515723270435,
+      "median": -0.02091899999999991,
+      "n_pairs": 159,
+      "pairs_better": 134,
+      "pairs_worse": 20,
+      "naive_pair_ci": [
+        -0.040495838364779865,
+        -0.02644545503144654
+      ],
+      "trace_cluster_ci": [
+        -0.043867211163522005,
+        -0.023255903773584916
+      ],
+      "stratum_cluster_ci": [
+        -0.04663614701058202,
+        -0.02275285589593596
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    },
+    "sieve_minus_arc": {
+      "mean": -0.011131911949685535,
+      "median": 0.0,
+      "n_pairs": 159,
+      "pairs_better": 78,
+      "pairs_worse": 67,
+      "naive_pair_ci": [
+        -0.017904740251572328,
+        -0.004259345911949688
+      ],
+      "trace_cluster_ci": [
+        -0.022175435062893083,
+        -0.0009969581761006285
+      ],
+      "stratum_cluster_ci": [
+        -0.03794461389029322,
+        0.00468257142857143
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    },
+    "sieve_minus_lru": {
+      "mean": -0.013500496855345913,
+      "median": -0.006939000000000001,
+      "n_pairs": 159,
+      "pairs_better": 102,
+      "pairs_worse": 50,
+      "naive_pair_ci": [
+        -0.019477185691823898,
+        -0.007383660691823904
+      ],
+      "trace_cluster_ci": [
+        -0.022237778616352198,
+        -0.0045127677672955994
+      ],
+      "stratum_cluster_ci": [
+        -0.024533484126984126,
+        -0.0035515366666666716
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    }
+  },
+  "bmr": {
+    "n_pairs_complete": 159,
+    "s3fifo_minus_arc": {
+      "mean": -0.022979729559748432,
+      "median": -0.010321999999999942,
+      "n_pairs": 159,
+      "pairs_better": 115,
+      "pairs_worse": 39,
+      "naive_pair_ci": [
+        -0.029195775471698118,
+        -0.017144516981132084
+      ],
+      "trace_cluster_ci": [
+        -0.033190819339622646,
+        -0.01365592751572329
+      ],
+      "stratum_cluster_ci": [
+        -0.04794168902925533,
+        -0.009721568102993886
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    },
+    "s3fifo_minus_lru": {
+      "mean": -0.019856012578616352,
+      "median": -0.013683,
+      "n_pairs": 159,
+      "pairs_better": 119,
+      "pairs_worse": 31,
+      "naive_pair_ci": [
+        -0.026227538207547165,
+        -0.013981088679245286
+      ],
+      "trace_cluster_ci": [
+        -0.028726191194968557,
+        -0.011080751100628932
+      ],
+      "stratum_cluster_ci": [
+        -0.03362514931305856,
+        -0.0034403654244306555
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    },
+    "s3fifo_minus_wtinyLFU": {
+      "mean": -0.04020057232704403,
+      "median": -0.016204999999999997,
+      "n_pairs": 159,
+      "pairs_better": 119,
+      "pairs_worse": 32,
+      "naive_pair_ci": [
+        -0.05455498553459121,
+        -0.02821586430817611
+      ],
+      "trace_cluster_ci": [
+        -0.05631207955974843,
+        -0.025851715251572333
+      ],
+      "stratum_cluster_ci": [
+        -0.062385086785714285,
+        -0.028248803867566927
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": true,
+      "claim_supported_cluster": true
+    },
+    "sieve_minus_arc": {
+      "mean": -0.009683893081761007,
+      "median": 0.0,
+      "n_pairs": 159,
+      "pairs_better": 64,
+      "pairs_worse": 79,
+      "naive_pair_ci": [
+        -0.018579784905660385,
+        -0.0011000209119496902
+      ],
+      "trace_cluster_ci": [
+        -0.023796359591194978,
+        0.0029005762578616355
+      ],
+      "stratum_cluster_ci": [
+        -0.04404156702634245,
+        0.009547791666666663
+      ],
+      "naive_excludes_zero": true,
+      "cluster_excludes_zero": false,
+      "claim_supported_cluster": false
+    },
+    "sieve_minus_lru": {
+      "mean": -0.006560176100628929,
+      "median": -0.0016219999999999846,
+      "n_pairs": 159,
+      "pairs_better": 98,
+      "pairs_worse": 50,
+      "naive_pair_ci": [
+        -0.01296370047169811,
+        0.0005063161949685582
+      ],
+      "trace_cluster_ci": [
+        -0.014877613050314467,
+        0.0019037117924528338
+      ],
+      "stratum_cluster_ci": [
+        -0.017414736111111113,
+        0.001802039598765433
+      ],
+      "naive_excludes_zero": false,
+      "cluster_excludes_zero": false,
+      "claim_supported_cluster": false
+    }
+  }
+}
