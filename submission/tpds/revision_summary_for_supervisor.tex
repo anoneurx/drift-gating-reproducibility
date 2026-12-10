@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,booktabs,enumitem,xcolor}
+\setlist{itemsep=2pt,topsep=3pt}
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries Revision summary for supervisor review}\\[2pt]
+\textit{Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol}\\
+Target venue: \textbf{IEEE Transactions on Parallel and Distributed Systems} (Q1 in Scimago 2025; ACM TOS, the previous target, is Q2). 11 December 2026.
+
+\medskip
+\noindent This file contains: this summary (pp.~1--2), the 12-page manuscript in IEEE format, and the 34-page supplement. All changes are on branch \texttt{q1-revision-tpds} of the project repository.
+
+\section*{1. New evidence (all from real runs)}
+\begin{itemize}
+\item \textbf{HAP applied to a published switching system (new Section 12.1).} WAKMan (arXiv 2610.36355) switches between LRU and S3-FIFO by replaying the last interval through shadow caches. We reimplemented its rule (no code was released) and pre-specified the audit in a public commit (\texttt{b5cfdc0}) before writing any code. On the 159 held-out pairs the rule beats LRU by 0.0059 but is reliably \emph{worse} than static S3-FIFO by 0.0137 [0.0077, 0.0197]; its cold shadow caches tie and keep LRU whenever the cache outgrows one interval. Caveats in the paper: not WAKMan's own vLLM setting; the warm-shadow reading shows no difference from S3-FIFO.
+\item \textbf{Is the live-vs-replay loss caused by our migration code?} No. Transferring ghost lists across a switch recovers only 3.9\% [$-$2.9\%, 10.3\%] of the gap (exploratory). Full per-policy replicas reproduce replay exactly but cost about 7,200\,ns/reference. Redis's own switch also loses. Stated in Section 8 and the threats table.
+\item \textbf{HC1 and HC2 without CAR} (CAR disagrees with libCacheSim): both still hold (live $-$ replay +0.0073 [0.0047, 0.0100]; achievable gain 0.0033 [0.0012, 0.0062]).
+\end{itemize}
+
+\section*{2. Positioning and novelty}
+\begin{itemize}
+\item Five close 2026 papers were read in full and are now cited: Beyond Static Policies (uses a replay oracle as an upper bound, which Proposition 4.1 refutes), SCION, WAKMan, Merlin (OSDI '26), and an MoE expert-caching replay study. None audits a replay oracle against live execution or searches for achievable schedules.
+\item \textbf{Honest overlap:} SCION's per-trace prefix selector is the same idea as HAP's P7, so P7 is now credited to SCION and is not claimed as a contribution.
+\end{itemize}
+
+\section*{3. Presentation}
+\begin{itemize}
+\item Title now says \emph{Cache Replacement} (the confirmatory traces are block, CDN and key-value caches). Abstract rewritten to state the problem and protocol first (249 words).
+\item Revision leftovers (``moved from the previous version'') and stale supplement cross-references removed; relative effect sizes added (HC1 $\approx$1.6\%, achievable gain $\approx$0.7\%).
+\item \textbf{12-page limit:} seven wide tables (margins, controller pools, decomposition, threats, corpus, published claims, Redis/object sizes) moved unchanged to the supplement section ``Extended Tables for the Main Paper''. No result or caveat was removed; each moved item is referenced from the main text.
+\end{itemize}
+
+\section*{4. Artifact and checks}
+\begin{itemize}
+\item New one-command tool \texttt{tools/hap\_audit.py} (\texttt{make hap-demo}); its tests reproduce HC1--HC5 exactly.
+\item \texttt{check\_paper\_numbers.py}: OVERALL OK. \texttt{make test}: pass (a stale test from an older commit was fixed). \texttt{make verify}: 15/15 pass. No undefined references; LaTeX source compiles standalone.
+\end{itemize}
+
+\section*{5. Please check}
+\begin{enumerate}
+\item The \textbf{AI-use disclosure} in the Acknowledgments (required by IEEE): it states that Claude (Anthropic) helped revise text, summarize literature, and write and run analysis code. Please confirm it is accurate for the whole project.
+\item The \textbf{suggested reviewers} in the cover letter (Eeckhout, Kalibera, Waldspurger, Beckmann, Berger): conflicts of interest.
+\item The \textbf{author contributions} sentence in the Acknowledgments.
+\item Whether the WAKMan audit (Section 12.1) is framed fairly to its authors.
+\item The TPDS page limit (12 pages including references, per IEEE Computer Society policy) on the current TPDS author page before submission.
+\end{enumerate}
+\end{document}
