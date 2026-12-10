@@ -323,7 +323,7 @@ We implemented both internal validation (\code{tests/validate_simulator.cpp}, \c
 \label{sec:results}
 % =====================================================================
 
-\textbf{Pre-specified hypotheses for this case study.} Our primary hypotheses were recorded in a local git repository before analysis but were not externally registered; therefore we report them as pre-specified but unregistered. They were: \textbf{H1}, whether the independent-replay oracle clears a $0.02$ net miss-ratio gain on $\ge 2/3$ of traces in any family--capacity group (families have $\sim$3 traces, so this means at least 2 of 3 traces in a 3-trace family; the per-family count is reported in Table~\ref{tab:h1}); \textbf{H2}, whether any online controller beats the best static baseline; and \textbf{H3} (exploratory), whether trace features predict zero-cost headroom on unseen families.
+\textbf{Pre-specified hypotheses for this case study.} Our primary hypotheses were recorded in a local git repository before analysis but were not externally registered; therefore we report them as pre-specified but unregistered. They were: \textbf{H1}, whether the independent-replay oracle clears a $0.02$ net miss-ratio gain on $\ge 2/3$ of traces in any family--capacity group (families have $\sim$3 traces, so this means at least 2 of 3 traces in a 3-trace family; the per-family count is reported in Supplement Table~\ref{S-tab:h1}); \textbf{H2}, whether any online controller beats the best static baseline; and \textbf{H3} (exploratory), whether trace features predict zero-cost headroom on unseen families.
 
 \textbf{Confirmatory vs.\ exploratory analyses.} The protocol file committed locally as \code{ab5841c} (2026-11-26), before the first simulation run, fixed H1 (with $c_{\text{switch}}=C$ primary and $c_{\text{switch}}=0$ secondary), H2 for the controllers it lists, H3 (LOFO), the $0.02$ materiality threshold, the 21-policy pool, the three capacities, and $W=50{,}000$. We treat only these as confirmatory. Every analysis added later is \emph{exploratory}, with its first commit date: live state-carrying execution and Belady's MIN (2026-11-28), calibrated transition costs and idealized policy-local state (2026-12-02), the noise-floor controls (2026-12-02), the expert-weighted, bandit, and V2 controller variants (2026-12-04), the state-aware beam search (2026-12-05), the HAP packaging with the headroom decomposition, the naive-vs-HAP contrast, and the corpus-skew split (2026-12-07), and the non-superiority check (2026-12-09). The HAP protocol was therefore assembled after seeing the case-study data; Section~\ref{sec:res_planted} reports a synthetic positive control that was specified before it was run.
 
@@ -375,20 +375,14 @@ Removing any of P3, P4, or P5 changes the interpretation:
 
 We test HAP across three policy pools (\code{controller6}, \code{modern6}, \code{all21}), capacity scaling ($1\%$--$50\%$ WSS), corpus subsets ($88$ total: $28$ non-kernel and $60$ kernel traces), and the normalized switch-cost sweep ($\beta \in [0, 1]$).
 
-\textbf{Headline cost range.} We lead with normalized switch costs $\beta \in \{0, 0.02, 0.05, 0.10, 0.25\}$ and the measured empirical proxy below. The $\beta=0.50$ and full-refill $\beta=1$ settings are stress tests; the complete normalized-cost sensitivity appears in Table~\ref{tab:sweep}.
+\textbf{Headline cost range.} We lead with normalized switch costs $\beta \in \{0, 0.02, 0.05, 0.10, 0.25\}$ and the measured empirical proxy below. The $\beta=0.50$ and full-refill $\beta=1$ settings are stress tests; the complete normalized-cost sensitivity appears in Supplement Table~\ref{S-tab:sweep}.
 \textbf{Calibrated transition costs (exploratory).} Across 1,320 trace--capacity--window observations, the zero-cost schedule switched in 866 observations (850 positive post-switch divergences; median 154 misses/switch, p90 1,353, max 11,481). Calibrated-cost oracle gains remain small: at $W=5{,}000$, $12/264$ pairs clear $0.02$ under either empirical or window-p90 cost, whereas at $W=50{,}000$, $0/264$ clear $0.02$ under empirical cost and $1/264$ clears under window-p90 (the p90 scenario is not an upper bound for every pair). Under $\beta=1$, $C \ge W$ for 33, 19, 6, 2, and 0 of 264 pairs at $W=5\text{k}$--$100\text{k}$, meaning the charge cannot be repaid within one window. Full calibrated-cost tables appear in the supplement.
 
-\textbf{H1: Independent-Replay Oracle Gain (model-relative reference).} Across 264 primary pairs ($1\%$--$10\%$ WSS, $W=50\text{k}$), \textbf{0 of 90} family--capacity groups clear $g(C) \ge 0.02$ on $\ge 2/3$ of traces at $c=C$ and $2/90$ clear it at $c=0$ (Table~\ref{tab:h1}). At the $\beta=1$ full-refill stress cost, trace-weighted mean $g(C)=0.0000$ ($0.000038$, max $0.0021$); at zero cost, $4/264$ pairs ($1.5\%$) clear $0.02$. Across the 30 independent families, family-macro mean $g(C)=0.0000$ ($g(0)=0.0025$); across 4 equal-weighted sources, $g(C)=0.0000$ ($g(0)=0.0032$). These are independent-replay DP results. Re-optimizing the switch points while carrying real cache state along each search path (Section~\ref{sec:method}) raises the \code{controller6} mean gain to $0.0033$ $[0.0010,0.0064]$ at $\beta=0$ and $0.0013$ $[0.0001,0.0032]$ at $\beta=1$; the corresponding counts are $13/264$ pairs and $4/90$ groups at $\beta=0$, and $5/264$ pairs and $1/90$ group at $\beta=1$. The \code{all21} sensitivity reports $0.0048$ $[0.0013,0.0100]$ and $0.0030$ $[0.0000,0.0081]$, but its $\beta=0$ mean is inflated by two $C=1$ \code{prog\_stringmatch} pairs; excluding the four $C=1$ pairs gives $0.0028$ $[0.0008,0.0053]$ and $12/264$ pairs. State-aware search therefore revises the independent-replay $0/90$ result at $c=C$, but material headroom remains narrow and group-concentrated rather than broadly available.
+\textbf{H1: Independent-Replay Oracle Gain (model-relative reference).} Across 264 primary pairs ($1\%$--$10\%$ WSS, $W=50\text{k}$), \textbf{0 of 90} family--capacity groups clear $g(C) \ge 0.02$ on $\ge 2/3$ of traces at $c=C$ and $2/90$ clear it at $c=0$ (Supplement Table~\ref{S-tab:h1}). At the $\beta=1$ full-refill stress cost, trace-weighted mean $g(C)=0.0000$ ($0.000038$, max $0.0021$); at zero cost, $4/264$ pairs ($1.5\%$) clear $0.02$. Across the 30 independent families, family-macro mean $g(C)=0.0000$ ($g(0)=0.0025$); across 4 equal-weighted sources, $g(C)=0.0000$ ($g(0)=0.0032$). These are independent-replay DP results. Re-optimizing the switch points while carrying real cache state along each search path (Section~\ref{sec:method}) raises the \code{controller6} mean gain to $0.0033$ $[0.0010,0.0064]$ at $\beta=0$ and $0.0013$ $[0.0001,0.0032]$ at $\beta=1$; the corresponding counts are $13/264$ pairs and $4/90$ groups at $\beta=0$, and $5/264$ pairs and $1/90$ group at $\beta=1$. The \code{all21} sensitivity reports $0.0048$ $[0.0013,0.0100]$ and $0.0030$ $[0.0000,0.0081]$, but its $\beta=0$ mean is inflated by two $C=1$ \code{prog\_stringmatch} pairs; excluding the four $C=1$ pairs gives $0.0028$ $[0.0008,0.0053]$ and $12/264$ pairs. State-aware search therefore revises the independent-replay $0/90$ result at $c=C$, but material headroom remains narrow and group-concentrated rather than broadly available.
 
 \textbf{Effect size and materiality.} The entire global-best-static-to-oracle gap is only $0.0089$ miss ratio, less than half of the $0.02$ materiality threshold used throughout this study and before any switching cost is charged. Even the zero-cost independent-replay oracle---a model-relative reference for this corpus and replay model, not a universal bound on state-carrying execution (Section~\ref{sec:model})---therefore barely moves the headline miss ratio, and the largest component ($69.4\%$) is a per-trace hindsight assignment that no evaluated online controller can make. Results should be read against this absolute scale rather than against the relative share of a small gap.
 
-\begin{table}[t]
-\centering
-\footnotesize
-\caption{H1 Independent-Replay Oracle Gain by Source and Window (all21 pool)}
-\label{tab:h1}
-\resizebox{\columnwidth}{!}{\input{table_h1}}
-\end{table}
+
 
 
 
@@ -417,7 +411,7 @@ all21       & CAR ($0.5151$)     & $0.0089$ $[0.0046, 0.0148]$ & $0.0062$ $[0.00
 
 \textbf{Scope of the 21-policy comparisons.} The all21 results describe the implemented candidate pool, not validated implementations of every named policy: only 7 of the 21 policies have independent reference cross-checks, and four of the remaining entries are explicitly labeled ``-style'' approximations. We therefore interpret the all21 headroom estimates as implementation- and pool-conditional; they do not establish that the same ranking or gain holds for canonical implementations of all 21 algorithms.
 
-\input{phase6_results}
+\textbf{Trace-only drift metrics (exploratory).} When the 88 traces are split by a drift metric computed from the reference sequence alone (mean Jensen--Shannon divergence between adjacent windows, threshold $0.10$ nats frozen before any grouped comparison; 44 traces each), the raw switching headroom is $0.0028$ $[0.0010, 0.0056]$ in the high-drift group and $0.0006$ $[0.0004, 0.0009]$ in the low-drift group. The pair-level association is near zero (Spearman $-0.056$), so the separation is a threshold effect, not a monotone drift--gain relation. Supplement Section~\ref{S-sec:supp-drift} gives the metric, the groups and the figure.
 
 \textbf{Live state-carrying execution.} Across the all21 zero-cost DP schedules, executing schedules in one live cache (\code{results/raw/live\_oracle.csv}) yields mean miss ratio $0.5120$ (higher than independent replay on $151/264$ pairs, tied on $104/264$, lower on $9/264$), with $+1{,}213$ extra misses per switched window; these counts use the \code{all21} pool. In the primary \code{controller6} pool the same check gives $89/264$ pairs worse, $36/264$ better, and $139/264$ tied (mean $0.5100$ replay vs.\ $0.5110$ live; \code{results/raw/state\_aware.csv}). At the full-refill cost, live and independent-replay execution agree ($0.5078$ vs.\ $0.5078$, tied on $245/264$ pairs).
 
@@ -458,28 +452,16 @@ The \code{all21} sensitivity gives a larger mean ($0.0048$ $[0.0013,0.0100]$ at 
 \resizebox{\columnwidth}{!}{\input{table_h2}}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/fig_controllers_vs_s3fifo.pdf}
-\Description{Scatter plot of mean miss ratio against CPU nanoseconds per reference on a logarithmic axis for 21 online controllers (17 pre-specified, 4 post hoc) and the static baselines. All controllers lie above the S3-FIFO miss-ratio line at higher CPU cost.}
-\caption{Pareto view on a log-scale CPU axis: static baselines vs.\ 21 switching controllers (17 pre-specified, 4 post hoc). The dashed line is the fixed-capacity \texttt{S3-FIFO} mean miss ratio ($0.5166$); every evaluated controller sits above it (higher miss ratio) at higher CPU cost.}
-\label{fig:pareto}
-\end{figure}
+
 
 % =====================================================================
 \section{Sensitivity Analysis}
 \label{sec:sensitivity}
 % =====================================================================
 
-Table~\ref{tab:sweep} and Supplement Fig.~\ref{S-fig:sweep} report seven normalized costs, $\beta \in \{0, 0.02, 0.05, 0.10, 0.25, 0.50, 1.00\}$, at $W \in \{5\text{k}, 10\text{k}, 25\text{k}, 50\text{k}\}$ ($264$ pairs at $1\%$--$10\%$ WSS). The first five values are the primary sensitivity range; $\beta=0.50$ and $1.00$ are stress tests. At $W=5\text{k}$, $18/264$ ($6.8\%$) clear $0.02$ at $\beta=0$, $13/264$ ($4.9\%$) at each of $\beta \in \{0.02, 0.05, 0.10\}$, and $7/264$ at $\beta=0.25$; none clear it at either stress-test cost. $W=100\text{k}$ is separately reported at $\beta=0$ and $\beta=1$ in Table~\ref{tab:h1} and \code{results/raw/oracle_summary_w100000.csv}: $0/264$ clear $0.02$ at the full-refill cost (max $0.0014$), versus $1/264$ at zero cost (max $0.0445$).
+Supplement Table~\ref{S-tab:sweep} and Supplement Fig.~\ref{S-fig:sweep} report seven normalized costs, $\beta \in \{0, 0.02, 0.05, 0.10, 0.25, 0.50, 1.00\}$, at $W \in \{5\text{k}, 10\text{k}, 25\text{k}, 50\text{k}\}$ ($264$ pairs at $1\%$--$10\%$ WSS). The first five values are the primary sensitivity range; $\beta=0.50$ and $1.00$ are stress tests. At $W=5\text{k}$, $18/264$ ($6.8\%$) clear $0.02$ at $\beta=0$, $13/264$ ($4.9\%$) at each of $\beta \in \{0.02, 0.05, 0.10\}$, and $7/264$ at $\beta=0.25$; none clear it at either stress-test cost. $W=100\text{k}$ is separately reported at $\beta=0$ and $\beta=1$ in Supplement Table~\ref{S-tab:h1} and \code{results/raw/oracle_summary_w100000.csv}: $0/264$ clear $0.02$ at the full-refill cost (max $0.0014$), versus $1/264$ at zero cost (max $0.0445$).
 
-\begin{table}[t]
-\centering
-\footnotesize
-\caption{Switch-Cost $\times$ Window Sensitivity (all21 pool; $n=264$, $1\%$--$10\%$ WSS)}
-\label{tab:sweep}
-\resizebox{\columnwidth}{!}{\input{table_cost_sweep}}
-\end{table}
+
 
 
 
@@ -490,7 +472,7 @@ Table~\ref{tab:sweep} and Supplement Fig.~\ref{S-fig:sweep} report seven normali
 \label{sec:failure}
 % =====================================================================
 
-Why do the controllers lose? Sampled \code{ContShadow-0.2C} shadow caches pick the true window winner in only $45.1\%$ of $4{,}770$ evaluation windows, and noise-free full-capacity cold shadows in only $52.8\%$ of $4{,}794$; \code{ContShadow} also spends $14.3\%$ of references in \code{MRU} and loses resident and ghost state at each mis-timed switch, ending $+0.0140$ above \code{S3-FIFO}. Full ranking data, policy time-shares, shadow ablations, and migration microbenchmarks are in Supplement Sections~\ref{S-sec:supp-failure}, \ref{S-sec:supp-shadow} and~\ref{S-sec:supp-microbench}.
+Why do the controllers lose? Sampled \code{ContShadow-0.2C} shadow caches pick the true window winner in only $45.1\%$ of $4{,}770$ evaluation windows, and noise-free full-capacity cold shadows in only $52.8\%$ of $4{,}794$; \code{ContShadow} also spends $14.3\%$ of references in \code{MRU} and loses resident and ghost state at each mis-timed switch, ending $+0.0140$ above \code{S3-FIFO}. A Pareto view of miss ratio against CPU cost is Supplement Fig.~\ref{S-fig:pareto}. Full ranking data, policy time-shares, shadow ablations, and migration microbenchmarks are in Supplement Sections~\ref{S-sec:supp-failure}, \ref{S-sec:supp-shadow} and~\ref{S-sec:supp-microbench}.
 
 % =====================================================================
 \section{Planted Controls: Known Ground Truth (Synthetic, Not Real-Workload Results)}
