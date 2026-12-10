@@ -114,3 +114,5 @@ HC1 live-replay +0.0084 [0.0051,0.0118] (130 worse/10 better/19 tied); HC2 beam 
 HC3 17/17 non-sup, 17/17 equivalence, largest compat. improvement 0.0018; HC4 T 57.5% S 30.2%, T-S 0.0025 [0.0006,0.0046]; HC5 0/159.
 S2 beta=1: HC1 not supported (-0.0003 [-0.0010,0.0000]); HC2 0.0011. Beam MR 0.5382 < replay 0.5394 (replay understates achievable).
 Superseded: first analysis at 02:45 used 6 incomplete pairs (see DEVIATIONS.md).
+### T7 result (pre-registered S3; libCacheSim oracleGeneralBin; 636/636 configs): LeCaR-LRU -0.0044 [-0.0083,-0.0020]; CACHEUS-LRU -0.0113 [-0.0185,-0.0052] (median -0.0001);
+LeCaR-ARC +0.0149 [0.0095,0.0206]; CACHEUS-ARC +0.0079 [0.0022,0.0126]. Naive and cluster CIs agree in sign.

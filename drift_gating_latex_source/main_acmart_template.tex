@@ -625,7 +625,26 @@ HC5 (P3) & $\le 5\%$ of control pairs reach $0.02$ & $0/159$ (maximum P1 gain $0
 
 HAP's inference step (P5) is not specific to switching controllers. As a pre-registered secondary analysis (S3 in \code{PREREGISTRATION_HOLDOUT.md}) we applied it to two published adaptive policies on the held-out corpus: LeCaR~\cite{lecar} and CACHEUS~\cite{cacheus}, each compared with ARC and LRU, the baselines those papers report against. To keep implementation choices out of the comparison, every policy here is \code{libCacheSim}'s own implementation~\cite{libcachesim} (commit \code{9fb64ef}), with the matched evaluation span of Section~\ref{sec:validation}. We test only the direction of each published claim (the adaptive policy has a lower miss ratio than the baseline), not its magnitude, and we report a naive pair-level i.i.d.\ interval next to the trace-cluster interval.
 
-TODO(NUMBER: S3 results).
+All 636 configurations (53 traces $\times$ 3 capacities $\times$ 4 policies, two prefix runs each) completed. Table~\ref{tab:published} gives the differences in miss ratio (adaptive policy minus baseline; negative means the adaptive policy is better).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{HAP P5 applied to published adaptive policies on the held-out corpus (159 pairs, 53 traces; \texttt{libCacheSim} implementations). Means with 95\% naive pair-level and trace-cluster CIs. Source: \texttt{results/holdout/published\_claims.json}.}
+\label{tab:published}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Comparison & Mean & Pair CI & Cluster CI & Better/worse \\
+\midrule
+LeCaR $-$ LRU & $-0.0044$ & $[-0.0071, -0.0023]$ & $[-0.0083, -0.0020]$ & 119/10 \\
+CACHEUS $-$ LRU & $-0.0113$ & $[-0.0177, -0.0061]$ & $[-0.0185, -0.0052]$ & 84/68 \\
+LeCaR $-$ ARC & $+0.0149$ & $[+0.0113, +0.0187]$ & $[+0.0095, +0.0206]$ & 32/121 \\
+CACHEUS $-$ ARC & $+0.0079$ & $[+0.0026, +0.0120]$ & $[+0.0022, +0.0126]$ & 27/122 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both adaptive policies are reliably better than LRU, so that direction holds on this corpus. Against ARC the direction reverses: LeCaR and CACHEUS are reliably worse, on most pairs. For CACHEUS versus LRU the median pair difference is about $0$ ($-0.0001$) and the mean gain comes from a minority of pairs, which is the situation where a pair-level summary is most easily over-read. Here the naive and cluster intervals agree in sign, so P5 changes the width of the intervals but not the conclusions; the largest widening is for LeCaR versus ARC (interval width $0.0074$ to $0.0111$). These results do not refute the original papers, which used their own workloads, cache sizes and implementations; they show that the claims vs.\ ARC do not transfer to this corpus at $1$--$10\%$ WSS with unit-size objects.
 
 % =====================================================================
 \section{Discussion, Threats to Validity, and Limitations}
