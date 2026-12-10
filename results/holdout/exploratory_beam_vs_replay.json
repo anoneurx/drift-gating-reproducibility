@@ -1,0 +1,50 @@
+{
+ "label": "exploratory",
+ "quantity": "beam MR minus replay-oracle MR, beta=0, B=4",
+ "modern6": {
+  "trace_cluster": {
+   "mean": -0.0011910659245282997,
+   "ci_low": -0.004557694129402514,
+   "ci_high": 0.001400998164937109,
+   "n_pairs": 159,
+   "n_clusters": 53
+  },
+  "stratum_cluster_sensitivity": {
+   "mean": -0.0011910659245282997,
+   "ci_low": -0.005278674273076921,
+   "ci_high": 0.0018930122986111114,
+   "n_pairs": 159,
+   "n_clusters": 9
+  },
+  "counts": {
+   "beam_better": 25,
+   "beam_worse": 117,
+   "tied": 17
+  },
+  "mean_beam_mr": 0.5382484452578616,
+  "mean_replay_mr": 0.5394395111823901
+ },
+ "controller6": {
+  "trace_cluster": {
+   "mean": 0.000759837855345915,
+   "ci_low": -0.002625628434119492,
+   "ci_high": 0.0031663879073899367,
+   "n_pairs": 159,
+   "n_clusters": 53
+  },
+  "stratum_cluster_sensitivity": {
+   "mean": 0.000759837855345915,
+   "ci_low": -0.0021436921666941116,
+   "ci_high": 0.0036772270972222207,
+   "n_pairs": 159,
+   "n_clusters": 9
+  },
+  "counts": {
+   "beam_better": 12,
+   "beam_worse": 133,
+   "tied": 14
+  },
+  "mean_beam_mr": 0.5390261513207547,
+  "mean_replay_mr": 0.5382663134654089
+ }
+}
