@@ -40,7 +40,7 @@ LATEX_DIR  = drift_gating_latex_source
 CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
-.PHONY: libcachesim-val planted-v2 holdout all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
+.PHONY: libcachesim-val planted-v2 holdout redis-study bytesim claims2 all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
         live-cost-calibration \
         policy-pool-comparison \
         ideal-migration \
@@ -118,6 +118,27 @@ holdout: build
 	$(PYTHON) reproduction/holdout/run_holdout.py
 	$(PYTHON) reproduction/holdout/analyze_holdout.py
 	$(PYTHON) reproduction/holdout/run_published_claims.py
+
+# Pre-specified real-system and object-size studies (PREREG_ADDENDUM_REALSYSTEM.md). Need redis-server >= 7
+# (study used 8.0.6) and the held-out traces from `make holdout`.
+reproduction/redis_study/redis_replay: reproduction/redis_study/redis_replay.cpp
+	$(CXX) -O2 -std=c++17 -o $@ $<
+
+redis-study: reproduction/redis_study/redis_replay
+	$(PYTHON) reproduction/redis_study/run_redis_study.py
+	$(PYTHON) reproduction/redis_study/overhead_bench.py
+	$(PYTHON) reproduction/redis_study/analyze_redis.py
+
+src/bytesim: src/bytesim.cpp
+	$(CXX) -O2 -std=c++17 -o $@ $<
+
+bytesim: src/bytesim
+	$(PYTHON) reproduction/bytesim/fetch_sizes.py
+	$(PYTHON) reproduction/bytesim/run_bytesim.py
+	$(PYTHON) reproduction/bytesim/analyze_bytes.py
+
+claims2:
+	$(PYTHON) reproduction/holdout/run_published_claims2.py
 
 # Phase 5 hand-checked oracle examples, generated from asserted simulator tests.
 oracle-counterexamples:

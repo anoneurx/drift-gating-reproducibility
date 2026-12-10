@@ -61,7 +61,7 @@ def calibrate(C: int) -> int:
     Measured: used_memory after inserting C such keys (ids outside any trace's dense range)."""
     s = Server()
     try:
-        cmds = "".join(f"SET {0xF0000000 + i:08x} 1\r\n" for i in range(C)).encode()
+        cmds = "".join(f"SET {0xF0000000 + i:08x} x\r\n" for i in range(C)).encode()
         subprocess.run([CLI, "-s", s.sock, "--pipe"], input=cmds, capture_output=True, check=True)
         return s.info("used_memory")
     finally:
