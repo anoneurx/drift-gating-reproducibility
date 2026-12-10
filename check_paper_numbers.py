@@ -2,7 +2,8 @@ import re, csv, json, math
 from pathlib import Path
 
 root = Path('.')
-tex = (root/'drift_gating_latex_source/main_acmart.tex').read_text()
+# Numbers may live in the main text or, after the 2026-12-10 restructure, in the supplement.
+tex = (root/'drift_gating_latex_source/main_acmart.tex').read_text() + '\n' + (root/'supplement/supplement.tex').read_text()
 # key numbers that must appear and be sourced
 checks = [
     ('0.0089', 'global-best-static-to-oracle gap'),
