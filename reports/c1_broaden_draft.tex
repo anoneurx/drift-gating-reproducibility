@@ -1,0 +1,15 @@
+% Draft replacement for Section 12.1 (exploratory broadening of the pre-specified C1 audit).
+% Every number is from results/c1_broaden/summary.json (configs.<pool>_w<W>.<estimator>) or,
+% for the C1 row, results/c1_published_switching/summary.json. Table: reports/c1_broaden_table.tex.
+
+\subsection{Auditing a Published Switching System}
+\label{sec:c1-wakman}
+WAKMan~\cite{wakman} switches a cache between LRU and S3-FIFO by replaying the last interval through shadow caches and keeping the winner; it reports a higher hit rate than LRU and the lowest mean regret of all policies. No code was released, so we reimplemented the rule and pre-specified the audit in a public commit before writing any code. On the 159 held-out pairs the published claim survives the naive test and reverses under HAP (Table~\ref{tab:wakman}): the rule beats LRU ($-0.0059$, pair-level CI $[-0.0096, -0.0029]$) but is reliably worse than static S3-FIFO by $0.0137$ $[0.0077, 0.0197]$, and its mean regret ($0.0167$) is far above S3-FIFO's ($0.0030$). Its cold shadows never fill when the cache exceeds one interval, tie, and keep LRU on 102 pairs.
+% two_w50000.cold.pairs_never_leave_LRU = 102
+The reversal is not an artifact of one setting (exploratory). It holds at intervals of $10$k and $250$k references ($+0.0173$ and $+0.0046$ against S3-FIFO), with a $W/4$ shadow warm-up ($+0.0130$), and when the rule selects among five validated policies (\texttt{modern5}: $+0.0128$ $[0.0064, 0.0196]$). It disappears only when the shadows run continuously, a design the paper does not describe: the rule then matches S3-FIFO ($-0.0013$ $[-0.0037, +0.0009]$ at $W=50$k), and with five policies and $250$k-reference intervals it is better by $0.0024$ $[0.0001, 0.0049]$, far below $\delta$. In every setting live execution misses more than the schedule's replay value (P2). A gain over the default policy therefore says little unless it is compared with the best static policy of the same pool, at the cluster level, with the selector executed live. These results test the rule on block, CDN and key-value traces, not WAKMan in its vLLM setting, and do not refute it there. SCION's re-selection could not be audited: it relies on a trained selector and experts our simulator lacks.
+
+% ---- Two sentences for the Introduction ----
+% Applied to a published switching rule, HAP reverses its claim: the rule beats LRU, the baseline it was evaluated against, but is reliably worse than the best static policy of its own pool by 0.0137 miss ratio, and the reversal holds across interval lengths, shadow warm-ups and a five-policy pool. Only a shadow design the paper does not describe removes it, and then the rule merely matches the best static policy.
+
+% ---- Abstract clause ----
+% applied to a published switching rule, HAP turns its reported gain over LRU into a loss of 0.0137 against the best static policy, robustly across settings

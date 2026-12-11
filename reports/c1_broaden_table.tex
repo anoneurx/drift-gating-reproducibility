@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{WAKMan's switching rule (published claim: higher hit rate than LRU and lowest mean regret) under a naive comparison and under HAP, on the 159 held-out pairs (exploratory except the first row, which is the pre-specified C1 audit; ``yes'' = beats LRU naively but is reliably worse than the best static policy, ``no gain'' = indistinguishable from it). Differences are live miss ratio of the rule minus the comparator (negative favours the rule). Naive: pair-level bootstrap CI against LRU. HAP: trace-cluster CI against the pool's global best static policy, and P2 live minus replay. Source: \texttt{results/c1\_broaden/summary.json}.}
+\label{tab:wakman}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllllc@{}}
+\toprule
+Pool & $W$ & Shadows & Naive: vs LRU (pair CI) & HAP: vs best static (cluster CI) & P2: live $-$ replay & Reversal \\
+\midrule
+\{LRU, S3-FIFO\} & 50k & cold (C1) & $-$0.0059 [$-$0.0096, $-$0.0029] & $+$0.0137 [$+$0.0077, $+$0.0197] (S3-FIFO) & $+$0.0011 [$+$0.0006, $+$0.0017] & yes \\
+\{LRU, S3-FIFO\} & 50k & warm-up $W/4$ & $-$0.0065 [$-$0.0104, $-$0.0035] & $+$0.0130 [$+$0.0074, $+$0.0191] (S3-FIFO) & $+$0.0012 [$+$0.0006, $+$0.0018] & yes \\
+\{LRU, S3-FIFO\} & 50k & warm & $-$0.0209 [$-$0.0261, $-$0.0162] & $-$0.0013 [$-$0.0037, $+$0.0009] (S3-FIFO) & $+$0.0016 [$+$0.0003, $+$0.0029] & no gain \\
+\{LRU, S3-FIFO\} & 10k & cold & $-$0.0022 [$-$0.0044, $-$0.0005] & $+$0.0173 [$+$0.0103, $+$0.0247] (S3-FIFO) & $+$0.0001 [$-$0.0009, $+$0.0011] & yes \\
+\{LRU, S3-FIFO\} & 250k & cold & $-$0.0149 [$-$0.0195, $-$0.0109] & $+$0.0046 [$+$0.0009, $+$0.0081] (S3-FIFO) & $+$0.0012 [$+$0.0002, $+$0.0023] & yes \\
+\texttt{modern5} & 50k & cold & $-$0.0068 [$-$0.0112, $-$0.0032] & $+$0.0128 [$+$0.0064, $+$0.0196] (S3-FIFO) & $+$0.0003 [$-$0.0018, $+$0.0016] & yes \\
+\texttt{modern5} & 50k & warm-up $W/4$ & $-$0.0078 [$-$0.0127, $-$0.0039] & $+$0.0118 [$+$0.0053, $+$0.0184] (S3-FIFO) & $+$0.0002 [$-$0.0021, $+$0.0017] & yes \\
+\texttt{modern5} & 50k & warm & $-$0.0191 [$-$0.0244, $-$0.0142] & $+$0.0005 [$-$0.0026, $+$0.0036] (S3-FIFO) & $+$0.0064 [$+$0.0042, $+$0.0086] & no gain \\
+\texttt{modern5} & 250k & cold & $-$0.0157 [$-$0.0204, $-$0.0115] & $+$0.0037 [$-$0.0005, $+$0.0078] (S3-FIFO) & $+$0.0009 [$-$0.0006, $+$0.0023] & no gain \\
+\texttt{modern5} & 250k & warm & $-$0.0219 [$-$0.0272, $-$0.0170] & $-$0.0024 [$-$0.0049, $-$0.0001] (S3-FIFO) & $+$0.0031 [$+$0.0014, $+$0.0048] & no ($<\delta$) \\
+\bottomrule
+\end{tabular}
+\end{table*}

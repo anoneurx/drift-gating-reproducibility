@@ -1,0 +1,32 @@
+% Independent-source confirmation draft (supervisor point 1).
+% Every number from results/independent/summary.json (key paths in comments).
+% Pre-specification: PREREG_INDEPENDENT_SOURCE.md, commit 833b060 (pushed before download).
+
+\textbf{Independent trace source.} To test HAP outside the CMU/libCacheSim collection, we pre-specified a
+third study in a public commit before downloading 22 application-storage units (ASUs) of the UMass SPC
+traces (Financial1/2, WebSearch1--3; 66 pairs; pool \code{modern5}, no \code{CAR}). Three of five
+decision rules and the WAKMan rule were met (Table~\ref{tab:independent}). Per-trace static choice again
+dominates switching (89.3\% of the gap), no controller improves on \code{S3-FIFO}, and the noise floor
+stays at 0/66. Two rules failed. Live execution of the replay schedule was not reliably worse than replay
+in \code{modern5} ($+0.0006$ $[-0.0003, +0.0014]$; it was in \code{modern6}, $+0.0013$ $[0.0007, 0.0020]$),
+and the achievable gain's upper bound reached $0.0204$, above $\delta$. Both failures come from the 27
+WebSearch pairs: there the beam switches once into \code{ARC}, whose migrated state behaves like
+\code{MRU} on these loop-like traces, and beats replay by $0.0316$ $[0.0288, 0.0347]$, the understatement
+direction of Proposition~\ref{prop:nobound} on real traces. WAKMan's rule again beats LRU and is reliably
+worse than static \code{S3-FIFO}, but only with cold shadows: with warm shadows it is better.
+
+% ---- table rows (Hyp. & Decision rule & Result & Outcome) ----
+% IC1 (P2) & CI of mean (live $-$ replay), modern5, excludes 0 & $+0.0006$ $[-0.0003, +0.0014]$; worse on 24, better on 7, tied on 35 & Not met \\
+%   IC1_live_vs_replay_modern5.trace_cluster, .counts ; modern6: secondary.IC1_modern6 (+0.0013 [0.0007, 0.0020])
+% IC2 (P6) & Upper CI bound of beam gain $<0.02$ & $0.0139$ $[0.0077, 0.0204]$; 13/66 pairs $\ge 0.02$ & Not met \\
+%   IC2_beam_gain_modern5
+% IC3 (P5) & All 17 controllers non-superior to S3-FIFO & 17/17 (at 0.02, 0.01, 0.005); $\Delta$ $+0.0136$ to $+0.0148$; 13 reliably worse & Met \\
+%   IC3_controllers_modern6_candidates
+% IC4 (P4) & CI of (per-trace static $-$ switching) $>0$ & per-trace 89.3\%, switching 7.6\%; difference $0.0072$ $[0.0028, 0.0126]$ & Met \\
+%   IC4_decomposition_modern5 (global best static S3-FIFO)
+% IC5 (P3) & $\le 5\%$ of control pairs reach 0.02 & 0/66 (max 0.0007) & Met \\
+%   IC5_p3_control_modern5
+% IW & WAKMan $-$ S3-FIFO: lower CI bound $>-0.02$ & $+0.0152$ $[0.0027, 0.0288]$ (reliably worse); vs LRU $-0.0032$ $[-0.0067, -0.0008]$; warm shadows vs S3-FIFO $-0.0097$ $[-0.0130, -0.0062]$ & Met \\
+%   IW_wakman.vs_S3FIFO, .vs_LRU, .warm_shadows_vs_S3FIFO
+% Beam $-$ replay (secondary) & --- & $-0.0133$ $[-0.0199, -0.0070]$; WebSearch $-0.0316$ $[-0.0347, -0.0288]$, Financial $-0.0006$ $[-0.0024, +0.0005]$ & --- \\
+%   secondary.beam_vs_replay_modern5 ; by_family_modern5_beta0_descriptive
