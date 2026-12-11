@@ -50,7 +50,7 @@ Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluati
 
 \section{Local Protocol Record (Post Hoc Status)}
 \label{sec:protocol}
-The held-out pre-specification commits are archived in Software Heritage as \code{swh:1:rev:625925b358897923402aa4972df08a84fb6fb6d2} (held-out study) and \code{swh:1:rev:d541f672319dd9e733c6a895126f0b8bad24f400} (Redis, object-size and second-claims addendum). The C1 audit of WAKMan was pre-specified in commit \code{b5cfdc0} (\code{PREREG\_C1\_PUBLISHED\_SWITCHING.md}), pushed before any C1 code was written.
+The held-out pre-specification commits are archived in Software Heritage as \code{swh:1:rev:625925b358897923402aa4972df08a84fb6fb6d2} (held-out study) and \code{swh:1:rev:d541f672319dd9e733c6a895126f0b8bad24f400} (Redis, object-size and second-claims addendum). The C1 audit of WAKMan was pre-specified in commit \code{b5cfdc0} (\code{PREREG\_C1\_PUBLISHED\_SWITCHING.md}), pushed before any C1 code was written. Git commit dates can be rewritten, but GitHub's server-side push log cannot be edited by the authors. It records the held-out pre-specification \code{625925b} pushed at 2026-12-09 15:13 UTC and the first push containing held-out results (\code{827ccc0}) at 2026-12-10 05:24 UTC, and the C1 pre-specification \code{b5cfdc0} pushed on its own at 2026-12-10 18:14 UTC (\code{results/provenance/github\_push\_events.json}, fetched from the GitHub REST API; the log is retained for about 90 days). The log shows when commits were pushed, not when runs started.
 
 The study hypotheses (H1--H3), endpoints, smallest worthwhile gain ($\ge 0.02$ net miss-ratio reduction on $\ge 2/3$ of traces in a family--capacity group), capacity levels ($1\%$, $5\%$, $10\%$ WSS), and controller configurations were recorded in the project git repository in \path{PATH_A_STUDY_PROTOCOL.md} (commit \path{ab5841c}) prior to executing \path{run_study.py}. Because this protocol file was not externally registered, the 88-trace results are reported with post hoc status. The held-out confirmation in the main paper was pre-specified in a public git commit (\path{PREREGISTRATION_HOLDOUT.md}) before its traces were downloaded.
 
@@ -744,6 +744,10 @@ The 17 pre-specified configurations are not 17 independent algorithms: ADWIN bud
 \label{sec:supp-noise}
 \input{../drift_gating_latex_source/noise_floor_method}
 
+\subsection{Held-Out Study: Secondary Analyses}
+\label{sec:supp-holdout-secondary}
+Every pre-specified controller is within $\pm 0.02$ of static \code{S3-FIFO} and none is reliably better; among the post-hoc controllers \code{Bandit-EpsGreedy} is reliably worse ($+0.0080$ $[0.0031, 0.0128]$). At full refill ($\beta=1$) live and replay nearly coincide ($-0.0003$ $[-0.0010, 0.0000]$; 153 of 159 pairs tied), so the HC1 effect is specific to schedules that switch, and the beam gain falls to $0.0011$ $[0.0000, 0.0032]$. In \code{controller6}, HC1 and HC2 repeat in direction (live minus replay $0.0131$ $[0.0099, 0.0164]$; beam gain $0.0027$ $[0.0007, 0.0059]$); all 17 controllers are reliably worse than \code{S3-FIFO} there (smallest lower CI bound $0.0079$), so non-superiority holds but equivalence does not; and HC4 does not replicate (difference $0.0025$ $[-0.0005, 0.0058]$).
+
 \subsection{Window and Switch-Cost Sensitivity}
 \label{sec:sensitivity}
 
@@ -876,7 +880,7 @@ CACHEUS $-$ ARC & $+0.0079$ & $[+0.0026, +0.0120]$ & $[+0.0022, +0.0126]$ & 27/1
 \input{../drift_gating_latex_source/noise_floor_results}
 
 \section{Reproducibility Package}
-The following ordered commands regenerate the derived paper tables, figures, Belady CSV, and N13 summary from the checked-in raw CSVs and locally available traces. Wall times were measured on 2026-12-10 in a fresh shallow clone of the public repository (branch \path{fix/audit-p0}, commit \path{523ea63}) on the machine recorded in \path{REPRODUCIBILITY.md}: \path{make build} 22.1 s; \path{make stats} 5.1 s; \path{run_belady.py} 36.1 s (264 rows); \path{run_n13_select_dont_switch.py} 88.0 s (264 pairs); \path{make tables} 5.7 s; \path{make noise-floor-assets} 3.8 s; \path{analyze_independent_drift.py} 22.9 s; \path{make verify} 6.2 s (15 PASS, 0 FAIL); \path{make pdf-acmart} 6.0 s; and \path{check_paper_numbers.py} (OVERALL OK). Every step succeeded. The regenerated files matched the committed ones except the noise-floor table and two $\beta=1$ values in the noise-floor text, which were stale; they were regenerated from the current raw data and the paper now uses the regenerated values. These timings are environment-specific measurements, not guarantees.
+The following ordered commands regenerate the derived paper tables, figures, Belady CSV, and N13 summary from the checked-in raw CSVs and locally available traces. Wall times were measured on 2026-12-11 in a fresh shallow clone of the public repository (branch \path{q1-revision-tpds}, commit \path{42920dd}) on an AMD Ryzen 5 3500U (8 threads, Linux 7.1.5): \path{make build} 22.5 s; \path{make stats} 5.4 s; \path{run_belady.py} 37.2 s (264 rows); \path{run_n13_select_dont_switch.py} 91.1 s (264 pairs); \path{make tables} 5.8 s; \path{make noise-floor-assets} 3.9 s; \path{analyze_independent_drift.py} 22.8 s; \path{make verify} 6.0 s (15 PASS, 0 FAIL); \path{make hap-test} 1.1 s; \path{make pdf-tpds} 8.9 s; and \path{check_paper_numbers.py} (OVERALL OK). Every step succeeded. The only regenerated data file that differed from the committed one was \path{independent_drift_summary.json}, and only in two absolute file paths; its data hash was identical. These timings are environment-specific measurements, not guarantees.
 
 {\scriptsize
 \begin{verbatim}
@@ -891,11 +895,12 @@ python3 \
   reproduction/pathA_study/analyze_independent_drift.py \
   --force
 make verify
-make pdf-acmart
+make hap-test
+make pdf-tpds
 \end{verbatim}}
 
 The Belady command writes \path{results/reproduced_statistics/belady_min.csv}; the N13 command writes \path{results/raw/n13_select_dont_switch.csv} and \path{results/reproduced_statistics/n13_summary.json}. \path{make tables} generates LaTeX table inputs and the paper-asset PDFs from existing raw CSVs. The Phase 6 command regenerates \path{phase6_results.tex} and \path{figs/fig_drift_gain.pdf}. Figures 2--7 are generated by \path{make tables}, \path{make noise-floor-assets}, and the Phase 6 command.
 
-This tested subset regenerates every derived table, figure and checked number from the archived raw results; it does not rerun the primary, ablation, reviewer, sensitivity, held-out, Redis or object-size experiments, each of which was run once from the scripts listed in \path{REPRODUCIBILITY.md}. The runtime of the full \path{make all} is not verified. Consult \path{REPRODUCIBILITY.md} for the expanded Makefile target sequence and trace/environment requirements. The ACM manuscript PDF is built by \path{make pdf-acmart}; the supplementary PDF is built by the same command.
+This tested subset regenerates every derived table, figure and checked number from the archived raw results; it does not rerun the primary, ablation, reviewer, sensitivity, held-out, Redis or object-size experiments, each of which was run once from the scripts listed in \path{REPRODUCIBILITY.md}. The runtime of the full \path{make all} is not verified. Consult \path{REPRODUCIBILITY.md} for the expanded Makefile target sequence and trace/environment requirements. The IEEE TPDS manuscript is built by \path{make pdf-tpds} (which also builds the ACM layout and the supplement).
 
 \end{document}
