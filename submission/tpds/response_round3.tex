@@ -1,0 +1,44 @@
+\documentclass[10.5pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,booktabs,array,enumitem}
+\setlist{itemsep=1pt,topsep=2pt}
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries Response to review (round 3)}\\[2pt]
+\textit{Auditing Policy-Switching Headroom in Cache Replacement} --- IEEE TPDS version, 12 pages; supplement follows. 11 December 2026, commit \texttt{5c26c6b}.
+
+\section*{Weaknesses raised and what was done}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{11.8cm}@{}}
+\toprule
+Weakness & Action \\
+\midrule
+Headline split; title/intro may promise more & Introduction now states that replay errs in either direction and that which one dominates depends on corpus, pool and migration: ``a replay estimate has to be audited before it is trusted.'' New Figure 2 shows the direction and CI on every corpus in one view. Title unchanged (it promises a protocol, not a direction). \\
+Case study without CAR/LFU-A: P2 not significant & Stated plainly in the introduction (``this finding rests on the held-out, Redis and byte-capacity studies''), in Section 10.3 and in Figure 2. \\
+UMass small, one domain, fallback prefixes, not blind & All four limits stated in Section 9.3. \\
+WAKMan reimplementation; cold-shadow dependence & Disclosed in Section 12.1 and Table 5; cover letter now has an author-facing sentence and invites the WAKMan authors' implementation. \\
+Lenient margin; git-only pre-specification & Abstract now states the controller result at the strict 0.005 margin (it holds on held-out and UMass). New provenance: GitHub's server-side push log (not editable by authors) shows the held-out pre-specification pushed 14 hours before the first push with held-out results, and the WAKMan pre-specification pushed on its own before any code (\texttt{results/provenance/}). The margin itself was pre-specified and cannot be changed after the fact. \\
+Page limit & Still 12 pages including the new section, table and figure. Confirm on the TPDS author page. \\
+\bottomrule
+\end{tabular}
+
+\section*{Inconsistencies fixed}
+\begin{itemize}
+\item Table numbering: UMass is Table 3, step ablation Table 4, WAKMan Table 5; all cross-references resolve (no undefined references).
+\item WAKMan wording aligned: abstract, introduction, Section 12.1 and conclusion now all say the reversal holds on both corpora.
+\item Supplement S29 re-run today in a fresh clone of \texttt{q1-revision-tpds} (commit \texttt{42920dd}); every step passed and timings were updated.
+\item Pool dependence of the overstatement now has a sentence in the discussion and appears in Figure 2.
+\item ``About 100 times'' changed to ``over 100 times'' (7,200 vs 62.7 ns).
+\item Density: discussion point (i) replaced by Figure 2; secondary held-out analyses, Redis and object-size paragraphs shortened.
+\end{itemize}
+
+\section*{What could not be fixed by revision}
+\begin{itemize}
+\item Effect sizes are modest and the replication is mixed; these are results, not presentation.
+\item Novelty and significance would rise most with a \emph{second} published switching claim audited; none with public code was found.
+\item A larger independent corpus would need a new pre-specification and new downloads.
+\end{itemize}
+
+\section*{Checks}
+\texttt{check\_paper\_numbers.py} OVERALL OK; \texttt{make test} pass; \texttt{make verify} 15/15; no undefined references or overfull boxes; abstract 250 words.
+\end{document}
