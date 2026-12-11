@@ -1,0 +1,971 @@
+{
+ "prereg": "PREREG_PUBLISHED_ADAPTIVE.md (commit 8cafaad)",
+ "B": 10000,
+ "note": "differences are system minus comparator miss ratio; negative favors the system",
+ "umass": {
+  "n_pairs": 86,
+  "n_traces": 22,
+  "missing_cells_dropped": 2,
+  "caps": [
+   0.001,
+   0.01,
+   0.05,
+   0.1
+  ],
+  "mean_mr": {
+   "arc": 0.5949713255813954,
+   "cacheus": 0.5843840348837208,
+   "cr_lfu": 0.7706415697674419,
+   "lecar": 0.5981911860465117,
+   "lfu": 0.7895200581395349,
+   "lru": 0.5988760465116278,
+   "s3fifo": 0.587810023255814,
+   "sieve": 0.5998061046511628,
+   "sr_lru": 0.6115853953488372,
+   "wtinyLFU": 0.6704073255813955
+  },
+  "global_best_static6": "s3fifo",
+  "lecar": {
+   "PA1_lecar_minus_arc_cap0.001": {
+    "naive_pair": {
+     "mean": 0.0013542380952380935,
+     "ci_low": -9.183928571428757e-05,
+     "ci_high": 0.0034281630952380897,
+     "n_pairs": 21,
+     "n_clusters": 21
+    },
+    "trace_cluster": {
+     "mean": 0.0013542380952380935,
+     "ci_low": -8.0303571428571e-05,
+     "ci_high": 0.0034562654761904725,
+     "n_pairs": 21,
+     "n_clusters": 21
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.0013542380952380935,
+     "ci_low": 0.0,
+     "ci_high": 0.002210272727272724,
+     "n_pairs": 21,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 4,
+     "system_worse": 8,
+     "tied": 9
+    },
+    "supported_naive": false
+   },
+   "PA1_lecar_minus_arc_cap0.01": {
+    "naive_pair": {
+     "mean": 0.001610500000000007,
+     "ci_low": 0.0006316772727272827,
+     "ci_high": 0.0027519261363636418,
+     "n_pairs": 22,
+     "n_clusters": 22
+    },
+    "trace_cluster": {
+     "mean": 0.001610500000000007,
+     "ci_low": 0.000649434090909096,
+     "ci_high": 0.002713864772727277,
+     "n_pairs": 22,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.001610500000000007,
+     "ci_low": 3.24000000000065e-05,
+     "ci_high": 0.0026350000000000063,
+     "n_pairs": 22,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 1,
+     "system_worse": 14,
+     "tied": 7
+    },
+    "supported_naive": false
+   },
+   "PA2_minus_per_pair_best_expert": {
+    "naive_pair": {
+     "mean": 0.0010695930232558167,
+     "ci_low": -4.6882848837205335e-05,
+     "ci_high": 0.0023633235465116286,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": 0.0010695930232558167,
+     "ci_low": -0.00018004760878489022,
+     "ci_high": 0.002331319820295984,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.0010695930232558167,
+     "ci_low": -0.0009542833333333361,
+     "ci_high": 0.004159566666666666,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 20,
+     "system_worse": 38,
+     "tied": 28
+    },
+    "decisions": {
+     "0.02": {
+      "material_adaptive_gain": false,
+      "no_material_gain": true
+     },
+     "0.005": {
+      "material_adaptive_gain": false,
+      "no_material_gain": true
+     }
+    }
+   },
+   "PA2_minus_global_best_expert": {
+    "naive_pair": {
+     "mean": -0.0006848604651162754,
+     "ci_low": -0.001567556395348834,
+     "ci_high": -4.166279069767009e-05,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": -0.0006848604651162754,
+     "ci_low": -0.0016796227735200793,
+     "ci_high": 0.00011447772596844109,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.0006848604651162754,
+     "ci_low": -0.003298849999999999,
+     "ci_high": 0.00015389130434783263,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 20,
+     "system_worse": 30,
+     "tied": 36
+    },
+    "global_best_expert": "lru"
+   },
+   "PA3_minus_global_best_static": {
+    "naive_pair": {
+     "mean": 0.010381162790697672,
+     "ci_low": -0.008188099418604653,
+     "ci_high": 0.027242843023255806,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": 0.010381162790697672,
+     "ci_low": -0.011044664285714288,
+     "ci_high": 0.029876750868673047,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.010381162790697672,
+     "ci_low": -0.020521499999999998,
+     "ci_high": 0.06054584999999999,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 30,
+     "system_worse": 56,
+     "tied": 0
+    },
+    "comparator": "s3fifo",
+    "reliably_worse": false,
+    "non_superior": {
+     "0.02": true,
+     "0.005": false
+    }
+   },
+   "PA3_by_cap_mean": {
+    "0.001": -0.055512380952380945,
+    "0.01": 0.0006439090909090788,
+    "0.05": 0.029920545454545467,
+    "0.1": 0.06600580952380952
+   },
+   "reversal": false
+  },
+  "cacheus": {
+   "PA1_cacheus_minus_arc": {
+    "naive_pair": {
+     "mean": -0.010587290697674417,
+     "ci_low": -0.020835484593023257,
+     "ci_high": -0.0017962758720930269,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": -0.010587290697674417,
+     "ci_low": -0.020446339449451414,
+     "ci_high": -0.0011946914383070292,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.010587290697674417,
+     "ci_low": -0.03735323333333333,
+     "ci_high": 0.003751607142857146,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 24,
+     "system_worse": 43,
+     "tied": 19
+    },
+    "supported_naive": true
+   },
+   "PA1_cacheus_minus_lecar": {
+    "naive_pair": {
+     "mean": -0.013807151162790696,
+     "ci_low": -0.025260361918604646,
+     "ci_high": -0.004115767441860468,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": -0.013807151162790696,
+     "ci_low": -0.02434815142045454,
+     "ci_high": -0.004172607533422465,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.013807151162790696,
+     "ci_low": -0.04220156666666666,
+     "ci_high": 0.0013607767857142863,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 26,
+     "system_worse": 42,
+     "tied": 18
+    },
+    "supported_naive": true
+   },
+   "PA2_minus_per_pair_best_expert": {
+    "naive_pair": {
+     "mean": -0.004300930232558142,
+     "ci_low": -0.0130735648255814,
+     "ci_high": 0.0043325281976744155,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": -0.004300930232558142,
+     "ci_low": -0.01616597454413318,
+     "ci_high": 0.0071766805213903636,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.004300930232558142,
+     "ci_low": -0.026306011627906977,
+     "ci_high": 0.023273516666666653,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 51,
+     "system_worse": 35,
+     "tied": 0
+    },
+    "decisions": {
+     "0.02": {
+      "material_adaptive_gain": false,
+      "no_material_gain": true
+     },
+     "0.005": {
+      "material_adaptive_gain": false,
+      "no_material_gain": false
+     }
+    }
+   },
+   "PA2_minus_global_best_expert": {
+    "naive_pair": {
+     "mean": -0.027201360465116276,
+     "ci_low": -0.03841246250000001,
+     "ci_high": -0.016896695639534883,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": -0.027201360465116276,
+     "ci_low": -0.036811903671399596,
+     "ci_high": -0.017951345304377565,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.027201360465116276,
+     "ci_low": -0.05137663333333333,
+     "ci_high": -0.01254995348837209,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 51,
+     "system_worse": 5,
+     "tied": 30
+    },
+    "global_best_expert": "sr_lru"
+   },
+   "PA3_minus_global_best_static": {
+    "naive_pair": {
+     "mean": -0.0034259883720930257,
+     "ci_low": -0.019088388081395347,
+     "ci_high": 0.009174413081395341,
+     "n_pairs": 86,
+     "n_clusters": 86
+    },
+    "trace_cluster": {
+     "mean": -0.0034259883720930257,
+     "ci_low": -0.018045792607105537,
+     "ci_high": 0.008563186151384518,
+     "n_pairs": 86,
+     "n_clusters": 22
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.0034259883720930257,
+     "ci_low": -0.02715409302325582,
+     "ci_high": 0.02280648333333333,
+     "n_pairs": 86,
+     "n_clusters": 5
+    },
+    "counts": {
+     "system_better": 32,
+     "system_worse": 54,
+     "tied": 0
+    },
+    "comparator": "s3fifo",
+    "reliably_worse": false,
+    "non_superior": {
+     "0.02": true,
+     "0.005": false
+    }
+   },
+   "PA3_by_cap_mean": {
+    "0.001": -0.05358966666666665,
+    "0.01": 0.002143454545454528,
+    "0.05": 0.026055318181818186,
+    "0.1": 0.010017857142857139
+   },
+   "reversal": false
+  },
+  "PA4_small_cache": {
+   "cap0.001": {
+    "lecar_minus_arc": {
+     "naive_pair": {
+      "mean": 0.0013542380952380935,
+      "ci_low": -8.092499999999913e-05,
+      "ci_high": 0.003507035714285709,
+      "n_pairs": 21,
+      "n_clusters": 21
+     },
+     "trace_cluster": {
+      "mean": 0.0013542380952380935,
+      "ci_low": -4.776428571428973e-05,
+      "ci_high": 0.0034798666666666627,
+      "n_pairs": 21,
+      "n_clusters": 21
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.0013542380952380935,
+      "ci_low": 0.0,
+      "ci_high": 0.002210272727272724,
+      "n_pairs": 21,
+      "n_clusters": 5
+     },
+     "counts": {
+      "system_better": 4,
+      "system_worse": 8,
+      "tied": 9
+     }
+    },
+    "lecar_minus_best_other_per_pair": {
+     "naive_pair": {
+      "mean": 0.002926476190476191,
+      "ci_low": 0.0012633214285714329,
+      "ci_high": 0.005101128571428567,
+      "n_pairs": 21,
+      "n_clusters": 21
+     },
+     "trace_cluster": {
+      "mean": 0.002926476190476191,
+      "ci_low": 0.0012884238095238212,
+      "ci_high": 0.005151023809523819,
+      "n_pairs": 21,
+      "n_clusters": 21
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.002926476190476191,
+      "ci_low": 0.0014552000000000046,
+      "ci_high": 0.004339933333333327,
+      "n_pairs": 21,
+      "n_clusters": 5
+     },
+     "counts": {
+      "system_better": 1,
+      "system_worse": 20,
+      "tied": 0
+     }
+    },
+    "lecar_best_or_within_0.005_share": 0.8571428571428571
+   },
+   "cap0.01": {
+    "lecar_minus_arc": {
+     "naive_pair": {
+      "mean": 0.001610500000000007,
+      "ci_low": 0.0006491715909091079,
+      "ci_high": 0.0027217090909090916,
+      "n_pairs": 22,
+      "n_clusters": 22
+     },
+     "trace_cluster": {
+      "mean": 0.001610500000000007,
+      "ci_low": 0.0006202147727272749,
+      "ci_high": 0.002707420454545452,
+      "n_pairs": 22,
+      "n_clusters": 22
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.001610500000000007,
+      "ci_low": 3.24000000000065e-05,
+      "ci_high": 0.0026350000000000063,
+      "n_pairs": 22,
+      "n_clusters": 5
+     },
+     "counts": {
+      "system_better": 1,
+      "system_worse": 14,
+      "tied": 7
+     }
+    },
+    "lecar_minus_best_other_per_pair": {
+     "naive_pair": {
+      "mean": 0.010157727272727268,
+      "ci_low": 0.006869584090909088,
+      "ci_high": 0.013570451136363635,
+      "n_pairs": 22,
+      "n_clusters": 22
+     },
+     "trace_cluster": {
+      "mean": 0.010157727272727268,
+      "ci_low": 0.006819130681818179,
+      "ci_high": 0.013512317045454556,
+      "n_pairs": 22,
+      "n_clusters": 22
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.010157727272727268,
+      "ci_low": 0.005408166666666664,
+      "ci_high": 0.018721466666666672,
+      "n_pairs": 22,
+      "n_clusters": 5
+     },
+     "counts": {
+      "system_better": 0,
+      "system_worse": 22,
+      "tied": 0
+     }
+    },
+    "lecar_best_or_within_0.005_share": 0.36363636363636365
+   }
+  },
+  "PA5_cacheus_within_0.005_of_best_share": 0.38372093023255816,
+  "PA5_cacheus_strictly_best_share": 0.023255813953488372,
+  "PA5_published_share": 0.87
+ },
+ "holdout": {
+  "n_pairs": 210,
+  "n_traces": 53,
+  "missing_cells_dropped": 2,
+  "caps": [
+   0.001,
+   0.01,
+   0.05,
+   0.1
+  ],
+  "mean_mr": {
+   "arc": 0.5904871380952382,
+   "cacheus": 0.5984230761904763,
+   "cr_lfu": 0.7403355476190475,
+   "lecar": 0.6075425761904761,
+   "lfu": 0.7136131190476191,
+   "lru": 0.6117180761904761,
+   "s3fifo": 0.5892298333333333,
+   "sieve": 0.6070465333333334,
+   "sr_lru": 0.6170472476190477,
+   "wtinyLFU": 0.6256497285714285
+  },
+  "global_best_static6": "s3fifo",
+  "lecar": {
+   "PA1_lecar_minus_arc_cap0.001": {
+    "naive_pair": {
+     "mean": 0.02297745283018869,
+     "ci_low": 0.010407991509433969,
+     "ci_high": 0.04145101792452831,
+     "n_pairs": 53,
+     "n_clusters": 53
+    },
+    "trace_cluster": {
+     "mean": 0.02297745283018869,
+     "ci_low": 0.010548907547169823,
+     "ci_high": 0.042337522169811306,
+     "n_pairs": 53,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.02297745283018869,
+     "ci_low": 0.008632312835337662,
+     "ci_high": 0.04228584273538962,
+     "n_pairs": 53,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 10,
+     "system_worse": 41,
+     "tied": 2
+    },
+    "supported_naive": false
+   },
+   "PA1_lecar_minus_arc_cap0.01": {
+    "naive_pair": {
+     "mean": 0.013052773584905662,
+     "ci_low": 0.008341317452830196,
+     "ci_high": 0.018137864150943407,
+     "n_pairs": 53,
+     "n_clusters": 53
+    },
+    "trace_cluster": {
+     "mean": 0.013052773584905662,
+     "ci_low": 0.008235475471698112,
+     "ci_high": 0.018294567924528313,
+     "n_pairs": 53,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.013052773584905662,
+     "ci_low": 0.00623448662128369,
+     "ci_high": 0.023421558139534882,
+     "n_pairs": 53,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 8,
+     "system_worse": 43,
+     "tied": 2
+    },
+    "supported_naive": false
+   },
+   "PA2_minus_per_pair_best_expert": {
+    "naive_pair": {
+     "mean": 0.003780771428571431,
+     "ci_low": 0.0014067340476190478,
+     "ci_high": 0.006500305119047618,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": 0.003780771428571431,
+     "ci_low": 0.00040057212931618886,
+     "ci_high": 0.00783260105642712,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.003780771428571431,
+     "ci_low": 0.00028202369668246785,
+     "ci_high": 0.010841169590643279,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 116,
+     "system_worse": 66,
+     "tied": 28
+    },
+    "decisions": {
+     "0.02": {
+      "material_adaptive_gain": false,
+      "no_material_gain": true
+     },
+     "0.005": {
+      "material_adaptive_gain": false,
+      "no_material_gain": true
+     }
+    }
+   },
+   "PA2_minus_global_best_expert": {
+    "naive_pair": {
+     "mean": -0.004175499999999998,
+     "ci_low": -0.006333933690476191,
+     "ci_high": -0.0025475695238095218,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": -0.004175499999999998,
+     "ci_low": -0.007168610010466505,
+     "ci_high": -0.002259155833631405,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.004175499999999998,
+     "ci_low": -0.0065788033472803315,
+     "ci_high": -0.0021780429166666695,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 158,
+     "system_worse": 12,
+     "tied": 40
+    },
+    "global_best_expert": "lru"
+   },
+   "PA3_minus_global_best_static": {
+    "naive_pair": {
+     "mean": 0.018312742857142853,
+     "ci_low": 0.012992438809523806,
+     "ci_high": 0.024532099761904763,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": 0.018312742857142853,
+     "ci_low": 0.010951521889810427,
+     "ci_high": 0.026186690148809512,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.018312742857142853,
+     "ci_low": 0.006268357615894033,
+     "ci_high": 0.030603419942501355,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 54,
+     "system_worse": 147,
+     "tied": 9
+    },
+    "comparator": "s3fifo",
+    "reliably_worse": true,
+    "non_superior": {
+     "0.02": true,
+     "0.005": true
+    }
+   },
+   "PA3_by_cap_mean": {
+    "0.001": 0.019939660377358486,
+    "0.01": 0.01617116981132075,
+    "0.05": 0.01959447169811321,
+    "0.1": 0.01751558823529412
+   },
+   "reversal": false
+  },
+  "cacheus": {
+   "PA1_cacheus_minus_arc": {
+    "naive_pair": {
+     "mean": 0.007935938095238099,
+     "ci_low": 0.003865804642857148,
+     "ci_high": 0.011243298452380956,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": 0.007935938095238099,
+     "ci_low": 0.0037307115208145575,
+     "ci_high": 0.01158964404229635,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.007935938095238099,
+     "ci_low": 0.002639267441860466,
+     "ci_high": 0.01313643349753695,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 32,
+     "system_worse": 165,
+     "tied": 13
+    },
+    "supported_naive": false
+   },
+   "PA1_cacheus_minus_lecar": {
+    "naive_pair": {
+     "mean": -0.009119499999999997,
+     "ci_low": -0.01593929083333333,
+     "ci_high": -0.003679075595238096,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": -0.009119499999999997,
+     "ci_low": -0.016356294525344983,
+     "ci_high": -0.002959392201332378,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.009119499999999997,
+     "ci_low": -0.01648506112639586,
+     "ci_high": -0.0016158871699073324,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 99,
+     "system_worse": 101,
+     "tied": 10
+    },
+    "supported_naive": true
+   },
+   "PA2_minus_per_pair_best_expert": {
+    "naive_pair": {
+     "mean": -0.012150833333333333,
+     "ci_low": -0.016328066666666672,
+     "ci_high": -0.008109810952380957,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": -0.012150833333333333,
+     "ci_low": -0.01783063981042654,
+     "ci_high": -0.006635741846860192,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.012150833333333333,
+     "ci_low": -0.01964309545300029,
+     "ci_high": -0.006428512084480725,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 131,
+     "system_worse": 70,
+     "tied": 9
+    },
+    "decisions": {
+     "0.02": {
+      "material_adaptive_gain": false,
+      "no_material_gain": true
+     },
+     "0.005": {
+      "material_adaptive_gain": true,
+      "no_material_gain": false
+     }
+    }
+   },
+   "PA2_minus_global_best_expert": {
+    "naive_pair": {
+     "mean": -0.018624171428571427,
+     "ci_low": -0.023828560119047614,
+     "ci_high": -0.014062383452380948,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": -0.018624171428571427,
+     "ci_low": -0.025013309954233405,
+     "ci_high": -0.012738129502369666,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": -0.018624171428571427,
+     "ci_low": -0.02625199918079096,
+     "ci_high": -0.011417632587416248,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 137,
+     "system_worse": 52,
+     "tied": 21
+    },
+    "global_best_expert": "sr_lru"
+   },
+   "PA3_minus_global_best_static": {
+    "naive_pair": {
+     "mean": 0.009193242857142856,
+     "ci_low": 0.004711575952380954,
+     "ci_high": 0.013249697976190477,
+     "n_pairs": 210,
+     "n_clusters": 210
+    },
+    "trace_cluster": {
+     "mean": 0.009193242857142856,
+     "ci_low": 0.0037117217837763635,
+     "ci_high": 0.01463238986016722,
+     "n_pairs": 210,
+     "n_clusters": 53
+    },
+    "stratum_cluster_descriptive": {
+     "mean": 0.009193242857142856,
+     "ci_low": 0.00041835218646485,
+     "ci_high": 0.01748047848288723,
+     "n_pairs": 210,
+     "n_clusters": 9
+    },
+    "counts": {
+     "system_better": 68,
+     "system_worse": 137,
+     "tied": 5
+    },
+    "comparator": "s3fifo",
+    "reliably_worse": true,
+    "non_superior": {
+     "0.02": true,
+     "0.005": true
+    }
+   },
+   "PA3_by_cap_mean": {
+    "0.001": 0.004736339622641508,
+    "0.01": 0.00983316981132075,
+    "0.05": 0.01332550943396227,
+    "0.1": 0.00886558823529412
+   },
+   "reversal": true
+  },
+  "PA4_small_cache": {
+   "cap0.001": {
+    "lecar_minus_arc": {
+     "naive_pair": {
+      "mean": 0.02297745283018869,
+      "ci_low": 0.010438002358490583,
+      "ci_high": 0.04179275141509434,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "trace_cluster": {
+      "mean": 0.02297745283018869,
+      "ci_low": 0.010323721226415108,
+      "ci_high": 0.04186468537735848,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.02297745283018869,
+      "ci_low": 0.008430851063829797,
+      "ci_high": 0.04152244759852217,
+      "n_pairs": 53,
+      "n_clusters": 9
+     },
+     "counts": {
+      "system_better": 10,
+      "system_worse": 41,
+      "tied": 2
+     }
+    },
+    "lecar_minus_best_other_per_pair": {
+     "naive_pair": {
+      "mean": 0.02862215094339623,
+      "ci_low": 0.01308222688679246,
+      "ci_high": 0.05275892405660378,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "trace_cluster": {
+      "mean": 0.02862215094339623,
+      "ci_low": 0.013139178773584914,
+      "ci_high": 0.05236325849056603,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.02862215094339623,
+      "ci_low": 0.011838105357142867,
+      "ci_high": 0.05210893921568627,
+      "n_pairs": 53,
+      "n_clusters": 9
+     },
+     "counts": {
+      "system_better": 3,
+      "system_worse": 47,
+      "tied": 3
+     }
+    },
+    "lecar_best_or_within_0.005_share": 0.41509433962264153
+   },
+   "cap0.01": {
+    "lecar_minus_arc": {
+     "naive_pair": {
+      "mean": 0.013052773584905662,
+      "ci_low": 0.008296254245283014,
+      "ci_high": 0.018277202830188678,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "trace_cluster": {
+      "mean": 0.013052773584905662,
+      "ci_low": 0.008300056603773592,
+      "ci_high": 0.018143332075471703,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.013052773584905662,
+      "ci_low": 0.006191171757075468,
+      "ci_high": 0.023167826428571434,
+      "n_pairs": 53,
+      "n_clusters": 9
+     },
+     "counts": {
+      "system_better": 8,
+      "system_worse": 43,
+      "tied": 2
+     }
+    },
+    "lecar_minus_best_other_per_pair": {
+     "naive_pair": {
+      "mean": 0.027307415094339618,
+      "ci_low": 0.015770440094339627,
+      "ci_high": 0.04486553915094339,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "trace_cluster": {
+      "mean": 0.027307415094339618,
+      "ci_low": 0.015683235849056607,
+      "ci_high": 0.04519139952830188,
+      "n_pairs": 53,
+      "n_clusters": 53
+     },
+     "stratum_cluster_descriptive": {
+      "mean": 0.027307415094339618,
+      "ci_low": 0.015262850973167045,
+      "ci_high": 0.04274481819270448,
+      "n_pairs": 53,
+      "n_clusters": 9
+     },
+     "counts": {
+      "system_better": 1,
+      "system_worse": 46,
+      "tied": 6
+     }
+    },
+    "lecar_best_or_within_0.005_share": 0.2830188679245283
+   }
+  },
+  "PA5_cacheus_within_0.005_of_best_share": 0.3238095238095238,
+  "PA5_cacheus_strictly_best_share": 0.09047619047619047,
+  "PA5_published_share": 0.87
+ }
+}
