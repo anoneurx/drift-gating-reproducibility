@@ -125,3 +125,12 @@ Stopped mid-run (partial outputs, NOT committed; rerun rather than trust):
 - Point 3 WAKMan broadening: reproduction/c1_broaden/ (wak_broaden.cpp etc.); partial results/c1_broaden/ (two-policy W=50k done; modern5 pool and W=10k/250k incomplete); reports/c1_broaden_table.tex draft.
 
 Still to do after runs: rewrite Sec. 6 and Sec. 8 around the CAR-free headline; promote WAKMan reversal to intro/abstract with claim-vs-verdict table; add independent-source results; shorten intro (1,091 words) and keep TPDS at 12 pages; rerun check_paper_numbers, make test, make verify; rebuild supervisor PDF.
+
+## Supervisor feedback round: completed 2026-12-11 (commit dba05b6)
+1 independent source: UMass SPC, pre-spec 833b060; 4/6 rules met, IC1/IC2 failed (replay understates on WebSearch) -> Sec. 9.3, Table 3; reported as failures.
+2 CAR-free headline: modern5 reruns, all five held-out rules met (HC4 stratum CI includes 0); case-study live-vs-replay not significant without CAR/LFU-A -> Sec. 8 "Without CAR", Sec. 10.3.
+3 WAKMan broadened: 10 configurations, reversal in 6; intro contribution + abstract + Table 5.
+4 cuts/cleanup: intro 721 words; supplement title; V2 variants defined; US spelling. 12 pages.
+5 beam vs replay CI: -0.0012 [-0.0046, +0.0014], claims corrected.
+Not done: a second real system besides Redis (point 1 alternative); CAR not modified to match libCacheSim (removed from headline instead).
+Review PDF: submission/HAP_TPDS_for_supervisor_review_2026-12-11_round2.pdf (48 pp). make test, make verify, check_paper_numbers pass.
