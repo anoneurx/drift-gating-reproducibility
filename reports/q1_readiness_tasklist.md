@@ -138,3 +138,9 @@ Review PDF: submission/HAP_TPDS_for_supervisor_review_2026-12-11_round2.pdf (48 
 ## Round 4 (2026-12-11): second published audit done; second independent corpus PAUSED
 - Done and pushed (ce1b410): LeCaR/CACHEUS audit (pre-spec 8cafaad) in Sec. 12.2 + intro; paper 12 pages.
 - PAUSED by the user at ~14:30: second independent corpus (pre-spec 98732a0: WorldCup 40-file sample, NASA/ClarkNet/Saskatchewan/Calgary web logs, Azure Functions 2020). Only 11 of 40 WorldCup files downloaded (server ita.ee.lbl.gov stalled parallel transfers); partial .part files remain; partial runs in results/independent2/raw (not analyzed, not in the paper, uncommitted). Scripts in reproduction/independent2/ (uncommitted). To resume: restart downloads resumably (curl -C -, speed-limit, <=2 connections), fetch Azure from GitHub, then run convert/run/analyze; or decide to proceed with the files obtained (a logged deviation from the pre-specified sample).
+
+## Round 4 complete (2026-12-11, commit 71c8d11)
+- Second independent corpus (pre-spec 98732a0; web logs + Azure, 33 traces, 99 pairs): 5/6 rules met, KC4 failed; in Sec. 9.3, Table 3 (two corpora), Figure 2.
+- CACHEUS reversal on 2 of 3 corpora; LeCaR claim fails naively on all 3 (Sec. 12.2).
+- Review PDF: submission/HAP_TPDS_for_supervisor_review_2026-12-11_round4.pdf (48 pp). 12 pages; make test, make verify, check_paper_numbers pass.
+- Disk: traces_independent2/ (~1.4 GB, untracked) can be deleted after archiving checksums; /tmp is near full (old project folders /tmp/n13_suffixes, /tmp/planted_*), left for the user.
