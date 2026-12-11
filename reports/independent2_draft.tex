@@ -1,0 +1,35 @@
+% Second independent source (web + cloud object storage). Every number from
+% results/independent2/summary.json (key paths in comments). Pre-specification:
+% PREREG_INDEPENDENT_SOURCE2.md, commit 98732a0 (pushed before any download). Deviations:
+% results/independent2/DEVIATIONS.md (parallel/resumable download, interruption, download-script bug).
+
+\textbf{Second independent source.} We pre-specified a larger study on two further sources outside the
+CMU collection and UMass: 29 web-server traces (24 WorldCup98 days, NASA, ClarkNet, Saskatchewan) and 4
+Azure Functions blob-access applications (33 traces, 1M-reference prefixes, 99 pairs; \code{modern5}).
+Five of six decision rules were met. Live execution of the replay schedule was again worse than replay,
+but only slightly ($+0.0004$ $[0.0001, 0.0009]$; 15 pairs worse, 2 better); achievable gain stayed far
+below $\delta$ (upper bound $0.0005$); 0/99 controls reached $\delta$. All 17 controllers were
+non-superior to \code{S3-FIFO} at $\delta$, and here reliably \emph{better} than it by at most $0.009$,
+because \code{SIEVE}, not \code{S3-FIFO}, is the best static policy. KC4 failed: the whole gap to the
+replay oracle was $0.0002$, too small to attribute. WAKMan's rule beat LRU by $0.053$ but did not beat
+static \code{S3-FIFO}. LeCaR beat LRU (naive) yet was reliably worse than its own better expert
+($+0.0401$), than \code{SIEVE} ($+0.0556$) and than ARC at 1\% WSS ($+0.0718$); CACHEUS was worse than
+\code{SIEVE} by $0.0049$. The Azure stratum has only 4 traces, dominated by first-touch misses.
+
+% ---- table rows (Rule & Result & Outcome) ----
+% KC1 (P2) live - replay            & $+0.0004$ $[0.0001, 0.0009]$; 15/2/82 worse/better/tied & Met \\
+%    KC1_live_vs_replay_modern5.trace_cluster, .counts
+% KC2 (P6) gain, upper bound < 0.02 & $0.0002$ $[0.0000, 0.0005]$; 0/99 $\ge 0.02$             & Met \\
+%    KC2_beam_gain_modern5
+% KC3 (P5) 17 controllers vs S3-FIFO & 17/17 non-superior at 0.02 (0/17 at 0.005); all 17 better, $\Delta$ $-0.0069$ to $-0.0051$ & Met \\
+%    KC3_controllers_modern6_candidates
+% KC4 (P4) per-trace - switching     & $-0.0000$ $[-0.0001, +0.0001]$; total gap $0.0002$       & Not met \\
+%    KC4_decomposition_modern5.T_minus_S.trace_cluster, .total
+% KC5 (P3) controls reaching 0.02    & 0/99 (max $0.0008$)                                       & Met \\
+%    KC5_p3_control_modern5
+% KW WAKMan - S3-FIFO                & $+0.0001$ $[-0.0000, +0.0002]$; vs LRU $-0.0530$          & Met (no gain; not reliably worse) \\
+%    KW_wakman.vs_S3FIFO, .vs_LRU
+% PA LeCaR: naive vs LRU / vs best expert / vs SIEVE / vs ARC at 1% & $-0.0104$ / $+0.0401$ / $+0.0556$ / $+0.0718$ & Reversed \\
+%    PA_published_adaptive.PA1_naive_vs_LRU.lecar, PA2_lecar_vs_best_expert, PA3_vs_global_best_static.lecar, PA4_small_cache_lecar_vs_arc
+% PA CACHEUS: naive vs LRU / vs SIEVE & $-0.0610$ / $+0.0049$ $[0.0036, 0.0064]$ & Reversed (vs best static) \\
+%    PA_published_adaptive.PA1_naive_vs_LRU.cacheus, PA3_vs_global_best_static.cacheus
