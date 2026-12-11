@@ -43,6 +43,9 @@ ROWS = [  # label, live-minus-replay, beam-minus-replay (None = not computed)
     ("UMass SPC, modern6",
      get(IND, "secondary", "IC1_modern6", "trace_cluster"),
      get(IND, "secondary", "beam_vs_replay_modern6", "trace_cluster")),
+    ("Web + Azure, modern5 (pre-spec.)",
+     get("results/independent2/summary.json", "KC1_live_vs_replay_modern5", "trace_cluster"),
+     get("results/independent2/summary.json", "secondary", "beam_vs_replay_modern5", "trace_cluster")),
     ("Case study, modern5",
      (lambda d: (d["mean"], d["ci_low"], d["ci_high"]))(json.loads((ROOT / CS).read_text())["live_minus_replay"]),
      (lambda d: (d["mean"], d["ci_low"], d["ci_high"]))(json.loads((ROOT / CS).read_text())["beam_minus_replay"])),
@@ -51,7 +54,7 @@ ROWS = [  # label, live-minus-replay, beam-minus-replay (None = not computed)
 INK, MUTED, GRID = "#1f2328", "#6e7781", "#d0d7de"
 plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.edgecolor": MUTED,
                      "axes.linewidth": 0.6, "xtick.color": MUTED, "ytick.color": INK})
-fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.05), sharey=True, gridspec_kw={"wspace": 0.08})
+fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.2), sharey=True, gridspec_kw={"wspace": 0.08})
 ys = list(range(len(ROWS)))[::-1]
 titles = ["Live $-$ replay (P2)\n> 0: replay overstates", "Beam $-$ replay (P6)\n< 0: replay understates"]
 for col, ax in enumerate(axes):
