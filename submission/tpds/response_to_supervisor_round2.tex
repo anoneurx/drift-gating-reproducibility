@@ -1,0 +1,37 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,booktabs,enumitem}
+\setlist{itemsep=1pt,topsep=2pt}
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries Response to supervisor comments (round 2)}\\[2pt]
+\textit{Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol} --- IEEE TPDS version, 12 pages; supplement follows the manuscript. 11 December 2026. Branch \texttt{q1-revision-tpds}.
+
+\section*{1. Truly independent confirmation}
+Pre-specified in a public commit (\texttt{833b060}) before any download: 22 UMass SPC traces (Financial1/2, WebSearch1--3; 66 pairs; none in the CMU/libCacheSim collection), CAR-free pool. New Section 9.3 and Table 3.
+\begin{itemize}
+\item \textbf{Met (4 of 6):} controllers non-superior to S3-FIFO (even at 0.005); per-trace static choice dominates (89\%); noise floor 0/66; WAKMan reversal replicates (+0.0152 [0.0027, 0.0288] vs S3-FIFO).
+\item \textbf{Failed (2 of 6), reported as failures:} the overstatement did not replicate (live $-$ replay +0.0006 [$-$0.0003, +0.0014]), and achievable gain was material on 13/66 pairs. On the WebSearch traces replay \emph{understates} achievable gain by 0.032 on average. The abstract, introduction, discussion, conclusion and cover letter now say this.
+\item Interpretation: HAP's claim is that replay can be wrong in \emph{either} direction; this source shows the other direction, and HAP returned ``material headroom found'' with an achievable schedule. A second real system was not added.
+\end{itemize}
+
+\section*{2. Headline no longer depends on CAR}
+All held-out decisions were rerun with the five cross-checked policies (\texttt{modern5}); the pre-specified \texttt{modern6} results stay as the registered analysis (Section 8, ``Without CAR'').
+\begin{itemize}
+\item All five rules met: HC1 +0.0073 [0.0047, 0.0100]; HC2 0.0033 [0.0012, 0.0062]; HC3 17/17 non-superior even at 0.005; HC4 0.0023 [0.0004, 0.0044] with S3-FIFO as global best static (\textbf{caveat}: 9-stratum interval includes 0); HC5 0/159.
+\item Case study without CAR and LFU-A: live-vs-replay is \textbf{not significant} (+0.0003 [$-$0.0003, +0.0008]); stated in Section 10.3. CAR itself was not changed to match libCacheSim (neither CAR is the published algorithm).
+\end{itemize}
+
+\section*{3. Practical consequence: published claim reversal}
+WAKMan is now a contribution in the introduction and in the abstract, with a 10-row claim-vs-verdict table (Section 12.1). The reversal (beats LRU, reliably worse than static S3-FIFO) holds in 6 of 10 configurations: intervals of 10k--250k, shadow warm-ups, a five-policy pool, and the independent source. It disappears only with continuously warm shadows, a design the WAKMan paper does not describe (then no material gain). SCION could not be audited (trained selector and experts we lack).
+
+\section*{4. Cut and clean}
+Introduction 1,091 $\to$ 721 words; Evaluation Design and Section 6 condensed; noise-floor method to the supplement. Supplement title fixed (``Cache Replacement''); the ``three V2 variants'' are now defined where they appear and the post-hoc count is consistent; American spelling throughout (IEEE). Still 12 pages with the new results.
+
+\section*{5. Interval for beam vs replay}
+$-$0.0012 [$-$0.0046, +0.0014] (CAR-free: $-$0.0011 [$-$0.0040, +0.0010]); the beam is worse than the replay value on 117 of 159 pairs. \textbf{Not significant}, so every claim that replay understates on the held-out corpus was corrected: it is now stated only for individual pairs, the planted control and the independent WebSearch traces.
+
+\section*{Checks}
+\texttt{check\_paper\_numbers.py} OVERALL OK; \texttt{make test} pass; \texttt{make verify} 15/15; no undefined references; abstract 241 words.
+\end{document}
