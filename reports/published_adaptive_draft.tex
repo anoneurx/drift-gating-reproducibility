@@ -1,0 +1,22 @@
+% Draft for Section 12 (second published-claim audit). Pre-specification: PREREG_PUBLISHED_ADAPTIVE.md,
+% commit 8cafaad (pushed before any run). Every number from results/published_adaptive/summary.json;
+% key paths in comments as <corpus>.<system>.<key>.trace_cluster unless stated.
+
+\subsection{Auditing Two Published Adaptive Policies}
+\label{sec:adaptive-audit}
+LeCaR~\cite{lecar} and CACHEUS~\cite{cacheus} switch online between two experts. LeCaR claims up to 18$\times$ ARC's hit rate at 0.1\% of the workload and to beat all competitors at $\le 0.5\%$; CACHEUS claims to be best or indistinguishable from best on 87\% of workload--cache combinations. We audited both with \code{libCacheSim}'s implementations, pre-specified publicly before any run, on UMass SPC (primary, blind; 86 pairs) and the held-out corpus (secondary; 210 pairs). On UMass, LeCaR does not beat ARC even naively at 0.1\% ($+0.0014$ $[-0.0001, +0.0035]$) or 1\% ($+0.0016$ $[0.0006, 0.0027]$) and gains nothing over its better expert; CACHEUS beats ARC and LeCaR naively but is indistinguishable from static \code{S3-FIFO} ($-0.0034$ $[-0.0180, +0.0086]$) and within $0.005$ of the best policy on only 38\% of pairs. On the held-out corpus the CACHEUS claim reverses: it beats LeCaR ($-0.0091$, pair CI $[-0.0159, -0.0037]$) and its better expert by $0.0122$ $[0.0066, 0.0178]$, yet is reliably worse than static \code{S3-FIFO} by $0.0092$ $[0.0037, 0.0146]$. These are \code{libCacheSim}'s implementations on our traces, not the original setups.
+% umass.lecar.PA1_lecar_minus_arc_cap0.001 / cap0.01 (trace_cluster)
+% umass.lecar.PA2_minus_per_pair_best_expert ; umass.cacheus.PA3_minus_global_best_static ; umass.PA5_cacheus_within_0.005_of_best_share = 0.384
+% holdout.cacheus.PA1_cacheus_minus_lecar.naive_pair ; holdout.cacheus.PA2_minus_per_pair_best_expert (sign flipped: gain) ;
+% holdout.cacheus.PA3_minus_global_best_static ; holdout.lecar.PA1_lecar_minus_arc_cap0.001 ; holdout.lecar.PA3_minus_global_best_static
+% (paragraph: 190 words)
+
+% ---- rows to append to the claim-vs-verdict table (Table 5 columns: Pool & W & Shadows & Naive & HAP & P2 & Reversal) ----
+% Pool = system {experts}; W = corpus; Shadows = "---" (native online); Naive = vs the paper's baseline, pair CI;
+% HAP = vs global best static (S3-FIFO in both corpora), trace-cluster CI; P2 = n/a (the system runs online natively).
+% LeCaR \{LRU, LFU\} & UMass & --- & vs ARC, 0.1\%: $+$0.0014 [$-$0.0001, $+$0.0035] & $+$0.0104 [$-$0.0110, $+$0.0299] (S3-FIFO) & n/a & claim fails \\
+% LeCaR \{LRU, LFU\} & held-out & --- & vs ARC, 0.1\%: $+$0.0230 [$+$0.0104, $+$0.0415] & $+$0.0183 [$+$0.0110, $+$0.0262] (S3-FIFO) & n/a & claim fails \\
+% CACHEUS \{SR-LRU, CR-LFU\} & UMass & --- & vs LeCaR: $-$0.0138 [$-$0.0253, $-$0.0041] & $-$0.0034 [$-$0.0180, $+$0.0086] (S3-FIFO) & n/a & no gain \\
+% CACHEUS \{SR-LRU, CR-LFU\} & held-out & --- & vs LeCaR: $-$0.0091 [$-$0.0159, $-$0.0037] & $+$0.0092 [$+$0.0037, $+$0.0146] (S3-FIFO) & n/a & yes \\
+% Keys: <corpus>.lecar.PA1_lecar_minus_arc_cap0.001.naive_pair, <corpus>.cacheus.PA1_cacheus_minus_lecar.naive_pair,
+%       <corpus>.<system>.PA3_minus_global_best_static.trace_cluster.
