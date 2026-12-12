@@ -52,8 +52,8 @@ static double adaptP(Policy* pol, bool& has) {
 }
 
 // Cache-level history: up to G most recently accessed pages that are not
-// resident after migration, oldest first.  cnt[] starts at 1 and is
-// incremented per access, so cnt >= 3 means accessed at least twice.
+// resident after migration, oldest first.  cnt[] starts at g_migCountInit and is
+// incremented per access, so cnt >= 2 + g_migCountInit means accessed at least twice.
 static vector<Ghost> historyGhosts(const vector<u32>& last, const vector<uint16_t>& cnt,
                                    const vector<char>& resident, size_t G) {
     vector<pair<u32, u32>> cand;  // (last, page)
@@ -66,7 +66,7 @@ static vector<Ghost> historyGhosts(const vector<u32>& last, const vector<uint16_
     sort(cand.begin(), cand.end());
     vector<Ghost> g;
     g.reserve(cand.size());
-    for (auto& c : cand) g.push_back({c.second, cnt[c.second] >= 3 ? 2 : 1});
+    for (auto& c : cand) g.push_back({c.second, cnt[c.second] >= 2 + g_migCountInit ? 2 : 1});
     return g;
 }
 
@@ -126,7 +126,7 @@ static Res execute(int variant, const vector<string>& names, const vector<size_t
                    const vector<u32>& refs, size_t warm, size_t window, size_t nWin, int C) {
     Res r;
     vector<u32> last(NP, 0);
-    vector<uint16_t> cnt(NP, 1);
+    vector<uint16_t> cnt(NP, g_migCountInit);
     auto pol = mkPolicy(names[sched[0]], C);
     for (size_t i = 0; i < warm; i++) {
         pol->access(refs[i]);

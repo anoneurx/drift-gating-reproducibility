@@ -1,0 +1,81 @@
+{
+  "PV1_planting": {
+    "n": 18,
+    "p1_ge_delta_and_gstar_lt_delta": 18,
+    "pass": true
+  },
+  "PV2_p2_catches": {
+    "n": 18,
+    "p2_lt_delta": 18,
+    "pass": true
+  },
+  "PV3_hap_verdict": {
+    "n": 18,
+    "p6_lt_delta": 18,
+    "pass": true
+  },
+  "PV4_sensitivity": {
+    "n": 6,
+    "p6_ge_delta": 6,
+    "pass": true
+  },
+  "PV5_specificity": {
+    "n": 12,
+    "all_below": true,
+    "max_p1": 0.0,
+    "max_p6": 0.0,
+    "max_g_star": 0.0,
+    "pass": true
+  },
+  "descriptive": {
+    "overstatement_arm": {
+      "p1_gain": {
+        "min": 0.030427499999999996,
+        "mean": 0.042153194444444445,
+        "max": 0.05398249999999999
+      },
+      "p2_live_gain": {
+        "min": -0.16632500000000003,
+        "mean": -0.04598527777777777,
+        "max": 0.0
+      },
+      "p6_gain": {
+        "min": 0.0,
+        "mean": 1.6944444444444446e-05,
+        "max": 0.0001475
+      },
+      "g_star": {
+        "min": 0.0,
+        "mean": 1.6944444444444446e-05,
+        "max": 0.0001475
+      }
+    },
+    "overstatement_p1_minus_gstar_mean": 0.04213624999999999,
+    "positive_arm": {
+      "p1_gain": {
+        "min": 0.05174000000000001,
+        "mean": 0.06400833333333332,
+        "max": 0.0762775
+      },
+      "p2_live_gain": {
+        "min": 0.05891000000000002,
+        "mean": 0.061298333333333344,
+        "max": 0.06313250000000001
+      },
+      "p6_gain": {
+        "min": 0.0719,
+        "mean": 0.07351541666666667,
+        "max": 0.07539
+      },
+      "g_star": {
+        "min": 0.0719,
+        "mean": 0.07351541666666667,
+        "max": 0.07539
+      }
+    },
+    "p6_equals_gstar": 36,
+    "n_traces": 36,
+    "max_p6_shortfall": 0.0,
+    "exhaustive_nodes_max": 93990
+  }
+}
