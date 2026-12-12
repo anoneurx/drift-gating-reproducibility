@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/hap_audit.py must reproduce the pre-specified held-out results (HC1-HC5)
-of results/holdout/summary.json from the per-pair outputs in results/holdout/raw/pairs."""
+of results/lcs_primary/holdout/summary.json from the per-pair outputs in results/lcs_primary/holdout/pairs."""
 import json
 import sys
 import tempfile
@@ -17,9 +17,9 @@ TOL = 1e-12
 class HapAuditHoldoutTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.ref = json.loads((ROOT / "results/holdout/summary.json").read_text())
+        cls.ref = json.loads((ROOT / "results/lcs_primary/holdout/summary.json").read_text())
         with tempfile.TemporaryDirectory() as td:
-            cls.res = hap_audit.main(["--pairs-dir", str(ROOT / "results/holdout/raw/pairs"),
+            cls.res = hap_audit.main(["--pairs-dir", str(ROOT / "results/lcs_primary/holdout/pairs"),
                                       "--pool", "modern6", "--out", td])
 
     def assertCI(self, got, ref):
@@ -30,6 +30,7 @@ class HapAuditHoldoutTest(unittest.TestCase):
         ref = self.ref["HC1_live_vs_replay_modern6"]
         self.assertCI(self.res["P2"], ref["trace_cluster"])
         self.assertEqual(self.res["P2"]["counts"], ref["counts"])
+        self.assertEqual(self.res["P2"]["pairs_abs_ge_delta"], 24)
 
     def test_hc2_beam_gain(self):
         ref = self.ref["HC2_beam_gain_modern6"]

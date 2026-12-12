@@ -71,7 +71,7 @@ HAP_DEMO_TRACE ?= traces_holdout/twitter__cluster25.bin
 hap-demo: build
 	$(PYTHON) tools/hap_audit.py --trace $(HAP_DEMO_TRACE) --max-refs 1000000 --pool modern6 \
 		--capacities 0.01,0.05,0.10 --window 50000 --delta 0.02 --out results/hap_demo
-	$(PYTHON) tools/hap_audit.py --pairs-dir results/holdout/raw/pairs --pool modern6 \
+	$(PYTHON) tools/hap_audit.py --pairs-dir results/lcs_primary/holdout/pairs --pool modern6 \
 		--out results/hap_demo --json results/hap_demo/holdout_summary.json
 
 hap-test:

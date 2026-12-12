@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 
 R = Path(__file__).resolve().parents[1]
-h = json.load(open(R / "results/holdout/summary.json"))
+h = json.load(open(R / "results/lcs_primary/holdout/summary.json"))
 rs = json.load(open(R / "results/redis_study/summary.json"))
 bz = json.load(open(R / "results/bytesim/summary.json"))
 fl = json.load(open(R / "results/bytesim/exploratory_floor.json"))
-p3 = pd.read_csv(R / "results/holdout/raw/p3_control.csv")
+p3 = pd.read_csv(R / "results/lcs_primary/holdout/p3_control.csv")
 rp = pd.read_csv(R / "results/redis_study/pairs.csv")
 hc2 = h["HC2_beam_gain_modern6"]["trace_cluster"]["ci_high"]
 out = {"label": "exploratory", "deltas": [0.02, 0.01, 0.005], "rows": {}}

@@ -112,6 +112,394 @@
    ]
   },
   {
+   "corpus": "holdout",
+   "pool": "modern6",
+   "n_pairs": 159,
+   "mean_signed": 0.008510150352201255,
+   "mean_abs": 0.009972820075471695,
+   "median_abs": 0.004713469999999997,
+   "p95_abs": 0.03444406130000006,
+   "max_abs": 0.08693530599999999,
+   "n_abs_ge_0.005": 79,
+   "n_live_worse_ge_0.005": 76,
+   "n_live_better_ge_0.005": 3,
+   "n_abs_ge_0.01": 54,
+   "n_live_worse_ge_0.01": 51,
+   "n_live_better_ge_0.01": 3,
+   "n_abs_ge_0.02": 24,
+   "n_live_worse_ge_0.02": 23,
+   "n_live_better_ge_0.02": 1,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "msr__msr_prxy_0",
+     "cap_frac": 0.01,
+     "live_minus_replay": -0.0776
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0202
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0214
+    },
+    {
+     "trace": "msr__msr_proj_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0216
+    },
+    {
+     "trace": "cloudphysics__w100",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.023
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0235
+    },
+    {
+     "trace": "msr__msr_proj_0",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0238
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.024
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_3699",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0244
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_35",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0249
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_13198",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0258
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_52",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0272
+    },
+    {
+     "trace": "cloudphysics__w18",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0277
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0305
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0309
+    },
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.034
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0344
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0349
+    },
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0372
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0416
+    },
+    {
+     "trace": "msr__msr_src1_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0436
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.044
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_10",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0648
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0869
+    }
+   ]
+  },
+  {
+   "corpus": "holdout",
+   "pool": "modern5",
+   "n_pairs": 159,
+   "mean_signed": 0.007335555176100631,
+   "mean_abs": 0.007822637716981136,
+   "median_abs": 0.003227347000000047,
+   "p95_abs": 0.03393275460000001,
+   "max_abs": 0.0760302049999999,
+   "n_abs_ge_0.005": 64,
+   "n_live_worse_ge_0.005": 62,
+   "n_live_better_ge_0.005": 2,
+   "n_abs_ge_0.01": 39,
+   "n_live_worse_ge_0.01": 38,
+   "n_live_better_ge_0.01": 1,
+   "n_abs_ge_0.02": 21,
+   "n_live_worse_ge_0.02": 20,
+   "n_live_better_ge_0.02": 1,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "tencentBlock__tencentBlock_18605",
+     "cap_frac": 0.05,
+     "live_minus_replay": -0.0202
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0202
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0204
+    },
+    {
+     "trace": "msr__msr_proj_0",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0204
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0205
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6182",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0212
+    },
+    {
+     "trace": "msr__msr_proj_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0215
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0222
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0228
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_52",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0242
+    },
+    {
+     "trace": "cloudphysics__w18",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0277
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0313
+    },
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0338
+    },
+    {
+     "trace": "msr__msr_src1_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0349
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0365
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0377
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0391
+    },
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0423
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0458
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_10",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0577
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.076
+    }
+   ]
+  },
+  {
+   "corpus": "holdout",
+   "pool": "controller6",
+   "n_pairs": 159,
+   "mean_signed": 0.008657330320754717,
+   "mean_abs": 0.009151467163522014,
+   "median_abs": 0.003676896999999957,
+   "p95_abs": 0.039723204500000074,
+   "max_abs": 0.08847836799999997,
+   "n_abs_ge_0.005": 71,
+   "n_live_worse_ge_0.005": 69,
+   "n_live_better_ge_0.005": 2,
+   "n_abs_ge_0.01": 46,
+   "n_live_worse_ge_0.01": 45,
+   "n_live_better_ge_0.01": 1,
+   "n_abs_ge_0.02": 20,
+   "n_live_worse_ge_0.02": 19,
+   "n_live_better_ge_0.02": 1,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "tencentBlock__tencentBlock_18605",
+     "cap_frac": 0.05,
+     "live_minus_replay": -0.0211
+    },
+    {
+     "trace": "msr__msr_proj_0",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0201
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6182",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0207
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_3699",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0208
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_13198",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0211
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6550",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0216
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_52",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0242
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_13198",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0255
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0312
+    },
+    {
+     "trace": "cloudphysics__w18",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0356
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0394
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0397
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0401
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0444
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0453
+    },
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0493
+    },
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0557
+    },
+    {
+     "trace": "msr__msr_src1_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0604
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_10",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0779
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0885
+    }
+   ]
+  },
+  {
    "corpus": "independent_umass",
    "pool": "modern5",
    "n_pairs": 66,
@@ -192,5 +580,60 @@
    "pairs_abs_ge_0.02": []
   }
  ],
- "holdout_shares_trace_cluster": {}
+ "holdout_shares_trace_cluster": {
+  "modern6": {
+   "abs_ge_0.02": {
+    "share": 0.1509433962264151,
+    "ci_low": 0.0880503144654088,
+    "ci_high": 0.22641509433962265,
+    "n_traces_with_flag": 16,
+    "n_traces": 53
+   },
+   "abs_ge_0.01": {
+    "share": 0.33962264150943394,
+    "ci_low": 0.24528301886792453,
+    "ci_high": 0.44025157232704404,
+    "n_traces_with_flag": 29,
+    "n_traces": 53
+   },
+   "by_stratum_abs_ge_0.02": {
+    "alibabaBlock": 3,
+    "cloudphysics": 13,
+    "metaCDN": 0,
+    "metaStorage": 0,
+    "msr": 6,
+    "tencentBlock": 2,
+    "tencentPhoto": 0,
+    "twitter": 0,
+    "wiki": 0
+   }
+  },
+  "modern5": {
+   "abs_ge_0.02": {
+    "share": 0.1320754716981132,
+    "ci_low": 0.06918238993710692,
+    "ci_high": 0.20754716981132076,
+    "n_traces_with_flag": 13,
+    "n_traces": 53
+   },
+   "abs_ge_0.01": {
+    "share": 0.24528301886792453,
+    "ci_low": 0.15723270440251572,
+    "ci_high": 0.33962264150943394,
+    "n_traces_with_flag": 22,
+    "n_traces": 53
+   },
+   "by_stratum_abs_ge_0.02": {
+    "alibabaBlock": 2,
+    "cloudphysics": 12,
+    "metaCDN": 0,
+    "metaStorage": 0,
+    "msr": 5,
+    "tencentBlock": 2,
+    "tencentPhoto": 0,
+    "twitter": 0,
+    "wiki": 0
+   }
+  }
+ }
 }
