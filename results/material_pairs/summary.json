@@ -1,0 +1,553 @@
+{
+ "delta_primary": 0.02,
+ "beta": 0.0,
+ "beam_width": 4,
+ "rows": [
+  {
+   "corpus": "case_study",
+   "pool": "controller6",
+   "n_pairs": 264,
+   "mean_signed": 0.0010252724204545469,
+   "mean_abs": 0.002133250806818182,
+   "median_abs": 0.0,
+   "p95_abs": 0.011696365599999939,
+   "max_abs": 0.06278444500000002,
+   "n_abs_ge_0.005": 23,
+   "n_live_worse_ge_0.005": 16,
+   "n_live_better_ge_0.005": 7,
+   "n_abs_ge_0.01": 16,
+   "n_live_worse_ge_0.01": 11,
+   "n_live_better_ge_0.01": 5,
+   "n_abs_ge_0.02": 7,
+   "n_live_worse_ge_0.02": 5,
+   "n_live_better_ge_0.02": 2,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "fiu_online.cs.fiu.edu_test",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0562
+    },
+    {
+     "trace": "fiu_online.cs.fiu.edu_test",
+     "cap_frac": 0.05,
+     "live_minus_replay": -0.0224
+    },
+    {
+     "trace": "fiu_ikki_train",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0302
+    },
+    {
+     "trace": "fiu_homes_test",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0349
+    },
+    {
+     "trace": "fiu_webmail.cs.fiu.edu_train",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0382
+    },
+    {
+     "trace": "fiu_ikki_train",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0562
+    },
+    {
+     "trace": "fiu_homes_train",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0628
+    }
+   ]
+  },
+  {
+   "corpus": "case_study",
+   "pool": "modern6",
+   "n_pairs": 264,
+   "mean_signed": 0.0006028775568181808,
+   "mean_abs": 0.0013039709507575727,
+   "median_abs": 9.749999999975056e-06,
+   "p95_abs": 0.008942110599999954,
+   "max_abs": 0.02123111099999997,
+   "n_abs_ge_0.005": 25,
+   "n_live_worse_ge_0.005": 17,
+   "n_live_better_ge_0.005": 8,
+   "n_abs_ge_0.01": 10,
+   "n_live_worse_ge_0.01": 7,
+   "n_live_better_ge_0.01": 3,
+   "n_abs_ge_0.02": 1,
+   "n_live_worse_ge_0.02": 0,
+   "n_live_better_ge_0.02": 1,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "fiu_online.cs.fiu.edu_train",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0212
+    }
+   ]
+  },
+  {
+   "corpus": "case_study",
+   "pool": "modern5",
+   "n_pairs": 264,
+   "mean_signed": 0.000270612575757578,
+   "mean_abs": 0.0010715734090909082,
+   "median_abs": 0.0,
+   "p95_abs": 0.007588889249999955,
+   "max_abs": 0.03228222199999997,
+   "n_abs_ge_0.005": 22,
+   "n_live_worse_ge_0.005": 14,
+   "n_live_better_ge_0.005": 8,
+   "n_abs_ge_0.01": 8,
+   "n_live_worse_ge_0.01": 4,
+   "n_live_better_ge_0.01": 4,
+   "n_abs_ge_0.02": 1,
+   "n_live_worse_ge_0.02": 0,
+   "n_live_better_ge_0.02": 1,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "fiu_online.cs.fiu.edu_train",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0323
+    }
+   ]
+  },
+  {
+   "corpus": "holdout",
+   "pool": "modern6",
+   "n_pairs": 159,
+   "mean_signed": 0.008356351188679247,
+   "mean_abs": 0.011639755742138363,
+   "median_abs": 0.007170612000000021,
+   "p95_abs": 0.04022559119999999,
+   "max_abs": 0.07931979599999994,
+   "n_abs_ge_0.005": 90,
+   "n_live_worse_ge_0.005": 82,
+   "n_live_better_ge_0.005": 8,
+   "n_abs_ge_0.01": 64,
+   "n_live_worse_ge_0.01": 58,
+   "n_live_better_ge_0.01": 6,
+   "n_abs_ge_0.02": 29,
+   "n_live_worse_ge_0.02": 25,
+   "n_live_better_ge_0.02": 4,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "msr__msr_prxy_0",
+     "cap_frac": 0.01,
+     "live_minus_replay": -0.0793
+    },
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0647
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_10",
+     "cap_frac": 0.05,
+     "live_minus_replay": -0.0402
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6550",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0328
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0204
+    },
+    {
+     "trace": "msr__msr_proj_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0207
+    },
+    {
+     "trace": "metaStorage__block_traces_4",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.021
+    },
+    {
+     "trace": "metaStorage__block_traces_1",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0213
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_3699",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0228
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0237
+    },
+    {
+     "trace": "msr__msr_src1_1",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0246
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6182",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0253
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6182",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0258
+    },
+    {
+     "trace": "tencentPhoto__tencent_photo2",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0261
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_52",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.027
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_35",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0279
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_3699",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0292
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0308
+    },
+    {
+     "trace": "msr__msr_src1_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0326
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_13198",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0352
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0365
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_52",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0366
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_784",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0382
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0405
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0406
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0462
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0482
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0527
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0632
+    }
+   ]
+  },
+  {
+   "corpus": "holdout",
+   "pool": "modern5",
+   "n_pairs": 159,
+   "mean_signed": 0.007254395742138369,
+   "mean_abs": 0.00900803428301887,
+   "median_abs": 0.004035609999999967,
+   "p95_abs": 0.034020816600000024,
+   "max_abs": 0.055907755,
+   "n_abs_ge_0.005": 77,
+   "n_live_worse_ge_0.005": 72,
+   "n_live_better_ge_0.005": 5,
+   "n_abs_ge_0.01": 48,
+   "n_live_worse_ge_0.01": 44,
+   "n_live_better_ge_0.01": 4,
+   "n_abs_ge_0.02": 23,
+   "n_live_worse_ge_0.02": 20,
+   "n_live_better_ge_0.02": 3,
+   "pairs_abs_ge_0.02": [
+    {
+     "trace": "msr__msr_web_2",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0429
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_10",
+     "cap_frac": 0.05,
+     "live_minus_replay": -0.0339
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0269
+    },
+    {
+     "trace": "msr__msr_proj_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0201
+    },
+    {
+     "trace": "tencentPhoto__tencent_photo1",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0206
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_3699",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0206
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0213
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6182",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0239
+    },
+    {
+     "trace": "msr__msr_src1_0",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0272
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0275
+    },
+    {
+     "trace": "tencentPhoto__tencent_photo2",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0276
+    },
+    {
+     "trace": "msr__msr_src1_1",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0276
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_197",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0278
+    },
+    {
+     "trace": "tencentBlock__tencentBlock_6182",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.028
+    },
+    {
+     "trace": "cloudphysics__w25",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0295
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.034
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_52",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0343
+    },
+    {
+     "trace": "alibabaBlock__alibabaBlock_784",
+     "cap_frac": 0.01,
+     "live_minus_replay": 0.0388
+    },
+    {
+     "trace": "cloudphysics__w95",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0422
+    },
+    {
+     "trace": "cloudphysics__w51",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0462
+    },
+    {
+     "trace": "cloudphysics__w24",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0476
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.05,
+     "live_minus_replay": 0.0481
+    },
+    {
+     "trace": "cloudphysics__w42",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.0559
+    }
+   ]
+  },
+  {
+   "corpus": "independent_umass",
+   "pool": "modern5",
+   "n_pairs": 66,
+   "mean_signed": 0.0005653849848484879,
+   "mean_abs": 0.0012275450151515157,
+   "median_abs": 0.0,
+   "p95_abs": 0.009837500000000027,
+   "max_abs": 0.016497141999999965,
+   "n_abs_ge_0.005": 5,
+   "n_live_worse_ge_0.005": 4,
+   "n_live_better_ge_0.005": 1,
+   "n_abs_ge_0.01": 4,
+   "n_live_worse_ge_0.01": 3,
+   "n_live_better_ge_0.01": 1,
+   "n_abs_ge_0.02": 0,
+   "n_live_worse_ge_0.02": 0,
+   "n_live_better_ge_0.02": 0,
+   "pairs_abs_ge_0.02": []
+  },
+  {
+   "corpus": "independent_umass",
+   "pool": "modern6",
+   "n_pairs": 66,
+   "mean_signed": 0.001324749333333335,
+   "mean_abs": 0.0021398026060606046,
+   "median_abs": 0.000572857000000003,
+   "p95_abs": 0.009848810249999979,
+   "max_abs": 0.014417856999999978,
+   "n_abs_ge_0.005": 9,
+   "n_live_worse_ge_0.005": 7,
+   "n_live_better_ge_0.005": 2,
+   "n_abs_ge_0.01": 4,
+   "n_live_worse_ge_0.01": 3,
+   "n_live_better_ge_0.01": 1,
+   "n_abs_ge_0.02": 0,
+   "n_live_worse_ge_0.02": 0,
+   "n_live_better_ge_0.02": 0,
+   "pairs_abs_ge_0.02": []
+  },
+  {
+   "corpus": "independent2_web_azure",
+   "pool": "modern5",
+   "n_pairs": 99,
+   "mean_signed": 0.0004406172828282845,
+   "mean_abs": 0.0004685185353535351,
+   "median_abs": 0.0,
+   "p95_abs": 0.0028207775999999855,
+   "max_abs": 0.00941555600000002,
+   "n_abs_ge_0.005": 4,
+   "n_live_worse_ge_0.005": 4,
+   "n_live_better_ge_0.005": 0,
+   "n_abs_ge_0.01": 0,
+   "n_live_worse_ge_0.01": 0,
+   "n_live_better_ge_0.01": 0,
+   "n_abs_ge_0.02": 0,
+   "n_live_worse_ge_0.02": 0,
+   "n_live_better_ge_0.02": 0,
+   "pairs_abs_ge_0.02": []
+  },
+  {
+   "corpus": "independent2_web_azure",
+   "pool": "modern6",
+   "n_pairs": 99,
+   "mean_signed": 0.0005195735252525261,
+   "mean_abs": 0.0005293378484848493,
+   "median_abs": 0.0,
+   "p95_abs": 0.0036870001999999916,
+   "max_abs": 0.00941555600000002,
+   "n_abs_ge_0.005": 5,
+   "n_live_worse_ge_0.005": 5,
+   "n_live_better_ge_0.005": 0,
+   "n_abs_ge_0.01": 0,
+   "n_live_worse_ge_0.01": 0,
+   "n_live_better_ge_0.01": 0,
+   "n_abs_ge_0.02": 0,
+   "n_live_worse_ge_0.02": 0,
+   "n_live_better_ge_0.02": 0,
+   "pairs_abs_ge_0.02": []
+  }
+ ],
+ "holdout_shares_trace_cluster": {
+  "modern6": {
+   "abs_ge_0.02": {
+    "share": 0.18238993710691823,
+    "ci_low": 0.11949685534591195,
+    "ci_high": 0.25157232704402516,
+    "n_traces_with_flag": 21,
+    "n_traces": 53
+   },
+   "abs_ge_0.01": {
+    "share": 0.4025157232704403,
+    "ci_low": 0.3018867924528302,
+    "ci_high": 0.5094339622641509,
+    "n_traces_with_flag": 32,
+    "n_traces": 53
+   },
+   "by_stratum_abs_ge_0.02": {
+    "alibabaBlock": 5,
+    "cloudphysics": 10,
+    "metaCDN": 0,
+    "metaStorage": 2,
+    "msr": 5,
+    "tencentBlock": 6,
+    "tencentPhoto": 1,
+    "twitter": 0,
+    "wiki": 0
+   }
+  },
+  "modern5": {
+   "abs_ge_0.02": {
+    "share": 0.14465408805031446,
+    "ci_low": 0.0880503144654088,
+    "ci_high": 0.20754716981132076,
+    "n_traces_with_flag": 17,
+    "n_traces": 53
+   },
+   "abs_ge_0.01": {
+    "share": 0.3018867924528302,
+    "ci_low": 0.2138364779874214,
+    "ci_high": 0.39622641509433965,
+    "n_traces_with_flag": 27,
+    "n_traces": 53
+   },
+   "by_stratum_abs_ge_0.02": {
+    "alibabaBlock": 4,
+    "cloudphysics": 10,
+    "metaCDN": 0,
+    "metaStorage": 0,
+    "msr": 4,
+    "tencentBlock": 3,
+    "tencentPhoto": 2,
+    "twitter": 0,
+    "wiki": 0
+   }
+  }
+ }
+}

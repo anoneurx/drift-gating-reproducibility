@@ -391,6 +391,111 @@ struct S3FIFO : Policy {
     }
 };
 
+// 7b. S3-FIFO as implemented in libCacheSim S3FIFO.c (commit 9fb64ef), unit-size objects, with the
+// S3-FIFO-paper parameters of the cross-check (small 0.10, ghost 0.90, move-to-main-threshold 1).
+// Line-by-line port of the "LCS" model in tests/external_validation/s3fifo_diff_diagnosis.py:
+//  - small capacity floor(0.10 C), main C - small, ghost floor(0.90 C) entries;
+//  - an object is refused when the small queue holds at most one object (obj size >= small size);
+//  - until the first eviction, new objects go to main once small is full ("main-first fill");
+//  - evict from main if |M| > M_cap or small is empty, else from small;
+//  - promotion from small to main does not evict from main first; small keeps evicting until
+//    one object leaves the cache; main evictions decrement min(f,3) and reinsert while f >= 1;
+//  - hit counters are not capped on access.
+// Selected with --s3fifo lcs (supervisor review round 5: libCacheSim as primary reference).
+struct S3FIFOLCS : Policy {
+    LS s;  // 0 = small, 1 = main, 2 = ghost
+    int S, M, G;
+    vector<u32> f;
+    bool hasEvicted = false;
+    explicit S3FIFOLCS(int c) : Policy(c), s(3), f(NP, 0) {
+        S = (int)(0.10 * (double)C);
+        M = C - S;
+        G = (int)(0.90 * (double)C);
+    }
+    void ghostAdd(u32 x) {
+        if (s.loc[x] == 2) return;
+        s.pf(2, x);
+        while ((int)s.sz(2) > G) s.rm(s.back(2));
+    }
+    void evictMain() {
+        while (s.sz(1) > 0) {
+            u32 t = s.back(1);
+            if (f[t] >= 1) {
+                f[t] = min<u32>(f[t], 3) - 1;
+                s.rm(t);
+                s.pf(1, t);
+            } else {
+                s.rm(t);
+                return;
+            }
+        }
+    }
+    void evictSmall() {
+        while (s.sz(0) > 0) {
+            u32 t = s.back(0);
+            s.rm(t);
+            if (f[t] >= 1) {
+                f[t] = 0;
+                s.pf(1, t);
+            } else {
+                ghostAdd(t);
+                return;
+            }
+        }
+    }
+    void evictOne() {
+        hasEvicted = true;
+        if ((int)s.sz(1) > M || s.sz(0) == 0) evictMain();
+        else evictSmall();
+    }
+    bool access(u32 x) override {
+        int l = s.loc[x];
+        if (l == 0 || l == 1) { f[x]++; return true; }
+        bool g = (l == 2);
+        if (g) s.rm(x);
+        if (!g && S <= 1) return false;  // libCacheSim never inserts an object >= small size
+        while ((int)(s.sz(0) + s.sz(1)) >= C) evictOne();
+        f[x] = 0;
+        if (g || (!hasEvicted && (int)s.sz(0) >= S)) s.pf(1, x);
+        else s.pf(0, x);
+        return false;
+    }
+    vector<u32> resident() override {
+        vector<u32> r(s.L[0].rbegin(), s.L[0].rend());
+        r.insert(r.end(), s.L[1].rbegin(), s.L[1].rend());
+        return r;
+    }
+    // Migration payload (same rule as S3FIFO::load): pages seen at least twice go to main while it
+    // has room, otherwise small while it has room, otherwise main.
+    void load(const vector<u32>& pg, const vector<uint16_t>& c) override {
+        size_t st = pg.size() > (size_t)C ? pg.size() - C : 0;
+        for (size_t i = st; i < pg.size(); i++) {
+            u32 q = pg[i];
+            if (c[i] >= 2 && (int)s.sz(1) < M) s.pf(1, q);
+            else if ((int)s.sz(0) < S) s.pf(0, q);
+            else s.pf(1, q);
+            f[q] = (u32)min<uint16_t>(3, c[i] > 0 ? c[i] - 1 : 0);
+        }
+    }
+};
+
+// --s3fifo lcs, or HAP_S3FIFO=lcs in the environment (for the tools that #include this file:
+// wak_audit, wak_broaden, ghost_migration_study).
+static bool g_s3fifoLCS = [] {
+    const char* e = getenv("HAP_S3FIFO");
+    return e != nullptr && string(e) == "lcs";
+}();
+
+// Initial value of the per-page access counts handed to Policy::load() at a switch by P2 (live
+// execution), P6 (beam) and the exhaustive search. 0 = true access count, as in SwitchingController.
+// Until 2026-12-12 these paths started at 1, so a page accessed once arrived as "seen twice"
+// (count >= 2) and every migrated page was protected. HAP_MIG_COUNT_INIT=1 or --mig-count-init 1
+// reproduces the earlier behaviour.
+static uint16_t g_migCountInit = [] {
+    const char* e = getenv("HAP_MIG_COUNT_INIT");
+    return (uint16_t)(e != nullptr && string(e) == "1" ? 1 : 0);
+}();
+
 // 8. LeCaR (Vietri et al., HotStorage 2018)
 struct LeCaR : Policy {
     LS s;
@@ -1163,7 +1268,10 @@ static unique_ptr<Policy> mkPolicy(const string& name, int C) {
     if (name == "MRU") return make_unique<LRU>(C, true);
     if (name == "2Q") return make_unique<TwoQ>(C);
     if (name == "ARC") return make_unique<ARC>(C);
-    if (name == "S3-FIFO") return make_unique<S3FIFO>(C);
+    if (name == "S3-FIFO") {
+        if (g_s3fifoLCS) return make_unique<S3FIFOLCS>(C);
+        return make_unique<S3FIFO>(C);
+    }
     if (name == "LeCaR") return make_unique<LeCaR>(C);
     if (name == "LPR-style") return make_unique<LPR>(C);
     if (name == "SIEVE") return make_unique<SIEVE>(C);
@@ -1427,7 +1535,7 @@ static StateAwareResult runStateAwareBeam(
     const u64 start = cpu_ns();
 
     vector<u32> last(NP, 0);
-    vector<uint16_t> cnt(NP, 1);
+    vector<uint16_t> cnt(NP, g_migCountInit);
     for (size_t i = 0; i < warm; i++) {
         const u32 p = refs[i];
         last[p] = (u32)min<u64>(i + 1, 0xFFFFFFFFu);
@@ -1538,7 +1646,7 @@ static LiveScheduleResult executeScheduleLive(
     result.didSwitch.assign(nWin, 0);
     if (nWin == 0) return result;
     vector<u32> last(NP, 0);
-    vector<uint16_t> cnt(NP, 1);
+    vector<uint16_t> cnt(NP, g_migCountInit);
     auto pol = mkPolicy(names[schedule[0]], C);
     for (size_t i = 0; i < warm; i++) {
         pol->access(refs[i]);
@@ -1571,6 +1679,103 @@ static LiveScheduleResult executeScheduleLive(
         }
     }
     return result;
+}
+
+// Exact optimum over ALL window-boundary schedules (beta = 0) under the same migration mechanism as
+// P2 (executeScheduleLive) and P6 (runStateAwareBeam). Depth-first branch and bound: a prefix is
+// pruned when its misses already reach the incumbent (misses are non-negative). Children of a node
+// are built together (switch children from the parent's resident payload, the stay child from the
+// parent's own state), each simulates its window, and they are expanded cheapest first. Used by
+// planted control v3 (supervisor review round 5) as certified ground truth; feasible only for few
+// windows and small pools.
+struct ExhaustiveResult {
+    size_t bestMiss = 0;
+    vector<uint16_t> schedule;
+    u64 nodes = 0, pruned = 0;
+    u64 cpuNanoseconds = 0;
+};
+
+static void exhaustiveDFS(const vector<string>& names, const vector<u32>& refs, size_t warm,
+                          size_t window, size_t nWin, int C,
+                          const vector<vector<u32>>& lastAt, const vector<vector<uint16_t>>& cntAt,
+                          size_t w, unique_ptr<Policy> pol, size_t polIdx, size_t missSoFar,
+                          vector<uint16_t>& sched, ExhaustiveResult& res) {
+    // `pol` has simulated windows 0..w-1; sched[0..w-1] set.
+    if (w == nWin) {
+        if (missSoFar < res.bestMiss) { res.bestMiss = missSoFar; res.schedule = sched; }
+        return;
+    }
+    const size_t P = names.size();
+    const size_t begin = warm + w * window, end = begin + window;
+    vector<u32> pages = pol->resident();
+    const vector<u32>& last = lastAt[w];
+    sort(pages.begin(), pages.end(), [&](u32 a, u32 b) { return last[a] < last[b]; });
+    vector<uint16_t> counts;
+    counts.reserve(pages.size());
+    for (u32 p : pages) counts.push_back(cntAt[w][p]);
+    struct Child { unique_ptr<Policy> pol; size_t idx; size_t miss; };
+    vector<Child> kids;
+    kids.reserve(P);
+    for (size_t p = 0; p < P; p++) {
+        unique_ptr<Policy> np;
+        if (p == polIdx) np = std::move(pol);
+        else { np = mkPolicy(names[p], C); np->load(pages, counts); }
+        const size_t wm = simulateWindow(*np, refs, begin, end);
+        res.nodes++;
+        kids.push_back({std::move(np), p, missSoFar + wm});
+    }
+    sort(kids.begin(), kids.end(), [](const Child& a, const Child& b) {
+        return a.miss != b.miss ? a.miss < b.miss : a.idx < b.idx; });
+    for (auto& k : kids) {
+        if (k.miss >= res.bestMiss) { res.pruned++; continue; }
+        sched[w] = (uint16_t)k.idx;
+        exhaustiveDFS(names, refs, warm, window, nWin, C, lastAt, cntAt, w + 1, std::move(k.pol), k.idx,
+                      k.miss, sched, res);
+    }
+}
+
+static ExhaustiveResult runExhaustive(const vector<string>& names, const vector<u32>& refs,
+                                      size_t warm, size_t window, size_t nWin, int C,
+                                      size_t incumbentMiss) {
+    ExhaustiveResult res;
+    const u64 start = cpu_ns();
+    res.bestMiss = incumbentMiss + 1;  // any schedule with <= incumbent misses is recorded
+    // Global last-access / count snapshots at every window boundary (schedule-independent).
+    vector<vector<u32>> lastAt(nWin);
+    vector<vector<uint16_t>> cntAt(nWin);
+    vector<u32> last(NP, 0);
+    vector<uint16_t> cnt(NP, g_migCountInit);
+    size_t pos = 0;
+    for (size_t w = 0; w < nWin; w++) {
+        const size_t upto = warm + w * window;
+        for (; pos < upto; pos++) {
+            last[refs[pos]] = (u32)min<u64>(pos + 1, 0xFFFFFFFFu);
+            if (cnt[refs[pos]] < 65535) cnt[refs[pos]]++;
+        }
+        lastAt[w] = last;
+        cntAt[w] = cnt;
+    }
+    vector<uint16_t> sched(nWin, 0);
+    // Window 0: every policy starts from its own warm-up (as in runStateAwareBeam).
+    struct Root { unique_ptr<Policy> pol; size_t idx; size_t miss; };
+    vector<Root> roots;
+    for (size_t p = 0; p < names.size(); p++) {
+        auto pol = mkPolicy(names[p], C);
+        for (size_t i = 0; i < warm; i++) pol->access(refs[i]);
+        const size_t wm = simulateWindow(*pol, refs, warm, warm + window);
+        res.nodes++;
+        roots.push_back({std::move(pol), p, wm});
+    }
+    sort(roots.begin(), roots.end(), [](const Root& a, const Root& b) {
+        return a.miss != b.miss ? a.miss < b.miss : a.idx < b.idx; });
+    for (auto& r : roots) {
+        if (r.miss >= res.bestMiss) { res.pruned++; continue; }
+        sched[0] = (uint16_t)r.idx;
+        exhaustiveDFS(names, refs, warm, window, nWin, C, lastAt, cntAt, 1, std::move(r.pol), r.idx, r.miss,
+                      sched, res);
+    }
+    res.cpuNanoseconds = cpu_ns() - start;
+    return res;
 }
 
 // -------------------------------------------------- Switching Controllers
@@ -2107,6 +2312,13 @@ int main(int argc, char** argv) {
         else if (a == "--np") np = stoi(nx());
         else if (a == "--window") window = stoull(nx());
         else if (a == "--modern6") g_useModern6 = true;
+        else if (a == "--mig-count-init") g_migCountInit = (uint16_t)(string(nx()) == "1" ? 1 : 0);
+        else if (a == "--s3fifo") {
+            string v = nx();
+            if (v == "lcs") g_s3fifoLCS = true;
+            else if (v == "pathA") g_s3fifoLCS = false;
+            else { fprintf(stderr, "--s3fifo must be lcs or pathA\n"); return 2; }
+        }
         else if (a == "--state-pools") {
             g_statePools.clear();
             string v = nx(), tok;
@@ -2196,6 +2408,32 @@ int main(int argc, char** argv) {
     if (nWin == 0) { fprintf(stderr, "trace too short for window\n"); return 1; }
     size_t evalRefs = nWin * window;
     size_t evalEnd = warm + evalRefs;
+
+    if (mode == "exhaustive") {
+        // Exact beta = 0 optimum over all window-boundary schedules of the first --state-pools pool.
+        vector<string> names;
+        for (const auto& pp : oraclePolicyPools())
+            if (!g_statePools.empty() && pp.first == g_statePools[0]) names = pp.second;
+        if (names.empty()) { fprintf(stderr, "exhaustive: unknown pool\n"); return 2; }
+        size_t bestStatic = SIZE_MAX; string bestStaticName;
+        for (const auto& nm : names) {
+            auto p = mkPolicy(nm, C);
+            size_t m = 0;
+            for (size_t i = 0; i < evalEnd; i++) { bool h = p->access(refs[i]); if (i >= warm && !h) m++; }
+            if (m < bestStatic) { bestStatic = m; bestStaticName = nm; }
+        }
+        ExhaustiveResult ex = runExhaustive(names, refs, warm, window, nWin, C, bestStatic);
+        string sch;
+        for (size_t w = 0; w < nWin; w++) { if (w) sch += '|'; sch += names[ex.schedule[w]]; }
+        ofstream fo(outPrefix + "_exhaustive.csv");
+        fo << "trace,C,window,nwin,eval_refs,pool,best_static_policy,best_static_miss,exact_best_miss,"
+              "exact_gain_vs_best_static,schedule,nodes,pruned,cpu_ns\n";
+        fo << label << ',' << C << ',' << window << ',' << nWin << ',' << evalRefs << ',' << g_statePools[0]
+           << ',' << bestStaticName << ',' << bestStatic << ',' << ex.bestMiss << ','
+           << fixed << setprecision(9) << ((double)bestStatic - (double)ex.bestMiss) / (double)evalRefs << ','
+           << sch << ',' << ex.nodes << ',' << ex.pruned << ',' << ex.cpuNanoseconds << '\n';
+        return 0;
+    }
 
     // Pool comparisons reuse one replay of all policies, then solve each
     // candidate pool against the same per-window miss observations.
@@ -2560,7 +2798,7 @@ int main(int argc, char** argv) {
             double cf = pr.first;
             const DPOracle* dp = pr.second;
             vector<u32> last(NP, 0);
-            vector<uint16_t> cnt(NP, 1);
+            vector<uint16_t> cnt(NP, g_migCountInit);
             auto pol = mkPolicy(pruns[dp->chosen[0]].name, C);
             for (size_t i = 0; i < warm; i++) {
                 pol->access(refs[i]);
