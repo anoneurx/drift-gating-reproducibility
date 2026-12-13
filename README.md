@@ -1,5 +1,7 @@
-# Auditing Policy-Switching Headroom in Page Replacement: A Reproducible Evaluation Protocol
-### Artifact for the ACM TOS submission (manuscript: `drift_gating_latex_source/main_acmart.pdf`, supplement: `supplement/supplement.pdf`)
+# Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol
+### Artifact for the IEEE TPDS submission (manuscript: `drift_gating_latex_source/main_tpds.pdf`; ACM layout: `main_acmart.pdf`; supplement: `supplement/supplement.pdf`)
+
+> **Repository name.** The name `drift-gating-reproducibility` is historical: the project began as a study of drift-gated policy switching. The paper it accompanies is *Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol*, and the URL is kept so that archived links (Software Heritage) stay valid.
 
 ## 1. Summary
 
@@ -9,25 +11,52 @@ noise-floor controls (P3), a headroom decomposition (P4), family-cluster inferen
 a state-aware beam search that returns achievable schedules (P6), and an optional prefix selector (P7). Three propositions show
 that independent replay bounds state-carrying execution in neither direction and that the beam value is an achievable lower bound.
 
-HAP is validated on (i) an 88-trace case study (exploratory), (ii) two pre-stated planted controls with known ground truth, and
-(iii) a **pre-registered confirmation on 53 held-out production traces** (`PREREGISTRATION_HOLDOUT.md`, registered by public git
+HAP is validated on (i) an 88-trace case study (exploratory), (ii) three pre-stated planted controls with known ground truth, and
+(iii) a **pre-specified confirmation on 53 held-out production traces** (`PREREGISTRATION_HOLDOUT.md`, fixed by public git
 push before any held-out trace was downloaded).
 
 ## 2. Key Results
 
+> **Corrections (2026-12-12/13).** Two changes were made after the pre-specified runs, and every affected run was repeated: the S3-FIFO implementation now makes libCacheSim's choices, and the access counts handed over at a switch (P2, P6, WAKMan audit) now start at 0 instead of 1. Current results: `results/lcs_primary/`. Results as first run: `results/holdout/`, `results/independent{,2}/`, `results/c1_*`, `results/c3_ghost_migration/`, `results/count1_superseded/`; intermediate: `results/lcs_primary_count1/`. Before/after table: Supplement, "Two Changes After the Pre-Specified Runs".
+
 | # | Finding | Source |
 |---|---------|--------|
-| 1 | Held-out confirmation (pre-registered HC1-HC5): all 5 supported on 53 traces / 159 pairs (live-minus-replay +0.0084 [0.0051, 0.0118]; beam gain 0.0039; 17/17 controllers equivalent to S3-FIFO at ±0.02). Secondary S1 (controller6): HC1-HC3 hold, HC4 does not (CI includes 0) | `results/holdout/summary.json` |
+| 1 | Held-out confirmation (pre-specified HC1-HC5) on 53 traces / 159 pairs: live execution of the replay schedule misses its replay value by at least 0.02 on **24 of 159 pairs** (15%, up to 0.087); the mean error is small (+0.0085 [0.0057, 0.0115]). All 5 rules met; beam gain 0.0030; 17/17 controllers non-superior to S3-FIFO. Secondary S1 (controller6): HC1-HC3 hold, HC4 does not (CI includes 0) | `results/lcs_primary/holdout/summary.json`, `results/material_pairs/summary_lcs.json` |
+| 1a | Two independent sources (pre-specified): UMass SPC 6/6 rules, web logs + Azure Functions 5/6; 0 of 165 pairs reach a 0.02 replay error | `results/lcs_primary/independent{,2}/summary.json` |
 | 1b | Redis 8.0.6 real-system check (pre-specified addendum, not blind to corpus): RS1-RS4 all supported on 159 pairs (live-minus-replay +0.0045 [0.0027, 0.0065]; live switching worse than best static, -0.0028 [-0.0047, -0.0012]; same-policy noise gain never reaches 0.02); CONFIG SET costs ~ a PING | `results/redis_study/summary.json`, `overhead_summary.json` |
 | 1c | Object-size check (byte capacity, 5 policies): BH1, BH2 supported (live-minus-replay +0.0049 byte MR; beam gain 0.0021 [0.0002, 0.0045]); best static differs between byte and object MR on 20.8% of pairs | `results/bytesim/summary.json` |
 | 1d | P5 on S3-FIFO/SIEVE claims (libCacheSim, unit size and with sizes): S3-FIFO < LRU and < W-TinyLFU in all settings; SIEVE vs ARC reverses with object sizes; on byte MR the naive interval accepts SIEVE < ARC but the trace-cluster interval does not | `results/holdout/published_claims2.json`, `published_claims2_sized.json` |
-| 2 | Planted control v2 (pre-stated): sensitivity PV1 passed 18/18, specificity PV3 passed; independent replay missed achievable gain of 0.08-0.13 that only the state-aware search (P6) found | `results/planted_control_v2/summary.json` |
+| 2 | Planted control v2 (pre-stated): sensitivity PV1 passed 18/18, specificity PV3 passed; independent replay missed achievable gain of 0.11-0.15 that only the state-aware search (P6) found | `results/planted_control_v2/summary.json` |
+| 2b | Planted control v3 (exact optimum as ground truth): all five criteria passed; replay reported false headroom on 18/18 traces and the live audit rejected all 18 | `results/planted_control_v3/summary.json` |
 | 3 | Planted control v1 (pre-stated): primary criterion failed (6/24); reported as-is | `results/planted_control/planted_summary.json` |
-| 4 | 88-trace case study: state-aware achievable gain over best static 0.0033 (controller6), 0.0031 (modern6), 0.0030 (modern5) at zero switch cost | `results/reproduced_statistics/state_aware_summary.csv` |
+| 4 | 88-trace case study: state-aware achievable gain over best static 0.0034 (controller6), 0.0034 (modern6), 0.0031 (modern5) at zero switch cost; the mean replay error is not significant in these pools and reaches 0.02 on 2-3 of 264 pairs | `results/reproduced_statistics/state_aware_summary.csv`, `case_study_numbers.json` |
 | 5 | 17 pre-specified controllers: none improves on static S3-FIFO by 0.02 or more (95% family-cluster non-superiority); equivalence not shown in controller6 | `results/reproduced_statistics/tost_controllers_vs_s3fifo.csv` |
-| 6 | Third-party check (libCacheSim, matched span): LRU, FIFO, CLOCK, ARC, SIEVE, 2Q, MRU 18/18; S3-FIFO 13/18; CAR 2/18 | `results/raw/libcachesim_matched_validation.csv` |
+| 6 | Third-party check (libCacheSim, matched span): LRU, FIFO, CLOCK, ARC, SIEVE, 2Q, MRU 18/18; S3-FIFO 13/18 (original version, case study) and 18/18 (version used for the held-out and independent studies); CAR 2/18 | `results/raw/libcachesim_matched_validation.csv` |
 
 All numbers in the manuscript map to files in `claims_to_sources.csv`; `python3 check_paper_numbers.py` and `make verify` check them.
+
+### HAP audit tool (one command)
+
+`tools/hap_audit.py` runs HAP steps P1-P6 and prints one line per step of the paper's Table 1: the value, its 95%
+cluster-bootstrap interval, the step's validity condition, and the decision the rule licenses. It calls the
+simulator `src/pathA_sim` (run `make build` first) and reimplements no policy.
+
+```bash
+# Audit a trace (raw little-endian uint32 IDs, e.g. traces_holdout/*.bin)
+python3 tools/hap_audit.py --trace traces_holdout/msr__msr_proj_0.bin --pool modern6 \
+    --capacities 0.01,0.05,0.10 --window 50000 --delta 0.02 --out results/my_audit
+#   options: --families map.csv (columns trace,family; cluster = family), --max-refs N,
+#            --skip-controllers (no P5), --skip-p3 (no Zipf control)
+
+# Audit existing per-pair results without simulating (reproduces HC1-HC5 of the held-out study)
+python3 tools/hap_audit.py --pairs-dir results/lcs_primary/holdout/pairs --pool modern6
+
+make hap-demo   # 1M-reference prefix of one held-out trace (about 1 min), then the stored held-out pairs
+make hap-test   # checks that the tool reproduces results/lcs_primary/holdout/summary.json (HC1-HC5)
+```
+
+With fewer than 20 clusters (for example a single trace) the tool still reports every step, but it marks the
+intervals as not reliable and makes no CI-based decision for a single cluster.
 
 ## 3. Requirements
 
@@ -108,7 +137,7 @@ This runs, in order:
 
 Run `make documents` to rebuild the canonical manuscript and supplement PDFs, the named Word copy, and the blind-review PDF/DOCX package. The anonymous package is generated locally in the ignored `artifact_anonymous/` directory; review it before uploading to a journal portal.
 
-The ACM TOS submission layout is built separately with `make pdf-acmart` (or `python3 build.py --acmart` from `drift_gating_latex_source/`). This requires `acmart.cls`; on Debian/Ubuntu install `texlive-publishers`, or place the class in your user `texmf` tree. It writes `main_acmart.tex` and `main_acmart.pdf` and leaves the article build unchanged.
+The IEEE TPDS submission layout is built with `make pdf-tpds` (it runs `make_tpds.py`, which generates `main_tpds_template.tex` from the ACM template, then `build.py`; requires `IEEEtran.cls`). The ACM layout is built separately with `make pdf-acmart` (or `python3 build.py --acmart` from `drift_gating_latex_source/`). This requires `acmart.cls`; on Debian/Ubuntu install `texlive-publishers`, or place the class in your user `texmf` tree. It writes `main_acmart.tex` and `main_acmart.pdf` and leaves the article build unchanged.
 
 Verify that regenerated tables match stored baselines:
 
@@ -299,7 +328,7 @@ The public GitHub repository is the archival source for the code and results. Us
 > **Co-authors:** Anonymous Author, Anonymous Author, Anonymous Author (Anonymous Institution, Lahore)
 > **Funding:** Anonymous Research Lab
 > **Manuscript:** "When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study"
-> **Submission status:** Under review, ACM Transactions on Storage
+> **Submission status:** Prepared for submission to IEEE Transactions on Parallel and Distributed Systems
 
 ---
 

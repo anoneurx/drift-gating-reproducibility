@@ -1,0 +1,214 @@
+{
+  "input": "results/raw/calibrated_oracle.csv",
+  "gain_definition": "best static miss ratio minus calibrated DP objective ratio",
+  "threshold_counts_are_pair_level": true,
+  "by_window": {
+    "5000": {
+      "empirical": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0032732514772727274,
+        "pair_median_gain": 7.8947e-05,
+        "pair_gain_threshold_counts": {
+          "0.005": 25,
+          "0.010": 18,
+          "0.020": 11
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.004711390317592591,
+        "family_cluster_bootstrap_95ci": [
+          0.0017036003364351853,
+          0.008828837599444446
+        ]
+      },
+      "upper_p90": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0031459435757575753,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 22,
+          "0.010": 17,
+          "0.020": 12
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.004784427118518519,
+        "family_cluster_bootstrap_95ci": [
+          0.0013623606699074073,
+          0.00954081586
+        ]
+      },
+      "pair_count": 264
+    },
+    "10000": {
+      "empirical": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0018307345303030303,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 23,
+          "0.010": 12,
+          "0.020": 5
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.0026199337435185185,
+        "family_cluster_bootstrap_95ci": [
+          0.001025096126898148,
+          0.004863817160416668
+        ]
+      },
+      "upper_p90": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0019382831515151516,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 16,
+          "0.010": 11,
+          "0.020": 8
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.0029497226222222218,
+        "family_cluster_bootstrap_95ci": [
+          0.0007581709870833334,
+          0.0062482128441666675
+        ]
+      },
+      "pair_count": 264
+    },
+    "25000": {
+      "empirical": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0007277655265151514,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 9,
+          "0.010": 3,
+          "0.020": 2
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.0010242415027777777,
+        "family_cluster_bootstrap_95ci": [
+          0.0004521960882638889,
+          0.001873182634027778
+        ]
+      },
+      "upper_p90": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.000837014856060606,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 12,
+          "0.010": 7,
+          "0.020": 2
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.0013037608777777777,
+        "family_cluster_bootstrap_95ci": [
+          0.00037223924763888884,
+          0.0027923411988888896
+        ]
+      },
+      "pair_count": 264
+    },
+    "50000": {
+      "empirical": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0004361881022727273,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 5,
+          "0.010": 3,
+          "0.020": 0
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.000627199613888889,
+        "family_cluster_bootstrap_95ci": [
+          0.0002772228701388889,
+          0.0010595125139583334
+        ]
+      },
+      "upper_p90": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0003993898068181818,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 5,
+          "0.010": 3,
+          "0.020": 1
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.0006295260333333333,
+        "family_cluster_bootstrap_95ci": [
+          0.00011845216888888889,
+          0.0014769277277777784
+        ]
+      },
+      "pair_count": 264
+    },
+    "100000": {
+      "empirical": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0002661701856060606,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 6,
+          "0.010": 1,
+          "0.020": 0
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.00039768128888888893,
+        "family_cluster_bootstrap_95ci": [
+          0.00012994472388888888,
+          0.0007163461763888889
+        ]
+      },
+      "upper_p90": {
+        "pair_count": 264,
+        "pair_mean_gain": 0.0002131639318181818,
+        "pair_median_gain": 0.0,
+        "pair_gain_threshold_counts": {
+          "0.005": 3,
+          "0.010": 1,
+          "0.020": 1
+        },
+        "family_count": 30,
+        "family_macro_mean_gain": 0.00033873919999999997,
+        "family_cluster_bootstrap_95ci": [
+          2.1000000000000002e-05,
+          0.0008567598405555558
+        ]
+      },
+      "pair_count": 264
+    }
+  },
+  "empirical": {
+    "pair_count": 1320,
+    "pair_mean_gain": 0.0013068219643939394,
+    "pair_median_gain": 0.0,
+    "pair_gain_threshold_counts": {
+      "0.005": 68,
+      "0.010": 37,
+      "0.020": 18
+    },
+    "family_count": 30,
+    "family_macro_mean_gain": 0.0018760892933333332,
+    "family_cluster_bootstrap_95ci": [
+      0.0007779398983472222,
+      0.0034016774868611105
+    ]
+  },
+  "upper_p90": {
+    "pair_count": 1320,
+    "pair_mean_gain": 0.0013067590643939394,
+    "pair_median_gain": 0.0,
+    "pair_gain_threshold_counts": {
+      "0.005": 58,
+      "0.010": 39,
+      "0.020": 24
+    },
+    "family_count": 30,
+    "family_macro_mean_gain": 0.0020012351703703702,
+    "family_cluster_bootstrap_95ci": [
+      0.000575688576925926,
+      0.004112145109481482
+    ]
+  }
+}

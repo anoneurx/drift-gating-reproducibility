@@ -4,6 +4,11 @@ import subprocess
 import sys
 
 REFS = {
+ "merlin": r"L. Li, J. Guo, Y. Fan, J. Wu, Z. Wang, J. Zhang, Y. Tamir, X. Wang, Y. Luo, and D. Zhou, ``Merlin: An efficient adaptive cache eviction algorithm via fine-grained characterization,'' in \emph{Proc. 20th USENIX Symp. Oper. Syst. Design Implement. (OSDI)}, 2026, pp. 2223--2239.",
+ "scion": r"Q. Wang, ``SCION: Size-aware policy orchestration for nonstationary object caches,'' arXiv:2605.01055, 2026.",
+ "wakman": r"S. K. Morisetty, V. Lokegaonkar, S. M. Varghese, and W. Harris, ``WAKMan: Workload aware KVCache manager,'' arXiv:2610.36355, 2026.",
+ "beyondstatic": r"Y. Zhang, I. McDougall, J. Li, S. Wadle, V. Singh, and K. Sankaralingam, ``Beyond static policies: Exploring dynamic policy selection for single-thread performance optimization,'' arXiv:2605.05471, 2026.",
+ "moereplay": r"Y. Zhang, ``Reproducible evaluation of MoE expert caching: Replay semantics, workload contamination, and operating regimes,'' arXiv:2608.07911, 2026.",
  "arc": r"N. Megiddo and D. S. Modha, ``ARC: A self-tuning, low overhead replacement cache,'' in \emph{Proc. 2nd USENIX Conf. File Storage Technol. (FAST)}, 2003, pp. 115--130.",
  "car": r"S. Bansal and D. S. Modha, ``CAR: Clock with adaptive replacement,'' in \emph{Proc. 3rd USENIX Conf. File Storage Technol. (FAST)}, 2004, pp. 187--200.",
  "lirs": r"S. Jiang and X. Zhang, ``LIRS: An efficient low inter-reference recency set replacement policy to improve buffer cache performance,'' in \emph{Proc. ACM SIGMETRICS}, 2002, pp. 31--42.",
@@ -20,7 +25,7 @@ REFS = {
  "shards": r"C. A. Waldspurger, N. Park, A. Garthwaite, and I. Ahmad, ``Efficient MRC construction with SHARDS,'' in \emph{Proc. 13th USENIX Conf. File Storage Technol. (FAST)}, 2015, pp. 95--110.",
  "l3cache": r"W. Zhou, Z. Niu, Y. Xiong, J. Fang, and Q. Wang, ``3L-Cache: Low overhead and precise learning-based eviction policy for caches,'' in \emph{Proc. 23rd USENIX Conf. File Storage Technol. (FAST)}, 2025, pp. 237--254.",
  "lpr": r"H. Kim, ``Learning-based page replacement scheme for efficient I/O processing,'' \emph{Sci. Rep.}, vol. 15, 2025, doi: 10.1038/s41598-025-88736-4.",
- "eaclock": r"G. Yuan, X. Li, S. Wu, Y. Zhu, D. Yang, C. Yao, X. Tang, and G. Chen, ``EACLOCK: An efficient and adaptive page replacement algorithm to understand your workload,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol. 38, no. 11, pp. 7387--7401, Nov. 2026, doi: 10.1109/TKDE.2026.3724159. [Online]. Available: \url{https://doi.org/10.1109/TKDE.2026.3724159}.",
+ "eaclock": r"G. Yuan, X. Li, S. Wu, Y. Zhu, D. Yang, C. Yao, X. Tang, and G. Chen, ``EACLOCK: An efficient and adaptive page replacement algorithm to understand your workload,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol. 38, no. 11, pp. 7387--7401, Nov. 2026, doi: 10.1109/TKDE.2026.3724159.",
  "clock2q": r"Y. Zhai \emph{et al.}, ``Clock2Q+: A simple and efficient replacement algorithm for metadata cache in VMware vSAN,'' \emph{Proc. VLDB Endow.}, vol. 19, no. 12, pp. 3874--3887, 2026, doi: 10.14778/3827998.3828002.",
  "s4fifo": r"H. Xia, W. Nixon, B. D. Marthen, P. Bhandari, and J. Yang, ``Learning-augmented heuristics: Simple yet smart, robust and interpretable cache eviction,'' in \emph{Proc. 20th USENIX Symp. Oper. Syst. Design Implement. (OSDI)}, 2026, pp. 2241--2259.",
  "lrb": r"Z. Song, D. S. Berger, K. Li, and W. Lloyd, ``Learning relaxed Belady for content distribution network caching,'' in \emph{Proc. 17th USENIX Symp. Networked Syst. Design Implement. (NSDI)}, 2020, pp. 529--544.",

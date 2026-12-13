@@ -1,0 +1,27 @@
+% B9 draft (2026-12-10). Insert in Section 2 after the paragraph ending "...to policy-switching claims."
+% Keys are defined in reports/related_2026.bib (add matching entries to build.py).
+
+% --- Related-work paragraph (approx. 200 words) ---
+Recent work makes policy selection and switching concrete, and in doing so relies on the evaluation
+shortcuts HAP audits. Zhang \emph{et al.}~\cite{beyondstatic} measure each microarchitectural policy on
+independently simulated execution phases and treat the per-phase best as an upper bound on dynamic
+selection; Proposition~4.1 shows that such a replay oracle bounds state-carrying execution in neither
+direction. SCION~\cite{scion} selects one object-cache policy per trace from a short prefix, the
+``select, don't switch'' design that HAP's P7 uses as a baseline, and evaluates epoch-level re-selection
+only on spliced traces with cold-start switches and an additive per-switch penalty. WAKMan~\cite{wakman}
+switches a vLLM prefix cache between LRU and S3-FIFO by replaying the previous interval through shadow
+policies and discards S3-FIFO's ghost queue at each switch, the same lossy transfer that P2 audits.
+Merlin~\cite{merlin} reports that existing policy-adaptive algorithms underperform the best static ones
+on 5,423 traces, which agrees with HAP's finding that per-workload static choice dominates. Outside
+policy switching, a study of MoE expert caching~\cite{moereplay} shows that replay semantics alone can
+invert a policy ranking and that an offline-optimal gap overstates recoverable gains. HAP gives these
+observations a common protocol for switching claims: a live audit, a state-aware search for achievable
+schedules, a headroom decomposition and cluster-level inference at a stated margin.
+
+% --- At most two sentences for the "Novelty and positioning" paragraph ---
+Concurrent work uses independently replayed per-phase optima as upper bounds on dynamic
+selection~\cite{beyondstatic} and evaluates switching with cold-start or ghost-discarding
+transfers~\cite{scion,wakman}; HAP is, to our knowledge, the first protocol that tests such estimates
+against live state-carrying execution and an achievable state-aware search. It also complements
+evidence that adaptive algorithms rarely beat the best static policy~\cite{merlin} by separating
+per-workload static choice from within-trace switching.

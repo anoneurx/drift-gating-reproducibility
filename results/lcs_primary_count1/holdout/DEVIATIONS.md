@@ -1,0 +1,3 @@
+- 2026-12-12: power cut during the held-out rerun; twitter__cluster13 at 0.05 was left as an empty file, deleted and recomputed. The other 36 finished pairs parsed completely and were kept.
+- 2026-12-12: second power cut (last pair saved 18:29); no finished pair was damaged; run resumed at 18:58.
+- 2026-12-12: run interrupted again before any new pair was saved; resumed 19:10 as a detached process.
