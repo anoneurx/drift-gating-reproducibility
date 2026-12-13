@@ -7,55 +7,30 @@
    "corpus": "case_study",
    "pool": "controller6",
    "n_pairs": 264,
-   "mean_signed": 0.0010252724204545469,
-   "mean_abs": 0.002133250806818182,
+   "mean_signed": 0.00014082957196969817,
+   "mean_abs": 0.0012079846628787869,
    "median_abs": 0.0,
-   "p95_abs": 0.011696365599999939,
-   "max_abs": 0.06278444500000002,
-   "n_abs_ge_0.005": 23,
-   "n_live_worse_ge_0.005": 16,
-   "n_live_better_ge_0.005": 7,
-   "n_abs_ge_0.01": 16,
-   "n_live_worse_ge_0.01": 11,
-   "n_live_better_ge_0.01": 5,
-   "n_abs_ge_0.02": 7,
-   "n_live_worse_ge_0.02": 5,
+   "p95_abs": 0.005996238299999926,
+   "max_abs": 0.05768222199999995,
+   "n_abs_ge_0.005": 15,
+   "n_live_worse_ge_0.005": 9,
+   "n_live_better_ge_0.005": 6,
+   "n_abs_ge_0.01": 9,
+   "n_live_worse_ge_0.01": 5,
+   "n_live_better_ge_0.01": 4,
+   "n_abs_ge_0.02": 2,
+   "n_live_worse_ge_0.02": 0,
    "n_live_better_ge_0.02": 2,
    "pairs_abs_ge_0.02": [
     {
      "trace": "fiu_online.cs.fiu.edu_test",
      "cap_frac": 0.1,
-     "live_minus_replay": -0.0562
+     "live_minus_replay": -0.0577
     },
     {
      "trace": "fiu_online.cs.fiu.edu_test",
      "cap_frac": 0.05,
-     "live_minus_replay": -0.0224
-    },
-    {
-     "trace": "fiu_ikki_train",
-     "cap_frac": 0.05,
-     "live_minus_replay": 0.0302
-    },
-    {
-     "trace": "fiu_homes_test",
-     "cap_frac": 0.05,
-     "live_minus_replay": 0.0349
-    },
-    {
-     "trace": "fiu_webmail.cs.fiu.edu_train",
-     "cap_frac": 0.05,
-     "live_minus_replay": 0.0382
-    },
-    {
-     "trace": "fiu_ikki_train",
-     "cap_frac": 0.1,
-     "live_minus_replay": 0.0562
-    },
-    {
-     "trace": "fiu_homes_train",
-     "cap_frac": 0.1,
-     "live_minus_replay": 0.0628
+     "live_minus_replay": -0.0204
     }
    ]
   },
@@ -63,25 +38,35 @@
    "corpus": "case_study",
    "pool": "modern6",
    "n_pairs": 264,
-   "mean_signed": 0.0006028775568181808,
-   "mean_abs": 0.0013039709507575727,
-   "median_abs": 9.749999999975056e-06,
-   "p95_abs": 0.008942110599999954,
-   "max_abs": 0.02123111099999997,
-   "n_abs_ge_0.005": 25,
-   "n_live_worse_ge_0.005": 17,
-   "n_live_better_ge_0.005": 8,
-   "n_abs_ge_0.01": 10,
-   "n_live_worse_ge_0.01": 7,
+   "mean_signed": 0.0005134302916666662,
+   "mean_abs": 0.0012850375113636365,
+   "median_abs": 1.4000000000014001e-05,
+   "p95_abs": 0.006971777999999993,
+   "max_abs": 0.05099111099999998,
+   "n_abs_ge_0.005": 18,
+   "n_live_worse_ge_0.005": 12,
+   "n_live_better_ge_0.005": 6,
+   "n_abs_ge_0.01": 9,
+   "n_live_worse_ge_0.01": 6,
    "n_live_better_ge_0.01": 3,
-   "n_abs_ge_0.02": 1,
-   "n_live_worse_ge_0.02": 0,
-   "n_live_better_ge_0.02": 1,
+   "n_abs_ge_0.02": 3,
+   "n_live_worse_ge_0.02": 1,
+   "n_live_better_ge_0.02": 2,
    "pairs_abs_ge_0.02": [
+    {
+     "trace": "fiu_madmax_train",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.0272
+    },
     {
      "trace": "fiu_online.cs.fiu.edu_train",
      "cap_frac": 0.1,
      "live_minus_replay": -0.0212
+    },
+    {
+     "trace": "fiu_homes_test",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.051
     }
    ]
   },
@@ -89,25 +74,35 @@
    "corpus": "case_study",
    "pool": "modern5",
    "n_pairs": 264,
-   "mean_signed": 0.000270612575757578,
-   "mean_abs": 0.0010715734090909082,
+   "mean_signed": 0.0003030321590909093,
+   "mean_abs": 0.0011225792575757572,
    "median_abs": 0.0,
-   "p95_abs": 0.007588889249999955,
-   "max_abs": 0.03228222199999997,
-   "n_abs_ge_0.005": 22,
-   "n_live_worse_ge_0.005": 14,
-   "n_live_better_ge_0.005": 8,
+   "p95_abs": 0.006199666950000009,
+   "max_abs": 0.05099111099999998,
+   "n_abs_ge_0.005": 15,
+   "n_live_worse_ge_0.005": 9,
+   "n_live_better_ge_0.005": 6,
    "n_abs_ge_0.01": 8,
-   "n_live_worse_ge_0.01": 4,
-   "n_live_better_ge_0.01": 4,
-   "n_abs_ge_0.02": 1,
-   "n_live_worse_ge_0.02": 0,
-   "n_live_better_ge_0.02": 1,
+   "n_live_worse_ge_0.01": 5,
+   "n_live_better_ge_0.01": 3,
+   "n_abs_ge_0.02": 3,
+   "n_live_worse_ge_0.02": 1,
+   "n_live_better_ge_0.02": 2,
    "pairs_abs_ge_0.02": [
     {
      "trace": "fiu_online.cs.fiu.edu_train",
      "cap_frac": 0.1,
-     "live_minus_replay": -0.0323
+     "live_minus_replay": -0.0324
+    },
+    {
+     "trace": "fiu_madmax_train",
+     "cap_frac": 0.1,
+     "live_minus_replay": -0.027
+    },
+    {
+     "trace": "fiu_homes_test",
+     "cap_frac": 0.1,
+     "live_minus_replay": 0.051
     }
    ]
   },

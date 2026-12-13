@@ -31,7 +31,8 @@ for pdf in ("HAP_TPDS_manuscript.pdf", "HAP_TPDS_supplement.pdf"):
     txt = subprocess.run(["pdftotext", "-l", "1", str(path), "-"], capture_output=True, text=True).stdout
     if re.search(r"revision round|new evidence|for supervisor|point-by-point", txt, re.I):
         problems.append(f"{pdf}: first page looks like a review cover page")
-    if "ZENODO DOI PENDING" in subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True).stdout:
+    full = subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True).stdout
+    if "ZENODO DOI PENDING" in " ".join(full.split()):  # the placeholder can wrap across lines
         problems.append(f"{pdf}: Zenodo DOI still pending in the PDF")
 
 for p in problems:

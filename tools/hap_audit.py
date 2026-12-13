@@ -14,12 +14,12 @@ Two ways to run it:
      exactly as reproduction/holdout/run_holdout.py does, then audits the results.
 
   2. On existing per-pair results (no simulation):
-       python3 tools/hap_audit.py --pairs-dir results/holdout/raw/pairs --pool modern6
+       python3 tools/hap_audit.py --pairs-dir results/lcs_primary/holdout/pairs --pool modern6
 
 Output: one line per Table 1 step (value, 95% cluster-bootstrap CI, validity condition, decision)
 and a JSON summary. Intervals resample clusters (trace by default, or families from --families,
 a CSV with columns trace,family). Bootstrap seeds follow reproduction/holdout/analyze_holdout.py,
-so on the held-out pairs the tool reproduces HC1-HC5 of results/holdout/summary.json.
+so on the held-out pairs the tool reproduces HC1-HC5 of results/lcs_primary/holdout/summary.json.
 """
 from __future__ import annotations
 
