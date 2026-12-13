@@ -1,5 +1,5 @@
 # Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol
-### Artifact for the IEEE TPDS submission (manuscript: `drift_gating_latex_source/main_tpds.pdf`; ACM layout: `main_acmart.pdf`; supplement: `supplement/supplement.pdf`)
+### Artifact for the IEEE TPDS submission (manuscript: `drift_gating_latex_source/main_tpds.pdf`; supplement: `supplement/supplement.pdf`)
 
 > **Repository name.** The name `drift-gating-reproducibility` is historical: the project began as a study of drift-gated policy switching. The paper it accompanies is *Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol*, and the URL is kept so that archived links (Software Heritage) stay valid.
 
@@ -21,7 +21,7 @@ push before any held-out trace was downloaded).
 
 | # | Finding | Source |
 |---|---------|--------|
-| 1 | Held-out confirmation (pre-specified HC1-HC5) on 53 traces / 159 pairs: live execution of the replay schedule misses its replay value by at least 0.02 on **24 of 159 pairs** (15%, up to 0.087); the mean error is small (+0.0085 [0.0057, 0.0115]). All 5 rules met; beam gain 0.0030; 17/17 controllers non-superior to S3-FIFO. Secondary S1 (controller6): HC1-HC3 hold, HC4 does not (CI includes 0) | `results/lcs_primary/holdout/summary.json`, `results/material_pairs/summary_lcs.json` |
+| 1 | Held-out confirmation (pre-specified HC1-HC5) on 53 traces / 159 pairs: live execution of the replay schedule misses its replay value by at least 0.02 on **24 of 159 pairs** (15%, 95% CI 9-23%, up to 0.087; post-hoc count, 29 as first run, 49 with the conformant S3-FIFO only); the mean error is small (+0.0085 [0.0057, 0.0115]). All 5 rules met; beam gain 0.0030; 17/17 controllers non-superior to S3-FIFO. Secondary S1 (controller6): HC1-HC3 hold, HC4 does not (CI includes 0) | `results/lcs_primary/holdout/summary.json`, `results/material_pairs/summary_lcs.json` |
 | 1a | Two independent sources (pre-specified): UMass SPC 6/6 rules, web logs + Azure Functions 5/6; 0 of 165 pairs reach a 0.02 replay error | `results/lcs_primary/independent{,2}/summary.json` |
 | 1b | Redis 8.0.6 real-system check (pre-specified addendum, not blind to corpus): RS1-RS4 all supported on 159 pairs (live-minus-replay +0.0045 [0.0027, 0.0065]; live switching worse than best static, -0.0028 [-0.0047, -0.0012]; same-policy noise gain never reaches 0.02); CONFIG SET costs ~ a PING | `results/redis_study/summary.json`, `overhead_summary.json` |
 | 1c | Object-size check (byte capacity, 5 policies): BH1, BH2 supported (live-minus-replay +0.0049 byte MR; beam gain 0.0021 [0.0002, 0.0045]); best static differs between byte and object MR on 20.8% of pairs | `results/bytesim/summary.json` |
@@ -318,16 +318,16 @@ python3 tests/run_tests.py
 
 ## 13. Release / Archive Status
 
-The public GitHub repository is the archival source for the code and results. Use tag `v1.0.4-paper` on `dev` (SHA `fd63519`) for an exact, reproducible snapshot matching the manuscript. Tag `v1.0.3-submission` on `main` (SHA `96ade54`) is the prior snapshot. No Zenodo DOI is required.
+The release `v3.1-tpds` is the snapshot that matches the manuscript. Every release is archived on Zenodo; https://doi.org/10.5281/zenodo.25062562 always resolves to the newest archived version. The earlier release `v3.0-tpds` (10.5281/zenodo.25141199) has the same raw results and an earlier draft of the text.
 
 ---
 
 ## 14. Contact
 
-> **Corresponding author:** Anonymous Author (anonymous@review.blind, )
-> **Co-authors:** Anonymous Author, Anonymous Author, Anonymous Author (Anonymous Institution, Lahore)
-> **Funding:** Anonymous Research Lab
-> **Manuscript:** "When Does Policy Switching Beat the Best Static Policy? A Reproducible Headroom Study"
+> **Corresponding author:** Muhammad Qasim (itskashie@anoneurx.com), University of Management and Technology (UMT) and Anoneurx Research Lab, Lahore, Pakistan
+> **Co-authors:** Hunain Tahir, Hussain Ahmad and Mohsin Ghaffar Ghouri, University of Management and Technology (UMT), Lahore, Pakistan
+> **Funding:** none (no external funding)
+> **Manuscript:** "Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol"
 > **Submission status:** Prepared for submission to IEEE Transactions on Parallel and Distributed Systems
 
 ---

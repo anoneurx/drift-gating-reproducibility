@@ -292,6 +292,6 @@ open work.
 
 ## 6. Release Archival Procedure
 
-No DOI is required. The public GitHub repository, tagged release, and commit hash provide the reproducible archival reference:
+Releases are archived on Zenodo (all versions: 10.5281/zenodo.25062562). The GitHub repository, tagged release, and commit hash give the reproducible reference:
 1. Exclude upstream CMU PDL/FIU `.bin` files from any supplementary archive (keep `traces/SHA256SUMS`, `results/raw/manifest.csv`, and `convert_pdl_prefix.py`).
 2. Create or update a release tag and record its commit hash in the repository README and submission artifacts.

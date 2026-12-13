@@ -52,7 +52,7 @@ ROWS = [  # label, live-minus-replay, beam-minus-replay (None = not computed)
 ]
 
 INK, MUTED, GRID = "#1f2328", "#6e7781", "#d0d7de"
-plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.edgecolor": MUTED,
+plt.rcParams.update({"pdf.fonttype": 42, "font.size": 7, "font.family": "serif", "axes.edgecolor": MUTED,
                      "axes.linewidth": 0.6, "xtick.color": MUTED, "ytick.color": INK})
 fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.2), sharey=True, gridspec_kw={"wspace": 0.08})
 ys = list(range(len(ROWS)))[::-1]
