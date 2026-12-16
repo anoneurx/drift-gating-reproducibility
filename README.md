@@ -1,5 +1,5 @@
 # Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol
-### Artifact for the IEEE TPDS submission (manuscript: `drift_gating_latex_source/main_tpds.pdf`; supplement: `supplement/supplement.pdf`)
+### Artifact for the Journal of Systems Architecture (JSA) submission (manuscript: `submission/JSA_Elsevier/JSA_manuscript.pdf`; supplement: `submission/JSA_Elsevier/JSA_supplementary_material.pdf`)
 
 > **Repository name.** The name `drift-gating-reproducibility` is historical: the project began as a study of drift-gated policy switching. The paper it accompanies is *Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol*, and the URL is kept so that archived links (Software Heritage) stay valid.
 
@@ -318,7 +318,7 @@ python3 tests/run_tests.py
 
 ## 13. Release / Archive Status
 
-The release `v3.1-tpds` is the snapshot that matches the manuscript. Every release is archived on Zenodo; https://doi.org/10.5281/zenodo.25062562 always resolves to the newest archived version. The earlier release `v3.0-tpds` (10.5281/zenodo.25141199) has the same raw results and an earlier draft of the text.
+The release `v3.2-jsa` is the snapshot that matches the JSA manuscript. Every release is archived on Zenodo; https://doi.org/10.5281/zenodo.25062562 always resolves to the newest archived version. The earlier releases `v3.1-tpds` and `v3.0-tpds` (10.5281/zenodo.25141199) were prepared for an IEEE TPDS layout of the same paper; they have the same raw results and an earlier draft of the text.
 
 ---
 
@@ -328,7 +328,7 @@ The release `v3.1-tpds` is the snapshot that matches the manuscript. Every relea
 > **Co-authors:** Hunain Tahir, Hussain Ahmad and Mohsin Ghaffar Ghouri, University of Management and Technology (UMT), Lahore, Pakistan
 > **Funding:** none (no external funding)
 > **Manuscript:** "Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol"
-> **Submission status:** Prepared for submission to IEEE Transactions on Parallel and Distributed Systems
+> **Submission status:** Prepared for submission to the Journal of Systems Architecture (Elsevier)
 
 ---
 
