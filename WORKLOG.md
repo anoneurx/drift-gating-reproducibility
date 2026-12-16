@@ -105,7 +105,7 @@ Reason: ~half of held-out traces have WSS > 1M (C up to ~500k); single-pass cost
 ### T6 result (planted v2, pre-stated): PV1 PASS 18/18 (all AD); PV3 PASS (negatives 0 at W=50k; W=10k one neg P1=0.026, P6=0); PV2 not evaluable in modern6 (empty set); all21 PV2 set 12, P2<0.02 on 12/12.
 Unplanned: AB K>=3: P6 0.079-0.127 while g_true<0.02 and P1<0.02 (18/18). Diagnostic (one trace, AB K3 C1000 s0): beam = 2Q on A, SIEVE on B (live 0.372 vs best static 0.477); spec ground truth chose B:ARC by replay misses. Reported as replay understating achievable gain.
 ### 2026-12-09 21:40: jobs killed again by session teardown (no reboot). /tmp (437 MB) had filled at 21:00 -> 12 pair failures (not cached; rerun).
-Now: temp files on /home/kashie/claude_work; jobs run as systemd user units holdout-pipeline.service and t7-claims.service (Linger=yes).
+Now: temp files on a scratch directory; jobs run as systemd user units holdout-pipeline.service and t7-claims.service (Linger=yes).
 Held-out primary: 109/159 pairs cached before relaunch.
 ### T7 ops: first T7 service OOM-killed (24.7 GB peak; libCacheSim memory ~2 GB per 1M requests on near-unique-object traces). Re-queued to start after holdout-pipeline, MemoryMax=24G, 2 workers. No setting changed.
 ### T7 ops 2026-12-10: switched libCacheSim input to oracleGeneralBin (txt reader >8 GB/run; binary 0.18 GB). Same IDs/order; no analysis change. 3 workers.

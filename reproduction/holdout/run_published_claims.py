@@ -22,7 +22,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHESIM = os.environ.get("CACHESIM", str(Path.home() / "libCacheSim/_build/bin/cachesim"))
-TMP = Path(os.environ.get("LCS_TMP", "/tmp/claude-lcs-holdout"))
+TMP = Path(os.environ.get("LCS_TMP", "/tmp/hap-lcs-holdout"))
 RAW = ROOT / "results/holdout/raw"
 W = 50000
 CAPS = (0.01, 0.05, 0.10)

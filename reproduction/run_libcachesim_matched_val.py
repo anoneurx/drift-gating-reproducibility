@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHESIM = os.environ.get("CACHESIM", str(Path.home() / "libCacheSim/_build/bin/cachesim"))
-TMP = Path(os.environ.get("LCS_TMP", "/tmp/claude-lcs-traces"))
+TMP = Path(os.environ.get("LCS_TMP", "/tmp/hap-lcs-traces"))
 OUT = ROOT / "results/raw/libcachesim_matched_validation.csv"
 W = 50000
 
