@@ -8,7 +8,7 @@ Applied to a published switching rule (WAKMan), in an audit pre-specified in a p
 
 We state the strength of the evidence precisely. The held-out study was pre-specified in a public git commit before its traces were downloaded; it was not registered with an external registry, and its traces come from the same public collection as 18 traces of our exploratory corpus. Follow-up analyses on Redis and with object sizes were pre-specified after that corpus had been used. Our first planted control failed its primary criterion, and one criterion of the second could not be evaluated; both are reported. The live-versus-replay loss arises because one cache cannot carry every policy's private state, and HAP's achievable gain is a lower bound for one migration mechanism, not an upper bound. Two policies in our pools (CAR, LFU-A) disagree with an independent implementation; we disclose this and report checks without CAR.
 
-The manuscript is not under consideration elsewhere. As required by IEEE policy, the Acknowledgments disclose that the authors used Claude (Anthropic), an AI system, to help revise the text, search and summarize related literature, and write and run analysis and simulation code; the authors reviewed all AI-generated text and code and take full responsibility for the content. The authors declare no competing interests.
+The manuscript is not under consideration elsewhere. The authors declare no competing interests.
 
 Suggested reviewers (none authored a policy that the paper audits; contact details to be entered in the submission system):
 - Lieven Eeckhout, Ghent University (statistically rigorous performance evaluation)
@@ -19,6 +19,6 @@ Suggested reviewers (none authored a policy that the paper audits; contact detai
 
 Sincerely,
 
-Muhammad Qasim (corresponding author), on behalf of all authors
-University of Management and Technology (UMT) and Anoneurx Research Lab, Lahore, Pakistan
-itskashie@anoneurx.com
+Mohsin Ghaffar Ghouri (corresponding author), on behalf of all authors
+Department of Artificial Intelligence, School of Artificial Intelligence (SAI), University of Management and Technology (UMT), Lahore, Pakistan
+mohsin.ghouri@umt.edu.pk
