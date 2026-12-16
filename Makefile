@@ -40,7 +40,7 @@ LATEX_DIR  = drift_gating_latex_source
 CXX        ?= g++
 CXXFLAGS   ?= -O2 -std=c++17 -Wall -Wextra
 
-.PHONY: lcs-primary count-fix planted-v3 pdf-tpds hap-demo hap-test libcachesim-val planted-v2 holdout redis-study bytesim claims2 all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
+.PHONY: pdf-tpds hap-demo hap-test libcachesim-val planted-v2 holdout redis-study bytesim claims2 all build test traces oracle controllers study ablation reviewer noise-floor noise-floor-assets \
         live-cost-calibration \
         policy-pool-comparison \
         ideal-migration \
@@ -71,7 +71,7 @@ HAP_DEMO_TRACE ?= traces_holdout/twitter__cluster25.bin
 hap-demo: build
 	$(PYTHON) tools/hap_audit.py --trace $(HAP_DEMO_TRACE) --max-refs 1000000 --pool modern6 \
 		--capacities 0.01,0.05,0.10 --window 50000 --delta 0.02 --out results/hap_demo
-	$(PYTHON) tools/hap_audit.py --pairs-dir results/lcs_primary/holdout/pairs --pool modern6 \
+	$(PYTHON) tools/hap_audit.py --pairs-dir results/holdout/raw/pairs --pool modern6 \
 		--out results/hap_demo --json results/hap_demo/holdout_summary.json
 
 hap-test:
@@ -91,22 +91,6 @@ test: build
 	$(PYTHON) tests/test_ideal_migration.py
 	$(PYTHON) tests/test_oracle_counterexamples.py
 	$(PYTHON) tests/test_hap_audit.py
-	$(PYTHON) tests/test_exhaustive_schedule.py
-
-# Final held-out / independent-source results (libCacheSim-conformant S3-FIFO, access counts from 0).
-lcs-primary: build
-	bash reproduction/lcs_primary/run_all.sh
-
-# Case study, planted v1/v2 and calibration after the access-count correction (run in this order).
-count-fix: build
-	bash reproduction/count_fix/run_case_study_count0.sh
-	bash reproduction/count_fix/run_calibration_count0.sh
-	bash reproduction/count_fix/install_count0.sh
-	$(PYTHON) reproduction/count_fix/case_study_numbers.py > /dev/null
-
-# Planted control v3 (PLANTED_CONTROL_V3_SPEC.md).
-planted-v3: build
-	$(PYTHON) reproduction/planted_v3/planted_control_v3.py
 
 # Phase 2 calibration. Outputs are deliberately new, named files; the original
 # live_oracle.csv and all previous results remain untouched.

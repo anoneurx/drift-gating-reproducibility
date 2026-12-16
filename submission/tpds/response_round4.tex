@@ -1,0 +1,34 @@
+\documentclass[10.5pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,booktabs,array,enumitem}
+\setlist{itemsep=1pt,topsep=2pt}
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries Revision round 4: new evidence}\\[2pt]
+\textit{Auditing Policy-Switching Headroom in Cache Replacement} --- IEEE TPDS version, 12 pages; supplement follows. 11 December 2026, commit \texttt{5f462c5}.
+
+\section*{1. Second published-claim audit: LeCaR and CACHEUS (new Section 12.2)}
+Pre-specified in commit \texttt{8cafaad} before any run; libCacheSim's implementations; claims quoted from the papers.
+\begin{itemize}
+\item \textbf{CACHEUS} beats its papers' baselines (ARC, LeCaR) but is reliably worse than the best static policy on two of three corpora: held-out ($+0.0092$ vs S3-FIFO; not blind) and the web/Azure source ($+0.0049$ vs SIEVE; pre-specified before download). On UMass it is indistinguishable from S3-FIFO. Its ``best or near-best on 87\%'' claim reaches only 32--38\%.
+\item \textbf{LeCaR}'s small-cache claim (beats ARC at 0.1--1\%) fails even naively on all three corpora, so HAP has nothing to reverse.
+\end{itemize}
+
+\section*{2. Second, larger independent corpus (Section 9.3, Table 3)}
+Pre-specified in commit \texttt{98732a0} before any download: 33 traces (29 web-server logs: WorldCup98, NASA, ClarkNet, Saskatchewan; 4 Azure Functions blob applications), 1M-reference prefixes, 99 pairs; outside both the CMU collection and UMass.
+\begin{itemize}
+\item \textbf{Met (5 of 6):} live worse than replay ($+0.0004$ [0.0001, 0.0009], small); achievable gain negligible; controllers non-superior at 0.02 (and reliably \emph{better} than S3-FIFO, because SIEVE is the best static policy here); noise floor 0/99; WAKMan rule no better than S3-FIFO.
+\item \textbf{Failed (1 of 6):} the decomposition rule; the whole gap to the oracle (0.0002) is too small to attribute. Reported as a failure.
+\item Limits stated: web-dominated (only 4 Azure applications qualified), small working sets, not blind. Deviations logged: download throttling and resumable downloads, one interruption, a downloader bug (two files re-fetched). No pre-specified file was dropped.
+\end{itemize}
+
+\section*{3. What changed in the paper}
+Abstract (controller claim now ``by 0.02 on any corpus''; both published reversals), introduction, Section 9.3 and Table 3 (two corpora side by side), Figure 2 (new row), Section 12.2, discussion and conclusion; cover letter. Still 12 pages: three more paragraphs condensed, with their full text in the supplement.
+
+\section*{Overall picture across five corpora}
+Replay overstates live execution on held-out, Redis, byte capacities and (slightly) web/Azure; it understates on UMass and in the planted control. Published switching/adaptive claims reverse against the best static policy for WAKMan (2 of 3 corpora) and CACHEUS (2 of 3).
+
+\section*{Checks}
+\texttt{check\_paper\_numbers.py} OVERALL OK; \texttt{make test} pass; \texttt{make verify} 15/15; no undefined references or overfull boxes; abstract 248 words.
+\end{document}

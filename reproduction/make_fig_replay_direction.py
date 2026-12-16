@@ -24,15 +24,15 @@ def get(path, *keys):
     return (d["mean"], d["ci_low"], d["ci_high"])
 
 
-HO = "results/lcs_primary/holdout/summary.json"
-IND, CS = "results/lcs_primary/independent/summary.json", "results/reproduced_statistics/casestudy_modern5.json"
+HO, HM5 = "results/holdout/summary.json", "results/holdout/headline_modern5.json"
+IND, CS = "results/independent/summary.json", "results/reproduced_statistics/casestudy_modern5.json"
 ROWS = [  # label, live-minus-replay, beam-minus-replay (None = not computed)
     ("Held-out, modern6 (pre-spec.)",
      get(HO, "HC1_live_vs_replay_modern6", "trace_cluster"),
-     get(HO, "modern5", "beam_vs_replay_modern6", "trace_cluster")),
+     get("results/holdout/exploratory_beam_vs_replay.json", "modern6", "trace_cluster")),
     ("Held-out, modern5 (no CAR)",
-     get(HO, "modern5", "HC1", "trace_cluster"),
-     get(HO, "modern5", "beam_vs_replay_modern5", "trace_cluster")),
+     get(HM5, "HC1_modern5", "trace_cluster"),
+     get(HM5, "beam_minus_replay_modern5", "trace_cluster")),
     ("Redis 8 (pre-spec.)",
      get("results/redis_study/summary.json", "RS1_live_minus_replay", "trace_cluster"), None),
     ("Byte capacity (pre-spec.)",
@@ -44,15 +44,15 @@ ROWS = [  # label, live-minus-replay, beam-minus-replay (None = not computed)
      get(IND, "secondary", "IC1_modern6", "trace_cluster"),
      get(IND, "secondary", "beam_vs_replay_modern6", "trace_cluster")),
     ("Web + Azure, modern5 (pre-spec.)",
-     get("results/lcs_primary/independent2/summary.json", "KC1_live_vs_replay_modern5", "trace_cluster"),
-     get("results/lcs_primary/independent2/summary.json", "secondary", "beam_vs_replay_modern5", "trace_cluster")),
+     get("results/independent2/summary.json", "KC1_live_vs_replay_modern5", "trace_cluster"),
+     get("results/independent2/summary.json", "secondary", "beam_vs_replay_modern5", "trace_cluster")),
     ("Case study, modern5",
      (lambda d: (d["mean"], d["ci_low"], d["ci_high"]))(json.loads((ROOT / CS).read_text())["live_minus_replay"]),
      (lambda d: (d["mean"], d["ci_low"], d["ci_high"]))(json.loads((ROOT / CS).read_text())["beam_minus_replay"])),
 ]
 
 INK, MUTED, GRID = "#1f2328", "#6e7781", "#d0d7de"
-plt.rcParams.update({"pdf.fonttype": 42, "font.size": 7, "font.family": "serif", "axes.edgecolor": MUTED,
+plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.edgecolor": MUTED,
                      "axes.linewidth": 0.6, "xtick.color": MUTED, "ytick.color": INK})
 fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.2), sharey=True, gridspec_kw={"wspace": 0.08})
 ys = list(range(len(ROWS)))[::-1]

@@ -324,8 +324,8 @@ The release `v3.2-jsa` is the snapshot that matches the JSA manuscript. Every re
 
 ## 14. Contact
 
-> **Corresponding author:** Muhammad Qasim (itskashie@anoneurx.com), University of Management and Technology (UMT) and Anoneurx Research Lab, Lahore, Pakistan
-> **Co-authors:** Hunain Tahir, Hussain Ahmad and Mohsin Ghaffar Ghouri, University of Management and Technology (UMT), Lahore, Pakistan
+> **Corresponding author:** Mohsin Ghaffar Ghouri (mohsin.ghouri@umt.edu.pk), Department of Artificial Intelligence, School of Artificial Intelligence (SAI), University of Management and Technology (UMT), Lahore, Pakistan
+> **Co-authors:** Muhammad Qasim (itskashie@anoneurx.com), University of Management and Technology (UMT) and Anoneurx Research Lab, Lahore, Pakistan; Hunain Tahir and Hussain Ahmad, University of Management and Technology (UMT), Lahore, Pakistan
 > **Funding:** none (no external funding)
 > **Manuscript:** "Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol"
 > **Submission status:** Prepared for submission to the Journal of Systems Architecture (Elsevier)

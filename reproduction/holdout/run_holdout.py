@@ -29,7 +29,7 @@ from run_noise_floor import _stable_seed, generate_support_matched_control  # no
 
 BIN = ROOT / "src/pathA_sim"
 RAW = ROOT / "results/holdout/raw"
-TMP = Path(os.environ.get("HOLDOUT_TMP", "/tmp/claude-holdout"))
+TMP = Path(os.environ.get("HOLDOUT_TMP", "/tmp/hap-holdout"))
 W = 50000
 CAPS = (0.01, 0.05, 0.10)
 

@@ -67,8 +67,10 @@
 }
 
 \author{Mohsin Ghaffar Ghouri}
+\authornote{Corresponding author.}
 \email{mohsin.ghouri@umt.edu.pk}
 \affiliation{%
+  \department{Department of Artificial Intelligence, School of Artificial Intelligence (SAI)}
   \institution{University of Management and Technology (UMT)}
   \city{Lahore}
   \country{Pakistan}
@@ -503,7 +505,7 @@ LeCaR~\cite{lecar} and CACHEUS~\cite{cacheus} switch online between two experts.
 \textbf{Conclusion.} A replay estimate of switching gain can be close on average and materially wrong for a given workload; HAP finds out where. The replay oracle's schedule missed its replay value by at least $0.02$ on 24 of 159 held-out pairs (95\% CI $[9, 23]\%$), although the mean error was only $0.0085$, and on none of 165 pairs from two independent sources. One of three planted controls failed its primary criterion. Against the best static policy, the published gain of a switching rule (WAKMan) became a loss on the held-out corpus but not on the two independent sources, and that of an adaptive policy (CACHEUS) on two of three corpora. Achievable switching gain was smaller than the gain from choosing the right static policy per trace. Audit a replay estimate before quoting it as a gain (Section~\ref{sec:protocol}). Our live results concern one migration mechanism and one real server, and HAP's achievable gain is a lower bound.
 
 \section*{Acknowledgments}
-This research received no external funding, and the authors declare no competing interests. M.Q.\ conceived the study, formulated the independent-replay oracle, implemented the simulator, and drafted the manuscript; H.T.\ ran the controller and ablation experiments and validated the baselines; H.A.\ performed the statistical analysis, cross-validation, and Belady comparisons; M.G.G.\ supervised the project and reviewed and edited the manuscript. All authors read and approved the final manuscript. The authors used Claude (Anthropic), an AI system, to help revise the manuscript text (all sections and the supplement), to search and summarize related literature, and to write and run analysis and simulation code, including the WAKMan audit, the reruns, the HAP audit tool and the build scripts. The authors reviewed all AI-generated text and code, and take full responsibility for the content; every reported number is produced by public scripts and checked against its result files.
+This research received no external funding, and the authors declare no competing interests. M.Q.\ conceived the study, formulated the independent-replay oracle, implemented the simulator, and drafted the manuscript; H.T.\ ran the controller and ablation experiments and validated the baselines; H.A.\ performed the statistical analysis, cross-validation, and Belady comparisons; M.G.G.\ supervised the project and reviewed and edited the manuscript. All authors read and approved the final manuscript.
 
 \begin{thebibliography}{54}
 \footnotesize

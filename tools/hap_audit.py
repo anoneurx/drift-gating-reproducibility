@@ -14,12 +14,12 @@ Two ways to run it:
      exactly as reproduction/holdout/run_holdout.py does, then audits the results.
 
   2. On existing per-pair results (no simulation):
-       python3 tools/hap_audit.py --pairs-dir results/lcs_primary/holdout/pairs --pool modern6
+       python3 tools/hap_audit.py --pairs-dir results/holdout/raw/pairs --pool modern6
 
 Output: one line per Table 1 step (value, 95% cluster-bootstrap CI, validity condition, decision)
 and a JSON summary. Intervals resample clusters (trace by default, or families from --families,
 a CSV with columns trace,family). Bootstrap seeds follow reproduction/holdout/analyze_holdout.py,
-so on the held-out pairs the tool reproduces HC1-HC5 of results/lcs_primary/holdout/summary.json.
+so on the held-out pairs the tool reproduces HC1-HC5 of results/holdout/summary.json.
 """
 from __future__ import annotations
 
@@ -135,15 +135,13 @@ def audit(tables, pool, delta, families=None):
     p2 = cluster_ci(dlt, d0.cluster, [20261210, 1])
     p2["counts"] = {"live_worse": int((dlt > 0).sum()), "live_better": int((dlt < 0).sum()),
                     "tied": int((dlt == 0).sum())}
-    p2["pairs_abs_ge_delta"] = int((dlt.abs() >= delta).sum())
     excl = p2["ci_low"] > 0 or p2["ci_high"] < 0
     p2["ci_excludes_zero"] = bool(excl) if ncl >= 2 else None
     res["P2"] = p2
     c = p2["counts"]
     lines.append(("P2 live audit (live - replay)", p2,
                   "needed whenever switching cannot carry all policy state; " + cl_note,
-                  f"|live - replay| >= delta on {p2['pairs_abs_ge_delta']}/{len(d0)} pairs; "
-                  + ("no CI decision: one cluster" if ncl < 2 else
+                  ("no CI decision: one cluster" if ncl < 2 else
                    "CI excludes 0: P1 values must NOT be quoted as switching gains" if excl
                    else "CI includes 0: live and replay not distinguishable")
                   + f" (worse {c['live_worse']}, better {c['live_better']}, tied {c['tied']})"))

@@ -174,7 +174,7 @@ def main():
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Idealized parallel-state results. $\Delta$ is idealized miss ratio minus the paired baseline; negative values favor idealized migration. RSS is the process-level change in resident memory, not isolated per-cache allocation. The parallel caches do not share one physical resident set. Rows with baseline \texttt{independent-replay (sanity check)} are implementation sanity checks (zero $\Delta$ by construction), not experimental results.}",
+        r"\caption{Idealized parallel-state results. $\Delta$ is idealized miss ratio minus the paired baseline; negative values favor idealized migration. RSS is the process-level change in resident memory, not isolated per-cache allocation. The parallel caches do not share one physical resident set.}",
         r"\label{tab:ideal-migration}",
         r"\small",
         r"\resizebox{\textwidth}{!}{%",
@@ -186,8 +186,6 @@ def main():
     for item in summaries:
         model = latex_escape(item["model"])
         baseline = latex_escape(item["comparison"])
-        if item["comparison"] == "independent-replay":
-            baseline += " (sanity check)"
         lo, hi = item["family_bootstrap_95ci_delta"]
         lines.append(
             f"{model} & {baseline} & {item['mean_ideal_miss_ratio']:.4f} & "

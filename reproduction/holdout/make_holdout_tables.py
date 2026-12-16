@@ -3,7 +3,7 @@
 from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
-sa = pd.read_csv(ROOT / "results/lcs_primary/holdout/state_aware.csv")
+sa = pd.read_csv(ROOT / "results/holdout/raw/state_aware.csv")
 m = sa[(sa.pool == "modern6") & (sa.beam_width == 4) & (sa.cost_frac == 0)].copy()
 m["live_minus_replay"] = m.independent_live_miss_ratio - m.independent_miss_ratio
 m["p1_gain"] = m.best_static_miss_ratio - m.independent_miss_ratio
