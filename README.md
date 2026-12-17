@@ -1,5 +1,5 @@
 # Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol
-### Artifact for the Journal of Systems Architecture (JSA) submission (manuscript: `submission/JSA_Elsevier/JSA_manuscript.pdf`; supplement: `submission/JSA_Elsevier/JSA_supplementary_material.pdf`)
+### Artifact for the *Cluster Computing* (Springer) submission (manuscript: `submission/Cluster_Computing_Springer/CC_manuscript.pdf`; Online Resource 1: `submission/Cluster_Computing_Springer/ESM_1.pdf`)
 
 > **Repository name.** The name `drift-gating-reproducibility` is historical: the project began as a study of drift-gated policy switching. The paper it accompanies is *Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol*, and the URL is kept so that archived links (Software Heritage) stay valid.
 
@@ -318,7 +318,17 @@ python3 tests/run_tests.py
 
 ## 13. Release / Archive Status
 
-The release `v3.2-jsa` is the snapshot that matches the JSA manuscript. Every release is archived on Zenodo; https://doi.org/10.5281/zenodo.25062562 always resolves to the newest archived version. The earlier releases `v3.1-tpds` and `v3.0-tpds` (10.5281/zenodo.25141199) were prepared for an IEEE TPDS layout of the same paper; they have the same raw results and an earlier draft of the text.
+The release `v3.3-cc` is the snapshot that matches the *Cluster Computing* manuscript; `python3 submission/Cluster_Computing_Springer/source/make_cc.py` rebuilds that manuscript and its Online Resource 1. The release `v3.2-jsa` holds the same results in an Elsevier layout. Every release is archived on Zenodo; https://doi.org/10.5281/zenodo.25062562 always resolves to the newest archived version. The earlier releases `v3.1-tpds` and `v3.0-tpds` (10.5281/zenodo.25141199) were prepared for an IEEE TPDS layout of the same paper; they have the same raw results and an earlier draft of the text.
+
+**Commit hashes.** On 2026-12-16 the author metadata in this repository's history was rewritten, which changed every commit hash. The paper and its supplement cite the original hashes, which Software Heritage and the GitHub push log (`results/provenance/`) record. The same commits, with the same file contents and dates, now have these hashes:
+
+| Cited in the paper | In this repository | Commit |
+|---|---|---|
+| `ab5841c` | `646ba1b` | Path A study protocol, pre-specified before the first run (2026-11-26) |
+| `625925b` | `9e89e25` | Held-out confirmation and planted-control pre-specification (2026-12-09) |
+| `827ccc0` | `591b0d1` | Held-out confirmation run, 53 production traces (2026-12-10) |
+| `b5cfdc0` | `5231a1d` | Pre-specification of the WAKMan audit (C1) (2026-12-10) |
+| `42920dd` | `b132f68` | Snapshot used for the reproducibility timings (2026-12-11) |
 
 ---
 
@@ -328,7 +338,7 @@ The release `v3.2-jsa` is the snapshot that matches the JSA manuscript. Every re
 > **Co-authors:** Muhammad Qasim (itskashie@anoneurx.com), University of Management and Technology (UMT) and Anoneurx Research Lab, Lahore, Pakistan; Hunain Tahir and Hussain Ahmad, University of Management and Technology (UMT), Lahore, Pakistan
 > **Funding:** none (no external funding)
 > **Manuscript:** "Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol"
-> **Submission status:** Prepared for submission to the Journal of Systems Architecture (Elsevier)
+> **Submission status:** Prepared for submission to *Cluster Computing* (Springer)
 
 ---
 

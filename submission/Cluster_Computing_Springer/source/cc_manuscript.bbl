@@ -1,0 +1,893 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{58}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Glass and Cao}{1997}]{seq}
+\begin{bchapter}
+\bauthor{\bsnm{Glass}, \binits{G.}},
+\bauthor{\bsnm{Cao}, \binits{P.}}:
+\bctitle{{Adaptive page replacement based on memory reference behavior}}.
+In: \bbtitle{Proceedings of ACM SIGMETRICS},
+pp. \bfpage{115}--\blpage{126}
+(\byear{1997})
+\end{bchapter}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Smaragdakis et~al.}{1999}]{eelru}
+\begin{bchapter}
+\bauthor{\bsnm{Smaragdakis}, \binits{Y.}},
+\bauthor{\bsnm{Kaplan}, \binits{S.}},
+\bauthor{\bsnm{Wilson}, \binits{P.}}:
+\bctitle{{EELRU: Simple and effective adaptive page replacement}}.
+In: \bbtitle{Proceedings of ACM SIGMETRICS},
+pp. \bfpage{122}--\blpage{133}
+(\byear{1999})
+\end{bchapter}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Megiddo and Modha}{2003}]{arc}
+\begin{bchapter}
+\bauthor{\bsnm{Megiddo}, \binits{N.}},
+\bauthor{\bsnm{Modha}, \binits{D.S.}}:
+\bctitle{{ARC: A self-tuning, low overhead replacement cache}}.
+In: \bbtitle{Proceedings of the 2nd USENIX Conference on File and Storage
+  Technologies (FAST)},
+pp. \bfpage{115}--\blpage{130}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2003})
+\end{bchapter}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Vietri et~al.}{2018}]{lecar}
+\begin{bchapter}
+\bauthor{\bsnm{Vietri}, \binits{G.}}, \betal:
+\bctitle{{Driving cache replacement with ML-based LeCaR}}.
+In: \bbtitle{Proceedings of the 10th USENIX Workshop on Hot Topics in Storage
+  and File Systems (HotStorage)}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2018})
+\end{bchapter}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Rodriguez et~al.}{2021}]{cacheus}
+\begin{bchapter}
+\bauthor{\bsnm{Rodriguez}, \binits{L.V.}}, \betal:
+\bctitle{{Learning cache replacement with CACHEUS}}.
+In: \bbtitle{Proceedings of the 19th USENIX Conference on File and Storage
+  Technologies (FAST)},
+pp. \bfpage{341}--\blpage{354}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2021})
+\end{bchapter}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Song et~al.}{2020}]{lrb}
+\begin{bchapter}
+\bauthor{\bsnm{Song}, \binits{Z.}},
+\bauthor{\bsnm{Berger}, \binits{D.S.}},
+\bauthor{\bsnm{Li}, \binits{K.}},
+\bauthor{\bsnm{Lloyd}, \binits{W.}}:
+\bctitle{{Learning relaxed Belady for content distribution network caching}}.
+In: \bbtitle{Proceedings of the 17th USENIX Symposium on Networked Systems
+  Design and Implementation (NSDI)},
+pp. \bfpage{529}--\blpage{544}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2020})
+\end{bchapter}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Zhou et~al.}{2025}]{l3cache}
+\begin{bchapter}
+\bauthor{\bsnm{Zhou}, \binits{W.}},
+\bauthor{\bsnm{Niu}, \binits{Z.}},
+\bauthor{\bsnm{Xiong}, \binits{Y.}},
+\bauthor{\bsnm{Fang}, \binits{J.}},
+\bauthor{\bsnm{Wang}, \binits{Q.}}:
+\bctitle{{3L-Cache: Low overhead and precise learning-based eviction policy for
+  caches}}.
+In: \bbtitle{Proceedings of the 23rd USENIX Conference on File and Storage
+  Technologies (FAST)},
+pp. \bfpage{237}--\blpage{254}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2025})
+\end{bchapter}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Xia et~al.}{2026}]{s4fifo}
+\begin{bchapter}
+\bauthor{\bsnm{Xia}, \binits{H.}},
+\bauthor{\bsnm{Nixon}, \binits{W.}},
+\bauthor{\bsnm{Marthen}, \binits{B.D.}},
+\bauthor{\bsnm{Bhandari}, \binits{P.}},
+\bauthor{\bsnm{Yang}, \binits{J.}}:
+\bctitle{{Learning-augmented heuristics: Simple yet smart, robust and
+  interpretable cache eviction}}.
+In: \bbtitle{Proceedings of the 20th USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)},
+pp. \bfpage{2241}--\blpage{2259}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2026})
+\end{bchapter}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Yang et~al.}{2023}]{s3fifo}
+\begin{bchapter}
+\bauthor{\bsnm{Yang}, \binits{J.}},
+\bauthor{\bsnm{Zhang}, \binits{Y.}},
+\bauthor{\bsnm{Qiu}, \binits{Z.}},
+\bauthor{\bsnm{Yue}, \binits{Y.}},
+\bauthor{\bsnm{Rashmi}, \binits{K.V.}}:
+\bctitle{{FIFO queues are all you need for cache eviction}}.
+In: \bbtitle{Proceedings of the 29th ACM Symposium on Operating Systems
+  Principles (SOSP)},
+pp. \bfpage{130}--\blpage{149}
+(\byear{2023})
+\end{bchapter}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Zhang et~al.}{2024}]{sieve}
+\begin{bchapter}
+\bauthor{\bsnm{Zhang}, \binits{Y.}},
+\bauthor{\bsnm{Yang}, \binits{J.}},
+\bauthor{\bsnm{Yue}, \binits{Y.}},
+\bauthor{\bsnm{Vigfusson}, \binits{Y.}},
+\bauthor{\bsnm{Rashmi}, \binits{K.V.}}:
+\bctitle{{SIEVE is simpler than LRU: An efficient turn-key eviction algorithm
+  for web caches}}.
+In: \bbtitle{Proceedings of the 21st USENIX Symposium on Networked Systems
+  Design and Implementation (NSDI)},
+pp. \bfpage{1229}--\blpage{1246}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2024})
+\end{bchapter}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Morisetty et~al.}{2026}]{wakman}
+\begin{botherref}
+\oauthor{\bsnm{Morisetty}, \binits{S.K.}},
+\oauthor{\bsnm{Lokegaonkar}, \binits{V.}},
+\oauthor{\bsnm{Varghese}, \binits{S.M.}},
+\oauthor{\bsnm{Harris}, \binits{W.}}:
+{WAKMan: Workload aware KVCache manager}.
+arXiv:2610.36355
+(2026).
+\url{https://arxiv.org/abs/2610.36355}
+\end{botherref}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Georges et~al.}{2007}]{georges07}
+\begin{bchapter}
+\bauthor{\bsnm{Georges}, \binits{A.}},
+\bauthor{\bsnm{Buytaert}, \binits{D.}},
+\bauthor{\bsnm{Eeckhout}, \binits{L.}}:
+\bctitle{{Statistically rigorous Java performance evaluation}}.
+In: \bbtitle{Proceedings of the 22nd ACM SIGPLAN Conference on Object-Oriented
+  Programming, Systems, Languages, and Applications (OOPSLA)},
+pp. \bfpage{57}--\blpage{76}
+(\byear{2007}).
+\doiurl{10.1145/1297027.1297033}
+\end{bchapter}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Kalibera and Jones}{2013}]{kalibera13}
+\begin{bchapter}
+\bauthor{\bsnm{Kalibera}, \binits{T.}},
+\bauthor{\bsnm{Jones}, \binits{R.}}:
+\bctitle{{Rigorous benchmarking in reasonable time}}.
+In: \bbtitle{Proceedings of the 2013 International Symposium on Memory
+  Management (ISMM)},
+pp. \bfpage{63}--\blpage{74}
+(\byear{2013})
+\end{bchapter}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Hoefler and Belli}{2015}]{hoefler15}
+\begin{bchapter}
+\bauthor{\bsnm{Hoefler}, \binits{T.}},
+\bauthor{\bsnm{Belli}, \binits{R.}}:
+\bctitle{{Scientific benchmarking of parallel computing systems: Twelve ways to
+  tell the masses when reporting performance results}}.
+In: \bbtitle{Proceedings of the International Conference for High Performance
+  Computing, Networking, Storage and Analysis (SC)}
+(\byear{2015})
+\end{bchapter}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Zhang et~al.}{2026}]{beyondstatic}
+\begin{botherref}
+\oauthor{\bsnm{Zhang}, \binits{Y.}},
+\oauthor{\bsnm{McDougall}, \binits{I.}},
+\oauthor{\bsnm{Li}, \binits{J.}},
+\oauthor{\bsnm{Wadle}, \binits{S.}},
+\oauthor{\bsnm{Singh}, \binits{V.}},
+\oauthor{\bsnm{Sankaralingam}, \binits{K.}}:
+{Beyond static policies: Exploring dynamic policy selection for single-thread
+  performance optimization}.
+arXiv:2605.05471
+(2026).
+\url{https://arxiv.org/abs/2605.05471}
+\end{botherref}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Wang}{2026}]{scion}
+\begin{botherref}
+\oauthor{\bsnm{Wang}, \binits{Q.}}:
+{SCION: Size-aware policy orchestration for nonstationary object caches}.
+arXiv:2605.01055
+(2026).
+\url{https://arxiv.org/abs/2605.01055}
+\end{botherref}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Li et~al.}{2026}]{merlin}
+\begin{bchapter}
+\bauthor{\bsnm{Li}, \binits{L.}},
+\bauthor{\bsnm{Guo}, \binits{J.}},
+\bauthor{\bsnm{Fan}, \binits{Y.}},
+\bauthor{\bsnm{Wu}, \binits{J.}},
+\bauthor{\bsnm{Wang}, \binits{Z.}},
+\bauthor{\bsnm{Zhang}, \binits{J.}},
+\bauthor{\bsnm{Tamir}, \binits{Y.}},
+\bauthor{\bsnm{Wang}, \binits{X.}},
+\bauthor{\bsnm{Luo}, \binits{Y.}},
+\bauthor{\bsnm{Zhou}, \binits{D.}}:
+\bctitle{{Merlin: An efficient adaptive cache eviction algorithm via
+  fine-grained characterization}}.
+In: \bbtitle{Proceedings of the 20th USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)},
+pp. \bfpage{2223}--\blpage{2239}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2026})
+\end{bchapter}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Herbster and Warmuth}{1998}]{herbsterwarmuth}
+\begin{barticle}
+\bauthor{\bsnm{Herbster}, \binits{M.}},
+\bauthor{\bsnm{Warmuth}, \binits{M.K.}}:
+\batitle{{Tracking the best expert}}.
+\bjtitle{Machine Learning}
+\bvolume{32}(\bissue{2}),
+\bfpage{151}--\blpage{178}
+(\byear{1998})
+\doiurl{10.1023/A:1007424614876}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Bansal and Modha}{2004}]{car}
+\begin{bchapter}
+\bauthor{\bsnm{Bansal}, \binits{S.}},
+\bauthor{\bsnm{Modha}, \binits{D.S.}}:
+\bctitle{{CAR: Clock with adaptive replacement}}.
+In: \bbtitle{Proceedings of the 3rd USENIX Conference on File and Storage
+  Technologies (FAST)},
+pp. \bfpage{187}--\blpage{200}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2004})
+\end{bchapter}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Qureshi et~al.}{2007}]{dip}
+\begin{bchapter}
+\bauthor{\bsnm{Qureshi}, \binits{M.K.}},
+\bauthor{\bsnm{Jaleel}, \binits{A.}},
+\bauthor{\bsnm{Patt}, \binits{Y.N.}},
+\bauthor{\bsnm{{Steely Jr.}}, \binits{S.C.}},
+\bauthor{\bsnm{Emer}, \binits{J.}}:
+\bctitle{{Adaptive insertion policies for high performance caching}}.
+In: \bbtitle{Proceedings of the 34th International Symposium on Computer
+  Architecture (ISCA)},
+pp. \bfpage{381}--\blpage{391}
+(\byear{2007}).
+\doiurl{10.1145/1250662.1250709}
+\end{bchapter}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Ari et~al.}{2002}]{acme02}
+\begin{bchapter}
+\bauthor{\bsnm{Ari}, \binits{I.}},
+\bauthor{\bsnm{Amer}, \binits{A.}},
+\bauthor{\bsnm{Gramacy}, \binits{R.}},
+\bauthor{\bsnm{Miller}, \binits{E.L.}},
+\bauthor{\bsnm{Brandt}, \binits{S.A.}},
+\bauthor{\bsnm{Long}, \binits{D.D.E.}}:
+\bctitle{{ACME: Adaptive caching using multiple experts}}.
+In: \bbtitle{Proceedings of the Workshop on Distributed Data and Structures
+  (WDAS)}
+(\byear{2002})
+\end{bchapter}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Page}{1954}]{page}
+\begin{barticle}
+\bauthor{\bsnm{Page}, \binits{E.S.}}:
+\batitle{{Continuous inspection schemes}}.
+\bjtitle{Biometrika}
+\bvolume{41}(\bissue{1--2}),
+\bfpage{100}--\blpage{115}
+(\byear{1954})
+\end{barticle}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Bifet and Gavald\`{a}}{2007}]{adwin}
+\begin{bchapter}
+\bauthor{\bsnm{Bifet}, \binits{A.}},
+\bauthor{\bsnm{Gavald\`{a}}, \binits{R.}}:
+\bctitle{{Learning from time-changing data with adaptive windowing}}.
+In: \bbtitle{Proceedings of the SIAM International Conference on Data Mining
+  (SDM)},
+pp. \bfpage{443}--\blpage{448}
+(\byear{2007})
+\end{bchapter}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Gama et~al.}{2014}]{gama}
+\begin{barticle}
+\bauthor{\bsnm{Gama}, \binits{J.}},
+\bauthor{\bsnm{\v{Z}liobait\.{e}}, \binits{I.}},
+\bauthor{\bsnm{Bifet}, \binits{A.}},
+\bauthor{\bsnm{Pechenizkiy}, \binits{M.}},
+\bauthor{\bsnm{Bouchachia}, \binits{A.}}:
+\batitle{{A survey on concept drift adaptation}}.
+\bjtitle{ACM Computing Surveys}
+\bvolume{46}(\bissue{4}),
+\bfpage{44}
+(\byear{2014})
+\end{barticle}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Waldspurger et~al.}{2015}]{shards}
+\begin{bchapter}
+\bauthor{\bsnm{Waldspurger}, \binits{C.A.}},
+\bauthor{\bsnm{Park}, \binits{N.}},
+\bauthor{\bsnm{Garthwaite}, \binits{A.}},
+\bauthor{\bsnm{Ahmad}, \binits{I.}}:
+\bctitle{{Efficient MRC construction with SHARDS}}.
+In: \bbtitle{Proceedings of the 13th USENIX Conference on File and Storage
+  Technologies (FAST)},
+pp. \bfpage{95}--\blpage{110}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2015})
+\end{bchapter}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Waldspurger et~al.}{2017}]{mini}
+\begin{bchapter}
+\bauthor{\bsnm{Waldspurger}, \binits{C.}},
+\bauthor{\bsnm{Saemundsson}, \binits{T.}},
+\bauthor{\bsnm{Ahmad}, \binits{I.}},
+\bauthor{\bsnm{Park}, \binits{N.}}:
+\bctitle{{Cache modeling and optimization using miniature simulations}}.
+In: \bbtitle{Proceedings of the USENIX Annual Technical Conference (ATC)},
+pp. \bfpage{487}--\blpage{498}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2017})
+\end{bchapter}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{Jain and Lin}{2016}]{hawkeye}
+\begin{bchapter}
+\bauthor{\bsnm{Jain}, \binits{A.}},
+\bauthor{\bsnm{Lin}, \binits{C.}}:
+\bctitle{{Back to the future: Leveraging Belady's algorithm for improved cache
+  replacement}}.
+In: \bbtitle{Proceedings of the 43rd International Symposium on Computer
+  Architecture (ISCA)},
+pp. \bfpage{78}--\blpage{89}
+(\byear{2016})
+\end{bchapter}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Kim}{2025}]{lpr}
+\begin{botherref}
+\oauthor{\bsnm{Kim}, \binits{H.}}:
+{Learning-based page replacement scheme for efficient I/O processing}.
+Scientific Reports
+\textbf{15}
+(2025)
+\doiurl{10.1038/s41598-025-88736-4}
+\end{botherref}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{Yuan et~al.}{2026}]{eaclock}
+\begin{barticle}
+\bauthor{\bsnm{Yuan}, \binits{G.}},
+\bauthor{\bsnm{Li}, \binits{X.}},
+\bauthor{\bsnm{Wu}, \binits{S.}},
+\bauthor{\bsnm{Zhu}, \binits{Y.}},
+\bauthor{\bsnm{Yang}, \binits{D.}},
+\bauthor{\bsnm{Yao}, \binits{C.}},
+\bauthor{\bsnm{Tang}, \binits{X.}},
+\bauthor{\bsnm{Chen}, \binits{G.}}:
+\batitle{{EACLOCK: An efficient and adaptive page replacement algorithm to
+  understand your workload}}.
+\bjtitle{IEEE Transactions on Knowledge and Data Engineering}
+\bvolume{38}(\bissue{11}),
+\bfpage{7387}--\blpage{7401}
+(\byear{2026})
+\doiurl{10.1109/TKDE.2026.3724159}
+\end{barticle}
+\endbibitem
+
+%%% 30
+\bibitem[\protect\citeauthoryear{Zhai et~al.}{2026}]{clock2q}
+\begin{barticle}
+\bauthor{\bsnm{Zhai}, \binits{Y.}}, \betal:
+\batitle{{Clock2Q+: A simple and efficient replacement algorithm for metadata
+  cache in VMware vSAN}}.
+\bjtitle{Proceedings of the VLDB Endowment}
+\bvolume{19}(\bissue{12}),
+\bfpage{3874}--\blpage{3887}
+(\byear{2026})
+\doiurl{10.14778/3827998.3828002}
+\end{barticle}
+\endbibitem
+
+%%% 31
+\bibitem[\protect\citeauthoryear{Yang et~al.}{2020}]{twitter}
+\begin{bchapter}
+\bauthor{\bsnm{Yang}, \binits{J.}},
+\bauthor{\bsnm{Yue}, \binits{Y.}},
+\bauthor{\bsnm{Rashmi}, \binits{K.V.}}:
+\bctitle{{A large scale analysis of hundreds of in-memory cache clusters at
+  Twitter}}.
+In: \bbtitle{Proceedings of the 14th USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)},
+pp. \bfpage{191}--\blpage{208}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2020})
+\end{bchapter}
+\endbibitem
+
+%%% 32
+\bibitem[\protect\citeauthoryear{Shen et~al.}{2025}]{msched}
+\begin{botherref}
+\oauthor{\bsnm{Shen}, \binits{W.}},
+\oauthor{\bsnm{Chen}, \binits{Y.}},
+\oauthor{\bsnm{Chen}, \binits{R.}},
+\oauthor{\bsnm{Chen}, \binits{H.}}:
+{Towards fully-fledged GPU multitasking via proactive memory scheduling}.
+arXiv:2512.24637
+(2025).
+\url{https://arxiv.org/abs/2512.24637}
+\end{botherref}
+\endbibitem
+
+%%% 33
+\bibitem[\protect\citeauthoryear{Zheng et~al.}{2025}]{gpuext}
+\begin{botherref}
+\oauthor{\bsnm{Zheng}, \binits{Y.}}, et al.:
+{gpu\_ext: Extensible OS policies for GPUs via eBPF}.
+arXiv:2512.12615
+(2025).
+\url{https://arxiv.org/abs/2512.12615}
+\end{botherref}
+\endbibitem
+
+%%% 34
+\bibitem[\protect\citeauthoryear{Borodin et~al.}{1992}]{mts}
+\begin{barticle}
+\bauthor{\bsnm{Borodin}, \binits{A.}},
+\bauthor{\bsnm{Linial}, \binits{N.}},
+\bauthor{\bsnm{Saks}, \binits{M.E.}}:
+\batitle{{An optimal on-line algorithm for metrical task system}}.
+\bjtitle{Journal of the ACM}
+\bvolume{39}(\bissue{4}),
+\bfpage{745}--\blpage{763}
+(\byear{1992})
+\end{barticle}
+\endbibitem
+
+%%% 35
+\bibitem[\protect\citeauthoryear{Blum and Burch}{2000}]{blumburch}
+\begin{barticle}
+\bauthor{\bsnm{Blum}, \binits{A.}},
+\bauthor{\bsnm{Burch}, \binits{C.}}:
+\batitle{{On-line learning and the metrical task system problem}}.
+\bjtitle{Machine Learning}
+\bvolume{39}(\bissue{1}),
+\bfpage{35}--\blpage{58}
+(\byear{2000})
+\end{barticle}
+\endbibitem
+
+%%% 36
+\bibitem[\protect\citeauthoryear{Freund and Schapire}{1997}]{hedge}
+\begin{barticle}
+\bauthor{\bsnm{Freund}, \binits{Y.}},
+\bauthor{\bsnm{Schapire}, \binits{R.E.}}:
+\batitle{{A decision-theoretic generalization of on-line learning and an
+  application to boosting}}.
+\bjtitle{Journal of Computer and System Sciences}
+\bvolume{55}(\bissue{1}),
+\bfpage{119}--\blpage{139}
+(\byear{1997})
+\end{barticle}
+\endbibitem
+
+%%% 37
+\bibitem[\protect\citeauthoryear{Lykouris and Vassilvitskii}{2021}]{lykouris}
+\begin{barticle}
+\bauthor{\bsnm{Lykouris}, \binits{T.}},
+\bauthor{\bsnm{Vassilvitskii}, \binits{S.}}:
+\batitle{{Competitive caching with machine learned advice}}.
+\bjtitle{Journal of the ACM}
+\bvolume{68}(\bissue{4}),
+\bfpage{24}
+(\byear{2021})
+\doiurl{10.1145/3447579}
+\end{barticle}
+\endbibitem
+
+%%% 38
+\bibitem[\protect\citeauthoryear{Rohatgi}{2020}]{rohatgi}
+\begin{bchapter}
+\bauthor{\bsnm{Rohatgi}, \binits{D.}}:
+\bctitle{{Near-optimal bounds for online caching with machine learned advice}}.
+In: \bbtitle{Proceedings of the ACM-SIAM Symposium on Discrete Algorithms
+  (SODA)},
+pp. \bfpage{1834}--\blpage{1845}
+(\byear{2020})
+\end{bchapter}
+\endbibitem
+
+%%% 39
+\bibitem[\protect\citeauthoryear{Wei}{2020}]{wei}
+\begin{bchapter}
+\bauthor{\bsnm{Wei}, \binits{A.}}:
+\bctitle{{Better and simpler learning-augmented online caching}}.
+In: \bbtitle{Proceedings of APPROX/RANDOM}.
+\bsertitle{LIPIcs},
+vol. \bseriesno{176}
+(\byear{2020}).
+\doiurl{10.4230/LIPIcs.APPROX/RANDOM.2020.60} .
+\bcomment{Article 60}
+\end{bchapter}
+\endbibitem
+
+%%% 40
+\bibitem[\protect\citeauthoryear{Ch{\l}\k{e}dowski et~al.}{2021}]{chledowski}
+\begin{bchapter}
+\bauthor{\bsnm{Ch{\l}\k{e}dowski}, \binits{J.}},
+\bauthor{\bsnm{Polak}, \binits{A.}},
+\bauthor{\bsnm{Szabucki}, \binits{B.}},
+\bauthor{\bsnm{\.{Z}o{\l}na}, \binits{K.}}:
+\bctitle{{Robust learning-augmented caching: An experimental study}}.
+In: \bbtitle{Proceedings of the 38th International Conference on Machine
+  Learning (ICML)},
+pp. \bfpage{1920}--\blpage{1930}
+(\byear{2021})
+\end{bchapter}
+\endbibitem
+
+%%% 41
+\bibitem[\protect\citeauthoryear{Zhang}{2026}]{moereplay}
+\begin{botherref}
+\oauthor{\bsnm{Zhang}, \binits{Y.}}:
+{Reproducible evaluation of MoE expert caching: Replay semantics, workload
+  contamination, and operating regimes}.
+arXiv:2608.07911
+(2026).
+\url{https://arxiv.org/abs/2608.07911}
+\end{botherref}
+\endbibitem
+
+%%% 42
+\bibitem[\protect\citeauthoryear{Lee et~al.}{2023}]{apr}
+\begin{barticle}
+\bauthor{\bsnm{Lee}, \binits{Y.}},
+\bauthor{\bsnm{Yeom}, \binits{H.Y.}},
+\bauthor{\bsnm{Han}, \binits{H.}}:
+\batitle{{APR}: adaptive page replacement scheme for scientific applications}.
+\bjtitle{Cluster Computing}
+\bvolume{26}(\bissue{5}),
+\bfpage{2551}--\blpage{2562}
+(\byear{2023})
+\doiurl{10.1007/s10586-021-03296-2}
+\end{barticle}
+\endbibitem
+
+%%% 43
+\bibitem[\protect\citeauthoryear{Ghazali et~al.}{2027}]{svmmapreduce}
+\begin{barticle}
+\bauthor{\bsnm{Ghazali}, \binits{R.}},
+\bauthor{\bsnm{Rezaee}, \binits{A.}},
+\bauthor{\bsnm{Adabi}, \binits{S.}},
+\bauthor{\bsnm{Down}, \binits{D.G.}},
+\bauthor{\bsnm{Movaghar}, \binits{A.}}:
+\batitle{A support vector machine-based cache replacement method for efficient
+  {MapReduce} execution}.
+\bjtitle{Cluster Computing}
+\bvolume{30}(\bissue{1}),
+\bfpage{37}
+(\byear{2027})
+\doiurl{10.1007/s10586-026-06773-8}
+\end{barticle}
+\endbibitem
+
+%%% 44
+\bibitem[\protect\citeauthoryear{Alzoubi et~al.}{2025}]{elap}
+\begin{barticle}
+\bauthor{\bsnm{Alzoubi}, \binits{S.}},
+\bauthor{\bsnm{Rassas}, \binits{A.}},
+\bauthor{\bsnm{AlYamani}, \binits{M.}},
+\bauthor{\bsnm{Alshboul}, \binits{M.}}:
+\batitle{An efficient low aggressiveness portion ({ELAP}) cache replacement
+  policy for systems with non-volatile main memory}.
+\bjtitle{Cluster Computing}
+\bvolume{28}(\bissue{6}),
+\bfpage{414}
+(\byear{2025})
+\doiurl{10.1007/s10586-025-05130-5}
+\end{barticle}
+\endbibitem
+
+%%% 45
+\bibitem[\protect\citeauthoryear{Jiang and Zhang}{2002}]{lirs}
+\begin{bchapter}
+\bauthor{\bsnm{Jiang}, \binits{S.}},
+\bauthor{\bsnm{Zhang}, \binits{X.}}:
+\bctitle{{LIRS: An efficient low inter-reference recency set replacement policy
+  to improve buffer cache performance}}.
+In: \bbtitle{Proceedings of ACM SIGMETRICS},
+pp. \bfpage{31}--\blpage{42}
+(\byear{2002})
+\end{bchapter}
+\endbibitem
+
+%%% 46
+\bibitem[\protect\citeauthoryear{Einziger et~al.}{2017}]{wtinylfu}
+\begin{barticle}
+\bauthor{\bsnm{Einziger}, \binits{G.}},
+\bauthor{\bsnm{Friedman}, \binits{R.}},
+\bauthor{\bsnm{Manes}, \binits{B.}}:
+\batitle{{TinyLFU: A highly efficient cache admission policy}}.
+\bjtitle{ACM Transactions on Storage}
+\bvolume{13}(\bissue{4}),
+\bfpage{1}--\blpage{31}
+(\byear{2017})
+\doiurl{10.1145/3149371}
+\end{barticle}
+\endbibitem
+
+%%% 47
+\bibitem[\protect\citeauthoryear{Johnson and Shasha}{1994}]{twoq}
+\begin{bchapter}
+\bauthor{\bsnm{Johnson}, \binits{T.}},
+\bauthor{\bsnm{Shasha}, \binits{D.}}:
+\bctitle{{2Q: A low overhead high performance buffer management replacement
+  algorithm}}.
+In: \bbtitle{Proceedings of the 20th International Conference on Very Large
+  Data Bases (VLDB)},
+pp. \bfpage{439}--\blpage{450}
+(\byear{1994})
+\end{bchapter}
+\endbibitem
+
+%%% 48
+\bibitem[\protect\citeauthoryear{Jiang et~al.}{2005}]{clockpro}
+\begin{bchapter}
+\bauthor{\bsnm{Jiang}, \binits{S.}},
+\bauthor{\bsnm{Chen}, \binits{F.}},
+\bauthor{\bsnm{Zhang}, \binits{X.}}:
+\bctitle{{CLOCK-Pro: An effective improvement of the CLOCK replacement}}.
+In: \bbtitle{Proceedings of the USENIX Annual Technical Conference (ATC)},
+pp. \bfpage{323}--\blpage{336}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2005})
+\end{bchapter}
+\endbibitem
+
+%%% 49
+\bibitem[\protect\citeauthoryear{Beckmann et~al.}{2018}]{lhd}
+\begin{bchapter}
+\bauthor{\bsnm{Beckmann}, \binits{N.}},
+\bauthor{\bsnm{Chen}, \binits{H.}},
+\bauthor{\bsnm{Cidon}, \binits{A.}}:
+\bctitle{{LHD: Improving cache hit rate by maximizing hit density}}.
+In: \bbtitle{Proceedings of the 15th USENIX Symposium on Networked Systems
+  Design and Implementation (NSDI)},
+pp. \bfpage{389}--\blpage{403}.
+\bpublisher{USENIX Association},
+\blocation{Berkeley, CA, USA}
+(\byear{2018})
+\end{bchapter}
+\endbibitem
+
+%%% 50
+\bibitem[\protect\citeauthoryear{{Linux Kernel Organization}}{2026}]{mglru}
+\begin{botherref}
+\oauthor{\bsnm{{Linux Kernel Organization}}}:
+{Multi-gen LRU}.
+Linux kernel documentation, 2026
+(2026).
+\url{https://docs.kernel.org/mm/multigen_lru.html}
+\end{botherref}
+\endbibitem
+
+%%% 51
+\bibitem[\protect\citeauthoryear{Belady}{1966}]{belady}
+\begin{barticle}
+\bauthor{\bsnm{Belady}, \binits{L.A.}}:
+\batitle{{A study of replacement algorithms for a virtual-storage computer}}.
+\bjtitle{IBM Systems Journal}
+\bvolume{5}(\bissue{2}),
+\bfpage{78}--\blpage{101}
+(\byear{1966})
+\end{barticle}
+\endbibitem
+
+%%% 52
+\bibitem[\protect\citeauthoryear{Koller and Rangaswami}{2010}]{fiu}
+\begin{barticle}
+\bauthor{\bsnm{Koller}, \binits{R.}},
+\bauthor{\bsnm{Rangaswami}, \binits{R.}}:
+\batitle{{I/O deduplication: Utilizing content similarity to improve I/O
+  performance}}.
+\bjtitle{ACM Transactions on Storage}
+\bvolume{6}(\bissue{3}),
+\bfpage{13}
+(\byear{2010})
+\end{barticle}
+\endbibitem
+
+%%% 53
+\bibitem[\protect\citeauthoryear{{CMU Parallel Data Laboratory}}{2026}]{pdl}
+\begin{botherref}
+\oauthor{\bsnm{{CMU Parallel Data Laboratory}}}:
+{Cache eviction tactics: cacheDatasets trace collection}.
+accessed Nov. 24, 2026
+(2026).
+\url{https://pdl.cmu.edu/CacheEviction/index.shtml}
+\end{botherref}
+\endbibitem
+
+%%% 54
+\bibitem[\protect\citeauthoryear{Narayanan et~al.}{2008}]{msr}
+\begin{barticle}
+\bauthor{\bsnm{Narayanan}, \binits{D.}},
+\bauthor{\bsnm{Donnelly}, \binits{A.}},
+\bauthor{\bsnm{Rowstron}, \binits{A.}}:
+\batitle{{Write off-loading: Practical power management for enterprise
+  storage}}.
+\bjtitle{ACM Transactions on Storage}
+\bvolume{4}(\bissue{3}),
+\bfpage{10}
+(\byear{2008})
+\end{barticle}
+\endbibitem
+
+%%% 55
+\bibitem[\protect\citeauthoryear{Yang et~al.}{2026}]{libcachesim}
+\begin{botherref}
+\oauthor{\bsnm{Yang}, \binits{J.}}, et al.:
+{libCacheSim: a high-performance library for building cache simulators}.
+software, commit 9fb64ef (Dec.~2, 2026), Apache-2.0
+(2026).
+\url{https://github.com/1a1a11a/libCacheSim}
+\end{botherref}
+\endbibitem
+
+%%% 56
+\bibitem[\protect\citeauthoryear{Wilcoxon}{1945}]{wilcoxon}
+\begin{barticle}
+\bauthor{\bsnm{Wilcoxon}, \binits{F.}}:
+\batitle{{Individual comparisons by ranking methods}}.
+\bjtitle{Biometrics Bulletin}
+\bvolume{1}(\bissue{6}),
+\bfpage{80}--\blpage{83}
+(\byear{1945})
+\end{barticle}
+\endbibitem
+
+%%% 57
+\bibitem[\protect\citeauthoryear{Holm}{1979}]{holm}
+\begin{barticle}
+\bauthor{\bsnm{Holm}, \binits{S.}}:
+\batitle{{A simple sequentially rejective multiple test procedure}}.
+\bjtitle{Scandinavian Journal of Statistics}
+\bvolume{6}(\bissue{2}),
+\bfpage{65}--\blpage{70}
+(\byear{1979})
+\end{barticle}
+\endbibitem
+
+%%% 58
+\bibitem[\protect\citeauthoryear{Qasim et~al.}{2026}]{hapdata}
+\begin{botherref}
+\oauthor{\bsnm{Qasim}, \binits{M.}},
+\oauthor{\bsnm{Ghouri}, \binits{M.G.}},
+\oauthor{\bsnm{Tahir}, \binits{H.}},
+\oauthor{\bsnm{Ahmad}, \binits{H.}}:
+{Auditing policy-switching headroom in cache replacement: A reproducible
+  evaluation protocol (code and data)}.
+Zenodo
+(2026).
+\doiurl{10.5281/zenodo.25062562}
+\end{botherref}
+\endbibitem
+
+\end{thebibliography}
