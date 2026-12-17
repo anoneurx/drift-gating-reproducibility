@@ -1,0 +1,473 @@
+{
+  "prereg": "PREREG_C1_PUBLISHED_SWITCHING.md (commit b5cfdc0)",
+  "system": "WAKMan rule (arXiv:2610.36355v1), reimplemented; pool {LRU, S3-FIFO}",
+  "primary_W50000": {
+    "n_pairs": 159,
+    "n_traces": 53,
+    "mean_mr": {
+      "LRU": 0.5683953275849056,
+      "S3-FIFO": 0.5477500154842767,
+      "WAKMan_live": 0.5640073849308176,
+      "per_pair_best_static": 0.544394284490566
+    },
+    "global_best_static": "S3-FIFO",
+    "WK1_delta_vs_LRU": {
+      "trace_cluster": {
+        "mean": -0.004387942654088048,
+        "ci_low": -0.00892141207515723,
+        "ci_high": -0.0015835131272012558,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": -0.004387942654088048,
+        "ci_low": -0.00885182622264069,
+        "ci_high": -0.0012175220141843952,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": -0.004387942654088048,
+        "ci_low": -0.007880944720283013,
+        "ci_high": -0.0018086016141509427,
+        "n": 159
+      },
+      "counts": {
+        "positive": 20,
+        "negative": 39,
+        "zero": 100
+      }
+    },
+    "WK1_supported": true,
+    "WK2_delta_vs_global_best": {
+      "trace_cluster": {
+        "mean": 0.016257369446540878,
+        "ci_low": 0.009152311460062892,
+        "ci_high": 0.023625363598899374,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": 0.016257369446540878,
+        "ci_low": 0.004599355937605773,
+        "ci_high": 0.02951490195747203,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": 0.016257369446540878,
+        "ci_low": 0.011574787819025151,
+        "ci_high": 0.021423784917610055,
+        "n": 159
+      },
+      "counts": {
+        "positive": 120,
+        "negative": 33,
+        "zero": 6
+      }
+    },
+    "WK2a_beats_best_static": false,
+    "WK2b_no_material_gain": {
+      "delta_0.02": true,
+      "delta_0.005": true
+    },
+    "mean_regret": {
+      "WAKMan": 0.01961310044025157,
+      "LRU": 0.02400104309433962,
+      "S3-FIFO": 0.003355730993710692
+    },
+    "max_regret": {
+      "WAKMan": 0.172046735,
+      "LRU": 0.202716938,
+      "S3-FIFO": 0.05128938800000005
+    },
+    "regret_diff_vs_LRU": {
+      "mean": -0.004387942654088048,
+      "ci_low": -0.009165508103459117,
+      "ci_high": -0.0015470019339622635,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "regret_diff_vs_S3FIFO": {
+      "mean": 0.016257369446540878,
+      "ci_low": 0.009230358352044023,
+      "ci_high": 0.02358836118663522,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "lowest_mean_regret_claim_supported": false,
+    "pairs_wak_worse_than_per_pair_best": 127,
+    "diagnosis_cold_shadow_ties": {
+      "pairs_C_ge_W": 76,
+      "pairs_never_s3fifo": 100,
+      "pairs_never_s3fifo_with_C_ge_W": 76,
+      "pairs_never_s3fifo_with_C_lt_W": 24,
+      "pairs_always_s3fifo": 7
+    },
+    "switches_per_pair_mean": 7.79874213836478,
+    "share_windows_s3fifo": 0.15454664570230608,
+    "WK3_live_minus_replay": {
+      "trace_cluster": {
+        "mean": 0.0018202567547169796,
+        "ci_low": 0.001131469375471693,
+        "ci_high": 0.0026089141581760985,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": 0.0018202567547169796,
+        "ci_low": 0.0007691742800722946,
+        "ci_high": 0.003376432302037036,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": 0.0018202567547169796,
+        "ci_low": 0.0010878417745282982,
+        "ci_high": 0.0026639162801886827,
+        "n": 159
+      },
+      "counts": {
+        "positive": 51,
+        "negative": 8,
+        "zero": 100
+      }
+    },
+    "WK3_supported": true,
+    "P1_gain": {
+      "mean": 0.0015425047672955976,
+      "ci_low": 0.0008490009095911948,
+      "ci_high": 0.0024107158825471702,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "WK4_P6_gain": {
+      "trace_cluster": {
+        "mean": 0.0026701560628930817,
+        "ci_low": 0.0005530780827044026,
+        "ci_high": 0.005687569283018868,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": 0.0026701560628930817,
+        "ci_low": 0.00011761835510204081,
+        "ci_high": 0.00521110178115942,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": 0.0026701560628930817,
+        "ci_low": 0.0008009186624213837,
+        "ci_high": 0.005567402060849057,
+        "n": 159
+      }
+    },
+    "WK4_not_material": {
+      "delta_0.02": true,
+      "delta_0.005": false
+    },
+    "P6_pairs_ge_0.02": 4,
+    "P6_raw_beam_below_static_pairs": 89,
+    "WAKMan_gain_vs_per_pair_best": {
+      "mean": -0.01961310044025157,
+      "ci_low": -0.026106307820911955,
+      "ci_high": -0.013774511478930824,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "share_of_P6_realised": -7.345301165281333,
+    "E1_warm_shadows": {
+      "mean_mr_live": 0.5489629204591194,
+      "delta_vs_global_best": {
+        "mean": 0.001212904974842768,
+        "ci_low": -0.0021813114518867984,
+        "ci_high": 0.004798930824842763,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "live_minus_replay": {
+        "mean": 0.004534735220125788,
+        "ci_low": 0.002568875832547169,
+        "ci_high": 0.006976651455503145,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "delta_vs_LRU": {
+        "mean": -0.019432407125786158,
+        "ci_low": -0.02654602996006288,
+        "ci_high": -0.01306258993584905,
+        "n_pairs": 159,
+        "n_clusters": 53
+      }
+    }
+  },
+  "E2_W10000": {
+    "n_pairs": 159,
+    "n_traces": 53,
+    "mean_mr": {
+      "LRU": 0.5683576779245283,
+      "S3-FIFO": 0.5477020843899371,
+      "WAKMan_live": 0.5667376581383647,
+      "per_pair_best_static": 0.5443463533962264
+    },
+    "global_best_static": "S3-FIFO",
+    "WK1_delta_vs_LRU": {
+      "trace_cluster": {
+        "mean": -0.0016200197861635222,
+        "ci_low": -0.004057195996069182,
+        "ci_high": -0.00012180328270440248,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": -0.0016200197861635222,
+        "ci_low": -0.004207197827586208,
+        "ci_high": 5.536772091503319e-05,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": -0.0016200197861635222,
+        "ci_low": -0.0033240491827044027,
+        "ci_high": -0.0003083767231132073,
+        "n": 159
+      },
+      "counts": {
+        "positive": 9,
+        "negative": 6,
+        "zero": 144
+      }
+    },
+    "WK1_supported": true,
+    "WK2_delta_vs_global_best": {
+      "trace_cluster": {
+        "mean": 0.019035573748427667,
+        "ci_low": 0.011528688113364773,
+        "ci_high": 0.026854357211163516,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": 0.019035573748427667,
+        "ci_low": 0.0059072993856209115,
+        "ci_high": 0.032386296063235294,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": 0.019035573748427667,
+        "ci_low": 0.014135151146540877,
+        "ci_high": 0.024374086248742134,
+        "n": 159
+      },
+      "counts": {
+        "positive": 121,
+        "negative": 32,
+        "zero": 6
+      }
+    },
+    "WK2a_beats_best_static": false,
+    "WK2b_no_material_gain": {
+      "delta_0.02": true,
+      "delta_0.005": true
+    },
+    "mean_regret": {
+      "WAKMan": 0.022391304742138362,
+      "LRU": 0.024011324528301882,
+      "S3-FIFO": 0.003355730993710693
+    },
+    "max_regret": {
+      "WAKMan": 0.172046735,
+      "LRU": 0.202716938,
+      "S3-FIFO": 0.05128938800000005
+    },
+    "regret_diff_vs_LRU": {
+      "mean": -0.0016200197861635222,
+      "ci_low": -0.003941126119496856,
+      "ci_high": -0.00012462813962264184,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "regret_diff_vs_S3FIFO": {
+      "mean": 0.019035573748427667,
+      "ci_low": 0.011598216409433955,
+      "ci_high": 0.027167052231289304,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "lowest_mean_regret_claim_supported": false,
+    "pairs_wak_worse_than_per_pair_best": 121,
+    "diagnosis_cold_shadow_ties": {
+      "pairs_C_ge_W": 133,
+      "pairs_never_s3fifo": 144,
+      "pairs_never_s3fifo_with_C_ge_W": 133,
+      "pairs_never_s3fifo_with_C_lt_W": 11,
+      "pairs_always_s3fifo": 1
+    },
+    "switches_per_pair_mean": 6.056603773584905,
+    "share_windows_s3fifo": 0.03308057989235061,
+    "WK3_live_minus_replay": {
+      "trace_cluster": {
+        "mean": 0.0006581434591194955,
+        "ci_low": 6.274498726415072e-05,
+        "ci_high": 0.0017098833608490528,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": 0.0006581434591194955,
+        "ci_low": 3.0482826785714355e-05,
+        "ci_high": 0.0018128681308175975,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": 0.0006581434591194955,
+        "ci_low": 0.00011701406415094484,
+        "ci_high": 0.0014812266600628926,
+        "n": 159
+      },
+      "counts": {
+        "positive": 15,
+        "negative": 0,
+        "zero": 144
+      }
+    },
+    "WK3_supported": true
+  },
+  "E2_W250000": {
+    "n_pairs": 159,
+    "n_traces": 53,
+    "mean_mr": {
+      "LRU": 0.5685403216540881,
+      "S3-FIFO": 0.5479815441132075,
+      "WAKMan_live": 0.555966092289308,
+      "per_pair_best_static": 0.5445924570440251
+    },
+    "global_best_static": "S3-FIFO",
+    "WK1_delta_vs_LRU": {
+      "trace_cluster": {
+        "mean": -0.012574229364779874,
+        "ci_low": -0.018223767595911943,
+        "ci_high": -0.007787357297484274,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": -0.012574229364779874,
+        "ci_low": -0.020520873978494617,
+        "ci_high": -0.006485677566014154,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": -0.012574229364779874,
+        "ci_low": -0.016797098947798742,
+        "ci_high": -0.008849135608333331,
+        "n": 159
+      },
+      "counts": {
+        "positive": 20,
+        "negative": 84,
+        "zero": 55
+      }
+    },
+    "WK1_supported": true,
+    "WK2_delta_vs_global_best": {
+      "trace_cluster": {
+        "mean": 0.007984548176100632,
+        "ci_low": 0.003143485758176102,
+        "ci_high": 0.012836682316194965,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": 0.007984548176100632,
+        "ci_low": -0.00018856990060096281,
+        "ci_high": 0.016168150921679204,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": 0.007984548176100632,
+        "ci_low": 0.004512127580031445,
+        "ci_high": 0.0116330430581761,
+        "n": 159
+      },
+      "counts": {
+        "positive": 118,
+        "negative": 35,
+        "zero": 6
+      }
+    },
+    "WK2a_beats_best_static": false,
+    "WK2b_no_material_gain": {
+      "delta_0.02": true,
+      "delta_0.005": true
+    },
+    "mean_regret": {
+      "WAKMan": 0.011373635245283021,
+      "LRU": 0.02394786461006289,
+      "S3-FIFO": 0.0033890870691823905
+    },
+    "max_regret": {
+      "WAKMan": 0.11292736800000003,
+      "LRU": 0.20222610500000004,
+      "S3-FIFO": 0.05307305299999998
+    },
+    "regret_diff_vs_LRU": {
+      "mean": -0.012574229364779874,
+      "ci_low": -0.0183229315481132,
+      "ci_high": -0.007764489679088046,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "regret_diff_vs_S3FIFO": {
+      "mean": 0.007984548176100632,
+      "ci_low": 0.0032601506438679293,
+      "ci_high": 0.013045604383962264,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "lowest_mean_regret_claim_supported": false,
+    "pairs_wak_worse_than_per_pair_best": 124,
+    "diagnosis_cold_shadow_ties": {
+      "pairs_C_ge_W": 13,
+      "pairs_never_s3fifo": 55,
+      "pairs_never_s3fifo_with_C_ge_W": 13,
+      "pairs_never_s3fifo_with_C_lt_W": 42,
+      "pairs_always_s3fifo": 20
+    },
+    "switches_per_pair_mean": 3.0628930817610063,
+    "share_windows_s3fifo": 0.38635596082404594,
+    "WK3_live_minus_replay": {
+      "trace_cluster": {
+        "mean": 0.002527716610062892,
+        "ci_low": 0.0014447512344339642,
+        "ci_high": 0.003735979969811319,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster": {
+        "mean": 0.002527716610062892,
+        "ci_low": 0.0009291219642278123,
+        "ci_high": 0.004440138384825871,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "naive_pair": {
+        "mean": 0.002527716610062892,
+        "ci_low": 0.0015813508139937078,
+        "ci_high": 0.0035271437249999983,
+        "n": 159
+      },
+      "counts": {
+        "positive": 94,
+        "negative": 10,
+        "zero": 55
+      }
+    },
+    "WK3_supported": true
+  }
+}

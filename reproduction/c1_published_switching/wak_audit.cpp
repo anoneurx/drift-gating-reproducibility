@@ -34,7 +34,7 @@ static LiveScheduleResult liveFromLRU(const vector<string>& names, const vector<
                                       const vector<u32>& refs, size_t warm, size_t window,
                                       size_t nWin, int C) {
     LiveScheduleResult res; res.winMiss.assign(nWin, 0); res.didSwitch.assign(nWin, 0);
-    vector<u32> last(NP, 0); vector<uint16_t> cnt(NP, 1);
+    vector<u32> last(NP, 0); vector<uint16_t> cnt(NP, g_migCountInit);
     size_t cur = 0;  // names[0] == "LRU"
     auto pol = mkPolicy(names[cur], C);
     for (size_t i = 0; i < warm; i++) {

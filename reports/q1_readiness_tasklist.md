@@ -144,3 +144,10 @@ Review PDF: submission/HAP_TPDS_for_supervisor_review_2026-12-11_round2.pdf (48 
 - CACHEUS reversal on 2 of 3 corpora; LeCaR claim fails naively on all 3 (Sec. 12.2).
 - Review PDF: submission/HAP_TPDS_for_supervisor_review_2026-12-11_round4.pdf (48 pp). 12 pages; make test, make verify, check_paper_numbers pass.
 - Disk: traces_independent2/ (~1.4 GB, untracked) can be deleted after archiving checksums; /tmp is near full (old project folders /tmp/n13_suffixes, /tmp/planted_*), left for the user.
+
+## Round 5 (2026-12-12/13): supervisor's five mandatory fixes
+- 1 headline: leads with 24/159 pairs at |live - replay| >= 0.02; mean +0.0085 stated as small. 2 planted v3: PV1-PV5 pass. 3 claims limited to one migration mechanism (ghost transfer exploratory). 4 S3-FIFO makes libCacheSim's choices in the held-out and independent studies (18/18; 324/324 pairs). 5 cover page removed; DOI still pending (user mints it from the final version).
+- Error found and fixed: access counts handed over at a switch started at 1 instead of 0 (P2, P6, WAKMan, ghost tools). All affected runs repeated, including case study, planted v1/v2, calibration. Superseded files: results/count1_superseded/, results/lcs_primary_count1/.
+- Changed conclusions: case-study P2 error is no longer material or significant (controller6 +0.0001); UMass now 6/6; WAKMan reversal only on held-out.
+- Idealized-state file was stale (before the Dec 3 S3-FIFO fix); rerun.
+- Summary for the user: MORNING_REPORT.md.

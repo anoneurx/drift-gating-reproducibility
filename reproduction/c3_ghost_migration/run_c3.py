@@ -1,13 +1,14 @@
 """C3 (exploratory): execute each held-out pair's beta=0 modern6 replay schedule
 under lossy, native-ghost and history-ghost migration (src/ghost_migration_study).
 Per-pair output is cached in results/c3_ghost_migration/pairs/ so runs resume."""
-import csv, subprocess, sys
+import csv, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BIN = ROOT / "src/ghost_migration_study"
-OUT = ROOT / "results/c3_ghost_migration/pairs"
+OUT = ROOT / os.environ.get("C3_OUT", "results/c3_ghost_migration") / "pairs"
+OUT.mkdir(parents=True, exist_ok=True)
 CAPS = (0.01, 0.05, 0.10)
 POOL = sys.argv[1] if len(sys.argv) > 1 else "modern6"
 WORKERS = int(sys.argv[2]) if len(sys.argv) > 2 else 6

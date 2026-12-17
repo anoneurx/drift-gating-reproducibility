@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "results/bytesim"
+OUT = Path(os.environ.get("BYTESIM_OUT", ROOT / "results/bytesim"))
 DELTA = 0.02
 B = 10_000
 

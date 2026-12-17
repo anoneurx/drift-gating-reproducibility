@@ -11,7 +11,7 @@ checks = [
     ('69.4\\%', 'per-trace share'),
     ('11.8\\%', 'per-pair static share'),
     ('18.8\\%', 'within-trace share'),
-    ('0.0033', 'state-aware mean gain beta=0'),
+    ('0.0034', 'state-aware mean gain beta=0'),
     ('0.0013', 'state-aware mean gain beta=1'),
     ('0.5166', 'S3-FIFO mean'),
     ('0.5151', 'CAR mean'),
@@ -20,16 +20,21 @@ checks = [
     ('52.8\\%', 'FullShadow top-1 agreement (=1-47.2%)'),
     ('4{,}770', 'ContShadow evals count'),
     ('4{,}794', 'FullShadow evals count'),
-    ('850 positive post-switch divergences', 'calibrated positive count'),
+    ('852 positive post-switch divergences', 'calibrated positive count'),
     ('We evaluate 17 pre-specified online switching controllers', 'controller accounting (protocol ab5841c)'),
-    ('$89/264$', 'controller6 live worse than replay (state_aware.csv)'),
+    ('$93/264$', 'controller6 live worse than replay (state_aware.csv)'),
     ('the largest improvement compatible with the data is $0.0027$', 'T1 non-superiority family-macro (17 primary)'),
     ('$0.0269$ family-macro, $0.0347$ pair-weighted', 'T1 smallest upper bounds (17 primary)'),
-    ('$+1{,}213$', 'extra misses per switched window'),
+    ('$+1{,}094$', 'extra misses per switched window'),
 ]
 bad = [
+    ('850 positive post-switch divergences', 'calibrated positive count before the correction'),
     ('849 positive post-switch divergences', 'stale calibrated positive count'),
     ('1{,}211', 'stale extra-miss count'),
+    ('1{,}213', 'extra-miss count before the access-count correction'),
+    ('@CS', 'unfilled placeholder'),
+    ('$89/264$', 'case-study P2 count before the correction'),
+    ('$130/159$', 'held-out P2 count of the first run'),
     ('can rule out large regressions', 'removed MDE wording'),
     ('P1--P6', 'stale six-step protocol label'),
     ('19 pre-specified', 'stale controller count (protocol lists 17)'),
@@ -132,12 +137,39 @@ for needle, label in rv:
 import pandas as _pd
 _c = _pd.read_csv('tests/external_validation/car_diff_diagnosis.csv')
 _d1, _d2 = _c.ours_sim - _c.model_paper, _c.lcs_sim - _c.model_paper
-_h = json.load(open('results/holdout/exploratory_hc4_modern5.json'))['T_minus_S']['trace_cluster']
+_h = json.load(open('results/lcs_primary/holdout/summary.json'))['modern5']['HC4']['T_minus_S']['trace_cluster']
 for needle, label in ((f"${_d1.mean():+.4f}$ on average (at most ${_d1.abs().max():.4f}$)", 'CAR ours vs published'),
                       (f"by ${_d2.mean():+.4f}$ (at most ${_d2.abs().max():.4f}$)", 'CAR lcs vs published'),
                       (f"${_h['mean']:.4f}$ $[{_h['ci_low']:.4f}, {_h['ci_high']:.4f}]$ still excludes 0", 'HC4 without CAR')):
     found = needle in tex
     print(('OK' if found else 'MISS') + '\treview2 ' + label + '\t' + needle[:80])
     if not found: ok = False
+
+# Supervisor round 5 (2026-12-13): headline numbers, formatted from the final result files.
+HO = json.load(open('results/lcs_primary/holdout/summary.json'))
+MP = json.load(open('results/reproduced_statistics/case_study_numbers.json'))
+_p = _pd.read_csv('results/planted_control_v2/planted_v2.csv')
+_ab = _p[(_p.pool == 'modern6') & (_p.window == 50000) & (_p.types == 'AB') & (_p.K >= 3)].p6_gain
+V3 = json.load(open('results/planted_control_v3/summary.json'))
+h1 = HO['HC1_live_vs_replay_modern6']['trace_cluster']; h2 = HO['HC2_beam_gain_modern6']['trace_cluster']
+c6 = MP['controller6_b0_B4']
+_n = round(159 * json.load(open('results/material_pairs/summary_lcs.json'))['holdout_shares_trace_cluster']['modern6']['abs_ge_0.02']['share'])
+r5 = [(f'{_n} of 159 pairs', 'headline: pairs with |live - replay| >= delta'),
+      (f"$+{h1['mean']:.4f}$", 'HC1 mean error'), (f"${h2['mean']:.4f}$", 'HC2 mean gain'),
+      (f"${_ab.min():.3f}$--${_ab.max():.3f}$", 'planted v2 unplanned gains'),
+      (f"${c6['live_worse']}/264$", 'case-study P2 count'),
+      (f"$+{c6['live_minus_replay'][0]:.4f}$", 'case-study P2 mean error'),
+      (f"${c6['max_gain'][0]:.4f}$", 'case-study largest P6 gain')]
+for needle, label in r5:
+    found = needle in tex
+    print(('OK' if found else 'MISS') + '\tround5 ' + label + '\t' + needle)
+    if not found: ok = False
+def _walk(x):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k in ('pass', 'passed'): yield v
+            yield from _walk(v)
+_v = list(_walk(V3)); print(('OK' if _v and all(_v) else 'MISS') + f'\tround5 planted v3: {sum(map(bool, _v))}/{len(_v)} criteria pass')
+ok = ok and bool(_v) and all(_v)
 
 print('OVERALL','OK' if ok else 'MISS')

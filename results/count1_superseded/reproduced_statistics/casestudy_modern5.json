@@ -1,0 +1,57 @@
+{
+ "label": "exploratory; case study, modern5 (CAR- and LFU-A-free)",
+ "n_pairs": 264,
+ "n_families": 30,
+ "global_best_static": "S3-FIFO",
+ "global_best_static_mean": 0.5165896498060606,
+ "counts": {
+  "live_worse": 83,
+  "live_better": 38,
+  "tied": 143,
+  "beam_pairs_ge_0.02": 11,
+  "pair_static_mismatch": 0
+ },
+ "total": {
+  "mean": 0.00716311954469697,
+  "ci_low": 0.003117835219035831,
+  "ci_high": 0.011912339214197919
+ },
+ "global_to_trace": {
+  "mean": 0.006017606942045453,
+  "ci_low": 0.0023403493908456586,
+  "ci_high": 0.01048359859958141,
+  "share_pct": 84.00818811547592
+ },
+ "trace_to_pair": {
+  "mean": 0.0007179374886363645,
+  "ci_low": 0.00018574465955759076,
+  "ci_high": 0.0015083178258848142,
+  "share_pct": 10.022693103982483
+ },
+ "pair_to_oracle": {
+  "mean": 0.0004275751140151518,
+  "ci_low": 0.00024426248073826774,
+  "ci_high": 0.0006759781186291901,
+  "share_pct": 5.969118780541587
+ },
+ "live_minus_replay": {
+  "mean": 0.000270612575757578,
+  "ci_low": -0.0003120717072178781,
+  "ci_high": 0.0008454437446300444
+ },
+ "beam_gain_b0": {
+  "mean": 0.0029849431590909087,
+  "ci_low": 0.0009012258500050888,
+  "ci_high": 0.005828652668649835
+ },
+ "beam_gain_b1": {
+  "mean": 0.0013405007196969697,
+  "ci_low": 4.209267751937986e-05,
+  "ci_high": 0.0034516941080424478
+ },
+ "beam_minus_replay": {
+  "mean": -0.002557368049242425,
+  "ci_low": -0.005295915712959958,
+  "ci_high": -0.0004039256560071173
+ }
+}

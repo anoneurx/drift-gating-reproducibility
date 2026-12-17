@@ -11,8 +11,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BIN = ROOT / "src/bytesim"
-OUT = ROOT / "results/bytesim"
+BIN = Path(os.environ.get("BYTESIM_BIN", ROOT / "src/bytesim"))
+OUT = Path(os.environ.get("BYTESIM_OUT", ROOT / "results/bytesim"))
 ROWS = OUT / "rows"
 CAPS = (0.01, 0.05, 0.10)
 OBJ = ("byte", "obj")

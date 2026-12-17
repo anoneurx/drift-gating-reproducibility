@@ -188,6 +188,64 @@ struct S3FIFO : Policy {  // small FIFO 10% bytes, main FIFO with reinsertion, g
     unique_ptr<Policy> clone() const override { return make_unique<S3FIFO>(*this); }
 };
 
+// S3-FIFO as implemented in libCacheSim S3FIFO.c (commit 9fb64ef) with object sizes, S3-FIFO-paper parameters
+// (small 0.10, ghost 0.90, move-to-main-threshold 1). Selected with HAP_S3FIFO=lcs. Queue capacities and the ghost
+// are in bytes; an object larger than the small queue is refused without eviction, one equal to it after eviction.
+struct S3FIFOLCS : Policy {
+    DLL S, M; unordered_map<u32, pair<uint8_t, u32>> m;
+    DLL G; unordered_map<u32, u32> gm;
+    u64 Sc, Mc, Gc; bool evicted = false;
+    explicit S3FIFOLCS(u64 c) : Policy(c), Sc((u64)((double)c * 0.10)), Mc(c - Sc), Gc((u64)((double)c * 0.90)) {}
+    void ghostAdd(u32 id, u32 sz) {
+        if (gm.count(id) || sz > Gc) return;
+        while (G.bytes + sz > Gc) { u32 t = G.tail; gm.erase(G.v[t].id); G.unlink(t); }
+        gm[id] = G.push_front(id, sz);
+    }
+    void evictMain() {
+        while (M.n > 0) {
+            u32 t = M.tail; auto x = M.v[t]; M.unlink(t);
+            if (x.freq >= 1) m[x.id] = {1, M.push_front(x.id, x.sz, 0, (uint8_t)(x.freq - 1))};
+            else { m.erase(x.id); return; }
+        }
+    }
+    void evictSmall() {
+        while (S.n > 0) {
+            u32 t = S.tail; auto x = S.v[t]; S.unlink(t);
+            if (x.freq >= 1) m[x.id] = {1, M.push_front(x.id, x.sz, 0, 0)};
+            else { m.erase(x.id); ghostAdd(x.id, x.sz); return; }
+        }
+    }
+    bool access(u32 id, u32 sz) override {
+        auto it = m.find(id);
+        if (it != m.end()) {
+            auto& nd = (it->second.first ? M : S).v[it->second.second];
+            if (nd.freq < 3) nd.freq++;  // only min(freq, 3) is ever used
+            return true;
+        }
+        bool g = false;
+        auto gi = gm.find(id);
+        if (gi != gm.end()) { G.unlink(gi->second); gm.erase(gi); g = true; }
+        if (sz > Sc || sz > cap) return false;
+        while (S.bytes + M.bytes + sz > cap) {
+            evicted = true;
+            if (M.bytes > Mc || S.bytes == 0) evictMain(); else evictSmall();
+        }
+        if (g) { m[id] = {1, M.push_front(id, sz)}; return false; }
+        if (sz >= Sc) return false;
+        if (!evicted && S.bytes >= Sc) m[id] = {1, M.push_front(id, sz)};
+        else m[id] = {0, S.push_front(id, sz)};
+        return false;
+    }
+    void residents(vector<u32>& o) const override { for (auto& kv : m) o.push_back(kv.first); }
+    void insertLoaded(u32 id, u32 sz, uint16_t c) override {  // same migration rule as S3FIFO above
+        if (c >= 2) m[id] = {1, M.push_front(id, sz)};
+        else m[id] = {0, S.push_front(id, sz)};
+    }
+    unique_ptr<Policy> clone() const override { return make_unique<S3FIFOLCS>(*this); }
+};
+
+static const bool g_lcs = [] { const char* e = getenv("HAP_S3FIFO"); return e && string(e) == "lcs"; }();
+
 struct TwoQ : Policy {  // A1in FIFO 25% bytes, A1out ghost (50% of |Am|), Am LRU
     DLL A1, Am; unordered_map<u32, pair<uint8_t, u32>> m; Ghost G;
     using Policy::Policy;
@@ -218,13 +276,53 @@ struct TwoQ : Policy {  // A1in FIFO 25% bytes, A1out ghost (50% of |Am|), Am LR
     unique_ptr<Policy> clone() const override { return make_unique<TwoQ>(*this); }
 };
 
+// 2Q as implemented in libCacheSim TwoQ.c (commit 9fb64ef) with object sizes: Ain 25%, ghost Aout 50%, Am 75% of the
+// capacity, all in bytes. Selected with HAP_S3FIFO=lcs (the size-aware pool then matches libCacheSim throughout).
+struct TwoQLCS : Policy {
+    DLL A1, Am, G; unordered_map<u32, pair<uint8_t, u32>> m; unordered_map<u32, u32> gm;
+    u64 Ac, Gc, Mc;
+    explicit TwoQLCS(u64 c) : Policy(c), Ac((u64)((double)c * 0.25)), Gc((u64)((double)c * 0.5)), Mc(c - Ac) {}
+    void dropAm() { u32 t = Am.tail; m.erase(Am.v[t].id); Am.unlink(t); }
+    void evict() {
+        if (Am.bytes > 0 && A1.bytes <= Ac) { dropAm(); return; }
+        u32 t = A1.tail; auto x = A1.v[t]; A1.unlink(t); m.erase(x.id);
+        if (gm.count(x.id) || x.sz > Gc) return;
+        while (G.bytes + x.sz > Gc) { u32 g = G.tail; gm.erase(G.v[g].id); G.unlink(g); }
+        gm[x.id] = G.push_front(x.id, x.sz);
+    }
+    bool access(u32 id, u32 sz) override {
+        auto it = m.find(id);
+        if (it != m.end()) {
+            if (it->second.first == 1) { Am.unlink(it->second.second); it->second.second = Am.push_front(id, sz); }
+            return true;
+        }
+        bool g = false;
+        auto gi = gm.find(id);
+        if (gi != gm.end()) { G.unlink(gi->second); gm.erase(gi); g = true; }
+        if (sz > Ac || sz > cap) return false;
+        while (A1.bytes + Am.bytes + sz > cap) evict();
+        if (g) {
+            if (sz > Mc) return false;
+            while (Am.bytes + sz > Mc) dropAm();
+            m[id] = {1, Am.push_front(id, sz)};
+        } else m[id] = {0, A1.push_front(id, sz)};
+        return false;
+    }
+    void residents(vector<u32>& o) const override { for (auto& kv : m) o.push_back(kv.first); }
+    void insertLoaded(u32 id, u32 sz, uint16_t c) override {  // same migration rule as TwoQ above
+        if (c >= 2) m[id] = {1, Am.push_front(id, sz)};
+        else m[id] = {0, A1.push_front(id, sz)};
+    }
+    unique_ptr<Policy> clone() const override { return make_unique<TwoQLCS>(*this); }
+};
+
 static const vector<string> POOL = {"LRU", "CLOCK", "2Q", "S3-FIFO", "SIEVE"};
 
 static unique_ptr<Policy> mk(const string& n, u64 cap) {
     if (n == "LRU") return make_unique<LRU>(cap);
     if (n == "CLOCK") return make_unique<CLOCK>(cap);
-    if (n == "2Q") return make_unique<TwoQ>(cap);
-    if (n == "S3-FIFO") return make_unique<S3FIFO>(cap);
+    if (n == "2Q") { if (g_lcs) return make_unique<TwoQLCS>(cap); return make_unique<TwoQ>(cap); }
+    if (n == "S3-FIFO") { if (g_lcs) return make_unique<S3FIFOLCS>(cap); return make_unique<S3FIFO>(cap); }
     if (n == "SIEVE") return make_unique<SIEVE>(cap);
     fprintf(stderr, "unknown policy %s\n", n.c_str()); exit(2);
 }

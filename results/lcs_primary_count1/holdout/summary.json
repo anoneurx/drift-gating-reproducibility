@@ -1,0 +1,530 @@
+{
+  "corpus": {
+    "n_traces": 53,
+    "strata": {
+      "msr": 8,
+      "cloudphysics": 8,
+      "twitter": 8,
+      "alibabaBlock": 8,
+      "tencentBlock": 8,
+      "metaStorage": 5,
+      "metaCDN": 3,
+      "wiki": 3,
+      "tencentPhoto": 2
+    },
+    "refs_total": 259854072,
+    "refs_median": 5000000.0,
+    "wss_median": 1771418.0
+  },
+  "HC1_live_vs_replay_modern6": {
+    "trace_cluster": {
+      "mean": 0.014352893333333333,
+      "ci_low": 0.01064513998207547,
+      "ci_high": 0.018181682713207553,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.014352893333333333,
+      "ci_low": 0.008454539623234957,
+      "ci_high": 0.020714434490267466,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "counts": {
+      "live_worse": 144,
+      "live_better": 5,
+      "tied": 10
+    },
+    "supported": true
+  },
+  "HC2_beam_gain_modern6": {
+    "trace_cluster": {
+      "mean": 0.002563408817610063,
+      "ci_low": 0.0005732316022012579,
+      "ci_high": 0.0054561152833333335,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.002563408817610063,
+      "ci_low": 0.00011692431920223582,
+      "ci_high": 0.005299106178804348,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "pairs_ge_delta": 4,
+    "supported": true
+  },
+  "HC3_controllers_modern6": {
+    "n_primary": 17,
+    "non_superiority": 17,
+    "equivalence": 17,
+    "ci_below_zero (controller better)": 0,
+    "ci_above_zero (controller worse)": 12,
+    "largest_compatible_improvement": 0.000936595461006288,
+    "supported": true
+  },
+  "HC4_decomposition_modern6": {
+    "global_best_static": "S3-FIFO",
+    "total": {
+      "mean": 0.010883668647798743,
+      "ci_low": 0.008320542003144651,
+      "ci_high": 0.013639477478930821,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "T": {
+      "mean": 0.006319361182389936,
+      "ci_low": 0.004187722825471698,
+      "ci_high": 0.008744254585849051,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "P": {
+      "mean": 0.001213110735849058,
+      "ci_low": 0.0006779578201257878,
+      "ci_high": 0.0019200418588050355,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "S": {
+      "mean": 0.003351196729559746,
+      "ci_low": 0.0022753473757861613,
+      "ci_high": 0.004540732847641508,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "T_minus_S": {
+      "trace_cluster": {
+        "mean": 0.00296816445283019,
+        "ci_low": 0.0005593305599056562,
+        "ci_high": 0.005592773107075476,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.00296816445283019,
+        "ci_low": -0.0010683932339181283,
+        "ci_high": 0.007676726109437041,
+        "n_pairs": 159,
+        "n_clusters": 9
+      }
+    },
+    "shares_pct": {
+      "T": 58.0627855081572,
+      "P": 11.146156457955136,
+      "S": 30.791058033887644
+    },
+    "supported": true
+  },
+  "HC5_p3_control": {
+    "n_control_pairs": 159,
+    "n_ge_delta": 0,
+    "share_ge_delta": 0.0,
+    "max_gain": 0.0007738769999999784,
+    "mean_gain": 0.00010793147169811379,
+    "supported": true
+  },
+  "S1_controller6": {
+    "HC1": {
+      "trace_cluster": {
+        "mean": 0.017668412194968553,
+        "ci_low": 0.013943772444496851,
+        "ci_high": 0.021544204435691824,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.017668412194968553,
+        "ci_low": 0.012763252278751068,
+        "ci_high": 0.022935932923809518,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "counts": {
+        "live_worse": 144,
+        "live_better": 5,
+        "tied": 10
+      },
+      "supported": true
+    },
+    "HC2": {
+      "trace_cluster": {
+        "mean": 0.0024068863333333336,
+        "ci_low": 0.0004287446617924528,
+        "ci_high": 0.0055884808202830176,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0024068863333333336,
+        "ci_low": 0.00016004182354166675,
+        "ci_high": 0.005322543120820463,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "pairs_ge_delta": 3,
+      "supported": true
+    },
+    "HC4": {
+      "global_best_static": "S3-FIFO",
+      "total": {
+        "mean": 0.009970596283018869,
+        "ci_low": 0.0074748996311320755,
+        "ci_high": 0.012672980842767296,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T": {
+        "mean": 0.005449750226415095,
+        "ci_low": 0.0034553336765723273,
+        "ci_high": 0.007729911547641511,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "P": {
+        "mean": 0.0012046325094339637,
+        "ci_low": 0.0006812112652515728,
+        "ci_high": 0.0018311961210691827,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "S": {
+        "mean": 0.00331621354716981,
+        "ci_low": 0.0020924108253144672,
+        "ci_high": 0.0046859675921383645,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T_minus_S": {
+        "trace_cluster": {
+          "mean": 0.0021335366792452847,
+          "ci_low": -0.00027628353694968355,
+          "ci_high": 0.004680717844339621,
+          "n_pairs": 159,
+          "n_clusters": 53
+        },
+        "stratum_cluster_sensitivity": {
+          "mean": 0.0021335366792452847,
+          "ci_low": -0.0018697894592043026,
+          "ci_high": 0.006746947677964064,
+          "n_pairs": 159,
+          "n_clusters": 9
+        }
+      },
+      "shares_pct": {
+        "T": 54.6582177406649,
+        "P": 12.081850224801485,
+        "S": 33.25993203453361
+      },
+      "supported": false
+    },
+    "HC3": {
+      "n_primary": 17,
+      "non_superiority": 17,
+      "equivalence": 12,
+      "ci_below_zero (controller better)": 0,
+      "ci_above_zero (controller worse)": 17,
+      "largest_compatible_improvement": -0.0044947174709119445,
+      "supported": true
+    }
+  },
+  "S2_beta1_modern6": {
+    "HC1": {
+      "trace_cluster": {
+        "mean": -0.0002927165157232705,
+        "ci_low": -0.0010433131466981132,
+        "ci_high": 0.00013889361635220076,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": -0.0002927165157232705,
+        "ci_low": -0.0010107335740740743,
+        "ci_high": 0.00012741151567073145,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "counts": {
+        "live_worse": 6,
+        "live_better": 1,
+        "tied": 152
+      },
+      "supported": false
+    },
+    "HC2": {
+      "trace_cluster": {
+        "mean": 0.0011797124842767297,
+        "ci_low": 0.0,
+        "ci_high": 0.0035389911320754725,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0011797124842767297,
+        "ci_low": 0.0,
+        "ci_high": 0.003539137452830189,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "pairs_ge_delta": 1,
+      "supported": true
+    }
+  },
+  "S4_by_stratum_modern6_beta0": {
+    "alibabaBlock": {
+      "stateaware_gain_vs_best_static": 0.005158,
+      "live_minus_replay": 0.015935,
+      "best_static_miss_ratio": 0.403459
+    },
+    "cloudphysics": {
+      "stateaware_gain_vs_best_static": 0.000195,
+      "live_minus_replay": 0.030563,
+      "best_static_miss_ratio": 0.586035
+    },
+    "metaCDN": {
+      "stateaware_gain_vs_best_static": 0.0,
+      "live_minus_replay": 0.014695,
+      "best_static_miss_ratio": 0.533859
+    },
+    "metaStorage": {
+      "stateaware_gain_vs_best_static": 1.2e-05,
+      "live_minus_replay": 0.011153,
+      "best_static_miss_ratio": 0.495146
+    },
+    "msr": {
+      "stateaware_gain_vs_best_static": 0.010077,
+      "live_minus_replay": 0.00775,
+      "best_static_miss_ratio": 0.74355
+    },
+    "tencentBlock": {
+      "stateaware_gain_vs_best_static": 0.001539,
+      "live_minus_replay": 0.017254,
+      "best_static_miss_ratio": 0.561534
+    },
+    "tencentPhoto": {
+      "stateaware_gain_vs_best_static": 0.0,
+      "live_minus_replay": 0.014117,
+      "best_static_miss_ratio": 0.761976
+    },
+    "twitter": {
+      "stateaware_gain_vs_best_static": 7e-06,
+      "live_minus_replay": 0.002854,
+      "best_static_miss_ratio": 0.370858
+    },
+    "wiki": {
+      "stateaware_gain_vs_best_static": 0.0,
+      "live_minus_replay": 0.01259,
+      "best_static_miss_ratio": 0.568926
+    }
+  },
+  "modern5": {
+    "HC1": {
+      "trace_cluster": {
+        "mean": 0.012837162000000003,
+        "ci_low": 0.009561139833805039,
+        "ci_high": 0.01628608415314465,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.012837162000000003,
+        "ci_low": 0.007811099234848489,
+        "ci_high": 0.018410102908071064,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "counts": {
+        "live_worse": 143,
+        "live_better": 5,
+        "tied": 11
+      },
+      "supported": true
+    },
+    "HC2": {
+      "trace_cluster": {
+        "mean": 0.002268170779874214,
+        "ci_low": 0.000481199908018868,
+        "ci_high": 0.004984897074213837,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.002268170779874214,
+        "ci_low": 0.00020884517435083502,
+        "ci_high": 0.005010482069414141,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "pairs_ge_delta": 3,
+      "supported": true
+    },
+    "HC4": {
+      "global_best_static": "S3-FIFO",
+      "total": {
+        "mean": 0.009324710716981136,
+        "ci_low": 0.006919203686949688,
+        "ci_high": 0.011945901832389942,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T": {
+        "mean": 0.0053049544591194965,
+        "ci_low": 0.0033050637932389958,
+        "ci_high": 0.007571776406761004,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "P": {
+        "mean": 0.0012760944528301898,
+        "ci_low": 0.0006554752698113226,
+        "ci_high": 0.0020605917380503145,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "S": {
+        "mean": 0.0027436618050314496,
+        "ci_low": 0.001783797404245281,
+        "ci_high": 0.003805380992767297,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T_minus_S": {
+        "trace_cluster": {
+          "mean": 0.002561292654088047,
+          "ci_low": 0.0003088711911949669,
+          "ci_high": 0.004966603802830185,
+          "n_pairs": 159,
+          "n_clusters": 53
+        },
+        "stratum_cluster_sensitivity": {
+          "mean": 0.002561292654088047,
+          "ci_low": -0.0008856926022875813,
+          "ci_high": 0.006880204845604888,
+          "n_pairs": 159,
+          "n_clusters": 9
+        }
+      },
+      "shares_pct": {
+        "T": 56.89135695607905,
+        "P": 13.685083554456089,
+        "S": 29.42355948946486
+      },
+      "supported": true
+    },
+    "HC3": {
+      "n_primary": 17,
+      "non_superiority": 17,
+      "equivalence": 17,
+      "ci_below_zero (controller better)": 0,
+      "ci_above_zero (controller worse)": 12,
+      "largest_compatible_improvement": 0.001120987128301889,
+      "supported": true,
+      "delta_range": [
+        0.003175507075471699,
+        0.011042409496855346
+      ],
+      "non_superior_at_0.01": 17,
+      "non_superior_at_0.005": 17
+    },
+    "HC5": {
+      "n_control_pairs": 159,
+      "n_ge_delta": 0,
+      "max_gain": 0.0007712240000000148,
+      "supported": true
+    },
+    "beam_vs_replay_modern6": {
+      "trace_cluster": {
+        "mean": 0.0007877879056603761,
+        "ci_low": -0.002107449014150946,
+        "ci_high": 0.0029103627048742155,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0007877879056603761,
+        "ci_low": -0.001908012137431967,
+        "ci_high": 0.0036583785866666618,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "better": 14,
+      "worse": 136
+    },
+    "live_vs_best_static_modern6": {
+      "trace_cluster": {
+        "mean": 0.011001696603773588,
+        "ci_low": 0.007756655029716984,
+        "ci_high": 0.014163618157861643,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.011001696603773588,
+        "ci_low": 0.006223560559027779,
+        "ci_high": 0.01613789296,
+        "n_pairs": 159,
+        "n_clusters": 9
+      }
+    },
+    "means_modern6": {
+      "best_static_miss_ratio": 0.5402175435660377,
+      "independent_miss_ratio": 0.5368663468364779,
+      "independent_live_miss_ratio": 0.5512192401698114,
+      "stateaware_miss_ratio": 0.5376541347421383
+    },
+    "max_beam_gain_modern6": {
+      "trace": "msr__msr_prxy_0",
+      "cap_frac": "0.01",
+      "stateaware_gain_vs_best_static": "0.175451633"
+    },
+    "replay_pairs_ge_delta_modern6": 3,
+    "beam_vs_replay_modern5": {
+      "trace_cluster": {
+        "mean": 0.00047549103144654256,
+        "ci_low": -0.0023025040268867874,
+        "ci_high": 0.002422095988207545,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.00047549103144654256,
+        "ci_low": -0.001992526372542464,
+        "ci_high": 0.0028946185267853123,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "better": 11,
+      "worse": 139
+    },
+    "live_vs_best_static_modern5": {
+      "trace_cluster": {
+        "mean": 0.010093500194968555,
+        "ci_low": 0.007242088916509436,
+        "ci_high": 0.013057481550943393,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.010093500194968555,
+        "ci_low": 0.006196020505747124,
+        "ci_high": 0.01450886299624988,
+        "n_pairs": 159,
+        "n_clusters": 9
+      }
+    },
+    "means_modern5": {
+      "best_static_miss_ratio": 0.5411689665723272,
+      "independent_miss_ratio": 0.5384253047672956,
+      "independent_live_miss_ratio": 0.5512624667672956,
+      "stateaware_miss_ratio": 0.5389007957987422
+    },
+    "max_beam_gain_modern5": {
+      "trace": "msr__msr_prxy_0",
+      "cap_frac": "0.01",
+      "stateaware_gain_vs_best_static": "0.171727347"
+    },
+    "replay_pairs_ge_delta_modern5": 2
+  }
+}
