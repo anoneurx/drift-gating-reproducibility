@@ -1,0 +1,113 @@
+# Experiment plan
+
+Working title: *Switching Cache Policies at Runtime: State Translation in the Linux Kernel and Redis*
+Target venue: Journal of Systems Architecture (Elsevier). See `guidance/jsa-author-guidelines.md`.
+Plan written: 2026-12-18. Nothing in this plan has been run yet.
+
+## Question
+
+What happens when a running system changes its cache-eviction policy in place, and when does that
+switch pay off? We study two real mechanisms:
+
+- **Redis:** `CONFIG SET maxmemory-policy` (for example `allkeys-lru` ↔ `allkeys-lfu`) on a live server.
+- **Linux kernel:** writing `/sys/kernel/mm/lru_gen/enabled` toggles the multi-generational LRU (MGLRU)
+  and the classic active/inactive LRU at runtime. When it does, the kernel moves every folio between the
+  two list structures.
+
+## Rules
+
+1. Each experiment below is fixed here before it is run: workload, conditions, metrics, repetitions
+   and the comparison that decides the outcome. Any change is logged in the "Deviations" section,
+   with its date and reason, before the affected run.
+2. Every result is reported as it comes out, including null and negative results. No rerunning
+   until the numbers look better.
+3. Seeds, software versions and hardware are recorded with every result file.
+
+## Prior evidence (from the earlier HAP project, not results of this paper)
+
+- On 159 trace/capacity pairs, live oracle-schedule switching in Redis 8.0.6 was worse than the best
+  static policy by a mean of 0.28 percentage points of miss ratio (95% CI −0.47 to −0.12). The oracle
+  headroom was 0.16 points. Switching on those traces did not pay off.
+- An earlier QEMU run of the MGLRU toggle saw zero refaults because the workload never created memory
+  pressure (anonymous memory, no swap, cgroup limit above the working set). It is a null run and is
+  not reused.
+
+These motivate R1/R2: one candidate reason that live switching underperforms is the state the old
+policy leaves behind.
+
+## Redis
+
+### R1: State left behind at a switch
+
+Hypothesis: Redis keeps LRU and LFU metadata in the same 24-bit `lru` field of each object and does
+not convert it on `CONFIG SET maxmemory-policy`. After LRU→LFU, existing keys therefore carry an LFU
+counter equal to the low 8 bits of their LRU clock (unrelated to their access frequency), and after
+LFU→LRU their idle time is computed from a packed (decay-time, counter) value.
+
+Steps:
+1. Read the Redis 8.0.6 source (`object.c`, `evict.c`, `config.c`) and confirm or refute the
+   hypothesis from the code.
+2. Direct probe: fill a server under `allkeys-lru` with keys of known, controlled access counts,
+   switch to `allkeys-lfu`, and read `OBJECT FREQ` for every key. Repeat in the other direction with
+   `OBJECT IDLETIME`. Measure the rank correlation between the true access count and the value Redis
+   reports, before and after the switch.
+3. Eviction effect: a workload with a stable hot set, switched once at a fixed point; record per-window
+   miss ratio for the 10 windows after the switch, against a static run of the target policy started
+   from an empty cache and from a warmed cache.
+
+Outcome measure: miss-ratio excess over the static target policy in the windows after the switch,
+and the time until it falls within the static run's run-to-run noise (measured from 5 repetitions).
+If the code shows that the state is converted, R1 is reported as a negative finding and R2 is dropped.
+
+### R2: State translation on switch (only if R1 confirms the problem)
+
+A small Redis patch that, on a policy change, rewrites each object's `lru` field into the target
+policy's format (LRU→LFU: counter from recency rank; LFU→LRU: recency from the decay timestamp).
+Two variants: eager (a full keyspace pass at the switch) and lazy (convert on the next access or
+eviction sample).
+
+Metrics: transient miss-ratio excess (as in R1), time the switch blocks the server (eager variant),
+p50/p99 request latency in the 1 s around the switch, and memory overhead. Stock vs eager vs lazy,
+5 repetitions each.
+
+### R3: Workloads with phase changes
+
+Workloads where LRU and LFU differ by a large margin: popularity shift (a stable hot set replaced by
+a new one), scan bursts over a stable hot set, and production traces already in the HAP repo with
+detected phase changes. Conditions: static LRU, static LFU, oracle schedule, and an online controller
+(fixed before the run: decide from miss ratio over the last window with a fixed hysteresis), each
+on stock Redis and on the R2 patch.
+
+Metrics: miss ratio, throughput, p99 latency. Decision: is the online controller on the patched
+server better than the best static policy, with a 95% bootstrap CI that excludes zero?
+
+## Kernel
+
+### K1: Working testbed
+
+QEMU/KVM guest, Linux 6.6.1 (or a newer stable release, recorded), a file-backed workload on a virtio
+disk (`cache=none` on the host, so guest reads reach the device) inside a memory cgroup whose limit is
+below the working set. Acceptance check before any measurement: the workload produces refaults and
+reclaim (`workingset_refault_file`, `pgscan`, `pgsteal` > 0) in every condition.
+
+### K2: Cost of the toggle
+
+Time to complete the `lru_gen/enabled` write (both directions) as the amount of resident page cache
+grows (e.g. 0.25, 0.5, 1, 2, 4 GiB), and the refaults and runtime excess in the seconds after it.
+10 repetitions per point.
+
+### K3: Static vs switched
+
+Workloads with phases known to favor one of the two designs (sequential scan, looping access larger
+than memory, Zipf-skewed random access), run under static classic LRU, static MGLRU, an oracle
+schedule, and an online switcher (refault-rate trigger, parameters fixed before the run).
+Metrics: runtime, refaults, major faults. 5 repetitions. Same decision rule as R3.
+
+## Order
+
+R1 → R2 → K1 → K2 → K3 → R3, then the manuscript. R1 is first because it is quick and decides
+whether state translation is the paper's core contribution.
+
+## Deviations
+
+(none yet)
