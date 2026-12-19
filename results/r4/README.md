@@ -51,6 +51,10 @@ Points against the best static policy, 12 workloads x 5 seeds, 95% CI:
 Per-trace values are in `r4b_combined.json`. No controller switched on any trace.
 
 Decision: the shadow controller is not better than the best static policy, pooled or on any
-workload. It beat the window controller by 0.21 points pooled (CI 0.00 to 0.46), because of
-scan_bursts. It never switched on popularity_shift. The window controller's gain there repeated on
+workload. Its pooled value is 0.21 points below the window controller's (CI 0.00 to 0.46), but
+only because of scan_bursts; one workload is not enough to call it better. It never switched on popularity_shift. The window controller's gain there repeated on
 seeds not used before (-0.68, against -0.66 in R3).
+
+Intervals that resample whole workloads instead of (workload, seed) pairs, from
+`python -m experiments.verify_results`: shadow patched +1.17 (+0.51 to +1.92), window patched +1.38
+(+0.45 to +2.58), oracle patched +0.20 (+0.09 to +0.32).

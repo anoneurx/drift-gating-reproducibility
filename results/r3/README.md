@@ -98,3 +98,10 @@ schedules were derived again from this run's own static runs. Points against bes
 The results agree. The pacing shortfall did not go away: 295 of 8,700 windows (3.4%) ran below 95%
 of the target (minimum 13,618/s), against 277 (3.2%) in the first run. The overlap with R2 was
 therefore not its cause; the replay client does not always sustain 20,000 requests/s.
+
+## Stricter pooled intervals
+
+Seeds of one workload are not independent. Resampling whole workloads instead
+(`python -m experiments.verify_results`, added after the runs) gives, for the first run: online
+patched +1.29 (+0.40 to +2.45), online stock +1.36 (+0.51 to +2.49), oracle patched +0.19 (+0.09 to
++0.30), oracle stock +0.50 (+0.23 to +0.83). The decisions do not change.
