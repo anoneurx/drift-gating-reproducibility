@@ -8,6 +8,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 KDIR=$(pwd)
+# ./build_kernel.sh        -> out/bzImage (no swap; used by K1-K3)
+# ./build_kernel.sh swap   -> out/bzImage-swap (swap and zram; used by the R5 kernel experiments)
+VAR=${1:+-$1}
+FRAG=kernel$VAR.config.fragment
 DL=../downloads
 OUT=out
 TOOLS=$KDIR/$OUT/tools
@@ -50,10 +54,10 @@ HOSTFLAGS=(HOSTCFLAGS="-I$TOOLS/include" HOSTLDFLAGS="-L$TOOLS/lib -Wl,-rpath,$T
 
 SRC=$OUT/linux-$KVER
 [ -d "$SRC" ] || tar -xJf "$DL/linux-$KVER.tar.xz" -C "$OUT"
-OBJ=$KDIR/$OUT/kobj-$KVER
+OBJ=$KDIR/$OUT/kobj-$KVER$VAR
 mkdir -p "$OBJ"
 make -C "$SRC" O="$OBJ" "${HOSTFLAGS[@]}" defconfig >/dev/null
-"$SRC/scripts/kconfig/merge_config.sh" -m -O "$OBJ" "$OBJ/.config" kernel.config.fragment >/dev/null
+"$SRC/scripts/kconfig/merge_config.sh" -m -O "$OBJ" "$OBJ/.config" "$FRAG" >/dev/null
 make -C "$SRC" O="$OBJ" "${HOSTFLAGS[@]}" olddefconfig >/dev/null
 
 # Every line of the fragment must have survived olddefconfig.
@@ -66,19 +70,19 @@ while IFS= read -r line; do
     else
         grep -qx "$line" "$OBJ/.config" || { echo "config: $line missing"; fail=1; }
     fi
-done < kernel.config.fragment
+done < "$FRAG"
 [ $fail = 0 ] || exit 1
 
-make -C "$SRC" O="$OBJ" "${HOSTFLAGS[@]}" -j"$J" bzImage > "$OUT/kernel-build.log" 2>&1 \
-    || { tail -40 "$OUT/kernel-build.log"; exit 1; }
-cp "$OBJ/arch/x86/boot/bzImage" "$OUT/bzImage"
-cp "$OBJ/.config" "$OUT/kernel.config"
+make -C "$SRC" O="$OBJ" "${HOSTFLAGS[@]}" -j"$J" bzImage > "$OUT/kernel-build$VAR.log" 2>&1 \
+    || { tail -40 "$OUT/kernel-build$VAR.log"; exit 1; }
+cp "$OBJ/arch/x86/boot/bzImage" "$OUT/bzImage$VAR"
+cp "$OBJ/.config" "$OUT/kernel$VAR.config"
 {
   echo "kernel=$KVER sha256=$KSHA"
-  echo "fragment_sha256=$(sha256sum kernel.config.fragment | cut -d' ' -f1)"
-  echo "bzImage_sha256=$(sha256sum "$OUT/bzImage" | cut -d' ' -f1)"
+  echo "fragment_sha256=$(sha256sum "$FRAG" | cut -d' ' -f1)"
+  echo "bzImage_sha256=$(sha256sum "$OUT/bzImage$VAR" | cut -d' ' -f1)"
   echo "gcc=$(gcc --version | head -1)"
   echo "built=$(date -u +%FT%TZ)"
-  grep -E '^CONFIG_LRU_GEN' "$OUT/kernel.config"
-} > "$OUT/BUILD_INFO"
-cat "$OUT/BUILD_INFO"
+  grep -E '^CONFIG_LRU_GEN' "$OUT/kernel$VAR.config"
+} > "$OUT/BUILD_INFO$VAR"
+cat "$OUT/BUILD_INFO$VAR"

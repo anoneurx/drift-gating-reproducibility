@@ -51,7 +51,7 @@ def redis_build_info(build_dir):
     """Version, tarball hash and patch hash of a build made by experiments/redis/build.sh."""
     build_dir = Path(build_dir)
     info = {"build_dir": str(build_dir)}
-    server = build_dir / "src" / "redis-server"
+    server = build_dir / "src" / ("valkey-server" if build_dir.name.startswith("valkey") else "redis-server")
     info["redis_server_version"] = _run([str(server), "--version"])
     for name in ("TARBALL_SHA256", "PATCH_SHA256"):
         p = build_dir / name

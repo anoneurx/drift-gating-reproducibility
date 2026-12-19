@@ -39,8 +39,8 @@ def part_a_job(args):
         ctl = replay.Static(d["to"])
     else:
         ctl = replay.SwitchAt(d["from"], d["to"], pre)
-    lp = cfg["latency_probe"]
-    probe = None if cond == "static_warm" else {
+    lp = cfg.get("latency_probe")
+    probe = None if cond == "static_warm" or not lp else {
         "window": pre, "rate": lp["rate_rps"], "keys": hot, "before_s": lp["before_s"],
         "after_s": lp["after_s"]}
     rows, sw, samples = replay.replay(
@@ -87,7 +87,8 @@ def analyse_a(out, cfg):
         warm = mat("static_warm")
         lo, hi = stats.noise_band(warm)
         dres = {"static_warm_after_mean": float(warm.mean())}
-        switched = [c for c in cfg["conditions"] if c != "static_warm"]
+        switched = [c for c in cfg["conditions"] if c != "static_warm"
+                    and d["name"] in cfg.get("only", {}).get(c, [d["name"]])]
         for cond in switched:
             m = mat(cond)
             sel = [o for o in out if o["direction"] == d["name"] and o["condition"] == cond]
@@ -178,7 +179,8 @@ def main(argv=None):
     print(f"results -> {run_dir}", flush=True)
     analysis = {}
     if "A" in args.part:
-        jobs = [(cfg, s, d, c, run_dir) for s in seeds for d in cfg["directions"] for c in cfg["conditions"]]
+        jobs = [(cfg, s, d, c, run_dir) for s in seeds for d in cfg["directions"] for c in cfg["conditions"]
+                if d["name"] in cfg.get("only", {}).get(c, [d["name"]])]
         out = []
         with results.JsonlWriter(run_dir / "windows.jsonl") as wr, \
                 results.JsonlWriter(run_dir / "switches.jsonl") as sw, \

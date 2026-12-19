@@ -12,7 +12,8 @@ BUILDS = REPO / "experiments" / "redis" / "build"
 
 
 def binary(variant):
-    p = BUILDS / variant / "src" / "redis-server"
+    name = "valkey-server" if variant.startswith("valkey") else "redis-server"
+    p = BUILDS / variant / "src" / name
     if not p.exists():
         raise FileNotFoundError(f"{p} missing; run experiments/redis/build.sh {variant}")
     return p
