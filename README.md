@@ -30,3 +30,13 @@ Reproduce: `make setup redis-build kernel-build test`, then `make r1 r2 r3 k1 k2
 This repository is separate from the earlier Headroom Audit Protocol (HAP) study
 (`anoneurx/drift-gating-reproducibility`). Some starting code (the Redis replay client and the
 kernel build scripts) comes from there; each copied file says where it came from.
+
+## Licence
+
+- Code: MIT (`LICENSE`).
+- Results, documentation and manuscript text and figures: CC BY 4.0 (`LICENSE-CC-BY-4.0`).
+- `experiments/redis/patches/*.diff` modify Redis 8.0.6 and stay under the licence of Redis 8.0.6.
+- `elsarticle.cls` and `elsarticle-num.bst` are Elsevier's, under the LaTeX Project Public License.
+
+Run metadata records the git commit at the time of each run. The history was rewritten once before
+publication to remove a local working file, so some recorded ids do not exist in this repository.
