@@ -1,7 +1,7 @@
 # runtime-policy-switching
 
-Experiments and manuscript for *Switching Cache Policies at Runtime: State Translation in the Linux
-Kernel and Redis* (working title), prepared for the Journal of Systems Architecture.
+Experiments and manuscript for *What the old policy leaves behind: switching cache policies at
+runtime in Redis and the Linux kernel*, prepared for the Journal of Systems Architecture.
 
 The paper studies what happens when a running system changes its cache-eviction policy in place:
 Redis `maxmemory-policy` changes and the Linux MGLRU/classic-LRU toggle.
@@ -16,9 +16,10 @@ Redis `maxmemory-policy` changes and the Linux MGLRU/classic-LRU toggle.
 
 ## Status
 
-Plan written 2026-12-18. All experiments (R1, R2, R3, K1, K2, K3) were run on 2026-12-18/19.
+Plan written 2026-12-18. All experiments (R1-R3, K1-K3 and the follow-up R4) were run on
+2026-12-18/19.
 Results: `results/r1/README.md`, `results/r2/README.md`, `results/r3/README.md`,
-`results/kernel/README.md`. Submission package: `submission/package/` (see
+`results/r4/README.md`, `results/kernel/README.md`. Submission package: `submission/package/` (see
 `submission/SUBMISSION_CHECKLIST.md` for what the authors still need to do).
 
 Reproduce: `make setup redis-build kernel-build test`, then `make r1 r2 r3 k1 k2 k3`;

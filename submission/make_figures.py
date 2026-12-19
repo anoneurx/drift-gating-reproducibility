@@ -126,7 +126,7 @@ def fig_r2_blocking():
 
 
 def fig_r3_decision():
-    a = json.loads((latest("results/r3/2*") / "analysis.json").read_text())["per_workload"]
+    a = json.loads((ROOT / "results/r3/20261218T224220Z/analysis.json").read_text())["per_workload"]
     names = list(a.keys())
     fig, ax = plt.subplots(figsize=(W1, 0.22 * len(names) + 0.6))
     for i, n in enumerate(names):
@@ -146,8 +146,50 @@ def fig_r3_decision():
     save(fig, "r3_decision")
 
 
+def fig_r4a_transient():
+    a = json.loads((latest("results/r4a/2*") / "analysis.json").read_text())["A"]["lfu_to_lru"]
+    fig, ax = plt.subplots(figsize=(W1, 2.1))
+    x = list(range(1, 11))
+    ax.fill_between(x, [100 * b for b in a["band"]["low"]], [100 * b for b in a["band"]["high"]],
+                    color=GRAY, alpha=0.2, linewidth=0, label="static LRU (range of 5 runs)")
+    for cond, color, label in (("stock", BLUE, "stock"), ("eager_v1", ORANGE, "eager v1"),
+                               ("eager_v2", AQUA, "eager v2")):
+        ax.plot(x, [100 * m for m in a[cond]["per_window_mean"]], color=color, marker="o",
+                markersize=3, label=label)
+    ax.set_xticks(x)
+    ax.set_xlabel("10 s window after the LFU→LRU switch")
+    ax.set_ylabel("Miss ratio (%)")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=2, fontsize=6.5)
+    save(fig, "r4a_transient")
+
+
+def fig_r4b_decision():
+    # Synthetic from the first run, traces from the repeat (rule logged in the plan).
+    a = json.loads((ROOT / "results" / "r4" / "r4b_combined.json").read_text())["per_workload"]
+    names = list(a.keys())
+    fig, ax = plt.subplots(figsize=(W1, 0.22 * len(names) + 0.6))
+    for i, n in enumerate(names):
+        for key, color, off in (("shadow_patched_minus_best_static", BLUE, -0.2),
+                                ("online_patched_minus_best_static", GRAY, 0.0),
+                                ("oracle_patched_minus_best_static", ORANGE, 0.2)):
+            e = a[n][key]
+            y = i + off
+            ax.plot([100 * e["ci_low"], 100 * e["ci_high"]], [y, y], color=color, linewidth=1.2)
+            ax.plot([100 * e["mean_diff"]], [y], "o", color=color, markersize=3.5)
+    ax.axvline(0, color=INK2, linewidth=0.8)
+    ax.set_yticks(range(len(names)), [n.replace("_s202", "").replace("_", " ") for n in names])
+    ax.invert_yaxis()
+    ax.set_xlabel("Miss ratio minus best static (points)")
+    ax.plot([], [], "o-", color=BLUE, label="shadow controller")
+    ax.plot([], [], "o-", color=GRAY, label="window controller")
+    ax.plot([], [], "o-", color=ORANGE, label="oracle")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=6.5)
+    save(fig, "r4b_decision")
+
+
 if __name__ == "__main__":
     import sys
-    todo = sys.argv[1:] or ["r1_transient", "k2_toggle", "r2_transient", "r2_blocking", "r3_decision"]
+    todo = sys.argv[1:] or ["r1_transient", "k2_toggle", "r2_transient", "r2_blocking", "r3_decision",
+                            "r4a_transient", "r4b_decision"]
     for name in todo:
         globals()[f"fig_{name}"]()
