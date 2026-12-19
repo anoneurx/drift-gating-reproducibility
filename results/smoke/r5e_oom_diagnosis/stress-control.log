@@ -1,0 +1,125 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=y before=1 after=1 elapsed_s=0.000005
+CGROUP memory.max=536870912
+CNT start anon 534855680
+CNT start file 0
+CNT start workingset_refault_anon 7
+CNT start workingset_refault_file 0
+CNT start pgscan 66048
+CNT start pgsteal 66048
+CNT start pgmajfault 7
+CNT start pswpin 10
+CNT start pswpout 66048
+PHASE 0 zipf:768:24000000 elapsed_s=32.4430 toggle_s=0.000000
+CNT p0 anon 534945792
+CNT p0 file 0
+CNT p0 workingset_refault_anon 1902790
+CNT p0 workingset_refault_file 0
+CNT p0 pgscan 2463405
+CNT p0 pgsteal 1969389
+CNT p0 pgmajfault 1902790
+CNT p0 pswpin 1902790
+CNT p0 pswpout 1969389
+MEMEVENTS
+low 0
+high 0
+max 36868
+oom 0
+oom_kill 0
+oom_group_kill 0
+anon 0
+file 0
+shmem 0
+file_mapped 0
+file_dirty 0
+file_writeback 0
+inactive_anon 0
+active_anon 0
+inactive_file 0
+active_file 0
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	3145724		512		-2
+TOGGLES 0
+[    0.318725] ACPI: \_SB_.LNKC: Enabled at IRQ 11
+[    0.322487] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.322941] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.324152] Non-volatile memory driver v1.3
+[    0.324158] Linux agpgart interface v0.103
+[    0.324247] ACPI: bus type drm_connector registered
+[    0.326108] loop: module loaded
+[    0.326441] virtio_blk virtio0: 4/0/0 default/read/poll queues
+[    0.330852] virtio_blk virtio0: [vda] 12582912 512-byte logical blocks (6.44 GB/6.00 GiB)
+[    0.332547] virtio_blk virtio1: 4/0/0 default/read/poll queues
+[    0.336803] virtio_blk virtio1: [vdb] 8 512-byte logical blocks (4.10 kB/4.00 KiB)
+[    0.338465] zram: Added device: zram0
+[    0.338551] ata_piix 0000:00:01.1: version 2.13
+[    0.340834] scsi host0: ata_piix
+[    0.341020] scsi host1: ata_piix
+[    0.341054] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc100 irq 14 lpm-pol 0
+[    0.341057] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc108 irq 15 lpm-pol 0
+[    0.341335] e100: Intel(R) PRO/100 Network Driver
+[    0.341338] e100: Copyright(c) 1999-2006 Intel Corporation
+[    0.341347] e1000: Intel(R) PRO/1000 Network Driver
+[    0.341349] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.341357] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.341358] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.341366] sky2: driver version 1.30
+[    0.342138] Freeing initrd memory: 2292K
+[    0.342245] usbcore: registered new interface driver usblp
+[    0.342261] usbcore: registered new interface driver usb-storage
+[    0.342305] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    0.344201] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    0.344215] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    0.344455] rtc_cmos 00:04: RTC can wake from S4
+[    0.346151] rtc_cmos 00:04: registered as rtc0
+[    0.346373] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    0.346552] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[    0.346579] hid: raw HID events driver (C) Jiri Kosina
+[    0.346742] usbcore: registered new interface driver usbhid
+[    0.346744] usbhid: USB HID core driver
+[    0.346934] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    0.348836] Initializing XFRM netlink socket
+[    0.348892] NET: Registered PF_INET6 protocol family
+[    0.349423] Segment Routing with IPv6
+[    0.349432] In-situ OAM (IOAM) with IPv6
+[    0.349476] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    0.350367] NET: Registered PF_PACKET protocol family
+[    0.350449] 9pnet: Installing 9P2000 support
+[    0.350485] Key type dns_resolver registered
+[    0.351041] IPI shorthand broadcast: enabled
+[    0.354175] registered taskstats version 1
+[    0.354179] Loading compiled-in X.509 certificates
+[    0.355698] PM:   Magic number: 6:414:298
+[    0.355776] printk: console [netcon0] enabled
+[    0.355778] netconsole: network logging started
+[    0.355821] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    0.355955] cryptomgr_probe (67) used greatest stack depth: 15752 bytes left
+[    0.356131] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    0.356284] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    0.356295] Unstable clock detected, switching default tracing clock to "global"
+[    0.356295] If you want to keep using the local clock, then add:
+[    0.356295]   "trace_clock=local"
+[    0.356295] on the kernel command line
+[    0.356324] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[    0.356327] cfg80211: failed to load regulatory.db
+[    0.356341] ALSA device list:
+[    0.356343]   No soundcards found.
+[    0.502213] Freeing unused kernel image (initmem) memory: 2728K
+[    0.502222] Write protecting the kernel read-only data: 26624k
+[    0.502782] Freeing unused kernel image (rodata/data gap) memory: 188K
+[    0.567471] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    0.590556] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    0.590565] Run /init as init process
+[    0.590567]   with arguments:
+[    0.590568]     /init
+[    0.590568]   with environment:
+[    0.590569]     HOME=/
+[    0.590570]     TERM=linux
+[    0.592168] mount (68) used greatest stack depth: 13552 bytes left
+[    0.604539] zram0: detected capacity change from 0 to 6291456
+[    0.606778] Adding 3145724k swap on /dev/zram0.  Priority:-2 extents:1 across:3145724k SS
+[    0.677892] EXT4-fs (vda): mounted filesystem 78f55cd3-8c24-4c3f-b8d2-6c0ee51be813 ro without journal. Quota mode: none.
+[   34.177954] wl5 (86) used greatest stack depth: 12600 bytes left
+GUEST_EXIT status=0
+[   34.345492] reboot: Power down

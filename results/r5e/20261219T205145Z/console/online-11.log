@@ -1,0 +1,22 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=y before=1 after=1 elapsed_s=0.000003
+CGROUP memory.max=536870912
+CNT start anon 535109632
+CNT start file 0
+CNT start workingset_refault_anon 6
+CNT start workingset_refault_file 0
+CNT start pgscan 65984
+CNT start pgsteal 65984
+CNT start pgmajfault 6
+CNT start pswpin 9
+CNT start pswpout 65984
+CTL t=1.000 rate=21115.4 ewma_cur=21115.4 ewma_other=0.0 from=mglru toggle_s=0.015254
+CTL t=2.018 rate=73182.3 ewma_cur=73182.3 ewma_other=21115.4 state=classic
+CTL t=3.020 rate=63573.7 ewma_cur=68378.0 ewma_other=21115.4 state=classic
+CTL t=4.022 rate=67836.6 ewma_cur=68107.3 ewma_other=21115.4 state=classic
+CTL t=5.024 rate=67831.6 ewma_cur=67969.5 ewma_other=21115.4 state=classic
+CTL t=6.026 rate=67105.7 ewma_cur=67537.6 ewma_other=21115.4 from=classic toggle_s=0.017506
+Killed
+GUEST_EXIT status=137
+[    6.792519] reboot: Power down

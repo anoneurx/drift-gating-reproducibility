@@ -140,3 +140,13 @@ Harness smoke tests used seed 991 (R5c), synthetic traces (R5d) and seed 1 (R5e,
 - 2026-12-19, guard: `guarded_run.py` refused to start R5d because it searched for the compiler name
   `cc1` anywhere in a command line and a browser process id string contained it. The compiler is now
   matched by program name. No run was affected.
+- 2026-12-19, R5e: the block stopped at the first online-switcher run (seed 11, directory
+  `20261219T205145Z`). All 20 static runs and the schedule run for seed 11 had finished. The workload
+  was killed (guest exit 137) after the switcher's second change of design, from classic to MGLRU.
+  The guest console did not record the reason. Diagnostic runs, not reported as measurements
+  (`results/smoke/r5e_oom_diagnosis/`): five repeats of the same run finished normally; a stress guest
+  that toggles the setting every 0.2 s was killed by the cgroup out-of-memory killer about 1.3 s
+  after boot, with 131,528 kB of the 3 GiB swap in use; the same guest without toggles finished.
+  This fits a race between the toggle and reclaim that was reported on the Linux kernel mailing list
+  in 2026 ("mm/mglru: fix cgroup OOM during MGLRU state switching"). The remaining R5e runs and all of
+  R5f wait for the authors' decision on how to treat kills.

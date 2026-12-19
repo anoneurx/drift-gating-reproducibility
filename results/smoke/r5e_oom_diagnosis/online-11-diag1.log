@@ -1,0 +1,257 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=y before=1 after=1 elapsed_s=0.000006
+CGROUP memory.max=536870912
+CNT start anon 534847488
+CNT start file 0
+CNT start workingset_refault_anon 6
+CNT start workingset_refault_file 0
+CNT start pgscan 66048
+CNT start pgsteal 66048
+CNT start pgmajfault 6
+CNT start pswpin 9
+CNT start pswpout 66048
+CTL t=1.000 rate=16196.4 ewma_cur=16196.4 ewma_other=0.0 from=mglru toggle_s=0.015330
+CTL t=2.018 rate=64368.8 ewma_cur=64368.8 ewma_other=16196.4 state=classic
+CTL t=3.021 rate=59157.6 ewma_cur=61763.2 ewma_other=16196.4 state=classic
+CTL t=4.024 rate=59489.0 ewma_cur=60626.1 ewma_other=16196.4 state=classic
+CTL t=5.028 rate=57698.6 ewma_cur=59162.3 ewma_other=16196.4 state=classic
+CTL t=6.029 rate=60080.6 ewma_cur=59621.4 ewma_other=16196.4 from=classic toggle_s=0.021892
+CTL t=7.053 rate=56223.2 ewma_cur=36209.8 ewma_other=59621.4 state=mglru
+CTL t=8.056 rate=56926.7 ewma_cur=46568.2 ewma_other=59621.4 state=mglru
+CTL t=9.058 rate=55588.3 ewma_cur=51078.3 ewma_other=59621.4 state=mglru
+CTL t=10.060 rate=56322.7 ewma_cur=53700.5 ewma_other=59621.4 state=mglru
+CTL t=11.062 rate=58608.8 ewma_cur=56154.7 ewma_other=59621.4 state=mglru
+CTL t=12.064 rate=57345.5 ewma_cur=56750.1 ewma_other=59621.4 state=mglru
+CTL t=13.066 rate=55668.0 ewma_cur=56209.1 ewma_other=59621.4 state=mglru
+CTL t=14.069 rate=54745.7 ewma_cur=55477.4 ewma_other=59621.4 state=mglru
+CTL t=15.072 rate=57075.4 ewma_cur=56276.4 ewma_other=59621.4 state=mglru
+CTL t=16.074 rate=62082.3 ewma_cur=59179.3 ewma_other=59621.4 state=mglru
+CTL t=17.079 rate=57416.3 ewma_cur=58297.8 ewma_other=59621.4 state=mglru
+PHASE 0 zipf:768:12000000 elapsed_s=16.5073 toggle_s=0.000000
+CNT p0 anon 535179264
+CNT p0 file 0
+CNT p0 workingset_refault_anon 962796
+CNT p0 workingset_refault_file 0
+CNT p0 pgscan 1691584
+CNT p0 pgsteal 1029337
+CNT p0 pgmajfault 962796
+CNT p0 pswpin 962796
+CNT p0 pswpout 1029337
+CTL t=18.081 rate=55610.7 ewma_cur=56954.3 ewma_other=59621.4 state=mglru
+CTL t=19.086 rate=17376.5 ewma_cur=37165.4 ewma_other=59621.4 state=mglru
+CTL t=20.092 rate=250.6 ewma_cur=18708.0 ewma_other=59621.4 state=mglru
+CTL t=21.094 rate=0.0 ewma_cur=9354.0 ewma_other=59621.4 state=mglru
+CTL t=22.096 rate=0.0 ewma_cur=4677.0 ewma_other=59621.4 state=mglru
+CTL t=23.099 rate=0.0 ewma_cur=2338.5 ewma_other=59621.4 state=mglru
+CTL t=24.102 rate=0.0 ewma_cur=1169.2 ewma_other=59621.4 state=mglru
+PHASE 1 stream:400:12000000:4096 elapsed_s=7.1974 toggle_s=0.000000
+CNT p1 anon 433823744
+CNT p1 file 91484160
+CNT p1 workingset_refault_anon 1019621
+CNT p1 workingset_refault_file 3449
+CNT p1 pgscan 2808637
+CNT p1 pgsteal 2140401
+CNT p1 pgmajfault 1019621
+CNT p1 pswpin 1019621
+CNT p1 pswpout 1110664
+CTL t=25.104 rate=54333.4 ewma_cur=27751.3 ewma_other=59621.4 state=mglru
+CTL t=26.111 rate=71155.2 ewma_cur=49453.3 ewma_other=59621.4 state=mglru
+CTL t=27.115 rate=121962.2 ewma_cur=85707.7 ewma_other=59621.4 from=mglru toggle_s=0.017782
+CTL t=28.137 rate=158987.9 ewma_cur=109304.6 ewma_other=85707.7 state=classic
+CTL t=29.144 rate=163968.2 ewma_cur=136636.4 ewma_other=85707.7 state=classic
+CTL t=30.149 rate=158704.9 ewma_cur=147670.7 ewma_other=85707.7 state=classic
+CTL t=31.153 rate=163807.0 ewma_cur=155738.8 ewma_other=85707.7 state=classic
+CTL t=32.156 rate=172719.1 ewma_cur=164229.0 ewma_other=85707.7 from=classic toggle_s=0.017558
+CTL t=33.175 rate=130523.5 ewma_cur=108115.6 ewma_other=164229.0 state=mglru
+CTL t=34.178 rate=125571.5 ewma_cur=116843.6 ewma_other=164229.0 state=mglru
+CTL t=35.180 rate=132124.4 ewma_cur=124484.0 ewma_other=164229.0 state=mglru
+CTL t=36.183 rate=132946.2 ewma_cur=128715.1 ewma_other=164229.0 state=mglru
+CTL t=37.185 rate=125738.8 ewma_cur=127226.9 ewma_other=164229.0 state=mglru
+CTL t=38.188 rate=127223.8 ewma_cur=127225.3 ewma_other=164229.0 state=mglru
+CTL t=39.189 rate=125172.1 ewma_cur=126198.7 ewma_other=164229.0 state=mglru
+CTL t=40.192 rate=132869.9 ewma_cur=129534.3 ewma_other=164229.0 state=mglru
+PHASE 2 loop:640:15 elapsed_s=15.8439 toggle_s=0.000000
+CNT p2 anon 53248
+CNT p2 file 523800576
+CNT p2 workingset_refault_anon 1019633
+CNT p2 workingset_refault_file 2130326
+CNT p2 pgscan 6700535
+CNT p2 pgsteal 4267645
+CNT p2 pgmajfault 1020002
+CNT p2 pswpin 1019633
+CNT p2 pswpout 1216577
+CTL t=41.195 rate=122392.3 ewma_cur=125963.3 ewma_other=164229.0 state=mglru
+CTL t=42.197 rate=66929.1 ewma_cur=96446.2 ewma_other=164229.0 state=mglru
+CTL t=43.200 rate=57180.7 ewma_cur=76813.5 ewma_other=164229.0 state=mglru
+CTL t=44.202 rate=56019.1 ewma_cur=66416.3 ewma_other=164229.0 state=mglru
+CTL t=45.204 rate=56389.5 ewma_cur=61402.9 ewma_other=164229.0 state=mglru
+CTL t=46.206 rate=64970.9 ewma_cur=63186.9 ewma_other=164229.0 state=mglru
+CTL t=47.208 rate=60129.7 ewma_cur=61658.3 ewma_other=164229.0 state=mglru
+CTL t=48.210 rate=63243.3 ewma_cur=62450.8 ewma_other=164229.0 state=mglru
+CTL t=49.212 rate=57966.2 ewma_cur=60208.5 ewma_other=164229.0 state=mglru
+CTL t=50.214 rate=56768.0 ewma_cur=58488.3 ewma_other=164229.0 state=mglru
+CTL t=51.216 rate=58484.3 ewma_cur=58486.3 ewma_other=164229.0 state=mglru
+CTL t=52.218 rate=59465.2 ewma_cur=58975.7 ewma_other=164229.0 state=mglru
+CTL t=53.220 rate=62103.2 ewma_cur=60539.5 ewma_other=164229.0 state=mglru
+CTL t=54.222 rate=55970.7 ewma_cur=58255.1 ewma_other=164229.0 state=mglru
+CTL t=55.225 rate=58006.6 ewma_cur=58130.9 ewma_other=164229.0 state=mglru
+CTL t=56.228 rate=57767.7 ewma_cur=57949.3 ewma_other=164229.0 state=mglru
+CTL t=57.230 rate=55760.3 ewma_cur=56854.8 ewma_other=164229.0 state=mglru
+PHASE 3 zipf:768:12000000 elapsed_s=16.8930 toggle_s=0.000000
+CNT p3 anon 525033472
+CNT p3 file 81920
+CNT p3 workingset_refault_anon 2077202
+CNT p3 workingset_refault_file 2130326
+CNT p3 pgscan 7962126
+CNT p3 pgsteal 5325181
+CNT p3 pgmajfault 2077571
+CNT p3 pswpin 2077207
+CNT p3 pswpout 2146252
+CTL t=58.233 rate=2277.5 ewma_cur=29566.2 ewma_other=164229.0 state=mglru
+RES mode=ctl switches=4
+low 0
+high 0
+max 92035
+oom 0
+oom_kill 0
+oom_group_kill 0
+anon 0
+file 81920
+kernel 9871360
+kernel_stack 0
+pagetables 0
+sec_pagetables 0
+percpu 0
+sock 0
+vmalloc 0
+shmem 0
+file_mapped 0
+file_dirty 0
+file_writeback 0
+swapcached 0
+inactive_anon 0
+active_anon 0
+inactive_file 0
+active_file 77824
+unevictable 0
+slab_reclaimable 9859304
+slab_unreclaimable 3240
+slab 9862544
+workingset_refault_anon 2077207
+workingset_refault_file 2130326
+workingset_activate_anon 471323
+workingset_activate_file 578381
+workingset_restore_anon 417073
+workingset_restore_file 382976
+workingset_nodereclaim 0
+pgscan 7962126
+pgsteal 5325181
+pgscan_kswapd 0
+pgscan_direct 7962126
+pgscan_khugepaged 0
+pgsteal_kswapd 0
+pgsteal_direct 5325181
+pgsteal_khugepaged 0
+pgfault 2865893
+pgmajfault 2077576
+pgrefill 1847442
+pgactivate 3186145
+pgdeactivate 848643
+pglazyfree 0
+pglazyfreed 0
+57344
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	3145724		512		-2
+[    0.280041] 9p: Installing v9fs 9p2000 file system support
+[    0.287501] Key type asymmetric registered
+[    0.287506] Asymmetric key parser 'x509' registered
+[    0.287534] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    0.287544] io scheduler mq-deadline registered
+[    0.287545] io scheduler kyber registered
+[    0.287828] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[    0.288026] ACPI: button: Power Button [PWRF]
+[    0.289042] ACPI: \_SB_.LNKB: Enabled at IRQ 10
+[    0.292775] ACPI: \_SB_.LNKC: Enabled at IRQ 11
+[    0.296141] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.296616] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.297437] Non-volatile memory driver v1.3
+[    0.297439] Linux agpgart interface v0.103
+[    0.297508] ACPI: bus type drm_connector registered
+[    0.299272] loop: module loaded
+[    0.299707] virtio_blk virtio0: 4/0/0 default/read/poll queues
+[    0.303645] virtio_blk virtio0: [vda] 12582912 512-byte logical blocks (6.44 GB/6.00 GiB)
+[    0.308763] virtio_blk virtio1: 4/0/0 default/read/poll queues
+[    0.310554] Freeing initrd memory: 2292K
+[    0.312704] virtio_blk virtio1: [vdb] 8 512-byte logical blocks (4.10 kB/4.00 KiB)
+[    0.313864] zram: Added device: zram0
+[    0.313930] ata_piix 0000:00:01.1: version 2.13
+[    0.315390] scsi host0: ata_piix
+[    0.315577] scsi host1: ata_piix
+[    0.315599] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc100 irq 14 lpm-pol 0
+[    0.315601] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc108 irq 15 lpm-pol 0
+[    0.315788] e100: Intel(R) PRO/100 Network Driver
+[    0.315789] e100: Copyright(c) 1999-2006 Intel Corporation
+[    0.315794] e1000: Intel(R) PRO/1000 Network Driver
+[    0.315795] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.315800] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.315801] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.315807] sky2: driver version 1.30
+[    0.315964] usbcore: registered new interface driver usblp
+[    0.315978] usbcore: registered new interface driver usb-storage
+[    0.316040] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    0.319745] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    0.319759] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    0.319914] rtc_cmos 00:04: RTC can wake from S4
+[    0.322268] rtc_cmos 00:04: registered as rtc0
+[    0.322631] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    0.322979] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[    0.323019] hid: raw HID events driver (C) Jiri Kosina
+[    0.323586] usbcore: registered new interface driver usbhid
+[    0.323589] usbhid: USB HID core driver
+[    0.326141] Initializing XFRM netlink socket
+[    0.326184] NET: Registered PF_INET6 protocol family
+[    0.326986] Segment Routing with IPv6
+[    0.326992] In-situ OAM (IOAM) with IPv6
+[    0.327019] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    0.327141] NET: Registered PF_PACKET protocol family
+[    0.327160] 9pnet: Installing 9P2000 support
+[    0.327177] Key type dns_resolver registered
+[    0.327952] IPI shorthand broadcast: enabled
+[    0.330150] registered taskstats version 1
+[    0.330151] Loading compiled-in X.509 certificates
+[    0.331578] PM:   Magic number: 6:861:247
+[    0.331613] printk: console [netcon0] enabled
+[    0.331615] netconsole: network logging started
+[    0.331647] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    0.331846] cryptomgr_probe (64) used greatest stack depth: 15048 bytes left
+[    0.331994] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    0.332134] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    0.332145] Unstable clock detected, switching default tracing clock to "global"
+[    0.332145] If you want to keep using the local clock, then add:
+[    0.332145]   "trace_clock=local"
+[    0.332145] on the kernel command line
+[    0.332176] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[    0.332179] cfg80211: failed to load regulatory.db
+[    0.332192] ALSA device list:
+[    0.332193]   No soundcards found.
+[    0.473444] Freeing unused kernel image (initmem) memory: 2728K
+[    0.473452] Write protecting the kernel read-only data: 26624k
+[    0.473753] Freeing unused kernel image (rodata/data gap) memory: 188K
+[    0.521613] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    0.521623] Run /init as init process
+[    0.521624]   with arguments:
+[    0.521625]     /init
+[    0.521626]   with environment:
+[    0.521626]     HOME=/
+[    0.521627]     TERM=linux
+[    0.524049] mount (65) used greatest stack depth: 13552 bytes left
+[    0.531111] uname (71) used greatest stack depth: 13488 bytes left
+[    0.537563] zram0: detected capacity change from 0 to 6291456
+[    0.541640] Adding 3145724k swap on /dev/zram0.  Priority:-2 extents:1 across:3145724k SS
+[    0.551114] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input2
+[    0.553923] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input3
+[    0.621395] EXT4-fs (vda): mounted filesystem 78f55cd3-8c24-4c3f-b8d2-6c0ee51be813 ro without journal. Quota mode: none.
+[   25.149119] wl5 (87) used greatest stack depth: 12096 bytes left
+GUEST_EXIT status=0
+[   59.176901] reboot: Power down
