@@ -50,9 +50,9 @@ Static LFU: 17.76% mean over the same windows.
 - Translation made this direction slightly worse: eager − stock +0.38 points (CI +0.26 to +0.48),
   lazy − stock +0.35 (CI +0.25 to +0.44).
 - The stale LFU field read as an LRU clock keeps recency at minute resolution and breaks ties
-  within a minute by the LFU counter (R1 probe). For this workload that ordering kept the cache LFU
-  had built a little longer than pure recency did. The translation keeps only minute-resolution
-  recency and drops the counter, which removed that small benefit. This is a negative result for
+  within a minute by the LFU counter (R1 probe). The translation keeps only minute-resolution
+  recency and drops the counter. Losing that tie-break is one possible reason for the difference;
+  R4a tried to restore it and did not close the gap (`results/r4/README.md`). This is a negative result for
   the LFU→LRU translation as designed.
 
 ### Cost at the switch (about 41,000 resident keys)
@@ -102,3 +102,39 @@ Stock: no handler; CONFIG SET round trip 0.28 to 0.39 ms at every size.
 Translation is worth doing for LRU→LFU: it removed about two thirds of the miss-ratio penalty, and
 the lazy variant does so with a pause of under 10 ms even at 4 million keys. For LFU→LRU the stale
 state was already harmless, and the translation as designed made the miss ratio slightly worse.
+
+## Idle-machine repeat (2026-12-19)
+
+`results/r2/20261219T004600Z/`, same config, run with no other experiment on the machine (logged
+in the plan before it started). Exception: a 70-second build of the R4 patch at nice 19 ran from
+about 01:51 to 01:52; it overlapped windows of the seed-1 runs (no policy switch fell inside it).
+All 1,200 windows kept the target rate (minimum 4,998 requests/s).
+
+| | First run | Repeat |
+|---|---|---|
+| LRU→LFU excess, stock | +2.35 (+2.26 to +2.47) | +2.27 (+2.17 to +2.42) |
+| LRU→LFU excess, eager | +0.74 (+0.68 to +0.84) | +0.74 (+0.70 to +0.80) |
+| LRU→LFU excess, lazy | +0.75 (+0.69 to +0.86) | +0.75 (+0.69 to +0.82) |
+| LRU→LFU eager − stock | −1.61 (−1.65 to −1.58) | −1.54 (−1.62 to −1.46) |
+| LRU→LFU lazy − stock | −1.60 (−1.64 to −1.56) | −1.53 (−1.61 to −1.45) |
+| LFU→LRU eager − stock | +0.38 (+0.26 to +0.48) | +0.49 (+0.45 to +0.53) |
+| LFU→LRU lazy − stock | +0.35 (+0.25 to +0.44) | +0.51 (+0.47 to +0.56) |
+| Eager LRU→LFU handler, ~41k keys (mean of seeds) | 15.4 ms | 21.8 ms |
+| Slowest request near eager LRU→LFU switch | 15.7 ms | 22.1 ms |
+
+Settling (band rule): stock LRU→LFU from window index 7, eager 6, lazy 6 in the repeat.
+
+Blocking-time sweep, server time in the handler (first run → repeat, repeat 95% CI):
+
+| Keys | eager LRU→LFU | eager LFU→LRU | lazy LRU→LFU |
+|---|---|---|---|
+| 100,000 | 53.0 → 42.8 ms (34.7–48.1) | 18.4 → 14.4 ms (13.5–15.0) | 5.8 → 4.7 ms (4.6–4.8) |
+| 1,000,000 | 395.5 → 378.4 ms (374.5–384.4) | 151.7 → 142.3 ms (139.9–144.9) | 7.1 → 7.3 ms (6.5–8.4) |
+| 4,000,000 | 1,726.4 → 1,591.7 ms (1,588.4–1,597.0) | 644.7 → 573.1 ms (555.5–592.8) | 9.3 → 7.9 ms (7.5–8.1) |
+
+The conclusions are unchanged: translation removes about two thirds of the LRU→LFU penalty, the
+v1 LFU→LRU translation is slightly worse than stock, and lazy translation stays below 10 ms. On
+the idle machine the eager blocking times were 4% to 22% lower; the lazy ones changed by between
+−19% and +2%. The eager handler time inside the
+transient runs was higher in the repeat (21.8 against 15.4 ms); those runs share the machine with
+each other (4 in parallel) in both cases, so this measures run-to-run variation, not idle cost.

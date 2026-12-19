@@ -82,3 +82,19 @@ from the same runs, which favours it slightly.
 - The application traces at 10% capacity give miss ratios of 83% to 100% under both policies
   (an exact LRU simulation of the php trace at this size misses every request). They leave little
   room for any policy choice and mostly show that the controller did not act.
+
+## Idle-machine repeat of the trace replays (2026-12-19)
+
+`results/r3/20261219T024121Z/`: the ten traces, same config, no other experiment running. The oracle
+schedules were derived again from this run's own static runs. Points against best static, pooled over 10 traces × 5 seeds:
+
+| | First run, traces only | Repeat |
+|---|---|---|
+| online, patched | +0.98 (+0.71 to +1.25) | +0.97 (+0.71 to +1.24) |
+| online, stock | +0.97 (+0.71 to +1.25) | +0.97 (+0.71 to +1.25) |
+| oracle, patched | +0.19 (+0.13 to +0.24) | +0.20 (+0.14 to +0.26) |
+| oracle, stock | +0.29 (+0.21 to +0.37) | +0.28 (+0.22 to +0.34) |
+
+The results agree. The pacing shortfall did not go away: 295 of 8,700 windows (3.4%) ran below 95%
+of the target (minimum 13,618/s), against 277 (3.2%) in the first run. The overlap with R2 was
+therefore not its cause; the replay client does not always sustain 20,000 requests/s.
