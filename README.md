@@ -16,7 +16,13 @@ Redis `maxmemory-policy` changes and the Linux MGLRU/classic-LRU toggle.
 
 ## Status
 
-Plan written 2026-12-18. No experiment has been run yet.
+Plan written 2026-12-18. All experiments (R1, R2, R3, K1, K2, K3) were run on 2026-12-18/19.
+Results: `results/r1/README.md`, `results/r2/README.md`, `results/r3/README.md`,
+`results/kernel/README.md`. Submission package: `submission/package/` (see
+`submission/SUBMISSION_CHECKLIST.md` for what the authors still need to do).
+
+Reproduce: `make setup redis-build kernel-build test`, then `make r1 r2 r3 k1 k2 k3`;
+`submission/build.sh` regenerates figures and the manuscript.
 
 ## Related work by the same author
 

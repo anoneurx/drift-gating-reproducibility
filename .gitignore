@@ -1,0 +1,24 @@
+# Downloads and build trees (rebuilt by scripts)
+experiments/redis/downloads/
+experiments/redis/build/
+experiments/kernel/downloads/
+experiments/kernel/build/out/
+experiments/kernel/images/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Redis persistence files
+*.rdb
+*.aof
+appendonlydir/
+# Large raw blobs in results are compressed and ignored; summaries stay tracked
+results/**/*.raw.gz
+results/**/server.log
+experiments/redis/traces/
+# LaTeX build files
+submission/manuscript/*.aux
+submission/manuscript/*.log
+submission/manuscript/*.blg
+submission/manuscript/*.out
+submission/manuscript/*.spl
