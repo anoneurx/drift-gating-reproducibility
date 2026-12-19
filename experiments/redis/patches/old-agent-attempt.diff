@@ -1,0 +1,109 @@
+# Earlier agent's in-place patch to Redis 8.0.6 src/config.c, saved 2026-12-18 for reference only.
+# Defective (policy decoded from strings; no conversion happens for allkeys-lru <-> allkeys-lfu). Do not apply.
+diff '--color=auto' -ru '--exclude=*.o' '--exclude=*.d' '--exclude=*.a' '--exclude=redis-server' '--exclude=redis-cli' '--exclude=redis-benchmark' '--exclude=redis-check-*' '--exclude=redis-sentinel' '--exclude=release.h' '--exclude=.make-*' '--exclude=dump.rdb' '--exclude=jemalloc' '--exclude=lua' '--exclude=hiredis' '--exclude=*.so' '--exclude=xxhash' '--exclude=fast_float' '--exclude=fpconv' '--exclude=hdr_histogram' '--exclude=linenoise' /tmp/claude-1000/s/699481288755/scratchpad/pristine/redis-8.0.6/src/config.c redis-8.0.6/src/config.c
+--- /tmp/claude-1000/s/699481288755/scratchpad/pristine/redis-8.0.6/src/config.c	2026-02-22 21:04:21.000000000 +0100
++++ redis-8.0.6/src/config.c	2026-12-18 20:49:24.353700261 +0100
+@@ -787,6 +787,12 @@
+ }
+ 
+ /*-----------------------------------------------------------------------------
++ * Object LRU field conversion
++ *----------------------------------------------------------------------------*/
++
++int convertObjectLruFields(int old_policy, int new_policy);
++
++/*-----------------------------------------------------------------------------
+  * CONFIG SET implementation
+  *----------------------------------------------------------------------------*/
+ 
+@@ -924,6 +930,29 @@
+         goto err;
+     }
+ 
++    /* After all configs are applied, perform state translation if maxmemory-policy changed.
++     * This rewrites each object's lru field from the old policy format to the new one.
++     * LRU->LFU: The lru clock becomes the LFU decay time; counter starts at LFU_INIT_VAL.
++     * LFU->LRU: The LFU decay time and counter are packed into the LRU clock format.
++     */
++    if (config_count > 0) {
++        int policy_changed = 0;
++        int old_policy = 0, new_policy = 0;
++        for (i = 0; i < config_count; i++) {
++            if (strcmp(set_configs[i]->name, "maxmemory-policy") == 0) {
++                policy_changed = 1;
++                old_policy = *(int*)old_values[i];
++                new_policy = atoi(new_values[i]);
++                break;
++            }
++        }
++        if (policy_changed) {
++            /* Convert all objects' lru fields from old policy to new policy */
++            int num_converted = convertObjectLruFields(old_policy, new_policy);
++            serverLog(LL_NOTICE, "maxmemory-policy state translation converted %d objects", num_converted);
++        }
++    }
++
+     RedisModuleConfigChangeV1 cc = {.num_changes = config_count, .config_names = config_names};
+     moduleFireServerEvent(REDISMODULE_EVENT_CONFIG, REDISMODULE_SUBEVENT_CONFIG_CHANGE, &cc);
+     addReply(c,shared.ok);
+@@ -3494,3 +3523,59 @@
+ int configExists(const sds name) {
+     return lookupConfig(name) != NULL;
+ }
++
++/*-----------------------------------------------------------------------------
++ * OBJECT LRU FIELD CONVERSION
++ *------------------------------------------------------------------------------
++
++/* Convert all objects' lru fields from old_policy to new_policy.
++ * Returns the number of objects converted.
++ *
++ * LRU -> LFU: The current LRU clock value becomes the LFU decay time (high 8 bits),
++ *           and the low 8 bits are set to LFU_INIT_VAL (1).
++ * LFU -> LRU: The LFU decay time (high 8 bits) and counter (low 8 bits)
++ *           are packed into the LRU clock format using the decay time scaled to
++ *           the LRU clock resolution.
++ */
++int convertObjectLruFields(int old_policy, int new_policy) {
++    int num_converted = 0;
++    /* Iterate over all databases */
++    for (int j = 0; j < server.dbnum; j++) {
++        kvstore *kvs = server.db[j].keys;
++        if (kvs == NULL) continue;
++        /* Initialize iterator over all dicts in the kvstore */
++        kvstoreIterator *it = kvstoreIteratorInit(kvs);
++        if (it == NULL) continue;
++        dictEntry *de;
++        /* Iterate over all dicts and entries */
++        while ((de = kvstoreIteratorNext(it)) != NULL) {
++            /* Use dictGetVal to get the value object */
++            robj *val = dictGetVal(de);
++            /* Only convert string-type values (regular keys) */
++            if (val == NULL || val->type != OBJ_STRING) continue;
++            /* Only convert if the object was stored under the old policy.
++             * We check: if old_policy had LRU flag and the object's lru field
++             * is in LRU format, or if old_policy had LFU flag and the object's
++             * lru field is in LFU format.
++             */
++            int was_lfu = (old_policy & MAXMEMORY_FLAG_LFU) ? 1 : 0;
++            int is_lfu = (new_policy & MAXMEMORY_FLAG_LFU) ? 1 : 0;
++
++            if (was_lfu && !is_lfu) {
++                /* LFU -> LRU: extract decay time and counter, pack into LRU clock */
++                ulong decay_time = (val->lru >> 8) & 0xFF;
++                /* Pack into LRU clock: scale decay time to LRU_CLOCK_RESOLUTION */
++                /* NOTE: The LFU decay time is in 1-minute resolution (stored in high 8 bits).
++                 * We scale it to LRU_CLOCK_RESOLUTION for the LRU clock format. */
++                val->lru = (decay_time * LRU_CLOCK_RESOLUTION / 256) % LRU_CLOCK_MAX;
++            } else if (!was_lfu && is_lfu) {
++                /* LRU -> LFU: use current LRU clock as decay time, set counter to LFU_INIT_VAL */
++                ulong lru_clock = LRU_CLOCK();
++                val->lru = (lru_clock << 8) | LFU_INIT_VAL;
++            }
++            num_converted++;
++        }
++        kvstoreIteratorRelease(it);
++    }
++    return num_converted;
++}
+Only in redis-8.0.6/src: Makefile.dep
