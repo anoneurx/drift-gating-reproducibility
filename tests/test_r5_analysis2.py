@@ -95,3 +95,15 @@ def test_r5e_r5f(tmp_path):
     put(tmp_path, "runs.jsonl", rows)
     t = an.r5f(cfg, [tmp_path])["tests"]
     assert len(t) == 8 and all(x["differs"] and 5 < x["ratio"] < 11 for x in t)
+
+
+def test_r5g_counts_kills(tmp_path):
+    from experiments import r5_analysis2 as a
+    seeds = list(range(20))
+    with open(tmp_path / "runs.jsonl", "w") as f:
+        for s in seeds:
+            for k, dead in (("swap", s < 15), ("swap-mglrufix", False)):
+                f.write(json.dumps({"kernel": k, "seed": s, "oom_kill": int(dead), "toggles": 5, "exit": 137 if dead else 0}) + "\n")
+    out = a.r5g({"kills": {"seeds": seeds}}, [tmp_path])
+    assert out["swap"]["killed"] == 15 and out["swap-mglrufix"]["killed"] == 0
+    assert out["fisher_p"] < 1e-5 and out["swap-mglrufix"]["rate_ci_clopper_pearson"][1] > 0.16

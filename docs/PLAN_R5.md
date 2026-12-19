@@ -115,6 +115,37 @@ Decision for each: the Holm-adjusted test rejects and the t interval excludes ze
   same design. Welch t tests on log latency; Holm over 8 (2 measures, 2 directions, 2 sizes).
   Duration of the write is reported as well.
 
+## R5e and R5f on a kernel with the upstream fix, and R5g (tag `plan-r5g`)
+
+Written on 2026-12-19 after the R5e run described under Deviations was killed, and before any run below.
+
+- Decision of the authors (2026-12-19): run R5e and R5f on a kernel that has the upstream fix. The
+  kill on the unmodified kernel is reported in the paper, and the paper says which kernel each
+  experiment used.
+- Kernel: Linux 6.6.165 with `experiments/kernel/build/mglru-switch-fix.patch`, a backport of upstream
+  commit a6a8c087dce0 ("mm/mglru: fix cgroup OOM during MGLRU state switching", merged 2026-04-05).
+  Same configuration as before. K1-K3 stay on the unmodified kernel.
+- R5e and R5f: all runs again, in new directories, with the conditions, seeds, outcomes and tests given
+  above. The 21 finished R5e runs on the unmodified kernel stay in the repository
+  (`results/r5e/20261219T205145Z`), are named in the paper as an incomplete block, and are not mixed
+  with the new runs. The acceptance check is repeated on the new kernel first.
+- Order of the R5e runs, changed before the first measured run: smoke runs showed that the speed of
+  the host drifts (the same guest took 49 s at 22:00 and 56 to 59 s at 23:40, on both kernels). The
+  old order ran all static runs first. Now a first pass of static runs (20 runs,
+  `schedule_pass.jsonl`) only chooses the schedule, and a second pass runs all four conditions for
+  each seed, with a rotating order (40 runs, `runs.jsonl`). All reported comparisons use the second
+  pass. R5f already alternates its conditions.
+- Smoke runs before the tag, not reported as results: one kill test per kernel (seed 201, three
+  times), one R5e seed (11) on the fixed kernel, and alternating runs of both kernels with seed 1
+  (`results/smoke/r5e_kernel_ab`).
+- If the workload is killed again: the run is recorded in `kills.json`, is not repeated, and is
+  reported. In R5e its seed is left out of every comparison. In R5f the other runs of the cell are used.
+- R5g, kills during toggles: the R5e guest (512 MiB limit, 768 MiB anonymous, zram swap), one phase of
+  12 million Zipf touches, while the setting is flipped every 0.2 s. 20 guests per kernel (seeds
+  201-220), unmodified and fixed, alternating. Outcome: workload killed by the out-of-memory killer or
+  not; exact 95% intervals and Fisher's exact test (one test, no family). This is a stress test: the
+  rate says nothing about how often a single change of the setting causes a kill.
+
 ## Analysis code
 
 `experiments/redis/r5_analysis.py` (R5a, R5b) and `experiments/r5_analysis2.py` (R5c-R5f) were

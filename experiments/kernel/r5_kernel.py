@@ -1,6 +1,8 @@
-"""R5e and R5f: kernel experiments with anonymous memory, swap on zram, and latency under load.
+"""R5e, R5f and R5g: anonymous memory with swap on zram, latency under load, kills during toggles.
 
-Usage: python -m experiments.kernel.r5_kernel accept|phases|latency [--smoke]
+Usage: python -m experiments.kernel.r5_kernel accept|phases|latency|kills [--smoke] [--kernel NAME]
+NAME is swap-mglrufix (default; Linux 6.6.165 with the backported upstream fix) or swap (unmodified).
+`kills` always runs both kernels.
 """
 import argparse
 import json
@@ -13,7 +15,11 @@ from ..common import metadata, results
 from .host import vm
 
 CONFIG = Path(__file__).resolve().parent / "configs" / "r5e.yaml"
-BZ = vm.KDIR / "build" / "out" / "bzImage-swap"
+KERNELS = {n: vm.KDIR / "build" / "out" / f"bzImage-{n}" for n in ("swap", "swap-mglrufix")}
+
+
+class GuestKilled(RuntimeError):
+    """The workload was killed (exit status 137). Recorded in kills.jsonl, never repeated."""
 
 
 def prologue(cfg, design, cg_mib):
@@ -43,12 +49,14 @@ def parse(text):
             o["switches"] += 1
         elif line.startswith("GUEST_EXIT"):
             o["exit"] = int(line.split("status=")[1])
+    if o["exit"] == 137:
+        raise GuestKilled(text)
     if o["exit"] != 0:
         raise RuntimeError(f"guest exit {o['exit']}")
     return o
 
 
-def run_phases(cfg, seed, cond, sched, log):
+def run_phases(cfg, seed, cond, sched, log, bz):
     p, on = cfg["phases"], cfg["phases"]["online"]
     start = {"static_classic": "n", "static_mglru": "y", "schedule": sched[0] if sched else "y", "online": on["start"]}[cond]
     s = prologue(cfg, start, p["cgroup_mib"])
@@ -57,7 +65,7 @@ def run_phases(cfg, seed, cond, sched, log):
     s.append(f"in_cg wl5 phases {vm.DATA_FILE} {p['anon_mib']} {seed} {sched if cond == 'schedule' else '-'} " + " ".join(p["specs"]))
     if cond == "online":
         s += ["touch /tmp/stop", "wait $CTLPID"]
-    _, text = vm.run_job("\n".join(s) + "\n", p["mem_mb"], cfg["guest"]["smp"], log_path=log, bzimage=BZ)
+    _, text = vm.run_job("\n".join(s) + "\n", p["mem_mb"], cfg["guest"]["smp"], log_path=log, bzimage=bz)
     o = parse(text)
     last = f"p{len(p['specs']) - 1}"
     row = {"seed": seed, "condition": cond, "switches": o["switches"],
@@ -69,28 +77,56 @@ def run_phases(cfg, seed, cond, sched, log):
     return row, o
 
 
+def run_kill_test(cfg, seed, bz, log):
+    """Zipf touches with swapping while the setting is flipped all the time. Outcome: killed or not."""
+    k = cfg["kills"]
+    s = prologue(cfg, "y", k["cgroup_mib"]) + [
+        "trap 'grep oom_kill $CG/memory.events; echo TOGGLES_DONE $(cat /tmp/n); dmesg | grep -i \"out of memory\" || true' EXIT",
+        "echo 0 > /tmp/n",
+        f"(n=0; while [ ! -e /tmp/stop ]; do for v in n y; do echo $v > /sys/kernel/mm/lru_gen/enabled; n=$((n+1)); "
+        f"echo $n > /tmp/n; sleep {k['toggle_every_s']}; done; done) &",
+        f"in_cg wl5 phases {vm.DATA_FILE} {k['anon_mib']} {seed} - {k['spec']}", "touch /tmp/stop"]
+    _, text = vm.run_job("\n".join(s) + "\n", k["mem_mb"], cfg["guest"]["smp"], log_path=log, bzimage=bz)
+    f = {x.split()[0]: x.split()[1] for x in text.splitlines() if x.startswith(("oom_kill ", "TOGGLES_DONE ", "GUEST_EXIT "))}
+    return {"seed": seed, "oom_kill": int(f["oom_kill"]), "toggles": int(f["TOGGLES_DONE"]),
+            "exit": int(f["GUEST_EXIT"].split("=")[1])}
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["accept", "phases", "latency"])
+    ap.add_argument("what", choices=["accept", "phases", "latency", "kills"])
+    ap.add_argument("--kernel", choices=list(KERNELS), default="swap-mglrufix")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     cfg = yaml.safe_load(CONFIG.read_text())
-    d = results.new_run_dir(("smoke/" if a.smoke else "") + {"accept": "r5e_accept", "phases": "r5e", "latency": "r5f"}[a.what])
+    bz = KERNELS[a.kernel]
+    d = results.new_run_dir(("smoke/" if a.smoke else "") + {"accept": "r5e_accept", "phases": "r5e", "latency": "r5f", "kills": "r5g"}[a.what])
     (d / "console").mkdir()
     results.save_config(d, CONFIG)
     vm.build_initramfs()
     vm.ensure_data_image(6, cfg["data_file_bytes"], d)
     info = vm.testbed_info()
-    info.update(bzImage_sha256=metadata.sha256_file(BZ), kernel_build_info=(vm.KDIR / "build/out/BUILD_INFO-swap").read_text(),
+    info.update(kernel=a.kernel if a.what != "kills" else "both", bzImage_sha256=metadata.sha256_file(bz),
+                kernel_build_info={n: (vm.KDIR / f"build/out/BUILD_INFO-{n}").read_text() for n in KERNELS},
                 wl5_c_sha256=metadata.sha256_file(vm.GUEST / "wl5.c"))
     metadata.write(d / "metadata.json", metadata.collect(seeds=cfg["phases"]["seeds"], extra={"testbed": info}))
     print(f"results -> {d}", flush=True)
     p = cfg["phases"]
+    kills = []
+
+    def attempt(what, fn):
+        try:
+            return fn()
+        except GuestKilled:
+            kills.append(what)
+            (d / "kills.json").write_text(json.dumps(kills) + "\n")
+            print("KILLED", what, flush=True)
+
     with results.JsonlWriter(d / "runs.jsonl") as w:
         if a.what == "accept":
             ok = True
             for c in ("static_classic", "static_mglru"):
-                row, o = run_phases(cfg, 999, c, None, d / "console" / f"{c}.log")
+                row, o = run_phases(cfg, 999, c, None, d / "console" / f"{c}.log", bz)
                 w.write(row)
                 for k in ("workingset_refault_anon", "workingset_refault_file", "pgscan", "pgsteal", "pswpin", "pswpout"):
                     ok &= row[k] > 0
@@ -102,17 +138,30 @@ def main():
         elif a.what == "phases":
             seeds = p["seeds"][:1] if a.smoke else p["seeds"]
             rows = []
-            for s in seeds:
-                for c in ("static_classic", "static_mglru"):
-                    rows.append(run_phases(cfg, s, c, None, d / "console" / f"{c}-{s}.log")[0])
-                    w.write(rows[-1])
-                    print(rows[-1], flush=True)
+            # First pass: only chooses the schedule. Second pass: all four conditions side by side.
+            with results.JsonlWriter(d / "schedule_pass.jsonl") as w1:
+                for s in seeds:
+                    for c in ("static_classic", "static_mglru"):
+                        rows.append(run_phases(cfg, s, c, None, d / "console" / f"pass1-{c}-{s}.log", bz)[0])
+                        w1.write(rows[-1])
+                        print("pass 1", rows[-1], flush=True)
             mean = lambda c, n: np.mean([r[f"{n}_s"] for r in rows if r["condition"] == c])  # noqa: E731
             sched = "".join("n" if mean("static_classic", n) <= mean("static_mglru", n) else "y" for n in p["names"])
             (d / "schedule.json").write_text(json.dumps(dict(zip(p["names"], sched))) + "\n")
-            for s in seeds:
-                for c in ("schedule", "online"):
-                    w.write(run_phases(cfg, s, c, sched, d / "console" / f"{c}-{s}.log")[0])
+            for i, s in enumerate(seeds):
+                k = i % len(p["conditions"])
+                for c in p["conditions"][k:] + p["conditions"][:k]:
+                    r = attempt({"seed": s, "condition": c},
+                                lambda: run_phases(cfg, s, c, sched, d / "console" / f"{c}-{s}.log", bz)[0])
+                    if r:
+                        w.write(r)
+                        print(r, flush=True)
+        elif a.what == "kills":
+            for s in cfg["kills"]["seeds"][:1] if a.smoke else cfg["kills"]["seeds"]:
+                for n, b in KERNELS.items():
+                    r = {"kernel": n, **run_kill_test(cfg, s, b, d / "console" / f"{n}-{s}.log")}
+                    w.write(r)
+                    print(r, flush=True)
         else:
             q = cfg["latency"]
             for rep in range(1 if a.smoke else q["repetitions"]):
@@ -121,8 +170,10 @@ def main():
                         s = prologue(cfg, start, z["cgroup_mib"]) + [
                             f"in_cg wl5 lat {vm.DATA_FILE} {z['anon_mib']} {rep + 101} {q['rps']} {q['seconds']} {q['toggle_at']} {val}"]
                         _, text = vm.run_job("\n".join(s) + "\n", q["mem_mb"], cfg["guest"]["smp"],
-                                             log_path=d / "console" / f"{c}-{z['cgroup_mib']}-{rep}.log", bzimage=BZ)
-                        o = parse(text)
+                                             log_path=d / "console" / f"{c}-{z['cgroup_mib']}-{rep}.log", bzimage=bz)
+                        o = attempt({"rep": rep, "condition": c, "cgroup_mib": z["cgroup_mib"]}, lambda: parse(text))
+                        if o is None:
+                            continue
                         w.write({"rep": rep, "condition": c, "cgroup_mib": z["cgroup_mib"], "toggle_s": float(o["toggle"]["took_s"]),
                                  "win": o["win"], "bins": o["bins"], "io_mib": int(o["toggle"]["io_mib"]),
                                  "counters": {k: o["cnt"]["end"][k] - o["cnt"]["start"][k] for k in o["cnt"]["start"]}})

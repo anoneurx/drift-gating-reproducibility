@@ -10,8 +10,9 @@ cd "$(dirname "$0")"
 KDIR=$(pwd)
 # ./build_kernel.sh        -> out/bzImage (no swap; used by K1-K3)
 # ./build_kernel.sh swap   -> out/bzImage-swap (swap and zram; used by the R5 kernel experiments)
+# ./build_kernel.sh swap-mglrufix -> out/bzImage-swap-mglrufix (as swap, plus mglru-switch-fix.patch)
 VAR=${1:+-$1}
-FRAG=kernel$VAR.config.fragment
+FRAG=kernel${VAR%-mglrufix}.config.fragment
 DL=../downloads
 OUT=out
 TOOLS=$KDIR/$OUT/tools
@@ -54,6 +55,14 @@ HOSTFLAGS=(HOSTCFLAGS="-I$TOOLS/include" HOSTLDFLAGS="-L$TOOLS/lib -Wl,-rpath,$T
 
 SRC=$OUT/linux-$KVER
 [ -d "$SRC" ] || tar -xJf "$DL/linux-$KVER.tar.xz" -C "$OUT"
+PATCH=
+if [[ $VAR == *-mglrufix ]]; then
+    PATCH=mglru-switch-fix.patch
+    SRC=$OUT/linux-$KVER-mglrufix
+    rm -rf "$SRC"; mkdir -p "$SRC"
+    tar -xJf "$DL/linux-$KVER.tar.xz" -C "$SRC" --strip-components=1
+    patch -d "$SRC" -p1 < "$PATCH"
+fi
 OBJ=$KDIR/$OUT/kobj-$KVER$VAR
 mkdir -p "$OBJ"
 make -C "$SRC" O="$OBJ" "${HOSTFLAGS[@]}" defconfig >/dev/null
@@ -80,6 +89,7 @@ cp "$OBJ/.config" "$OUT/kernel$VAR.config"
 {
   echo "kernel=$KVER sha256=$KSHA"
   echo "fragment_sha256=$(sha256sum "$FRAG" | cut -d' ' -f1)"
+  [ -z "$PATCH" ] || echo "patch=$PATCH sha256=$(sha256sum "$PATCH" | cut -d' ' -f1)"
   echo "bzImage_sha256=$(sha256sum "$OUT/bzImage$VAR" | cut -d' ' -f1)"
   echo "gcc=$(gcc --version | head -1)"
   echo "built=$(date -u +%FT%TZ)"

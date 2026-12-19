@@ -1,6 +1,6 @@
 """Planned analysis of R5c to R5f (docs/PLAN_R5.md), written before the measured runs.
 
-Usage: python -m experiments.r5_analysis2 r5c|r5d|r5e|r5f RUN_DIR [REPEAT_DIR]  -> results/r5/<block>.json
+Usage: python -m experiments.r5_analysis2 r5c|r5d|r5e|r5f|r5g RUN_DIR [REPEAT_DIR]  -> results/r5/<block>.json
 REPEAT_DIR holds the repeats of runs that failed the pacing rule; a repeat replaces the failed run.
 """
 import json
@@ -132,15 +132,39 @@ def r5d(cfg, dirs):
     return out
 
 
+def read_kills(d):
+    f = Path(d) / "kills.json"
+    return json.loads(f.read_text()) if f.exists() else []
+
+
+def r5g(cfg, dirs):
+    rows = list(results.read_jsonl(Path(dirs[0]) / "runs.jsonl"))
+    n = len(cfg["kills"]["seeds"])
+    out = {}
+    for k in ("swap", "swap-mglrufix"):
+        v = [r for r in rows if r["kernel"] == k]
+        assert len(v) == n and all((r["exit"] == 137) == (r["oom_kill"] > 0) and r["exit"] in (0, 137) for r in v)
+        killed = sum(r["oom_kill"] > 0 for r in v)
+        ci = st.binomtest(killed, n).proportion_ci(0.95, "exact")
+        out[k] = {"guests": n, "killed": killed, "rate_ci_clopper_pearson": [float(ci.low), float(ci.high)],
+                  "toggles": [r["toggles"] for r in v]}
+    a, b = out["swap"]["killed"], out["swap-mglrufix"]["killed"]
+    out["fisher_p"] = float(st.fisher_exact([[a, n - a], [b, n - b]]).pvalue)
+    return out
+
+
 def r5e(cfg, dirs):
     p = cfg["phases"]
     rows = {(r["condition"], r["seed"]): r for r in results.read_jsonl(Path(dirs[0]) / "runs.jsonl")}
-    assert (Path(dirs[0]) / "DONE").exists() and len(rows) == len(p["seeds"]) * len(p["conditions"])
+    kills = read_kills(dirs[0])
+    assert (Path(dirs[0]) / "DONE").exists() and len(rows) + len(kills) == len(p["seeds"]) * len(p["conditions"])
+    # A seed with a killed run is left out of every comparison, so that all of them stay paired.
+    p = {**p, "seeds": [s for s in p["seeds"] if s not in {k["seed"] for k in kills}]}
     cols = ["runtime"] + p["names"]
     v = {c: {n: [rows[c, s][f"{n}_s"] for s in p["seeds"]] for n in cols} for c in p["conditions"]}
     mu = {c: {n: float(np.mean(x)) for n, x in y.items()} for c, y in v.items()}
     best = min(("static_classic", "static_mglru"), key=lambda c: mu[c]["runtime"])
-    out = {"mean_s": mu, "per_seed_s": v, "better_static": best,
+    out = {"kills": kills, "seeds_used": p["seeds"], "mean_s": mu, "per_seed_s": v, "better_static": best,
            "schedule_used": json.loads((Path(dirs[0]) / "schedule.json").read_text()),
            "switches": {c: [rows[c, s]["switches"] for s in p["seeds"]] for c in p["conditions"]},
            "counters_mean": {c: {k: float(np.mean([rows[c, s][k] for s in p["seeds"]]))
@@ -158,8 +182,9 @@ def r5f(cfg, dirs):
     rows = defaultdict(list)
     for r in results.read_jsonl(Path(dirs[0]) / "runs.jsonl"):
         rows[r["cgroup_mib"], r["condition"]].append(r)
-    assert (Path(dirs[0]) / "DONE").exists() and all(len(v) == q["repetitions"] for v in rows.values()) and len(rows) == 8
-    out, fam = {"cells": {}, "tests": []}, []
+    kills = read_kills(dirs[0])
+    assert (Path(dirs[0]) / "DONE").exists() and len(rows) == 8 and sum(map(len, rows.values())) + len(kills) == 8 * q["repetitions"]
+    out, fam = {"kills": kills, "cells": {}, "tests": []}, []
     for (z, c), v in rows.items():
         out["cells"][f"{z}|{c}"] = {
             "toggle_ms": [1e3 * r["toggle_s"] for r in v],
@@ -188,7 +213,7 @@ def main():
     out = {"block": b, "run_dirs": [str(Path(d).resolve().relative_to(metadata.REPO)) for d in dirs], **globals()[b](cfg, dirs)}
     OUT.mkdir(exist_ok=True)
     (OUT / f"{b}.json").write_text(json.dumps(out, indent=1) + "\n")
-    show = {"r5c": lambda: out["directions"], "r5d": lambda: out["pooled"], "r5f": lambda: out["tests"],
+    show = {"r5c": lambda: out["directions"], "r5d": lambda: out["pooled"], "r5f": lambda: out["tests"], "r5g": lambda: out,
             "r5e": lambda: {k: out[k] for k in ("mean_s", "mglru_minus_classic", "schedule_minus_better_static", "online_minus_better_static")}}[b]()
     print(json.dumps(show, indent=1)[:9000])
 

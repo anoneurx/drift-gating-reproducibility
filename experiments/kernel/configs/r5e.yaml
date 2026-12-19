@@ -22,3 +22,10 @@ latency:
   rps: 2000
   seconds: 20
   toggle_at: 10
+kills:              # R5g: same guest, setting flipped all the time, unmodified and fixed kernel
+  mem_mb: 6144
+  cgroup_mib: 512
+  anon_mib: 768
+  seeds: [201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220]
+  spec: "zipf:768:12000000"
+  toggle_every_s: 0.2

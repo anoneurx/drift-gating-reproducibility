@@ -1,0 +1,31 @@
+# R5e (phases with anonymous memory and swap) and R5f (latency during the toggle under load).
+# docs/PLAN_R5.md. Fixed before the first measured run.
+data_file_bytes: 4831838208
+guest: {smp: 4}
+zram_mib: 3072
+phases:
+  mem_mb: 6144
+  cgroup_mib: 512
+  anon_mib: 768
+  seeds: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  specs: ["zipf:768:12000000", "stream:400:12000000:4096", "loop:640:15", "zipf:768:12000000"]
+  names: [anon_zipf, anon_with_file_stream, file_loop, anon_zipf_again]
+  conditions: [static_classic, static_mglru, schedule, online]
+  online: {start: "y", interval_ms: 1000, ewma: 0.5, hysteresis: 0.2, cooldown_ms: 5000}   # as K3
+latency:
+  mem_mb: 8192
+  repetitions: 20
+  sizes:            # cgroup limit and anonymous memory (1.25 times the limit)
+    - {cgroup_mib: 512, anon_mib: 640}
+    - {cgroup_mib: 2048, anon_mib: 2560}
+  conditions: {classic_to_mglru: [n, y], mglru_to_classic: [y, n], control_classic: [n, "-"], control_mglru: [y, "-"]}
+  rps: 2000
+  seconds: 20
+  toggle_at: 10
+kills:              # R5g: same guest, setting flipped all the time, unmodified and fixed kernel
+  mem_mb: 6144
+  cgroup_mib: 512
+  anon_mib: 768
+  seeds: [201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220]
+  spec: "zipf:768:12000000"
+  toggle_every_s: 0.2
