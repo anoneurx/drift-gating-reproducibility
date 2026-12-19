@@ -64,6 +64,30 @@ def fig_r1_transient():
     save(fig, "r1_transient")
 
 
+def fig_r5ab_transient():
+    a = json.loads((ROOT / "results/r5/r5ab.json").read_text())["servers"]
+    fig, axes = plt.subplots(2, 2, figsize=(W2, 3.9), sharex=True)
+    x = list(range(1, 11))
+    for row, (srv, name) in zip(axes, (("redis", "Redis 8.0.6"), ("valkey", "Valkey 9.2.2"))):
+        for ax, d, title in zip(row, ("lru_to_lfu", "lfu_to_lru"), ("LRU→LFU", "LFU→LRU")):
+            v = a[srv]["directions"][d]["per_window_mean"]
+            ax.plot(x, [100 * m for m in v["static_warm"]], color=GRAY, linewidth=2.5, label="static target")
+            for cond, color, mk, label in (("stock", BLUE, "o", "unmodified"), ("eager", ORANGE, "s", "eager"),
+                                           ("lazy", AQUA, "^", "lazy"), ("eager_v3", INK, "x", "eager, frequency kept")):
+                if cond in v:
+                    ax.plot(x, [100 * m for m in v[cond]], color=color, marker=mk, markersize=3.5, label=label,
+                            linestyle="--" if cond in ("lazy", "eager_v3") else "-")
+            ax.set_title(f"{name}, {title}", color=INK)
+            ax.set_xticks(x)
+        row[0].set_ylabel("Miss ratio (%)")
+    for ax in axes[1]:
+        ax.set_xlabel("10 s window after the switch")
+    h, l = axes[0][1].get_legend_handles_labels()
+    fig.legend(h, l, frameon=False, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 0.02))
+    fig.tight_layout()
+    save(fig, "r5ab_transient")
+
+
 def fig_k2_toggle():
     a = json.loads((latest("results/k2/2*") / "analysis.json").read_text())
     fig, ax = plt.subplots(figsize=(W1, 2.0))
@@ -189,7 +213,7 @@ def fig_r4b_decision():
 
 if __name__ == "__main__":
     import sys
-    todo = sys.argv[1:] or ["r1_transient", "k2_toggle", "r2_transient", "r2_blocking", "r3_decision",
+    todo = sys.argv[1:] or ["r5ab_transient", "k2_toggle", "r2_blocking", "r3_decision",
                             "r4a_transient", "r4b_decision"]
     for name in todo:
         globals()[f"fig_{name}"]()

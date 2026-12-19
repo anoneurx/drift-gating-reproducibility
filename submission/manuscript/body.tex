@@ -12,32 +12,40 @@ an administrator turn the multi-generational LRU (MGLRU) on or off through
 \texttt{/sys/kernel/mm/lru\_gen/enabled} without a reboot~\cite{kernelmglru,lwnmglru}.
 
 Switching is only useful if the system works well right after the switch. A policy keeps
-per-object metadata, and the new policy inherits whatever the old one left behind. This paper
-studies that inherited state in the two mechanisms above and asks when a runtime switch pays off.
-Earlier work on the same question (the HAP study~\cite{haprepo}) found that live, oracle-scheduled
-switching in Redis did worse than the best static policy on 159 trace and capacity pairs, by a
-mean of 0.28 percentage points of miss ratio. One candidate explanation is the state left behind
-at each switch. We test that explanation directly.
+per-object metadata, and the new policy inherits whatever the old one left behind. Redis documents
+this in an error message: after a runtime change its LRU and LFU data ``will take some time to
+adjust''. The message does not say what the leftover values mean, how much they cost or how long
+the adjustment takes. An earlier study~\cite{haprepo} found that live switching in Redis on a
+precomputed schedule did worse than the best static policy on 159 trace and capacity pairs, by a
+mean of 0.28 percentage points of miss ratio. The inherited state is one candidate explanation.
 
-All experiments, their parameters and their decision rules were written down before they were
-run, and every deviation was logged with its date (Section~\ref{sec:method}). We report every
-result, including null and negative ones. Our contributions are:
+This paper is an empirical study of that inherited state in Redis, its fork Valkey and the Linux
+page cache, together with a patch that removes it in the two servers. We do not propose a new
+replacement or switching policy. We ask three questions:
+
+\begin{description}
+\item[Q1] What does the old policy leave behind, and what does it cost after a switch?
+\item[Q2] How much of that cost disappears when the metadata is translated at the switch, and what
+does the translation itself cost?
+\item[Q3] Does switching at runtime beat the better of two static policies, with and without
+translation?
+\end{description}
+
+The contributions are:
 
 \begin{itemize}
-\item A source-level account of what Redis 8.0.6 does to per-object replacement metadata when the
-eviction policy changes, with predictions for what each direction of switch reports, and a probe
-that confirms them (Section~\ref{sec:redis-state}).
-\item A measurement of the miss-ratio cost of the stale state in both directions of a Redis switch
-(Section~\ref{sec:r1}).
-\item A Redis patch that translates the metadata on a switch, eagerly or lazily, with no
-per-object memory cost, and its evaluation (Sections~\ref{sec:design} and~\ref{sec:r2}).
-\item A kernel testbed with verified memory pressure, the cost of the MGLRU toggle as a function
-of resident page cache, and a comparison of static and switched designs
-(Sections~\ref{sec:k1}--\ref{sec:k3}).
-\item An evaluation of oracle and online switching in Redis with and without translation, on
-synthetic phase-change workloads and application traces (Section~\ref{sec:r3}).
-\item Follow-up tests, on new seeds and held-out traces, of a second LFU to LRU translation and a
-sampling-based controller, neither of which met its decision rule (Section~\ref{sec:r4}).
+\item A source-level account of what Redis 8.0.6 and Valkey 9.2.2 do to per-object replacement
+metadata when the eviction policy changes, checked with a probe
+(Section~\ref{sec:redis-state} and~\ref{sec:probe}).
+\item Measurements of the cost of the stale state in both directions, with 20 seeds per condition
+on both servers (Section~\ref{sec:r1}).
+\item An open-source patch for both servers that translates the metadata, eagerly or lazily,
+without per-object memory, and its evaluation
+(Sections~\ref{sec:design} and~\ref{sec:r2}).
+\item An evaluation of scheduled and online switching that separates the effect of the policy a
+controller starts in from the effect of its switches (Section~\ref{sec:r3}).
+\item Measurements of the Linux MGLRU toggle: its duration, its effect on a running workload, and
+static against switched designs (Section~\ref{sec:kernel}).
 \end{itemize}
 
 \section{Background}
@@ -65,14 +73,42 @@ setting changes, the kernel moves every folio from one set of lists to the other
 are a standard sign of a working set that does not fit.
 
 \subsection{Related work}
+\label{sec:related}
 
-Adaptive policies such as ARC~\cite{arc}, LIRS~\cite{lirs}, CLOCK-Pro~\cite{clockpro} and
-TinyLFU~\cite{tinylfu} blend recency and frequency inside one policy and one metadata format, so
-the question of inherited state does not arise. LeCaR~\cite{lecar} and CACHEUS~\cite{cacheus}
-choose between two experts online and are designed to keep the metadata both experts need. Recent
-work argues that simple FIFO-based designs match or beat these policies on large trace
-collections~\cite{s3fifo,twittercache}. We are not aware of a study of what happens to the
-metadata when a deployed system changes its policy in place.
+\paragraph{Switching between policies}
+Gramacy et al.~\cite{gramacy} switch online between twelve policies in a simulated cache. They
+choose by the miss rates of ``virtual caches'' that simulate each policy, and they point out that
+after a switch the real cache still holds what the old policy chose. Their remedy is to refetch the
+objects the new policy would have kept. Set dueling~\cite{dip} compares two insertion policies on a
+few sets of a hardware cache and applies the better one to the rest. LeCaR~\cite{lecar} and
+CACHEUS~\cite{cacheus} weigh two experts online and are designed to keep the metadata both need.
+The controller of Section~\ref{sec:controllers} that simulates both policies on a sample of keys follows the
+virtual-cache idea. We look at a different part of the inherited state: the per-object
+metadata of a deployed server, which the new policy reads in the wrong format.
+
+\paragraph{Adapting inside one policy}
+ARC~\cite{arc}, LIRS~\cite{lirs}, CLOCK-Pro~\cite{clockpro} and TinyLFU~\cite{tinylfu} blend recency
+and frequency inside one policy. Einziger et al.~\cite{caffeineadaptive} tune the split between a
+recency and a frequency region of W-TinyLFU at runtime, by hill climbing or from an indicator. The
+metadata keeps one format throughout, so nothing has to be translated.
+
+\paragraph{Runtime changes in deployed systems}
+Memcached can change its LRU mode while running; when it leaves the segmented mode, a background
+thread moves items from the other queues into one~\cite{memcachedproto}. Linux likewise moves folios
+between lists when MGLRU is toggled~\cite{kernelmglru}. Redis and Valkey change only the policy
+setting and state that their data ``will take some time to adjust'' (Section~\ref{sec:redis-state}).
+The \texttt{cache\_ext} framework~\cite{cacheext} lets applications load their own page-cache
+eviction policies as eBPF programs.
+
+\paragraph{Evaluations of MGLRU}
+Wu et al.~\cite{wumglru} compare MGLRU with the classic design on data-warehouse, graph and
+key-value workloads with SSD and zram swap. They find large variation between identical runs and no
+configuration that is best everywhere. They do not toggle the design during a run, which is what we
+measure.
+
+\paragraph{Simple policies}
+Recent work argues that FIFO-based designs match or beat more complex policies on large trace
+collections~\cite{s3fifo}.
 
 \section{What a Redis policy switch leaves behind}
 \label{sec:redis-state}
@@ -82,7 +118,10 @@ registered without an apply function (\texttt{config.c}, line 3155), so \texttt{
 stores the new value. No code path touches existing objects. Redis documents the consequence in
 the error text of \texttt{OBJECT FREQ} and \texttt{OBJECT IDLETIME}: ``when switching between
 policies at runtime LRU and LFU data will take some time to adjust''. The behaviour is therefore
-known upstream; what follows quantifies it.
+known and documented upstream, and we do not claim to have found it. Our contribution is to say
+precisely what the stale values mean, to measure what they cost, and to remove the cost. Valkey
+9.2.2, a fork of Redis, also registers the setting without an apply function and prints the same
+message~\cite{valkeysrc}.
 
 Any read or write of a key rewrites the field in the current policy's format (\texttt{db.c},
 lines 177--183). Stale values persist only on keys not touched since the switch.
@@ -145,18 +184,44 @@ translation, the double-switch case, that changes within one format convert noth
 \section{Method}
 \label{sec:method}
 
-\paragraph{Pre-registration}
-The experiment plan fixed, before any run, each experiment's workload, conditions, metrics,
-repetitions and decision rule. Parameters were placed in configuration files before the first
-measured run of each experiment. Deviations were logged with date and reason before the affected
-runs: the guest kernel version (Linux 6.6.1 does not build with the host's gcc 16, so we used
-6.6.165, which the plan allowed), both switch directions in R1, the replacement of production
-traces that are not redistributable with application traces from the same repository, running
-static R3 conditions only on stock Redis (the patch takes no action without a switch), and an added
-blocking-time sweep in R2. R4 was added after R1 to R3 were analysed and was specified before its
-own runs; some runs were repeated because of the conditions they were measured under
-(Section~\ref{sec:threats}), and both versions are reported. The authors removed the plan's intermediate review stops; the R2 design
-and the controller parameters were fixed before their runs but were not reviewed first.
+\paragraph{Plans and deviations}
+Experiments R1 to R3 (Redis) and K1 to K3 (kernel) followed a plan that fixed the workload,
+conditions, metrics, repetitions and decision rules before they ran. R4 was designed after R1 to R3
+had been analysed and is exploratory. R5, the largest block, was designed in response to weaknesses
+of the first four: more seeds, a second server, a larger cache, production traces, controllers that
+do switch, and a kernel workload with swap. Each part of R5 was committed to the public repository,
+with its analysis code, and tagged before its first measured run; the tags \texttt{plan-r5a},
+\texttt{plan-r5cd} and \texttt{plan-r5ef} give an external time stamp for the plan in
+\texttt{docs/PLAN\_R5.md}~\cite{artifact}. The plan for R1 to R4 has no such external time stamp.
+Table~\ref{tab:experiments} lists the experiments. Deviations were logged with date and reason in
+the result directories. The main ones are: the guest runs Linux 6.6.165, since 6.6.1 does not build
+with the host's compiler; R1 covers both switch directions; R3 uses application traces in place of
+production traces that could not be redistributed; and repeated runs, described in
+Section~\ref{sec:threats}.
+
+\begin{table}[t]
+\centering
+\caption{Experiments. ``Planned'' means that workload, conditions and decision rule were written
+down first; ``tagged'' that the plan was also public before the first measured run.}
+\label{tab:experiments}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Question & Seeds or repetitions & Status \\
+\midrule
+R1 & State and cost of one switch, Redis & 5 & planned \\
+R2 & Translation, Redis & 5, run twice & planned \\
+R3 & Schedule and window controller & 5 & planned \\
+R4 & Second LFU$\to$LRU map, shadow controller & 5 & exploratory \\
+R5a, R5b & One switch, Redis and Valkey & 20 & tagged \\
+R5c & One switch at eight times the memory & 10 & tagged \\
+R5d & 14 production traces, five controllers & 5 per trace and size & tagged \\
+K1--K3 & MGLRU toggle and phases, no swap & 1, 10, 5 & planned \\
+R5e & Phases with anonymous memory and swap & 10 & tagged \\
+R5f & Request latency during the toggle & 20 & tagged \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Redis setup}
 Redis 8.0.6 was built from the official tarball (hash verified) with and without the patch. Each
@@ -173,22 +238,31 @@ A QEMU/KVM guest ran Linux 6.6.165 with MGLRU built in (on at boot), no swap, a 
 on an ext4 virtio disk with host caching disabled (\texttt{cache=none}), and a fresh boot for every
 run, so every run started with an empty page cache. Workloads ran in a memory cgroup.
 
+\paragraph{Pacing rule}
+A run counts only if at most 5\% of its windows fall below 95\% of the target request rate. We
+adopted the rule for R5 and applied it to the earlier runs afterwards. All runs of R1, R2, R4a and
+the synthetic workloads of R3 and R4b pass.
+
 \paragraph{Statistics}
-Confidence intervals are 95\% percentile bootstrap intervals with 10,000
-resamples~\cite{efron}, paired by seed where conditions share a workload instance. The noise band
-of a static run is the per-window range over its five repetitions. A switched run has settled at
-the first window from which its mean stays inside that band. The pooled intervals of R3 and R4 follow
-the plan and resample (workload, seed) pairs as if they were independent. Seeds of one workload are
-not, so we also give intervals that resample whole workloads; this check was added after the runs.
+The unit of analysis is the run. Each run is reduced to one number, so correlation between the
+windows of a run does not enter the intervals. Differences are paired by seed where conditions
+share a workload instance. For R5 we give 95\% t intervals and two-sided t tests, with Holm's
+correction within each family of tests named in the plan. For R1 to R4 and K2 to K3 we give 95\%
+percentile bootstrap intervals with 10,000 resamples~\cite{efron}, as planned; with five seeds such
+intervals can be too narrow. Where results are pooled over workloads, whole workloads are resampled,
+because seeds of one workload are not independent evidence about other workloads, and a mixed model
+with a random intercept per workload serves as a check. Every pooled value is shown with the values
+it pools.
 
 \paragraph{Host}
 All experiments ran on one machine (AMD Ryzen 5 3500U, 4 cores and 8 threads, 29~GiB RAM, Linux
 7.1.5). Some runs overlapped with others (Section~\ref{sec:threats}).
 
-\section{Results: the stale state in Redis (R1)}
+\section{Results: the stale state (R1, R5a, R5b)}
 \label{sec:r1}
 
 \subsection{Probe}
+\label{sec:probe}
 
 Each probe run created 3,000 keys (1,000 each of strings, hashes and lists) with read counts drawn
 uniformly from 1 to 40, and spread each key's last access over 240 seconds in an order independent
@@ -224,69 +298,110 @@ a server that ran LFU throughout reported frequencies with only $\rho = 0.56$ to
 true access counts, because of the logarithmic counter and the one-minute decay.
 
 \subsection{Miss ratio after one switch}
+\label{sec:oneswitch}
 
-Clients ran at 5,000 requests per second in 10-second windows; the policy changed after 20 windows
-and we recorded 10 more. References were the target policy run from the start and the target policy
-started with an empty cache at the switch. Every window of all 30 runs reached at least 95\% of the
-target rate, and eviction was active in every condition after the switch.
+Clients sent 5,000 requests per second; the policy changed after 20 windows of 10 seconds and we
+recorded 10 more. The reference is a server that ran the target policy from the start. R5a ran this
+on Redis and R5b on Valkey, with the same 20 new seeds and an unmodified build of each server as the
+comparison. Every window of all 340 runs reached at least 95\% of the target rate. Both servers had
+a 16~MB limit, but Valkey fits more keys into it, so we do not compare absolute miss ratios between
+them.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/r1_transient.pdf}
-\caption{Redis miss-ratio excess of the switched server over a server that ran the target policy
-from the start, per 10-second window after the switch. Mean of five seeds; shaded bands are 95\%
-bootstrap intervals.}
-\label{fig:r1}
+\includegraphics[width=\linewidth]{figures/r5ab_transient.pdf}
+\caption{Miss ratio per 10-second window after a switch on Redis (top) and Valkey (bottom), mean of
+20 seeds. The gray line is a server that ran the target policy from the start. Eager and lazy
+overlap almost everywhere.}
+\label{fig:r5ab}
 \end{figure}
 
-Figure~\ref{fig:r1} shows the two directions. After LRU$\to$LFU the switched server missed more
-than the static LFU server for about 70 seconds. The excess peaked at 8.94 percentage points in the
-third window, 20 to 30 seconds after the switch, and averaged 2.55 points over the ten windows
-(95\% CI 2.47 to 2.64). The switched server settled from the eighth window. The peak fits the
-analysis: hot keys need about five accesses, at about 0.2 accesses per second each, to reach the
-counter that every newly inserted cold key starts with. The switched server was still better than
-an LFU server started empty at the switch, by 1.74 points.
+\begin{table}[t]
+\centering
+\caption{Mean miss ratio over the ten windows after the switch, as differences in percentage points
+with 95\% t intervals, 20 seeds. ``Stale'' is the unmodified server minus the static target policy.
+Translation is compared with the unmodified server; negative is better. All eight eager and lazy
+differences have Holm-adjusted $p < 10^{-9}$ (family of nine).}
+\label{tab:r5ab}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+ & & Stale $-$ static & Eager $-$ stale & Lazy $-$ stale \\
+\midrule
+LRU$\to$LFU & Redis & $2.46$ (2.41 to 2.51) & $-1.57$ ($-1.61$ to $-1.54$) & $-1.54$ ($-1.58$ to $-1.51$) \\
+ & Valkey & $2.40$ (2.34 to 2.47) & $-1.59$ ($-1.63$ to $-1.55$) & $-1.58$ ($-1.62$ to $-1.54$) \\
+LFU$\to$LRU & Redis & $-0.20$ ($-0.22$ to $-0.19$) & $0.45$ (0.38 to 0.52) & $0.45$ (0.38 to 0.52) \\
+ & Valkey & $-0.18$ ($-0.20$ to $-0.16$) & $0.65$ (0.58 to 0.73) & $0.66$ (0.58 to 0.74) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-After LFU$\to$LRU there was no penalty. The switched server started 1.89 points better than the
-static LRU server and settled in the third window; on this workload LFU had the lower steady-state
-miss ratio (0.177 against 0.195 before the switch), and LRU inherited the cache LFU had built.
+\paragraph{LRU to LFU}
+The stale state cost 2.46 points on Redis and 2.40 on Valkey over the 100 seconds after the switch
+(Table~\ref{tab:r5ab}, Figure~\ref{fig:r5ab}). The excess peaked in the third window, at 8.89 and
+7.82 points, and was below 0.3 points from the seventh. The peak fits the analysis of
+Section~\ref{sec:redis-state}: hot keys need about five accesses, at about 0.2 accesses per second
+each, to reach the counter that every newly inserted cold key starts with. The first experiment, R1,
+gave the same picture with five other seeds: 2.55 points on average (CI 2.47 to 2.64) with a peak of
+8.94. There the switched server was still 1.74 points better than an LFU server started empty at the
+switch.
 
-\section{Results: translating the state (R2)}
+\paragraph{LFU to LRU}
+In this direction the unmodified servers did slightly better than the static LRU server, by 0.20 and
+0.18 points. LFU had the lower steady-state miss ratio on this workload, and LRU inherited the cache
+that LFU had built. The gain was gone by the third window.
+
+\section{Results: translating the state (R2, R5a to R5c)}
 \label{sec:r2}
 
-\subsection{Miss ratio after one switch}
+\subsection{Miss ratio after a translated switch}
 
-We repeated the R1 switch with the stock server, the eager variant and the lazy variant, five seeds
-each, against five new static runs of the target policy. R2 was run twice: first while R3 shared
-the machine, then again with no other experiment running. We report the repeat and give the first
-run for comparison; the two agree on every conclusion. All 1,200 windows of each run kept at least
-95\% of the target rate.
+For LRU$\to$LFU, translation removed 63\% to 64\% of the penalty on Redis and 66\% on Valkey
+(Table~\ref{tab:r5ab}). The peak in the third window disappeared. Eager and lazy translation gave
+nearly the same miss ratios. The earlier experiment R2, with five other seeds, agrees: eager saved
+1.54 points (CI 1.46 to 1.62) and lazy 1.53 (CI 1.45 to 1.61) in the repeat on an idle machine, and
+1.61 and 1.60 in a first run that shared the machine with R3. One
+likely reason for the remaining penalty is that the translated counter carries only the recency order that LRU had kept, not the access
+frequency that LFU would have learned.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/r2_transient.pdf}
-\caption{Redis miss ratio per 10-second window after the switch, mean of five seeds, for the stock
-server and the two translation variants (idle-machine repeat). The gray band is the range of five
-runs of the target policy from the start.}
-\label{fig:r2}
-\end{figure}
+For LFU$\to$LRU, translation made things worse on both servers, by 0.45 points on Redis and 0.65 to
+0.66 on Valkey (R2: 0.49 and 0.51). The stale LFU field, read as an LRU clock, keeps recency at
+minute resolution and orders keys of the same minute by frequency. The translation keeps the first
+and drops the second.
 
-For LRU$\to$LFU (Figure~\ref{fig:r2}, left), translation removed about two thirds of the penalty.
-The mean excess over the static LFU server across ten windows fell from 2.27 points (CI 2.17 to
-2.42) for stock to 0.74 (CI 0.70 to 0.80) for eager and 0.75 (CI 0.69 to 0.82) for lazy; relative
-to stock, eager saved 1.54 points (CI 1.46 to 1.62) and lazy 1.53 (CI 1.45 to 1.61). The first run
-gave 1.61 and 1.60. The stock peak of 26.1\% in the third window disappeared; the translated
-servers peaked at 20.3\% in the second. Eager and lazy were indistinguishable. By the end of the
-lazy runs about 40,800 objects, nearly the whole resident set, had been converted on access or
-sampling.
+\subsection{A larger cache}
+\label{sec:r5c}
 
-For LFU$\to$LRU (Figure~\ref{fig:r2}, right), translation made the miss ratio slightly worse:
-eager was 0.49 points above stock (CI 0.45 to 0.53; first run 0.38) and lazy 0.51 (CI 0.47 to
-0.56; first run 0.35), while stock was 0.25 points below the static LRU server. The stale LFU
-field, read as an LRU clock, keeps recency at minute resolution and breaks ties within a minute by
-frequency (Section~\ref{sec:r1}); this translation keeps the minute-resolution recency and drops
-the frequency. The lost tie-break is one possible reason for the difference;
-Section~\ref{sec:r4a} reports an attempt to restore it, which did not close the gap.
+R5c repeated the experiment on Redis with everything scaled by eight: a 128~MB limit, 1.6 million
+keys, a hot set of 160,000 keys and 40,000 requests per second, so that each key is requested as
+often as before. Ten new seeds gave 80 runs, all at full rate. The stale state after LRU$\to$LFU
+cost 2.15 points (CI 2.06 to 2.23) with a peak of 7.29. Eager translation saved 1.46 points (CI 1.40
+to 1.52) and lazy 1.44 (CI 1.40 to 1.48), 68\% and 67\% of the penalty. After LFU$\to$LRU the
+unmodified server was again ahead of static LRU, by 0.19 points, and both translations were 0.43
+points worse than no translation (CI 0.33 to 0.53). All four comparisons are significant after
+Holm's correction ($p < 10^{-5}$). The miss-ratio results of the small cache carry over to one eight
+times its size.
+
+\subsection{Keeping the frequency order}
+\label{sec:r4a}
+
+Two exploratory versions of the LFU$\to$LRU translation put the frequency order back. Both add to
+the recovered idle time an offset below 60 seconds that shrinks as the LFU counter $c$ grows. The
+first (R4a) used $59 - \lfloor 59c/255 \rfloor$. Its eager variant stayed 0.20 points worse than the
+unmodified server (five seeds, CI 0.16 to 0.27), only 0.03 points better than the plain translation.
+The formula had a flaw that we noticed after the run: the counter is logarithmic and most values are
+small, and 5 to 8 all received the same offset.
+
+The second (R5a, fixed before the run) follows the logarithmic scale,
+\[
+59 - \left\lfloor 59\,\frac{\ln(1 + c/4)}{\ln(1 + 255/4)} \right\rfloor ,
+\]
+and gives a distinct offset to every counter from 0 to 15. It removed the loss: its miss ratio was
+0.01 points below the unmodified server (CI $-0.03$ to $0.00$, $p = 0.08$), a difference we cannot
+tell from zero. This supports the explanation that the plain translation loses because it drops the
+frequency order. It also shows that there is nothing to gain here: at best, translating LFU to LRU
+matches doing nothing.
 
 \subsection{Cost of the switch}
 
@@ -314,7 +429,8 @@ and 0.57~s (CI 0.56 to 0.59). The lazy variant stays below 10~ms for LRU$\to$LFU
 and near zero for LFU$\to$LRU. Under load from other experiments, the first run measured 4\% to
 22\% higher eager times (1.73~s and 0.64~s at four million keys).
 
-\section{Results: the Linux MGLRU toggle}
+\section{Results: the Linux MGLRU toggle (K1 to K3)}
+\label{sec:kernel}
 
 \subsection{Testbed acceptance (K1)}
 \label{sec:k1}
@@ -356,13 +472,14 @@ transient caused by the switch.
 
 The workload ran five phases in a 256~MiB cgroup, accessing the file through \texttt{mmap}: Zipf
 ($\alpha=1$) reads over 1~GiB, a 2~GiB sequential scan, Zipf reads again, four passes over a
-384~MiB region, and Zipf reads again. The oracle schedule was fixed from the static runs before
-any oracle run; the online switcher compared exponentially weighted refault rates of the two
+384~MiB region, and Zipf reads again. The schedule ran, in each phase, the design that had been faster in
+that phase of the static runs, and was fixed before any scheduled run. Like the Redis schedule it
+ignores inherited state and is not an upper bound. The online switcher compared exponentially weighted refault rates of the two
 designs with 20\% hysteresis and a 5-second cooldown.
 
 \begin{table}[t]
 \centering
-\caption{Kernel phased workload, five seeds. Runtime is the sum of phase times; oracle runs
+\caption{Kernel phased workload, five seeds. Runtime is the sum of phase times; scheduled runs
 include their toggle writes.}
 \label{tab:k3}
 \small
@@ -372,14 +489,14 @@ Condition & Runtime (s), 95\% CI & Refaults & Major faults \\
 \midrule
 Static classic & 29.58 (29.36--29.81) & 309{,}922 & 151{,}540 \\
 Static MGLRU & 33.29 (32.13--34.58) & 324{,}281 & 166{,}319 \\
-Oracle & 29.65 (29.56--29.79) & 310{,}014 & 151{,}542 \\
+Per-phase schedule & 29.65 (29.56--29.79) & 310{,}014 & 151{,}542 \\
 Online & 32.07 (31.86--32.26) & 282{,}611 & 161{,}242 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Classic LRU was faster than MGLRU in every phase except the first Zipf phase, where both took
-8.30~s on average (Table~\ref{tab:k3}). The oracle chose MGLRU for that phase and classic for the
+8.30~s on average (Table~\ref{tab:k3}). The schedule chose MGLRU for that phase and classic for the
 others and was indistinguishable from static classic ($+0.07$~s, CI $-0.15$ to $+0.30$). The
 workload therefore lacked what the plan asked for, phases that favour different designs. A trial
 run with two seeds at full settings had already shown classic LRU ahead; we kept the workload
@@ -388,115 +505,93 @@ classic in four of five runs. It was 2.48~s slower than static classic (CI 2.23 
 fewer refaults but more major faults. By the plan's decision rule, online switching was not better
 than the best static design.
 
-\section{Results: switching with and without translation (R3)}
+\section{Results: scheduled and online switching in Redis (R3, R4b)}
 \label{sec:r3}
 
-We compared static LRU, static LFU, an oracle schedule and an online controller on two synthetic
-workloads with phase changes and ten application traces~\cite{haprepo}. The oracle used, for each
-window, the policy with the lower mean miss ratio in the static runs, fixed before any oracle run.
-The online controller started in LRU and, after five warm-up windows, switched when the last
-window's miss ratio exceeded the most recent one observed under the other policy by more than
-10\%, at most once every three windows. Until it had seen the other policy, it switched when the miss
-ratio rose by more than 10\% from one window to the next. Oracle and online conditions ran on the stock server and
-on the patched server with eager translation. \emph{popularity\_shift} replaces a hot set of
-20,000 keys with a disjoint one after 20 of 40 windows; \emph{scan\_bursts} replaces half of the
-requests in ten windows with a one-pass scan over new keys. The traces were replayed with a cache
-of 10\% of each trace's distinct pages.
+\subsection{Schedules, controllers and effects}
+\label{sec:controllers}
 
-\begin{figure}[t]
+The \emph{per-window best-static schedule} runs, in each window, the policy that had the lower mean
+miss ratio in that window of the static runs. It is fixed from the static runs before any scheduled
+run. It is not an upper bound on what switching can achieve: it compares two servers that each ran
+one policy throughout, and so ignores the cache contents and metadata that a switch inherits.
+
+The \emph{window controller} starts in one policy and, after five warm-up windows, switches when the
+last window's miss ratio exceeds the latest one seen under the other policy by more than 10\%, at
+most once every three windows. Until it has seen the other policy, it switches when the miss ratio
+rises by more than 10\% from one window to the next. The \emph{shadow controller} simulates LRU and
+Redis-style LFU on one sixteenth of the keys with one sixteenth of the capacity, and after each
+window switches to the policy whose simulation has the lower smoothed miss ratio, if it is lower by
+more than 5\%. No parameter was tuned.
+
+A controller that never switches still differs from the better static policy if it started in the
+wrong one. We therefore split its distance from the better static policy into two parts that add up
+to it: the \emph{starting-policy effect}, the static policy it started in minus the better static
+policy, and the \emph{switching effect}, the controller minus the static policy it started in.
+
+\subsection{Two synthetic workloads with phase changes}
+
+\emph{popularity\_shift} replaces a hot set of 20,000 keys with a disjoint one after 20 of 40
+windows. \emph{scan\_bursts} replaces half of the requests in ten windows with a one-pass scan over
+new keys. LRU was the better static policy on the first, by 1.8 points, and LFU on the second, by
+6.2. Both controllers started in LRU. R3 translated eagerly. R4b repeated the workloads with five
+new seeds and added the shadow controller; it also translated eagerly, with the first
+frequency-keeping map of Section~\ref{sec:r4a} for LFU$\to$LRU. Table~\ref{tab:synthetic} shows the results.
+
+\begin{table}[t]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/r3_decision.pdf}
-\caption{Miss ratio of online and oracle switching on the patched server minus the better static
-policy for each workload, in percentage points. Mean of five seeds with 95\% paired bootstrap
-intervals; negative is better than static.}
-\label{fig:r3}
-\end{figure}
+\caption{Synthetic workloads: difference from the better static policy in percentage points, split
+into starting-policy and switching effect, with 95\% t intervals over five seeds and switches per
+run. Windows 5 to the end.}
+\label{tab:synthetic}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & Condition & Start & Switching & Total & Switches \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{popularity\_shift} (better static: LRU)} \\
+R3 & Schedule, unmodified & 0 & $1.33$ (1.22 to 1.43) & $1.33$ & 3 \\
+R3 & Schedule, translated & 0 & $-0.17$ ($-0.28$ to $-0.06$) & $-0.17$ & 3 \\
+R3 & Window, unmodified & 0 & $0.17$ (0.10 to 0.24) & $0.17$ & 1 \\
+R3 & Window, translated & 0 & $-0.66$ ($-0.70$ to $-0.62$) & $-0.66$ & 1 \\
+R4b & Window, translated & 0 & $-0.68$ ($-0.73$ to $-0.63$) & $-0.68$ & 1 \\
+R4b & Shadow, translated & 0 & $-0.01$ ($-0.04$ to $0.02$) & $-0.01$ & 0 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{scan\_bursts} (better static: LFU)} \\
+R3 & Schedule, unmodified & $6.18$ & $-4.38$ ($-4.81$ to $-3.96$) & $1.80$ & 1 \\
+R3 & Schedule, translated & $6.18$ & $-5.55$ ($-6.04$ to $-5.06$) & $0.63$ & 1 \\
+R3 & Window, unmodified & $6.18$ & $0.22$ (0.19 to 0.24) & $6.40$ & 2 \\
+R3 & Window, translated & $6.18$ & $0.23$ (0.19 to 0.27) & $6.41$ & 2 \\
+R4b & Window, translated & $6.32$ & $0.22$ (0.19 to 0.26) & $6.54$ & 2 \\
+R4b & Shadow, translated & $6.32$ & $-2.95$ ($-3.27$ to $-2.63$) & $3.37$ & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Figure~\ref{fig:r3} shows the patched conditions against the better static policy. The plan's
-decision rule asked whether the online controller on the patched server beats the best static
-policy. It did not: pooled over the twelve workloads and five seeds, it was 1.29 points worse
-(CI 0.86 to 1.77; 0.40 to 2.45 when whole workloads are resampled). It was better on one workload, \emph{popularity\_shift}, by 0.66 points (CI
-0.64 to 0.69). On the same workload the online controller on the stock server was 0.17 points
-worse than static: translation turned a losing switch into a winning one. The oracle shows the
-same effect more broadly. The patched oracle beat the stock oracle on \emph{popularity\_shift}
-($-1.49$ points), \emph{scan\_bursts} ($-1.17$), php ($-0.33$) and ruby ($-0.67$), all with
-intervals excluding zero and all with LRU$\to$LFU switches on a warm cache in their schedules; it
-was within 0.06 points elsewhere and slightly worse on grep ($+0.06$). Pooled, translation cut the
-oracle's gap to the best static policy from 0.50 to 0.19 points, but even the patched oracle beat
-static only on \emph{popularity\_shift} ($-0.17$).
+On \emph{popularity\_shift} translation turned a losing switch into a winning one. The window
+controller switched to LFU once, after the shift. Without translation it ended 0.17 points behind
+static LRU; with translation it was 0.66 points ahead, and 0.68 points ahead on new seeds. The
+schedule also went from a loss to a small gain. The shadow controller never switched and gained
+nothing.
 
-The online controller lost 6.4 points on \emph{scan\_bursts}. It moved to LFU one window after the
-first burst began, moved back to LRU three windows later and stayed there, while LFU was the
-better policy throughout. On the traces it never switched and behaved as static LRU; static LFU was
-better on nine of the ten traces, by up to 2.7 points. The traces at this cache size gave miss
-ratios of 83\% to 100\% under both static policies (an exact LRU simulation of the php trace at this
-size misses on every request), which leaves little room for any policy choice.
+On \emph{scan\_bursts} almost all of the window controller's loss of 6.4 points was the
+starting-policy effect. Its two switches, to LFU when the first burst began and back to LRU three
+windows later, cost another 0.2. The shadow controller moved to LFU and stayed there, which
+recovered about half of the starting-policy effect.
 
+\subsection{The earlier trace replays}
+\label{sec:oldtraces}
 
-
-\section{Follow-up experiments (R4)}
-\label{sec:r4}
-
-R4 was designed after R1 to R3 had been analysed, so it is exploratory. Its methods, parameters,
-evaluation data and decision rules were written down before any R4 run.
-
-\subsection{Keeping the frequency order in LFU to LRU translation}
-\label{sec:r4a}
-
-A second version of the translation (v2) adds to each key's recovered idle time an offset of
-$59 - \lfloor 59c/255 \rfloor$ seconds, where $c$ is the LFU counter, so that a higher counter looks
-more recent within a minute. We repeated the LFU$\to$LRU switch with five new seeds. The decision
-rule asked whether eager v2 beats stock. It did not: its miss ratio over ten windows was 0.20
-points above stock (CI 0.16 to 0.27). The first version was 0.24 points above stock (CI 0.19 to
-0.29), and v2 improved on it by only 0.03 points (CI 0.01 to 0.06). Figure~\ref{fig:r4a} shows
-the difference is confined to the first two windows.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.6\linewidth]{figures/r4a_transient.pdf}
-\caption{Redis miss ratio per 10-second window after an LFU$\to$LRU switch with both versions of the
-translation, mean of five new seeds. The gray band is the range of five static LRU runs.}
-\label{fig:r4a}
-\end{figure}
-
-The formula has a flaw that we noticed only after the run. It spreads the full counter range of 0
-to 255 over one minute, but the logarithmic counter starts at 5 and grows slowly, so most counters
-are small: values 5 to 8 all receive the same offset. Version 2 therefore preserved little of the
-frequency order, and the experiment does not settle whether that order explains the advantage of the
-stale state. Leaving the state untranslated remained the best option we measured in this direction.
-
-\subsection{A sampling-based controller}
-\label{sec:r4b}
-
-The second follow-up replaced the window controller of Section~\ref{sec:r3} with a shadow
-controller. It simulates LRU and Redis-style LFU on one sixteenth of the keys, with one sixteenth of
-the cache capacity, and after each window switches to the policy whose simulation had the lower
-smoothed miss ratio, if it was lower by more than 5\%. The parameters were fixed without tuning.
-We evaluated it on the two synthetic workloads with new seeds and on ten traces from the same
-applications as in R3 but recorded with a different seed. The first replay of the traces shared the
-machine with R4a, and 1,886 of its 9,270 windows (20\%) fell below 95\% of the target rate. Before
-looking at any miss ratio we decided to repeat the traces alone and to use the repeat; 238 windows
-(2.6\%) fell short there.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.6\linewidth]{figures/r4b_decision.pdf}
-\caption{Miss ratio of the shadow controller, the window controller and the oracle schedule on the
-patched server minus the better static policy, in percentage points, on new seeds and held-out
-traces. Mean of five runs with 95\% paired bootstrap intervals.}
-\label{fig:r4b}
-\end{figure}
-
-The decision rule asked whether the shadow controller on the patched server beats the best static
-policy. It did not: pooled over the twelve workloads it was 1.17 points worse (CI 0.87 to 1.50; 0.51 to 1.92 when whole workloads are resampled),
-and it was not better on any single workload (Figure~\ref{fig:r4b}). With the first trace replay
-the pooled value is 1.19 (CI 0.88 to 1.53). Its pooled miss ratio was 0.21 points below the window controller's, but this rests on one workload,
-\emph{scan\_bursts}, where it switched to LFU once and stayed there, losing 3.4 points instead of 6.5. On \emph{popularity\_shift} it never
-switched and so missed the gain. Neither controller switched on any trace.
-
-The window controller on the patched server repeated its one gain on new seeds: on
-\emph{popularity\_shift} it was 0.68 points better than the best static policy (CI 0.65 to 0.70),
-against 0.66 in R3.
+R3 and R4b also replayed ten application traces each~\cite{haprepo}. We do not draw conclusions from
+them, for three reasons. Miss ratios were 83\% to 100\% under both static policies, so the policy
+hardly mattered. No controller switched on any trace, so their distance from the better static
+policy was purely the starting-policy effect. And many runs fail our pacing rule: 96 of 300 in R3 and
+92 of 300 in its repeat, 165 of 300 in R4b and 52 of 300 in its repeat. For completeness, the
+decision rules of the original plans, pooled over the two synthetic workloads and ten traces, gave
+the window controller 1.29 points worse than the better static policy (95\% CI 0.40 to 2.45, resampling
+workloads) and the shadow controller 1.17 points worse (CI 0.51 to 1.92). Neither met its rule. R5d
+replaces these replays.
 
 \section{Threats to validity}
 \label{sec:threats}
@@ -523,6 +618,14 @@ application traces stand in for production traces that we could not redistribute
 \paragraph{Translation constants}
 The LRU$\to$LFU counter mapping (maximum 5) and the lazy sample size (4,096) were chosen once and
 not varied.
+
+\paragraph{Cost of the format flag}
+The patch takes one bit from the object type field, which leaves three bits. Redis 8.0.6 uses seven
+of the eight values that fit; Valkey 9.2.2 uses all eight, so there the next new object type would
+need the bit back. Every place that writes the metadata field must also set the flag, which future
+changes could miss. A server that does not want this cost could store the flag elsewhere at the
+price of memory, or use only the eager variant: it converts every object during the switch, so all
+objects are always in the current format and no flag is needed.
 
 \paragraph{Scope}
 We studied one Redis version and one kernel series. Other systems that switch policies at runtime
