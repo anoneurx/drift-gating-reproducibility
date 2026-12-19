@@ -69,7 +69,7 @@ are a standard sign of a working set that does not fit.
 Adaptive policies such as ARC~\cite{arc}, LIRS~\cite{lirs}, CLOCK-Pro~\cite{clockpro} and
 TinyLFU~\cite{tinylfu} blend recency and frequency inside one policy and one metadata format, so
 the question of inherited state does not arise. LeCaR~\cite{lecar} and CACHEUS~\cite{cacheus}
-choose between experts online, but in simulation, where every expert keeps its own metadata. Recent
+choose between two experts online and are designed to keep the metadata both experts need. Recent
 work argues that simple FIFO-based designs match or beat these policies on large trace
 collections~\cite{s3fifo,twittercache}. We are not aware of a study of what happens to the
 metadata when a deployed system changes its policy in place.
@@ -177,7 +177,9 @@ run, so every run started with an empty page cache. Workloads ran in a memory cg
 Confidence intervals are 95\% percentile bootstrap intervals with 10,000
 resamples~\cite{efron}, paired by seed where conditions share a workload instance. The noise band
 of a static run is the per-window range over its five repetitions. A switched run has settled at
-the first window from which its mean stays inside that band.
+the first window from which its mean stays inside that band. The pooled intervals of R3 and R4 follow
+the plan and resample (workload, seed) pairs as if they were independent. Seeds of one workload are
+not, so we also give intervals that resample whole workloads; this check was added after the runs.
 
 \paragraph{Host}
 All experiments ran on one machine (AMD Ryzen 5 3500U, 4 cores and 8 threads, 29~GiB RAM, Linux
@@ -379,8 +381,9 @@ Online & 32.07 (31.86--32.26) & 282{,}611 & 161{,}242 \\
 Classic LRU was faster than MGLRU in every phase except the first Zipf phase, where both took
 8.30~s on average (Table~\ref{tab:k3}). The oracle chose MGLRU for that phase and classic for the
 others and was indistinguishable from static classic ($+0.07$~s, CI $-0.15$ to $+0.30$). The
-workload therefore lacked what the plan asked for, phases that favour different designs; we kept
-it as fixed before the runs. The online switcher toggled three or four times per run and ended in
+workload therefore lacked what the plan asked for, phases that favour different designs. A trial
+run with two seeds at full settings had already shown classic LRU ahead; we kept the workload
+unchanged rather than adapt it to that result. The online switcher toggled three or four times per run and ended in
 classic in four of five runs. It was 2.48~s slower than static classic (CI 2.23 to 2.83), with
 fewer refaults but more major faults. By the plan's decision rule, online switching was not better
 than the best static design.
@@ -393,7 +396,8 @@ workloads with phase changes and ten application traces~\cite{haprepo}. The orac
 window, the policy with the lower mean miss ratio in the static runs, fixed before any oracle run.
 The online controller started in LRU and, after five warm-up windows, switched when the last
 window's miss ratio exceeded the most recent one observed under the other policy by more than
-10\%, at most once every three windows. Oracle and online conditions ran on the stock server and
+10\%, at most once every three windows. Until it had seen the other policy, it switched when the miss
+ratio rose by more than 10\% from one window to the next. Oracle and online conditions ran on the stock server and
 on the patched server with eager translation. \emph{popularity\_shift} replaces a hot set of
 20,000 keys with a disjoint one after 20 of 40 windows; \emph{scan\_bursts} replaces half of the
 requests in ten windows with a one-pass scan over new keys. The traces were replayed with a cache
@@ -411,7 +415,7 @@ intervals; negative is better than static.}
 Figure~\ref{fig:r3} shows the patched conditions against the better static policy. The plan's
 decision rule asked whether the online controller on the patched server beats the best static
 policy. It did not: pooled over the twelve workloads and five seeds, it was 1.29 points worse
-(CI 0.86 to 1.77). It was better on one workload, \emph{popularity\_shift}, by 0.66 points (CI
+(CI 0.86 to 1.77; 0.40 to 2.45 when whole workloads are resampled). It was better on one workload, \emph{popularity\_shift}, by 0.66 points (CI
 0.64 to 0.69). On the same workload the online controller on the stock server was 0.17 points
 worse than static: translation turned a losing switch into a winning one. The oracle shows the
 same effect more broadly. The patched oracle beat the stock oracle on \emph{popularity\_shift}
@@ -484,11 +488,10 @@ traces. Mean of five runs with 95\% paired bootstrap intervals.}
 \end{figure}
 
 The decision rule asked whether the shadow controller on the patched server beats the best static
-policy. It did not: pooled over the twelve workloads it was 1.17 points worse (CI 0.87 to 1.50),
+policy. It did not: pooled over the twelve workloads it was 1.17 points worse (CI 0.87 to 1.50; 0.51 to 1.92 when whole workloads are resampled),
 and it was not better on any single workload (Figure~\ref{fig:r4b}). With the first trace replay
-the pooled value is 1.19 (CI 0.88 to 1.53). It was slightly better than the window controller
-(0.21 points, CI 0.00 to 0.46), entirely because of \emph{scan\_bursts}, where it switched to LFU
-once and stayed there, losing 3.4 points instead of 6.5. On \emph{popularity\_shift} it never
+the pooled value is 1.19 (CI 0.88 to 1.53). Its pooled miss ratio was 0.21 points below the window controller's, but this rests on one workload,
+\emph{scan\_bursts}, where it switched to LFU once and stayed there, losing 3.4 points instead of 6.5. On \emph{popularity\_shift} it never
 switched and so missed the gain. Neither controller switched on any trace.
 
 The window controller on the patched server repeated its one gain on new seeds: on
