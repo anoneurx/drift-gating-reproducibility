@@ -1,0 +1,23 @@
+222153:C 19 Dec 2026 13:11:39.478 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+222153:C 19 Dec 2026 13:11:39.478 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+222153:C 19 Dec 2026 13:11:39.478 * Redis version=8.0.6, bits=64, commit=a39c69d7, modified=0, pid=222153, just started
+222153:C 19 Dec 2026 13:11:39.478 * Configuration loaded
+222153:M 19 Dec 2026 13:11:39.479 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+222153:M 19 Dec 2026 13:11:39.480 * monotonic clock: POSIX clock_gettime
+222153:M 19 Dec 2026 13:11:39.481 * Running mode=standalone, port=40639.
+222153:M 19 Dec 2026 13:11:39.482 * Server initialized
+222153:M 19 Dec 2026 13:11:39.482 * Ready to accept connections tcp
+222153:signal-handler (1797682522) Received SIGTERM scheduling shutdown...
+222153:M 19 Dec 2026 13:15:22.984 * User requested shutdown...
+222153:M 19 Dec 2026 13:15:22.984 # Redis is now ready to exit, bye bye...
+8290:C 19 Dec 2026 16:54:42.494 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+8290:C 19 Dec 2026 16:54:42.494 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+8290:C 19 Dec 2026 16:54:42.494 * Redis version=8.0.6, bits=64, commit=a39c69d7, modified=0, pid=8290, just started
+8290:C 19 Dec 2026 16:54:42.494 * Configuration loaded
+8290:M 19 Dec 2026 16:54:42.495 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+8290:M 19 Dec 2026 16:54:42.495 * monotonic clock: POSIX clock_gettime
+8290:M 19 Dec 2026 16:54:42.495 * Running mode=standalone, port=38443.
+8290:M 19 Dec 2026 16:54:42.496 * Server initialized
+8290:M 19 Dec 2026 16:54:42.496 * Ready to accept connections tcp
+8290:M 19 Dec 2026 16:59:42.514 * User requested shutdown...
+8290:M 19 Dec 2026 16:59:42.514 # Redis is now ready to exit, bye bye...

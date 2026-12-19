@@ -12,7 +12,12 @@ import threading
 import time
 
 BUSY = ("experiments.redis.", "experiments.kernel.", "qemu-system", "runtest", "pytest", "build.sh",
-        "build_kernel.sh", "cc1", "redis-server", "valkey-server")
+        "build_kernel.sh", "redis-server", "valkey-server")
+
+
+def is_busy(args):
+    # The compiler is matched by program name: "cc1" also occurs in random ids on command lines.
+    return any(b in args for b in BUSY) or os.path.basename(args.split()[0]) in ("cc1", "cc1plus")
 
 
 def procs():
@@ -31,7 +36,7 @@ def main():
     log, cmd = sys.argv[1], sys.argv[i + 1:]
     mine = {os.getpid(), os.getppid()}
     busy = [(p, a[:120]) for p, _, _, a in procs()
-            if p not in mine and "guarded_run" not in a and any(b in a for b in BUSY)
+            if p not in mine and "guarded_run" not in a and is_busy(a)
             and not a.startswith(("/usr/bin/zsh", "bash -c", "/bin/bash -c"))]
     if busy:
         print("not starting, machine is busy:", *busy, sep="\n  ")
@@ -47,7 +52,7 @@ def main():
         def watch():
             while not stop.wait(30):
                 other = [(round(c, 1), a[:80]) for p, _, c, a in procs()
-                         if not any(b in a for b in BUSY) and c >= 2.0][:5]
+                         if not is_busy(a) and c >= 2.0][:5]
                 put(event="sample", other_processes=other)
         t = threading.Thread(target=watch, daemon=True)
         t.start()

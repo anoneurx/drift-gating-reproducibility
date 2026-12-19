@@ -137,3 +137,6 @@ Harness smoke tests used seed 991 (R5c), synthetic traces (R5d) and seed 1 (R5e,
   `--resume` again, under the same rule. From 16:39 UTC a web browser of the desktop user was open
   (about 20% to 30% of one CPU in the process log). Every window of the finished runs kept its
   request rate, so they are kept. From here on the queue runs as a separate system service.
+- 2026-12-19, guard: `guarded_run.py` refused to start R5d because it searched for the compiler name
+  `cc1` anywhere in a command line and a browser process id string contained it. The compiler is now
+  matched by program name. No run was affected.
