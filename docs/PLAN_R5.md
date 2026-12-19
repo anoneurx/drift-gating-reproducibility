@@ -126,3 +126,14 @@ Harness smoke tests used seed 991 (R5c), synthetic traces (R5d) and seed 1 (R5e,
 
 - 2026-12-19, R5e: the acceptance run and the smoke runs of R5e and R5f came before the tag
   `plan-r5ef`. The acceptance check is repeated after the tag with the final phases.
+- 2026-12-19, R5c: a power cut stopped the run directory `20261219T112058Z` at about 12:15 UTC, after
+  30 of 80 runs. All 30 have every window and switch record and are kept. The other 50 (including the
+  3 that were in progress) run in the same directory with the same config, seeds and binaries, through
+  a new `--resume` option of `r5cd.py` (`tests/test_r5_resume.py`). A run is kept only if its records
+  are complete; miss ratios are not used for that. The host was rebooted between the two parts. Logged
+  before the resumed part started and before any R5c miss ratio was compared between conditions.
+- 2026-12-19, R5c: the resumed part was stopped at 16:54 UTC when the session that had started it was
+  restarted, with 63 of 80 runs finished. The other 17 (including those in progress) run through
+  `--resume` again, under the same rule. From 16:39 UTC a web browser of the desktop user was open
+  (about 20% to 30% of one CPU in the process log). Every window of the finished runs kept its
+  request rate, so they are kept. From here on the queue runs as a separate system service.
