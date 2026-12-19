@@ -181,3 +181,8 @@ Harness smoke tests used seed 991 (R5c), synthetic traces (R5d) and seed 1 (R5e,
   This fits a race between the toggle and reclaim that was reported on the Linux kernel mailing list
   in 2026 ("mm/mglru: fix cgroup OOM during MGLRU state switching"). The remaining R5e runs and all of
   R5f wait for the authors' decision on how to treat kills.
+- 2026-12-19, R5d, found after the runs: the calibrated memory limits leave out about 450 keys' worth of
+  server memory. At the 10% size, twitter_001 held 4.8% of its keys, twitter_002 7.6% and msr_prxy_0
+  8.8%; all other cells were within 0.6 points of 10% or between 25.3% and 29.9%. All conditions of a
+  cell had the same limit, so comparisons within a cell are not affected. The shadow controller
+  simulated the nominal size, which is too large for twitter_001. Nothing was rerun; the paper says so.

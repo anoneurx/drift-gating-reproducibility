@@ -44,26 +44,6 @@ def save(fig, name):
     print("wrote", OUT / f"{name}.pdf")
 
 
-def fig_r1_transient():
-    a = json.loads((latest("results/r1_eviction/2*") / "analysis.json").read_text())
-    fig, ax = plt.subplots(figsize=(W1, 2.0))
-    for d, color, label in (("lru_to_lfu", BLUE, "LRU→LFU"), ("lfu_to_lru", ORANGE, "LFU→LRU")):
-        pw = a["directions"][d]["per_window"]
-        x = [p["after_switch_index"] + 1 for p in pw]
-        y = [100 * p["excess_vs_warm"]["mean_diff"] for p in pw]
-        lo = [100 * p["excess_vs_warm"]["ci_low"] for p in pw]
-        hi = [100 * p["excess_vs_warm"]["ci_high"] for p in pw]
-        ax.fill_between(x, lo, hi, color=color, alpha=0.18, linewidth=0)
-        ax.plot(x, y, color=color, marker="o", markersize=3)
-        ax.annotate(label, (x[2], y[2]), xytext=(6, 2 if d == "lru_to_lfu" else -10),
-                    textcoords="offset points", color=INK, fontsize=7)
-    ax.axhline(0, color=GRAY, linewidth=0.8)
-    ax.set_xlabel("10 s window after the switch")
-    ax.set_ylabel("Miss-ratio excess over\nstatic target (points)")
-    ax.set_xticks(range(1, 11))
-    save(fig, "r1_transient")
-
-
 def fig_r5ab_transient():
     a = json.loads((ROOT / "results/r5/r5ab.json").read_text())["servers"]
     fig, axes = plt.subplots(2, 2, figsize=(W2, 3.9), sharex=True)
@@ -108,27 +88,6 @@ def fig_k2_toggle():
     save(fig, "k2_toggle")
 
 
-def fig_r2_transient():
-    a = json.loads((latest("results/r2/2*") / "analysis.json").read_text())["A"]
-    fig, axes = plt.subplots(1, 2, figsize=(W2, 2.1), sharey=False)
-    for ax, d, title in zip(axes, ("lru_to_lfu", "lfu_to_lru"), ("LRU→LFU", "LFU→LRU")):
-        v = a[d]
-        x = list(range(1, 11))
-        ax.fill_between(x, [100 * b for b in v["band"]["low"]], [100 * b for b in v["band"]["high"]],
-                        color=GRAY, alpha=0.2, linewidth=0, label="static target (range of 5 runs)")
-        for cond, color, label in (("stock", BLUE, "stock"), ("eager", ORANGE, "eager"),
-                                   ("lazy", AQUA, "lazy")):
-            ax.plot(x, [100 * m for m in v[cond]["per_window_mean"]], color=color, marker="o",
-                    markersize=3, label=label)
-        ax.set_title(title, color=INK)
-        ax.set_xticks(x)
-        ax.set_xlabel("10 s window after the switch")
-    axes[0].set_ylabel("Miss ratio (%)")
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, -0.02))
-    save(fig, "r2_transient")
-
-
 def fig_r2_blocking():
     b = json.loads((latest("results/r2/2*") / "analysis.json").read_text())["B"]
     fig, ax = plt.subplots(figsize=(W1, 2.1))
@@ -149,71 +108,27 @@ def fig_r2_blocking():
     save(fig, "r2_blocking")
 
 
-def fig_r3_decision():
-    a = json.loads((ROOT / "results/r3/20261218T224220Z/analysis.json").read_text())["per_workload"]
-    names = list(a.keys())
-    fig, ax = plt.subplots(figsize=(W1, 0.22 * len(names) + 0.6))
-    for i, n in enumerate(names):
-        for key, color, off in (("online_patched_minus_best_static", BLUE, -0.15),
-                                ("oracle_patched_minus_best_static", ORANGE, 0.15)):
-            e = a[n][key]
-            y = i + off
-            ax.plot([100 * e["ci_low"], 100 * e["ci_high"]], [y, y], color=color, linewidth=1.2)
-            ax.plot([100 * e["mean_diff"]], [y], "o", color=color, markersize=3.5)
-    ax.axvline(0, color=GRAY, linewidth=0.8)
-    ax.set_yticks(range(len(names)), [n.replace("_s101", "").replace("_", " ") for n in names])
-    ax.invert_yaxis()
-    ax.set_xlabel("Miss ratio minus best static (points)")
-    ax.plot([], [], "o-", color=BLUE, label="online, patched")
-    ax.plot([], [], "o-", color=ORANGE, label="oracle, patched")
-    ax.legend(frameon=False, loc="lower right")
-    save(fig, "r3_decision")
-
-
-def fig_r4a_transient():
-    a = json.loads((latest("results/r4a/2*") / "analysis.json").read_text())["A"]["lfu_to_lru"]
-    fig, ax = plt.subplots(figsize=(W1, 2.1))
-    x = list(range(1, 11))
-    ax.fill_between(x, [100 * b for b in a["band"]["low"]], [100 * b for b in a["band"]["high"]],
-                    color=GRAY, alpha=0.2, linewidth=0, label="static LRU (range of 5 runs)")
-    for cond, color, label in (("stock", BLUE, "stock"), ("eager_v1", ORANGE, "eager v1"),
-                               ("eager_v2", AQUA, "eager v2")):
-        ax.plot(x, [100 * m for m in a[cond]["per_window_mean"]], color=color, marker="o",
-                markersize=3, label=label)
-    ax.set_xticks(x)
-    ax.set_xlabel("10 s window after the LFU→LRU switch")
-    ax.set_ylabel("Miss ratio (%)")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=2, fontsize=6.5)
-    save(fig, "r4a_transient")
-
-
-def fig_r4b_decision():
-    # Synthetic from the first run, traces from the repeat (rule logged in the plan).
-    a = json.loads((ROOT / "results" / "r4" / "r4b_combined.json").read_text())["per_workload"]
-    names = list(a.keys())
-    fig, ax = plt.subplots(figsize=(W1, 0.22 * len(names) + 0.6))
-    for i, n in enumerate(names):
-        for key, color, off in (("shadow_patched_minus_best_static", BLUE, -0.2),
-                                ("online_patched_minus_best_static", GRAY, 0.0),
-                                ("oracle_patched_minus_best_static", ORANGE, 0.2)):
-            e = a[n][key]
-            y = i + off
-            ax.plot([100 * e["ci_low"], 100 * e["ci_high"]], [y, y], color=color, linewidth=1.2)
-            ax.plot([100 * e["mean_diff"]], [y], "o", color=color, markersize=3.5)
-    ax.axvline(0, color=INK2, linewidth=0.8)
-    ax.set_yticks(range(len(names)), [n.replace("_s202", "").replace("_", " ") for n in names])
-    ax.invert_yaxis()
-    ax.set_xlabel("Miss ratio minus best static (points)")
-    ax.plot([], [], "o-", color=BLUE, label="shadow controller")
-    ax.plot([], [], "o-", color=GRAY, label="window controller")
-    ax.plot([], [], "o-", color=ORANGE, label="oracle")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=6.5)
-    save(fig, "r4b_decision")
+def fig_r5f_latency():
+    c = json.loads((ROOT / "results/r5/r5f.json").read_text())["cells"]
+    fig, axes = plt.subplots(2, 2, figsize=(W2, 3.6), sharex=True, sharey=True)
+    for row, (z, size) in zip(axes, ((512, "512 MiB limit"), (2048, "2 GiB limit"))):
+        for ax, tog, ctl, title in zip(row, ("classic_to_mglru", "mglru_to_classic"), ("control_classic", "control_mglru"),
+                                       ("classic→MGLRU", "MGLRU→classic")):
+            for cond, color, style, label in ((ctl, GRAY, "-", "no toggle"), (tog, BLUE, "-", "toggle at 10 s")):
+                y = [v / 1e3 for v in c[f"{z}|{cond}"]["bin_max_us_median"]]
+                ax.plot([0.1 * i for i in range(len(y))], y, color=color, linestyle=style, linewidth=1.2, label=label)
+            ax.set_yscale("log")
+            ax.set_title(f"{title}, {size}", color=INK)
+        row[0].set_ylabel("Slowest request (ms)")
+    for ax in axes[1]:
+        ax.set_xlabel("Time (s)")
+    h, l = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, l, frameon=False, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 0.02))
+    fig.tight_layout()
+    save(fig, "r5f_latency")
 
 
 if __name__ == "__main__":
     import sys
-    todo = sys.argv[1:] or ["r5ab_transient", "k2_toggle", "r2_blocking", "r3_decision",
-                            "r4a_transient", "r4b_decision"]
-    for name in todo:
+    for name in sys.argv[1:] or ["r5ab_transient", "k2_toggle", "r2_blocking", "r5f_latency"]:
         globals()[f"fig_{name}"]()

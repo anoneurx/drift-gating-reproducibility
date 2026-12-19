@@ -3,7 +3,7 @@
 # Output: submission/package/
 set -euo pipefail
 cd "$(dirname "$0")/.."
-.venv/bin/python submission/make_figures.py
+submission/regenerate.sh
 cd submission/manuscript
 rm -f main.aux main.bbl main.blg main.log main.out main.spl
 pdflatex -interaction=nonstopmode main.tex >/dev/null
@@ -19,7 +19,7 @@ cp highlights.txt package/highlights.txt
 cp cover_letter.md package/cover_letter.md
 (cd manuscript && zip -q -r ../package/manuscript_source.zip main.tex body.tex abstract.tex \
     credit.tex ai_declaration.tex data_availability.tex references.bib main.bbl \
-    elsarticle.cls elsarticle-num.bst figures/*.pdf)
+    elsarticle.cls elsarticle-num.bst figures/*.pdf tables/*.tex)
 python3 cover_letter_docx.py cover_letter.md package/cover_letter.docx
 (cd package && sha256sum manuscript.pdf manuscript_source.zip > SHA256SUMS)
 echo "package:"; ls -la package package/figures
