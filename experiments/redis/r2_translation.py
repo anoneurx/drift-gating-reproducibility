@@ -26,13 +26,15 @@ CONFIG = HERE / "configs" / "r2.yaml"
 
 def part_a_job(args):
     cfg, seed, d, cond, run_dir = args
-    build, translate = cfg["conditions"][cond]
+    build, translate = cfg["conditions"][cond][:2]
+    extra = cfg["conditions"][cond][2] if len(cfg["conditions"][cond]) > 2 else {}
     w = cfg["workload"]
     pre, post = cfg["windows_before_switch"], cfg["windows_after_switch"]
     hot = hotset.hot_set(seed, w["keyspace"], w["hot_keys"])
     settings = dict(cfg["server"])
     if translate:
         settings["lru-translate"] = translate
+    settings.update(extra)
     if cond == "static_warm":
         ctl = replay.Static(d["to"])
     else:
@@ -85,7 +87,8 @@ def analyse_a(out, cfg):
         warm = mat("static_warm")
         lo, hi = stats.noise_band(warm)
         dres = {"static_warm_after_mean": float(warm.mean())}
-        for cond in ("stock", "eager", "lazy"):
+        switched = [c for c in cfg["conditions"] if c != "static_warm"]
+        for cond in switched:
             m = mat(cond)
             sel = [o for o in out if o["direction"] == d["name"] and o["condition"] == cond]
             sel.sort(key=lambda o: o["seed"])
@@ -99,7 +102,7 @@ def analyse_a(out, cfg):
                 "config_set_rtt_ms": [o["switch"]["config_set_rtt_s"] * 1e3 for o in sel],
                 "used_memory_delta_bytes": [o["switch"]["used_memory_after"] - o["switch"]["used_memory_before"] for o in sel],
                 "latency": [o["latency"] for o in sel]}
-        for cond in ("eager", "lazy"):
+        for cond in [c for c in switched if c != "stock"]:
             a = mat(cond).mean(axis=1)
             s = mat("stock").mean(axis=1)
             dres[f"{cond}_minus_stock_after"] = stats.paired_bootstrap_ci(a, s, bs)
@@ -166,11 +169,12 @@ def main(argv=None):
     args = ap.parse_args(argv)
     cfg = yaml.safe_load(Path(args.config).read_text())
     seeds = args.seeds or cfg["seeds"]
-    run_dir = results.new_run_dir("smoke/r2" if args.smoke else "r2")
+    name = cfg.get("results_name", "r2")
+    run_dir = results.new_run_dir(f"smoke/{name}" if args.smoke else name)
     results.save_config(run_dir, args.config)
+    builds = sorted({v[0] for v in cfg["conditions"].values()} | ({"stock", "patched"} if "B" in args.part else set()))
     metadata.write(run_dir / "metadata.json", metadata.collect(seeds=seeds, extra={
-        "redis_stock": metadata.redis_build_info(BUILDS / "stock"),
-        "redis_patched": metadata.redis_build_info(BUILDS / "patched")}))
+        f"redis_{b}": metadata.redis_build_info(BUILDS / b) for b in builds}))
     print(f"results -> {run_dir}", flush=True)
     analysis = {}
     if "A" in args.part:

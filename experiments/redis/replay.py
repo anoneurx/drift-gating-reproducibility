@@ -73,6 +73,103 @@ class Online:
         return self.cur
 
 
+class _ShadowLRU:
+    def __init__(self, cap):
+        from collections import OrderedDict
+        self.cap, self.d = cap, OrderedDict()
+
+    def access(self, k, now_min):
+        if k in self.d:
+            self.d.move_to_end(k)
+            return True
+        self.d[k] = None
+        if len(self.d) > self.cap:
+            self.d.popitem(last=False)
+        return False
+
+
+class _ShadowLFU:
+    """Redis-style LFU: log counter (factor 10, initial 5), 1-minute decay, eviction of the lowest
+    decayed counter among 5 random keys (no eviction pool)."""
+
+    def __init__(self, cap, rng, log_factor=10, init=5, decay_min=1, samples=5):
+        self.cap, self.rng = cap, rng
+        self.f, self.init, self.decay, self.samples = log_factor, init, decay_min, samples
+        self.meta = {}        # key -> [counter, last_minute, index in keys]
+        self.keys = []
+
+    def _decayed(self, m, now_min):
+        periods = int((now_min - m[1]) // self.decay) if self.decay else 0
+        return max(0, m[0] - periods)
+
+    def access(self, k, now_min):
+        m = self.meta.get(k)
+        if m is not None:
+            c = self._decayed(m, now_min)
+            if c < 255:
+                base = max(0, c - self.init)
+                if self.rng.random() < 1.0 / (base * self.f + 1):
+                    c += 1
+            m[0], m[1] = c, now_min
+            return True
+        self.meta[k] = [self.init, now_min, len(self.keys)]
+        self.keys.append(k)
+        if len(self.keys) > self.cap:
+            cand = [self.keys[self.rng.integers(0, len(self.keys))] for _ in range(self.samples)]
+            victim = min(cand, key=lambda x: self._decayed(self.meta[x], now_min))
+            i = self.meta.pop(victim)[2]
+            last = self.keys.pop()
+            if last != victim:
+                self.keys[i] = last
+                self.meta[last][2] = i
+        return False
+
+
+class Shadow:
+    """R4b controller: simulates LRU and Redis-style LFU on a 1/sample spatial sample of keys with
+    1/sample of the real capacity (in keys); after each window switches to the policy whose shadow
+    has the lower EWMA miss ratio, when lower by more than `margin`, at most once per `cooldown`
+    windows, after `warmup` windows. Parameters fixed in the plan before any run."""
+
+    def __init__(self, start, capacity_keys, sample=16, ewma=0.5, margin=0.05, cooldown=2,
+                 warmup=3, seed=0):
+        cap = max(1, capacity_keys // sample)
+        rng = np.random.default_rng(seed)
+        self.sim = {"allkeys-lru": _ShadowLRU(cap), "allkeys-lfu": _ShadowLFU(cap, rng)}
+        self.cur, self.sample, self.a = start, sample, ewma
+        self.margin, self.cooldown, self.warmup = margin, cooldown, warmup
+        self.e = {}
+        self.last_switch = -10 ** 9
+        self.log = []
+
+    def observe(self, keys, now_unix):
+        import zlib
+        now_min = now_unix / 60.0
+        n = {p: 0 for p in self.sim}
+        miss = {p: 0 for p in self.sim}
+        for k in keys:
+            if zlib.crc32(str(int(k)).encode()) % self.sample:
+                continue
+            for p, sim in self.sim.items():
+                n[p] += 1
+                if not sim.access(int(k), now_min):
+                    miss[p] += 1
+        for p in self.sim:
+            if n[p]:
+                mr = miss[p] / n[p]
+                self.e[p] = mr if p not in self.e else self.a * mr + (1 - self.a) * self.e[p]
+        self.log.append({p: self.e.get(p) for p in self.sim})
+
+    def decide(self, w, history):
+        other = "allkeys-lfu" if self.cur == "allkeys-lru" else "allkeys-lru"
+        if (w >= self.warmup and w - self.last_switch >= self.cooldown
+                and other in self.e and self.cur in self.e
+                and self.e[other] < (1 - self.margin) * self.e[self.cur]):
+            self.cur = other
+            self.last_switch = w
+        return self.cur
+
+
 # ---------------------------------------------------------------- latency prober
 def _prober(port, keys, rate, t_start, t_stop, out_q):
     r = redis.Redis(port=port)
@@ -160,6 +257,8 @@ def replay(*, variant, run_dir, name, settings, controller, window_keys, n_windo
                          "lru_translate_lazy_conversions": int(st.get("lru_translate_lazy_conversions", -1)),
                          "used_memory": r.info("memory")["used_memory"], "t_end_unix": time.time()})
             evicted_prev = st["evicted_keys"]
+            if hasattr(controller, "observe"):
+                controller.observe(keys, time.time())
             if proc is not None and w == probe["window"]:
                 samples = q.get(timeout=probe["after_s"] + 60)  # drain before join
                 proc.join(timeout=30)

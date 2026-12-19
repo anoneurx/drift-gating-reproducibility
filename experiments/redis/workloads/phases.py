@@ -39,9 +39,9 @@ def read_manifest(path):
         return list(csv.DictReader(f))
 
 
-def select_traces(manifest_rows, max_refs):
+def select_traces(manifest_rows, max_refs, suffix="_s101"):
     return [r for r in manifest_rows
-            if r["source"].startswith("real_app_") and r["trace"].endswith("_s101")
+            if r["source"].startswith("real_app_") and r["trace"].endswith(suffix)
             and int(r["refs"]) <= max_refs and r.get("sha256")]
 
 

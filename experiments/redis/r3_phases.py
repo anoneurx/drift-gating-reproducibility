@@ -32,15 +32,16 @@ def workload_specs(cfg):
     specs = {}
     syn = cfg["synthetic"]
     for name, p in syn["workloads"].items():
-        specs[name] = {"kind": "synthetic", "params": p, "rate": syn["rate_rps"],
+        specs[name] = {"kind": "synthetic", "params": p, "rate": syn["rate_rps"], "seeds": syn.get("seeds"),
                        "window": syn["window_requests"], "windows": syn["windows"],
                        "warmup_windows": syn["warmup_windows"], "maxmemory": syn["maxmemory"]}
     t = cfg["traces"]
-    rows = phases.select_traces(phases.read_manifest(TRACES / "manifest.csv"), t["max_refs"])
+    rows = phases.select_traces(phases.read_manifest(TRACES / "manifest.csv"), t["max_refs"],
+                                t.get("suffix", "_s101"))
     for r in rows:
         refs = int(r["refs"])
         warm = min(100000, refs // 10)
-        specs[r["trace"]] = {"kind": "trace", "path": str(TRACES / Path(r["path"]).name),
+        specs[r["trace"]] = {"kind": "trace", "path": str(TRACES / Path(r["path"]).name), "seeds": t.get("seeds"),
                              "sha256": r["sha256"], "refs": refs, "wss": int(r["wss"]),
                              "rate": t["rate_rps"], "window": t["window_requests"],
                              "windows": math.ceil(refs / t["window_requests"]),
@@ -62,13 +63,18 @@ def list_name(spec):
     return "popularity_shift" if "shift_at_window" in spec["params"] else "scan_bursts"
 
 
-def controller(cond, cfg, oracle):
+def controller(cond, cfg, oracle, spec=None, seed=0):
     if cond == "static_lru":
         return replay.Static("allkeys-lru")
     if cond == "static_lfu":
         return replay.Static("allkeys-lfu")
     if cond.startswith("oracle"):
         return replay.Schedule(oracle)
+    if cond.startswith("shadow"):
+        sh = cfg["shadow"]
+        return replay.Shadow(sh["start"], spec["capacity_keys"], sample=sh["sample"], ewma=sh["ewma"],
+                             margin=sh["margin"], cooldown=sh["cooldown_windows"],
+                             warmup=sh["warmup_windows"], seed=seed)
     o = cfg["online"]
     return replay.Online(o["start"], OTHER[o["start"]], o["warmup_windows"], o["hysteresis"],
                          o["cooldown_windows"])
@@ -76,14 +82,16 @@ def controller(cond, cfg, oracle):
 
 def job(args):
     cfg, wname, spec, seed, cond, oracle, run_dir = args
-    build = "patched" if cond.endswith("_patched") else "stock"
+    patched = cond.endswith("_patched")
+    build = cfg.get("patched_build", "patched") if patched else "stock"
     settings = dict(cfg["server"])
-    if build == "patched":
+    if patched:
         settings["lru-translate"] = cfg["patched_translate"]
+        settings.update(cfg.get("patched_extra", {}))
     settings["maxmemory"] = spec["maxmemory"]
     rows, sw, _ = replay.replay(
         variant=build, run_dir=run_dir, name=f"{wname}-{cond}-seed{seed}", settings=settings,
-        controller=controller(cond, cfg, oracle), window_keys=window_fn(spec, seed),
+        controller=controller(cond, cfg, oracle, spec, seed), window_keys=window_fn(spec, seed),
         n_windows=spec["windows"], rate=spec["rate"], batch=cfg["batch"],
         value_bytes=cfg["value_bytes"])
     ev = [r for r in rows if r["window"] >= spec["warmup_windows"]]
@@ -114,7 +122,9 @@ def main(argv=None):
     specs = workload_specs(cfg)
     if args.workloads:
         specs = {k: v for k, v in specs.items() if k in args.workloads}
-    run_dir = results.new_run_dir("smoke/r3" if args.smoke else "r3")
+    def seeds_of(spec):
+        return args.seeds or spec.get("seeds") or seeds
+    run_dir = results.new_run_dir(("smoke/" if args.smoke else "") + cfg.get("results_name", "r3"))
     results.save_config(run_dir, args.config)
 
     # Calibrate maxmemory for the trace workloads (cache of capacity_keys keys).
@@ -126,9 +136,18 @@ def main(argv=None):
             s["maxmemory"] = mm
             calib[name] = {"capacity_keys": s["capacity_keys"], "maxmemory": mm,
                            "per_key_bytes": per_key, "empty_used_memory": base}
+        elif any(c.startswith("shadow") for c in cfg["conditions"]):
+            # Synthetic: fixed maxmemory; capacity in keys for the shadow controller.
+            _, per_key, base = replay.calibrate_maxmemory("stock", run_dir, 1, cfg["value_bytes"],
+                                                          cfg["server"])
+            mm_bytes = int(str(s["maxmemory"]).lower().rstrip("mb")) * 1024 * 1024
+            s["capacity_keys"] = int((mm_bytes - base) / per_key)
+            calib[name] = {"capacity_keys": s["capacity_keys"], "maxmemory": s["maxmemory"],
+                           "per_key_bytes": per_key, "empty_used_memory": base}
     metadata.write(run_dir / "metadata.json", metadata.collect(seeds=seeds, extra={
         "redis_stock": metadata.redis_build_info(BUILDS / "stock"),
-        "redis_patched": metadata.redis_build_info(BUILDS / "patched"),
+        "redis_patched": metadata.redis_build_info(BUILDS / cfg.get("patched_build", "patched")),
+        "seeds_per_workload": {k: seeds_of(v) for k, v in specs.items()},
         "workloads": {k: {kk: vv for kk, vv in v.items() if kk != "params"} for k, v in specs.items()},
         "calibration": calib}))
     print(f"results -> {run_dir}", flush=True)
@@ -150,7 +169,7 @@ def main(argv=None):
                 print(f"{s['workload']} {s['condition']} seed {s['seed']}: miss {s['miss_ratio']:.4f} "
                       f"switches {s['switches']} rps_min {s['achieved_rps_min']:.0f}", flush=True)
 
-    run_all([(cfg, w, s, seed, c, None, run_dir) for w, s in specs.items() for seed in seeds
+    run_all([(cfg, w, s, seed, c, None, run_dir) for w, s in specs.items() for seed in seeds_of(s)
              for c in ("static_lru", "static_lfu")])
     # Oracle schedules from the static runs' per-window miss ratios.
     win = results.read_jsonl(run_dir / "windows.jsonl")
@@ -163,7 +182,7 @@ def main(argv=None):
             sched.append("allkeys-lru" if m["static_lru"] <= m["static_lfu"] else "allkeys-lfu")
         oracle[w] = sched
     (run_dir / "oracle.json").write_text(json.dumps(oracle) + "\n")
-    run_all([(cfg, w, s, seed, c, oracle[w], run_dir) for w, s in specs.items() for seed in seeds
+    run_all([(cfg, w, s, seed, c, oracle[w], run_dir) for w, s in specs.items() for seed in seeds_of(s)
              for c in cfg["conditions"] if not c.startswith("static")])
     wr.close(); sr.close(); swr.close()
 
@@ -172,29 +191,32 @@ def main(argv=None):
     analysis = {"per_workload": {}, "pooled": {}}
     pooled = {c: [] for c in cfg["conditions"]}
     pooled_best = []
+    switched = [c for c in cfg["conditions"] if not c.startswith("static")]
+    pairs = cfg.get("compare_pairs", [["online_patched", "online_stock"], ["oracle_patched", "oracle_stock"]])
+    decision = cfg.get("decision_condition", "online_patched")
     for w in specs:
-        def v(c):
+        def v(c, w=w):
             return [next(s["miss_ratio"] for s in summaries if s["workload"] == w and s["condition"] == c
-                         and s["seed"] == seed) for seed in seeds]
+                         and s["seed"] == seed) for seed in seeds_of(specs[w])]
         best = min(("static_lru", "static_lfu"), key=lambda c: np.mean(v(c)))
         e = {"best_static": best, "mean_miss_ratio": {c: float(np.mean(v(c))) for c in cfg["conditions"]},
              "oracle_switches": sum(1 for a, b in zip(oracle[w], oracle[w][1:]) if a != b)}
-        for c in ("online_patched", "online_stock", "oracle_patched", "oracle_stock"):
+        for c in switched:
             e[f"{c}_minus_best_static"] = stats.paired_bootstrap_ci(v(c), v(best), bs)
-        e["online_patched_minus_online_stock"] = stats.paired_bootstrap_ci(v("online_patched"), v("online_stock"), bs)
-        e["oracle_patched_minus_oracle_stock"] = stats.paired_bootstrap_ci(v("oracle_patched"), v("oracle_stock"), bs)
-        ci = e["online_patched_minus_best_static"]
-        e["online_patched_better_than_best_static"] = ci["ci_high"] < 0
+        for a, b in pairs:
+            e[f"{a}_minus_{b}"] = stats.paired_bootstrap_ci(v(a), v(b), bs)
+        ci = e[f"{decision}_minus_best_static"]
+        e[f"{decision}_better_than_best_static"] = ci["ci_high"] < 0
         analysis["per_workload"][w] = e
         for c in cfg["conditions"]:
             pooled[c] += v(c)
         pooled_best += v(best)
-    for c in ("online_patched", "online_stock", "oracle_patched", "oracle_stock"):
+    for c in switched:
         analysis["pooled"][f"{c}_minus_best_static"] = stats.paired_bootstrap_ci(pooled[c], pooled_best, bs)
     analysis["pooled"]["note"] = ("pairs are (workload, seed); best static chosen per workload; "
                                   "resampling treats pairs as independent")
-    analysis["decision_online_patched_better_pooled"] = \
-        analysis["pooled"]["online_patched_minus_best_static"]["ci_high"] < 0
+    analysis[f"decision_{decision}_better_pooled"] = \
+        analysis["pooled"][f"{decision}_minus_best_static"]["ci_high"] < 0
     (run_dir / "analysis.json").write_text(json.dumps(analysis, indent=2) + "\n")
     results.write_csv(run_dir / "runs.csv", summaries)
     (run_dir / "DONE").write_text("complete\n")

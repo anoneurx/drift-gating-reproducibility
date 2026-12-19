@@ -156,3 +156,25 @@ def test_access_after_eager_lru_to_lfu_increments_from_translated_counter():
         r.get("k0")  # most recent key: translated counter 5, one access below LFU_INIT_VAL+1 -> 6
         assert int(r.execute_command("OBJECT", "FREQ", "k0")) == LFU_TRANSLATE_MAX + 1 or \
             int(r.execute_command("OBJECT", "FREQ", "k0")) == LFU_TRANSLATE_MAX
+
+
+@pytest.mark.skipif(not (BUILDS / "patched2" / "src" / "redis-server").exists(), reason="patched2 missing")
+def test_v2_lfu_to_lru_keeps_frequency_order():
+    """R4a: with lru-translate-freq yes, keys touched in the same minute keep their LFU order as
+    recency (higher counter -> smaller idle), with idle times within the minute."""
+    d = tempfile.mkdtemp(prefix="r2test-")
+    s = {"maxmemory-policy": "allkeys-lfu", "hz": 10, "lru-translate": "eager",
+         "lru-translate-freq": "yes"}
+    with RedisServer("patched2", d, s, name="t") as srv:
+        r = srv.client
+        r.set("tmpl", b"v")
+        payload = r.dump("tmpl")
+        r.delete("tmpl")
+        freqs = [0, 10, 50, 100, 200, 255]
+        for i, f in enumerate(freqs):
+            r.execute_command("RESTORE", f"k{i}", 0, payload, "FREQ", f, "REPLACE")
+        r.config_set("maxmemory-policy", "allkeys-lru")
+        idles = _idles(r, len(freqs))
+        assert all(0 <= x <= 121 for x in idles), idles
+        assert idles == sorted(idles, reverse=True), list(zip(freqs, idles))
+        assert idles[0] > idles[-1]

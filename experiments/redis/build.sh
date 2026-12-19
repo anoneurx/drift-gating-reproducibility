@@ -2,6 +2,7 @@
 # Build Redis 8.0.6 from the verified official tarball.
 #   ./build.sh stock            -> build/stock/redis-server
 #   ./build.sh patched <diff>   -> build/patched/redis-server (diff applied with `patch -p1`)
+#   ./build.sh patched2 <diff>  -> build/patched2/... (any name starting with "patched")
 set -euo pipefail
 DIFF_ABS=${2:+$(realpath "$2")}
 cd "$(dirname "$0")"
@@ -22,7 +23,7 @@ rm -rf "$dest"
 mkdir -p "$dest"
 tar -xzf "$TARBALL" -C "$dest" --strip-components=1
 
-if [ "$variant" = patched ]; then
+if [[ "$variant" == patched* ]]; then
     diff=${DIFF_ABS:?patched build needs a diff file}
     patch -d "$dest" -p1 --forward < "$diff"
     sha256sum "$diff" | cut -d' ' -f1 > "$dest/PATCH_SHA256"
