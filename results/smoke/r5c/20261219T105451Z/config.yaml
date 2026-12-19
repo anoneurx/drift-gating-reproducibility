@@ -1,0 +1,16 @@
+# R5c: the R5a switch experiment at 8 times the memory (docs/PLAN_R5.md). Fixed before the first run.
+results_name: r5c
+seeds: [991]
+workload: {keyspace: 1600000, hot_keys: 160000, hot_fraction: 0.8, value_bytes: 256}
+rate_rps: 40000
+batch: 400
+per_call: 20
+window_requests: 200000
+windows_before_switch: 3
+windows_after_switch: 2
+directions:
+  - {name: lru_to_lfu, from: allkeys-lru, to: allkeys-lfu}
+  - {name: lfu_to_lru, from: allkeys-lfu, to: allkeys-lru}
+conditions: {stock: [stock, null], eager: [patched3, eager], lazy: [patched3, lazy], static_warm: [stock, null]}
+parallel_runs: 3
+server: {hz: 10, maxmemory: 128mb, maxmemory-samples: 5, lfu-log-factor: 10, lfu-decay-time: 1}

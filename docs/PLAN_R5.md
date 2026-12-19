@@ -46,6 +46,83 @@ Family for Holm (9 tests): {eager, lazy} − stock in both directions on Redis a
 and v3 − stock on Redis LFU→LRU (1).
 Decision for each: the Holm-adjusted test rejects and the t interval excludes zero.
 
+## R5c: larger memory, Redis 8.0.6 (tag `plan-r5cd`)
+
+- Everything of R5a scaled by 8, so that requests per key per second stay the same: 128 MB limit,
+  1,600,000 keys of 256 B, hot set 160,000 keys, 40,000 requests/s. New seeds 201-210.
+- To hold this rate, one server-side script call handles 20 keys in order (R5a: 1 key). Eviction
+  runs between calls, so the limit can be exceeded by at most 20 keys.
+- Conditions: static target, stock, eager, lazy; both directions. 3 parallel runs.
+- Outcome and tests as R5a. Holm family: {eager, lazy} − stock, two directions (4 tests).
+
+## R5d: production traces and controllers that switch (tag `plan-r5cd`)
+
+- Why: the R3/R4b application traces gave 83% to 100% misses, and no controller switched on them.
+- Candidates, in this order: Twitter cache samples `2020Mar/cluster001` to `cluster054` (GET and GETS
+  requests; github.com/twitter/cache-trace, CC BY 4.0), then MSR Cambridge block traces hm_0, prn_0,
+  prn_1, proj_0, proj_4, prxy_0, usr_2, web_2. First 1,000,000 requests of each.
+- Selection uses properties of the trace only, never a cache result: at least 500,000 requests and
+  distinct keys / requests at most 0.4 (this fraction is a lower bound on the miss ratio). The first
+  10 Twitter and 4 MSR traces that pass are used. Every candidate examined is listed with its values.
+  Selected (`results/r5/trace_selection.json`): Twitter 1, 2, 3, 4, 6, 7, 8, 9, 14, 16 and MSR hm_0, prn_0, proj_0, prxy_0.
+- Cache sizes: 10% and 30% of each trace's distinct keys. Both are reported for every trace.
+- 20,000 requests/s, windows of 20,000 requests, 5 seeds, 5 parallel runs. Values are 256 B.
+- Conditions: static LRU; static LFU; the per-window best-static schedule on stock and on lazy; on
+  lazy: window controller starting in LRU and in LFU (parameters of R3), probe controller starting in
+  LRU and in LFU, shadow controller starting in LRU (parameters of R4b).
+- The probe controller has a different trigger: every 10 windows it runs the other policy for 2
+  windows and keeps the better one, so it switches on every trace. Its parameters are not tuned.
+- The per-window best-static schedule takes, per window, the policy with the lower mean static miss
+  ratio. It ignores the state a switch inherits and is not an upper bound.
+- Outcome per run: miss ratio over windows 5 to the end.
+  - Starting-policy effect = static(starting policy) − better static policy.
+  - Switching effect = controller − static(starting policy). The two add up to the total difference.
+- Reported for every trace and size, with the number of switches. Pooled values resample whole
+  traces (both sizes together); a mixed model with a random intercept per trace is the check.
+- Holm family: switching effect different from zero for the 5 controllers, and schedule lazy − stock
+  (6 pooled tests, paired by trace: t test over trace means).
+
+## R5e: kernel phases with anonymous memory and swap (tag `plan-r5ef`)
+
+- Guest: Linux 6.6.165 as before plus swap and zram (`kernel-swap.config.fragment`), 4 vCPUs, 3 GiB
+  zram swap. One process in a 512 MiB cgroup with 768 MiB of anonymous memory that persists over
+  all phases:
+  1. `anon_zipf`: Zipf(0.9) touches of the 768 MiB, 1 in 8 a write.
+  2. `anon_with_file_stream`: Zipf touches of 400 MiB while 4 GiB of file is read once, in order.
+     Designed to favour MGLRU: a used anonymous set that fits, next to single-use file pages.
+  3. `file_loop`: fifteen passes over 640 MiB of mapped file. Expected to favour classic LRU (K3).
+  4. `anon_zipf` again.
+- Acceptance first (seed 999, not reported as a result): file and anonymous refaults, scans, reclaim
+  and swap traffic must all be above zero under both designs. If not, the block stops.
+- Fixed before this plan was tagged, after the acceptance run and two smoke runs (seed 1, not
+  reported): phases were made two to five times longer, because 3 to 4 s is shorter than the
+  switcher's cooldown of 5 s; and the switcher now counts file plus anonymous refaults, because it
+  could not see swap activity. K3 had no swap, so its signal is the same.
+- Conditions: static classic, static MGLRU, per-phase best-static schedule (fixed from the static
+  runs), online switcher of K3. 10 seeds (11-20), one guest at a time.
+- Outcome: total runtime; also per phase. Holm family: MGLRU − classic in total and per phase (5
+  tests), schedule − better static, online − better static (7 in all). If no phase favours MGLRU,
+  the paper says so; the phases are not redesigned.
+
+## R5f: request latency while the MGLRU setting is toggled under load (tag `plan-r5ef`)
+
+- Same guest. Open loop: 2,000 requests/s of 16 Zipf page touches over anonymous memory of 1.25 times
+  the cgroup limit, while another thread keeps reading a 1 GiB file range. Latency counts from the
+  scheduled start, so a stall is charged to every request it delays.
+- 20 s per run, toggle at 10 s. Limits 512 MiB and 2 GiB. Conditions: classic→MGLRU, MGLRU→classic,
+  and a control without a toggle in each starting design. 20 fresh guests per cell (seeds 101-120).
+- Outcome: p99 and maximum latency within 0.5 s of the toggle, against the control that starts in the
+  same design. Welch t tests on log latency; Holm over 8 (2 measures, 2 directions, 2 sizes).
+  Duration of the write is reported as well.
+
+## Analysis code
+
+`experiments/redis/r5_analysis.py` (R5a, R5b) and `experiments/r5_analysis2.py` (R5c-R5f) were
+committed before the runs they analyse and tested on synthetic data (`tests/test_r5_analysis2.py`).
+Harness smoke tests used seed 991 (R5c), synthetic traces (R5d) and seed 1 (R5e, R5f), in
+`results/smoke/`. They are not reported as results.
+
 ## Deviations
 
-(none yet)
+- 2026-12-19, R5e: the acceptance run and the smoke runs of R5e and R5f came before the tag
+  `plan-r5ef`. The acceptance check is repeated after the tag with the final phases.

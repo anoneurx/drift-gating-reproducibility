@@ -53,6 +53,8 @@ def build_initramfs():
                 os.symlink("busybox", root / "bin" / n)
         subprocess.run(["gcc", "-O2", "-static", "-Wall", "-o", str(root / "bin" / "wl"),
                         str(GUEST / "wl.c"), "-lm"], check=True)
+        subprocess.run(["gcc", "-O2", "-static", "-Wall", "-pthread", "-o", str(root / "bin" / "wl5"),
+                        str(GUEST / "wl5.c"), "-lm"], check=True)
         shutil.copy(GUEST / "init", root / "init")
         shutil.copy(GUEST / "lib.sh", root / "lib.sh")
         os.chmod(root / "init", 0o755)
@@ -63,7 +65,7 @@ def build_initramfs():
     return INITRAMFS
 
 
-def run_job(script, mem_mb, smp=2, data_ro=True, timeout=3600, log_path=None):
+def run_job(script, mem_mb, smp=2, data_ro=True, timeout=3600, log_path=None, bzimage=None):
     """Boot a guest, run `script`, return the parsed output dict and the raw console text."""
     with tempfile.TemporaryDirectory(dir=IMAGES) as td:
         job = Path(td) / "job.img"
@@ -71,7 +73,7 @@ def run_job(script, mem_mb, smp=2, data_ro=True, timeout=3600, log_path=None):
         job.write_bytes(data + b"\0" * (((len(data) // 4096) + 1) * 4096 - len(data)))
         cmd = ["qemu-system-x86_64", "-enable-kvm", "-cpu", "host", "-m", str(mem_mb),
                "-smp", str(smp), "-nographic", "-no-reboot", "-nodefaults", "-serial", "stdio",
-               "-kernel", str(BZIMAGE), "-initrd", str(INITRAMFS),
+               "-kernel", str(bzimage or BZIMAGE), "-initrd", str(INITRAMFS),
                "-append", "console=ttyS0 panic=-1 loglevel=3",
                "-drive", f"file={DATA_IMG},format=raw,if=virtio,cache=none,aio=threads"
                          + (",readonly=on" if data_ro else ""),

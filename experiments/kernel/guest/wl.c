@@ -172,22 +172,26 @@ static long long memstat(const char *cg, const char *key) {
     return v;
 }
 
-/* Online switcher. Every interval: refault rate r = d(workingset_refault_file)/dt in the cgroup.
+/* Online switcher. Every interval: refault rate r = d(file + anonymous refaults)/dt in the cgroup.
  * EWMA per design: e[cur] = a*r + (1-a)*e[cur]. Switch to the other design when
  * e[cur] > (1+HYST) * e[other] and at least COOLDOWN has passed since the last switch.
  * e[other] starts at 0, so the first sustained refaults make the controller try the other design
  * once; after that it compares the last estimates it has for each design. */
+static long long refaults(const char *cg) { /* K3 has no anonymous refaults, so this equals its file count */
+    return memstat(cg, "workingset_refault_file") + memstat(cg, "workingset_refault_anon");
+}
+
 static int cmd_ctl(const char *cg, int interval_ms, double a, double hyst, int cooldown_ms,
                    const char *stopfile) {
     double e[2] = {0, 0};
     int seen[2] = {0, 0};
-    long long prev = memstat(cg, "workingset_refault_file");
+    long long prev = refaults(cg);
     double t_prev = now_s(), t_switch = -1e9, t0 = t_prev;
     int switches = 0;
     while (access(stopfile, F_OK) != 0) {
         usleep(interval_ms * 1000);
         double t = now_s();
-        long long cur = memstat(cg, "workingset_refault_file");
+        long long cur = refaults(cg);
         double r = (cur - prev) / (t - t_prev);
         prev = cur; t_prev = t;
         int d = lru_gen_on();
