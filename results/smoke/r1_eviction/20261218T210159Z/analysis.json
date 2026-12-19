@@ -1,0 +1,152 @@
+{
+  "noise_band": "per window, [min, max] over static_warm repetitions (experiments/common/stats.py noise_band)",
+  "settle": "first after-switch window index from which the switched mean stays inside the static_warm band to the last recorded window; null = not settled",
+  "directions": {
+    "lru_to_lfu": {
+      "settle_window": 0,
+      "excess_vs_warm_all_after_windows": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20263218
+      },
+      "excess_vs_empty_all_after_windows": {
+        "mean_diff": -0.22045000000000003,
+        "ci_low": -0.2217,
+        "ci_high": -0.21920000000000006,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20264218
+      },
+      "last_pre_switch_window_miss_ratio": {
+        "switched": 0.7970999999999999,
+        "static_warm": 0.7970999999999999
+      },
+      "per_window": [
+        {
+          "after_switch_index": 0,
+          "switched_mean": 0.6802,
+          "static_warm_mean": 0.6802,
+          "static_empty_mean": 0.9234,
+          "band_low": 0.6802,
+          "band_high": 0.6802,
+          "excess_vs_warm": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20261218
+          },
+          "excess_vs_empty": {
+            "mean_diff": -0.24319999999999997,
+            "ci_low": -0.24419999999999997,
+            "ci_high": -0.24219999999999997,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20262218
+          }
+        },
+        {
+          "after_switch_index": 1,
+          "switched_mean": 0.5942000000000001,
+          "static_warm_mean": 0.5942000000000001,
+          "static_empty_mean": 0.7919,
+          "band_low": 0.5894,
+          "band_high": 0.599,
+          "excess_vs_warm": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20261219
+          },
+          "excess_vs_empty": {
+            "mean_diff": -0.1977,
+            "ci_low": -0.20119999999999993,
+            "ci_high": -0.19420000000000004,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20262219
+          }
+        }
+      ]
+    },
+    "lfu_to_lru": {
+      "settle_window": 0,
+      "excess_vs_warm_all_after_windows": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20263218
+      },
+      "excess_vs_empty_all_after_windows": {
+        "mean_diff": -0.22045000000000003,
+        "ci_low": -0.2217,
+        "ci_high": -0.21920000000000006,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20264218
+      },
+      "last_pre_switch_window_miss_ratio": {
+        "switched": 0.7970999999999999,
+        "static_warm": 0.7970999999999999
+      },
+      "per_window": [
+        {
+          "after_switch_index": 0,
+          "switched_mean": 0.6802,
+          "static_warm_mean": 0.6802,
+          "static_empty_mean": 0.9234,
+          "band_low": 0.6802,
+          "band_high": 0.6802,
+          "excess_vs_warm": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20261218
+          },
+          "excess_vs_empty": {
+            "mean_diff": -0.24319999999999997,
+            "ci_low": -0.24419999999999997,
+            "ci_high": -0.24219999999999997,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20262218
+          }
+        },
+        {
+          "after_switch_index": 1,
+          "switched_mean": 0.5942000000000001,
+          "static_warm_mean": 0.5942000000000001,
+          "static_empty_mean": 0.7919,
+          "band_low": 0.5894,
+          "band_high": 0.599,
+          "excess_vs_warm": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20261219
+          },
+          "excess_vs_empty": {
+            "mean_diff": -0.1977,
+            "ci_low": -0.20119999999999993,
+            "ci_high": -0.19420000000000004,
+            "n": 2,
+            "resamples": 10000,
+            "seed": 20262219
+          }
+        }
+      ]
+    }
+  }
+}

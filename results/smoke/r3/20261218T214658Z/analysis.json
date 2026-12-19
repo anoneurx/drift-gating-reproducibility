@@ -1,0 +1,223 @@
+{
+  "per_workload": {
+    "popularity_shift": {
+      "best_static": "static_lru",
+      "mean_miss_ratio": {
+        "static_lru": 0.7614285714285715,
+        "static_lfu": 0.7614285714285715,
+        "oracle_stock": 0.7614285714285715,
+        "oracle_patched": 0.7614285714285715,
+        "online_stock": 0.7614285714285715,
+        "online_patched": 0.7614285714285715
+      },
+      "oracle_switches": 0,
+      "online_patched_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_stock_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_patched_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_stock_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_patched_minus_online_stock": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_patched_minus_oracle_stock": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_patched_better_than_best_static": false
+    },
+    "scan_bursts": {
+      "best_static": "static_lru",
+      "mean_miss_ratio": {
+        "static_lru": 0.6254,
+        "static_lfu": 0.6254,
+        "oracle_stock": 0.6254,
+        "oracle_patched": 0.6254,
+        "online_stock": 0.6254,
+        "online_patched": 0.6254
+      },
+      "oracle_switches": 0,
+      "online_patched_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_stock_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_patched_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_stock_minus_best_static": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_patched_minus_online_stock": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_patched_minus_oracle_stock": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_patched_better_than_best_static": false
+    },
+    "php_s101": {
+      "best_static": "static_lfu",
+      "mean_miss_ratio": {
+        "static_lru": 0.9899843576285647,
+        "static_lfu": 0.9680882695141816,
+        "oracle_stock": 0.9736083460454534,
+        "oracle_patched": 0.9688380691366962,
+        "online_stock": 0.9898583137265041,
+        "online_patched": 0.9902978514362542
+      },
+      "oracle_switches": 5,
+      "online_patched_minus_best_static": {
+        "mean_diff": 0.022209581922072508,
+        "ci_low": 0.01990200894588512,
+        "ci_high": 0.024517154898259896,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_stock_minus_best_static": {
+        "mean_diff": 0.021770044212322537,
+        "ci_low": 0.01859632339633366,
+        "ci_high": 0.024943765028311415,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_patched_minus_best_static": {
+        "mean_diff": 0.0007497996225146464,
+        "ci_low": -5.171031879414034e-05,
+        "ci_high": 0.001551309563823433,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_stock_minus_best_static": {
+        "mean_diff": 0.005520076531271789,
+        "ci_low": 0.004317811619308554,
+        "ci_high": 0.006722341443235025,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_patched_minus_online_stock": {
+        "mean_diff": 0.00043953770974997086,
+        "ci_low": -0.00042661013005151904,
+        "ci_high": 0.0013056855495514608,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "oracle_patched_minus_oracle_stock": {
+        "mean_diff": -0.004770276908757143,
+        "ci_low": -0.006774051762029165,
+        "ci_high": -0.0027665020554851205,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "online_patched_better_than_best_static": false
+    }
+  },
+  "pooled": {
+    "online_patched_minus_best_static": {
+      "mean_diff": 0.007403193974024169,
+      "ci_low": 0.0,
+      "ci_high": 0.015575578940110801,
+      "n": 6,
+      "resamples": 10000,
+      "seed": 20261218
+    },
+    "online_stock_minus_best_static": {
+      "mean_diff": 0.007256681404107512,
+      "ci_low": 0.0,
+      "ci_high": 0.015571269746877984,
+      "n": 6,
+      "resamples": 10000,
+      "seed": 20261218
+    },
+    "oracle_patched_minus_best_static": {
+      "mean_diff": 0.0002499332075048821,
+      "ci_low": -2.585515939707017e-05,
+      "ci_high": 0.0007756547819117166,
+      "n": 6,
+      "resamples": 10000,
+      "seed": 20261218
+    },
+    "oracle_stock_minus_best_static": {
+      "mean_diff": 0.0018400255104239298,
+      "ci_low": 0.0,
+      "ci_high": 0.004080805991502272,
+      "n": 6,
+      "resamples": 10000,
+      "seed": 20261218
+    },
+    "note": "pairs are (workload, seed); best static chosen per workload; resampling treats pairs as independent"
+  },
+  "decision_online_patched_better_pooled": false
+}

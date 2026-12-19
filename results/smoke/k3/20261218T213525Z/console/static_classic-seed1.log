@@ -1,0 +1,142 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=n before=1 after=0 elapsed_s=0.000222
+CGROUP memory.max=268435456
+SNAP start vmstat workingset_refault_file 0
+SNAP start vmstat workingset_refault_anon 0
+SNAP start vmstat pgscan_kswapd 0
+SNAP start vmstat pgscan_direct 0
+SNAP start vmstat pgsteal_kswapd 0
+SNAP start vmstat pgsteal_direct 0
+SNAP start vmstat pgmajfault 0
+SNAP start vmstat nr_file_pages 1344
+SNAP start vmstat nr_active_file 0
+SNAP start vmstat nr_inactive_file 378
+SNAP start vmstat pgpgin 1561
+SNAP start meminfo Cached_kB 3828
+SNAP start cg workingset_refault_file 0
+SNAP start cg pgscan 0
+SNAP start cg pgsteal 0
+SNAP start cg pgmajfault 0
+SNAP start cg file 0
+SNAP start cg active_file 0
+SNAP start cg inactive_file 0
+SNAP start lru_gen enabled 0x0000
+SNAP start time mono_s 0.49
+MARK phase z1
+RES mode=mzipf reads=200000 pages=262144 alpha=1.000 elapsed_s=7.512 sink=0
+SNAP after_z1 vmstat workingset_refault_file 0
+SNAP after_z1 vmstat workingset_refault_anon 0
+SNAP after_z1 vmstat pgscan_kswapd 0
+SNAP after_z1 vmstat pgscan_direct 0
+SNAP after_z1 vmstat pgsteal_kswapd 0
+SNAP after_z1 vmstat pgsteal_direct 0
+SNAP after_z1 vmstat pgmajfault 50159
+SNAP after_z1 vmstat nr_file_pages 51524
+SNAP after_z1 vmstat nr_active_file 2
+SNAP after_z1 vmstat nr_inactive_file 50539
+SNAP after_z1 vmstat pgpgin 202205
+SNAP after_z1 meminfo Cached_kB 204540
+SNAP after_z1 cg workingset_refault_file 0
+SNAP after_z1 cg pgscan 0
+SNAP after_z1 cg pgsteal 0
+SNAP after_z1 cg pgmajfault 50159
+SNAP after_z1 cg file 205459456
+SNAP after_z1 cg active_file 8192
+SNAP after_z1 cg inactive_file 205451264
+SNAP after_z1 lru_gen enabled 0x0000
+SNAP after_z1 time mono_s 8.08
+MARK phase scan
+RES mode=mseq bytes=2147483648 passes=1 elapsed_s=2.265 sink=0
+SNAP after_scan vmstat workingset_refault_file 89
+SNAP after_scan vmstat workingset_refault_anon 0
+SNAP after_scan vmstat pgscan_kswapd 0
+SNAP after_scan vmstat pgscan_direct 0
+SNAP after_scan vmstat pgsteal_kswapd 0
+SNAP after_scan vmstat pgsteal_direct 0
+SNAP after_scan vmstat pgmajfault 50168
+SNAP after_scan vmstat nr_file_pages 64465
+SNAP after_scan vmstat nr_active_file 17
+SNAP after_scan vmstat nr_inactive_file 63450
+SNAP after_scan vmstat pgpgin 2299961
+SNAP after_scan meminfo Cached_kB 256304
+SNAP after_scan cg workingset_refault_file 89
+SNAP after_scan cg pgscan 1021448
+SNAP after_scan cg pgsteal 511494
+SNAP after_scan cg pgmajfault 50168
+SNAP after_scan cg file 258482176
+SNAP after_scan cg active_file 65536
+SNAP after_scan cg inactive_file 258416640
+SNAP after_scan lru_gen enabled 0x0000
+SNAP after_scan time mono_s 10.41
+MARK phase z2
+RES mode=mzipf reads=200000 pages=262144 alpha=1.000 elapsed_s=7.985 sink=0
+SNAP after_z2 vmstat workingset_refault_file 2620
+SNAP after_z2 vmstat workingset_refault_anon 0
+SNAP after_z2 vmstat pgscan_kswapd 0
+SNAP after_z2 vmstat pgscan_direct 0
+SNAP after_z2 vmstat pgsteal_kswapd 0
+SNAP after_z2 vmstat pgsteal_direct 0
+SNAP after_z2 vmstat pgmajfault 100599
+SNAP after_z2 vmstat nr_file_pages 63491
+SNAP after_z2 vmstat nr_active_file 17
+SNAP after_z2 vmstat nr_inactive_file 62497
+SNAP after_z2 vmstat pgpgin 2501685
+SNAP after_z2 meminfo Cached_kB 252408
+SNAP after_z2 cg workingset_refault_file 2636
+SNAP after_z2 cg pgscan 1072838
+SNAP after_z2 cg pgsteal 562884
+SNAP after_z2 cg pgmajfault 100599
+SNAP after_z2 cg file 254554112
+SNAP after_z2 cg active_file 65536
+SNAP after_z2 cg inactive_file 254488576
+SNAP after_z2 lru_gen enabled 0x0000
+SNAP after_z2 time mono_s 18.47
+MARK phase loop
+RES mode=mseq bytes=402653184 passes=4 elapsed_s=1.812 sink=0
+SNAP after_loop vmstat workingset_refault_file 297715
+SNAP after_loop vmstat workingset_refault_anon 0
+SNAP after_loop vmstat pgscan_kswapd 0
+SNAP after_loop vmstat pgscan_direct 0
+SNAP after_loop vmstat pgsteal_kswapd 0
+SNAP after_loop vmstat pgsteal_direct 0
+SNAP after_loop vmstat pgmajfault 100602
+SNAP after_loop vmstat nr_file_pages 65318
+SNAP after_loop vmstat nr_active_file 17
+SNAP after_loop vmstat nr_inactive_file 64334
+SNAP after_loop vmstat pgpgin 4075261
+SNAP after_loop meminfo Cached_kB 259716
+SNAP after_loop cg workingset_refault_file 297726
+SNAP after_loop cg pgscan 1847819
+SNAP after_loop cg pgsteal 954460
+SNAP after_loop cg pgmajfault 100602
+SNAP after_loop cg file 262000640
+SNAP after_loop cg active_file 65536
+SNAP after_loop cg inactive_file 261935104
+SNAP after_loop lru_gen enabled 0x0000
+SNAP after_loop time mono_s 20.35
+MARK phase z3
+RES mode=mzipf reads=200000 pages=262144 alpha=1.000 elapsed_s=7.978 sink=0
+SNAP after_z3 vmstat workingset_refault_file 309622
+SNAP after_z3 vmstat workingset_refault_anon 0
+SNAP after_z3 vmstat pgscan_kswapd 0
+SNAP after_z3 vmstat pgscan_direct 0
+SNAP after_z3 vmstat pgsteal_kswapd 0
+SNAP after_z3 vmstat pgsteal_direct 0
+SNAP after_z3 vmstat pgmajfault 151088
+SNAP after_z3 vmstat nr_file_pages 63960
+SNAP after_z3 vmstat nr_active_file 17
+SNAP after_z3 vmstat nr_inactive_file 62958
+SNAP after_z3 vmstat pgpgin 4277205
+SNAP after_z3 meminfo Cached_kB 254284
+SNAP after_z3 cg workingset_refault_file 309623
+SNAP after_z3 cg pgscan 1899669
+SNAP after_z3 cg pgsteal 1006310
+SNAP after_z3 cg pgmajfault 151088
+SNAP after_z3 cg file 256413696
+SNAP after_z3 cg active_file 65536
+SNAP after_z3 cg inactive_file 256348160
+SNAP after_z3 lru_gen enabled 0x0000
+SNAP after_z3 time mono_s 28.41
+GUEST_EXIT status=0
+[   28.484708] reboot: Power down
