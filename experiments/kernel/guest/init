@@ -1,0 +1,15 @@
+#!/bin/sh
+# Guest PID 1. Mounts the basics, runs the job script the host put on /dev/vdb, powers off.
+export PATH=/bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+mount -t cgroup2 none /sys/fs/cgroup
+mkdir -p /data /tmp
+tr -d '\000' < /dev/vdb > /tmp/job.sh
+echo "GUEST_BEGIN kernel=$(uname -r) lru_gen=$(cat /sys/kernel/mm/lru_gen/enabled)"
+( set -e; . /lib.sh; . /tmp/job.sh )
+echo "GUEST_EXIT status=$?"
+sync
+umount /data 2>/dev/null
+poweroff -f
