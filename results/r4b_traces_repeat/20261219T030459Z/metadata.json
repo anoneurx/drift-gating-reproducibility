@@ -1,0 +1,376 @@
+{
+  "calibration": {
+    "awk_s202": {
+      "capacity_keys": 1410,
+      "empty_used_memory": 766136,
+      "maxmemory": 1320958,
+      "per_key_bytes": 393.4908
+    },
+    "bzip2_s202": {
+      "capacity_keys": 1638,
+      "empty_used_memory": 766136,
+      "maxmemory": 1410673,
+      "per_key_bytes": 393.4908
+    },
+    "grep_s202": {
+      "capacity_keys": 1412,
+      "empty_used_memory": 766136,
+      "maxmemory": 1312489,
+      "per_key_bytes": 386.936
+    },
+    "gzip_s202": {
+      "capacity_keys": 6553,
+      "empty_used_memory": 766136,
+      "maxmemory": 3344681,
+      "per_key_bytes": 393.4908
+    },
+    "openssl_s202": {
+      "capacity_keys": 6553,
+      "empty_used_memory": 766136,
+      "maxmemory": 3301727,
+      "per_key_bytes": 386.936
+    },
+    "perl_s202": {
+      "capacity_keys": 6522,
+      "empty_used_memory": 766136,
+      "maxmemory": 3289732,
+      "per_key_bytes": 386.936
+    },
+    "php_s202": {
+      "capacity_keys": 2949,
+      "empty_used_memory": 766136,
+      "maxmemory": 1907210,
+      "per_key_bytes": 386.936
+    },
+    "ruby_s202": {
+      "capacity_keys": 2963,
+      "empty_used_memory": 766136,
+      "maxmemory": 1912627,
+      "per_key_bytes": 386.936
+    },
+    "tar_s202": {
+      "capacity_keys": 2946,
+      "empty_used_memory": 766136,
+      "maxmemory": 1925359,
+      "per_key_bytes": 393.4908
+    },
+    "zstd_s202": {
+      "capacity_keys": 6553,
+      "empty_used_memory": 766136,
+      "maxmemory": 3301727,
+      "per_key_bytes": 386.936
+    }
+  },
+  "command_line": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/r3_phases.py --config experiments/redis/configs/r4b_traces_repeat.yaml --workloads awk_s202 bzip2_s202 grep_s202 gzip_s202 openssl_s202 perl_s202 php_s202 ruby_s202 tar_s202 zstd_s202",
+  "cpu_count": 8,
+  "cpu_model": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "cwd": "/home/kashie/Projects/runtime-policy-switching",
+  "host": "edge-01",
+  "host_kernel": "7.1.5+kali-amd64",
+  "mem_total_kib": 30680860,
+  "python": "3.14.7 (main, Sep 13 2026, 08:30:29) [GCC 16.2.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "redis_patched": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/patched2",
+    "patch_sha256": "d29bfe1a85079f5a09814c2945a42130a0ee4eb4a8e3728522d7bde2c82f8a07",
+    "redis_server_binary_sha256": "d16dc1f869b0e6b160bf5a415646d5d1b6e8d37a89299135822ebc50bd7bbee8",
+    "redis_server_version": "Redis server v=8.0.6 sha=b98ac15c:0 malloc=jemalloc-5.3.0 bits=64 build=ebec26b4a5073572",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "redis_stock": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/stock",
+    "patch_sha256": null,
+    "redis_server_binary_sha256": "e0946bdb1c97ba900107dbce69c857f713c8f860fb454417c49a55708e5abde9",
+    "redis_server_version": "Redis server v=8.0.6 sha=a39c69d7:0 malloc=jemalloc-5.3.0 bits=64 build=ad38703a3105555c",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "repo_commit": "b98ac15c386e402610db23dacfe99db79bdf6f75",
+  "repo_dirty_stat": "M docs/EXPERIMENT_PLAN.md\n M experiments/redis/build.sh\n M experiments/redis/r2_translation.py\n M experiments/redis/r3_phases.py\n M experiments/redis/replay.py\n M experiments/redis/workloads/phases.py\n M results/r2/README.md\n M submission/cover_letter.md\n M submission/make_figures.py\n M submission/manuscript/body.tex\n M submission/manuscript/credit.tex\n M submission/manuscript/main.pdf\n M submission/manuscript/main.tex\n M tests/test_r2_patch.py\n?? experiments/redis/configs/r4a.yaml\n?? experiments/redis/configs/r4b.yaml\n?? experiments/redis/configs/r4b_traces_repeat.yaml\n?? experiments/redis/patches/r4-translation-v2.diff\n?? experiments/redis/r4b_combine.py\n?? results/r2/20261219T004600Z/\n?? results/r3/20261219T024121Z/\n?? results/r4/\n?? results/r4a/\n?? results/r4b/\n?? results/r4b_traces_repeat/\n?? results/smoke/r4a/\n?? results/smoke/r4b/",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "seeds_per_workload": {
+    "awk_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "bzip2_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "grep_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "gzip_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "openssl_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "perl_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "php_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "ruby_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "tar_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "zstd_s202": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "utc_start": "2026-12-19T03:05:43+00:00",
+  "workloads": {
+    "awk_s202": {
+      "capacity_keys": 1410,
+      "kind": "trace",
+      "maxmemory": 1320958,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/awk_s202.bin",
+      "rate": 20000,
+      "refs": 366600,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "b799aa478d1cc5ae806d1581ceee2c36b7b5e5de2554f32c5fecaed154ffe7bd",
+      "warmup_windows": 4,
+      "window": 10000,
+      "windows": 37,
+      "wss": 14100
+    },
+    "bzip2_s202": {
+      "capacity_keys": 1638,
+      "kind": "trace",
+      "maxmemory": 1410673,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/bzip2_s202.bin",
+      "rate": 20000,
+      "refs": 416906,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "4f3973157f3452a197e6452dcec66635f6174e48db2c46f1a181eb3a83822823",
+      "warmup_windows": 5,
+      "window": 10000,
+      "windows": 42,
+      "wss": 16384
+    },
+    "grep_s202": {
+      "capacity_keys": 1412,
+      "kind": "trace",
+      "maxmemory": 1312489,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/grep_s202.bin",
+      "rate": 20000,
+      "refs": 394828,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "2faa3d463f34355fbb2e9873a107116c15874a96f5327ded0426637f72537e1a",
+      "warmup_windows": 4,
+      "window": 10000,
+      "windows": 40,
+      "wss": 14128
+    },
+    "gzip_s202": {
+      "capacity_keys": 6553,
+      "kind": "trace",
+      "maxmemory": 3344681,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/gzip_s202.bin",
+      "rate": 20000,
+      "refs": 262144,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "3d018f3aa30734afad5d64c3b8dfe20b4f6fdff582cc1cc342cc14b4b3327e50",
+      "warmup_windows": 3,
+      "window": 10000,
+      "windows": 27,
+      "wss": 65536
+    },
+    "openssl_s202": {
+      "capacity_keys": 6553,
+      "kind": "trace",
+      "maxmemory": 3301727,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/openssl_s202.bin",
+      "rate": 20000,
+      "refs": 262144,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "3d018f3aa30734afad5d64c3b8dfe20b4f6fdff582cc1cc342cc14b4b3327e50",
+      "warmup_windows": 3,
+      "window": 10000,
+      "windows": 27,
+      "wss": 65536
+    },
+    "perl_s202": {
+      "capacity_keys": 6522,
+      "kind": "trace",
+      "maxmemory": 3289732,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/perl_s202.bin",
+      "rate": 20000,
+      "refs": 350000,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "9528eba005c6b05c11e5e791221602f25c1073c464ccda5b507ca468b2ceb824",
+      "warmup_windows": 4,
+      "window": 10000,
+      "windows": 35,
+      "wss": 65224
+    },
+    "php_s202": {
+      "capacity_keys": 2949,
+      "kind": "trace",
+      "maxmemory": 1907210,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/php_s202.bin",
+      "rate": 20000,
+      "refs": 218385,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "405aa8bfc47c0f37a5817327f8691ae87ab1fe27bb2a8fa32dd660d0dc0abeab",
+      "warmup_windows": 3,
+      "window": 10000,
+      "windows": 22,
+      "wss": 29499
+    },
+    "ruby_s202": {
+      "capacity_keys": 2963,
+      "kind": "trace",
+      "maxmemory": 1912627,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/ruby_s202.bin",
+      "rate": 20000,
+      "refs": 220500,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "1f501fa0e49b3cca6c6e9646f9ec4033ca4d3831a999bf35275776213ae90bee",
+      "warmup_windows": 3,
+      "window": 10000,
+      "windows": 23,
+      "wss": 29636
+    },
+    "tar_s202": {
+      "capacity_keys": 2946,
+      "kind": "trace",
+      "maxmemory": 1925359,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/tar_s202.bin",
+      "rate": 20000,
+      "refs": 282864,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "590f3eeea4d037075c024fc953972ea5b09cc77b58ac16b47f218cc79c58463b",
+      "warmup_windows": 3,
+      "window": 10000,
+      "windows": 29,
+      "wss": 29465
+    },
+    "zstd_s202": {
+      "capacity_keys": 6553,
+      "kind": "trace",
+      "maxmemory": 3301727,
+      "path": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/traces/zstd_s202.bin",
+      "rate": 20000,
+      "refs": 262144,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "3d018f3aa30734afad5d64c3b8dfe20b4f6fdff582cc1cc342cc14b4b3327e50",
+      "warmup_windows": 3,
+      "window": 10000,
+      "windows": 27,
+      "wss": 65536
+    }
+  }
+}

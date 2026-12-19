@@ -1,0 +1,40 @@
+{
+  "command_line": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/r2_translation.py --smoke --part A --config /tmp/claude-1000/s/699481288755/r4a_smoke.yaml",
+  "cpu_count": 8,
+  "cpu_model": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "cwd": "/home/kashie/Projects/runtime-policy-switching",
+  "host": "edge-01",
+  "host_kernel": "7.1.5+kali-amd64",
+  "mem_total_kib": 30680860,
+  "python": "3.14.7 (main, Sep 13 2026, 08:30:29) [GCC 16.2.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "redis_patched2": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/patched2",
+    "patch_sha256": "d29bfe1a85079f5a09814c2945a42130a0ee4eb4a8e3728522d7bde2c82f8a07",
+    "redis_server_binary_sha256": "d16dc1f869b0e6b160bf5a415646d5d1b6e8d37a89299135822ebc50bd7bbee8",
+    "redis_server_version": "Redis server v=8.0.6 sha=b98ac15c:0 malloc=jemalloc-5.3.0 bits=64 build=ebec26b4a5073572",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "redis_stock": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/stock",
+    "patch_sha256": null,
+    "redis_server_binary_sha256": "e0946bdb1c97ba900107dbce69c857f713c8f860fb454417c49a55708e5abde9",
+    "redis_server_version": "Redis server v=8.0.6 sha=a39c69d7:0 malloc=jemalloc-5.3.0 bits=64 build=ad38703a3105555c",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "repo_commit": "b98ac15c386e402610db23dacfe99db79bdf6f75",
+  "repo_dirty_stat": "M docs/EXPERIMENT_PLAN.md\n M experiments/redis/build.sh\n M experiments/redis/r2_translation.py\n M experiments/redis/r3_phases.py\n M experiments/redis/replay.py\n M experiments/redis/workloads/phases.py\n M submission/make_figures.py\n M tests/test_r2_patch.py\n?? experiments/redis/configs/r4a.yaml\n?? experiments/redis/configs/r4b.yaml\n?? experiments/redis/patches/r4-translation-v2.diff\n?? results/r2/20261219T004600Z/\n?? results/smoke/r4a/\n?? results/smoke/r4b/",
+  "seeds": [
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "utc_start": "2026-12-19T01:47:04+00:00"
+}

@@ -1,0 +1,25 @@
+507386:C 19 Dec 2026 04:22:49.862 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+507386:C 19 Dec 2026 04:22:49.862 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+507386:C 19 Dec 2026 04:22:49.862 * Redis version=8.0.6, bits=64, commit=b98ac15c, modified=0, pid=507386, just started
+507386:C 19 Dec 2026 04:22:49.862 * Configuration loaded
+507386:M 19 Dec 2026 04:22:49.862 * monotonic clock: POSIX clock_gettime
+507386:M 19 Dec 2026 04:22:49.863 * Running mode=standalone, port=43129.
+507386:M 19 Dec 2026 04:22:49.863 * Server initialized
+507386:M 19 Dec 2026 04:22:49.863 * Ready to accept connections tcp
+507386:M 19 Dec 2026 04:22:50.400 * lru-translate eager: LFU -> LRU, 6376 objects converted, sample 0, 245 usec
+507386:M 19 Dec 2026 04:22:51.386 * lru-translate eager: LRU -> LFU, 6151 objects converted, sample 0, 614 usec
+507386:M 19 Dec 2026 04:22:52.906 * lru-translate eager: LFU -> LRU, 6150 objects converted, sample 0, 279 usec
+507386:M 19 Dec 2026 04:22:54.896 * lru-translate eager: LRU -> LFU, 6151 objects converted, sample 0, 733 usec
+507386:M 19 Dec 2026 04:22:55.880 * lru-translate eager: LFU -> LRU, 6149 objects converted, sample 0, 409 usec
+507386:M 19 Dec 2026 04:22:57.380 * lru-translate eager: LRU -> LFU, 6150 objects converted, sample 0, 745 usec
+507386:M 19 Dec 2026 04:22:57.881 * lru-translate eager: LFU -> LRU, 6150 objects converted, sample 0, 454 usec
+507386:M 19 Dec 2026 04:22:58.380 * lru-translate eager: LRU -> LFU, 6151 objects converted, sample 0, 823 usec
+507386:M 19 Dec 2026 04:22:59.380 * lru-translate eager: LFU -> LRU, 6150 objects converted, sample 0, 391 usec
+507386:M 19 Dec 2026 04:22:59.893 * lru-translate eager: LRU -> LFU, 6150 objects converted, sample 0, 761 usec
+507386:M 19 Dec 2026 04:23:00.887 * lru-translate eager: LFU -> LRU, 6150 objects converted, sample 0, 459 usec
+507386:M 19 Dec 2026 04:23:03.382 * lru-translate eager: LRU -> LFU, 6150 objects converted, sample 0, 1143 usec
+507386:M 19 Dec 2026 04:23:03.881 * lru-translate eager: LFU -> LRU, 6149 objects converted, sample 0, 422 usec
+507386:M 19 Dec 2026 04:23:04.894 * lru-translate eager: LRU -> LFU, 6151 objects converted, sample 0, 812 usec
+507386:M 19 Dec 2026 04:23:05.390 * lru-translate eager: LFU -> LRU, 6153 objects converted, sample 0, 330 usec
+507386:M 19 Dec 2026 04:23:07.379 * User requested shutdown...
+507386:M 19 Dec 2026 04:23:07.379 # Redis is now ready to exit, bye bye...

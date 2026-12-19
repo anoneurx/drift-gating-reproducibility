@@ -1,0 +1,38 @@
+# R4b: shadow-cache controller (plan, Follow-up). Fixed before any R4 run (2026-12-19).
+# Evaluation set not used to design anything: synthetic seeds 6-10, HAP _s202 traces (seeds 1-5).
+results_name: r4b_traces_repeat
+seeds: [1, 2, 3, 4, 5]
+patched_build: patched2           # R2 patch plus lru-translate-freq (patches/r4-translation-v2.diff)
+patched_translate: eager
+patched_extra: {lru-translate-freq: "yes"}
+value_bytes: 256
+batch: 100
+server: {hz: 10, maxmemory-samples: 5, lfu-log-factor: 10, lfu-decay-time: 1}
+conditions: [static_lru, static_lfu, oracle_patched, online_patched, shadow_stock, shadow_patched]
+compare_pairs: [[shadow_patched, shadow_stock], [shadow_patched, online_patched]]
+decision_condition: shadow_patched
+online: {start: allkeys-lru, warmup_windows: 5, hysteresis: 0.1, cooldown_windows: 3}   # as R3
+shadow: {start: allkeys-lru, sample: 16, ewma: 0.5, margin: 0.05, cooldown_windows: 2, warmup_windows: 3}
+synthetic:
+  seeds: [6, 7, 8, 9, 10]
+  rate_rps: 5000
+  window_requests: 25000
+  windows: 40
+  warmup_windows: 5
+  maxmemory: 16mb
+  workloads:
+    popularity_shift: {keyspace: 200000, hot_keys: 20000, hot_fraction: 0.8, shift_at_window: 20}
+    scan_bursts: {keyspace: 200000, hot_keys: 20000, hot_fraction: 0.8,
+                  burst_windows: [10, 11, 12, 13, 14, 25, 26, 27, 28, 29], burst_fraction: 0.5}
+traces:
+  suffix: _s202
+  seeds: [1, 2, 3, 4, 5]
+  repo: anoneurx/drift-gating-reproducibility
+  ref: main
+  manifest: part2/traces/manifest.csv
+  max_refs: 600000
+  rate_rps: 20000
+  window_requests: 10000
+  capacity_fraction: 0.1
+parallel_runs: 4
+bootstrap_seed: 20261219
