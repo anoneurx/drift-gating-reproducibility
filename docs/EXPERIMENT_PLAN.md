@@ -110,4 +110,52 @@ whether state translation is the paper's core contribution.
 
 ## Deviations
 
-(none yet)
+### 2026-12-18: earlier unrecorded work discarded
+Earlier unrecorded R1/R2/K1 work discarded (in-place patched source, non-functional patch, placeholder
+K1 check, no saved runs); redone from scratch. The earlier patch is kept for reference only in
+`experiments/redis/patches/old-agent-attempt.diff`.
+
+### 2026-12-18: guest kernel 6.6.165 instead of 6.6.1
+Linux 6.6.1 does not compile with the host's gcc 16.2 (its C23 default breaks
+`arch/x86/realmode`). K1 allows "a newer stable release, recorded", so K1-K3 use 6.6.165, the 6.6
+longterm release current on this date (tarball SHA-256 from kernel.org `sha256sums.asc`). Logged
+before any kernel measurement.
+
+### 2026-12-18: R1 step 3 run in both switch directions
+Step 3 says "switched once"; it is run for LRU→LFU and for LFU→LRU (each a single switch), with all
+other settings in `experiments/redis/configs/r1_eviction.yaml`, fixed before the run. Logged before
+the run.
+
+### 2026-12-18: R3 uses HAP application traces, not production traces
+The production traces behind the HAP Redis study (Alibaba block and others) are not in the HAP repo
+(marked upstream-only, not redistributable). R3 uses instead the redistributable application page
+traces listed in the HAP repo's `part2/traces/manifest.csv`, selected by a rule that uses no
+outcomes: source `real_app_*`, seed `s101`, at most 600,000 references, SHA-256 listed (10 traces).
+"Detected phase changes" is not used as a criterion because no per-trace detection labels are
+published there. Logged before any R3 run.
+
+### 2026-12-18: R3 static conditions run once (stock build)
+Without a policy change the R2 patch takes no action (translation runs only on a change), so static
+LRU and static LFU are run on the stock build only and serve as the static reference for both the
+stock and the patched switching conditions. Oracle and online conditions run on both builds; the
+patched build uses `lru-translate eager`. Logged before any R3 run.
+
+### 2026-12-18: R2 adds a blocking-time sweep
+In addition to the planned transient measurement, R2 measures the time the switch blocks the server
+at 100k, 1M and 4M keys (stock, eager, lazy; both directions; 5 repetitions). This adds a
+measurement and changes none of the planned ones. Logged before the R2 run.
+
+### 2026-12-18: stopping points removed by the author
+The author asked for all experiments to be run without the intermediate review stops in
+`docs/AGENT_PROMPT.md` (R1 report, R2 design approval, smoke-only for R2/R3/K2/K3). The R2 design
+(`experiments/redis/r2_design.md`) and the controller parameters (configs) were written before the
+measured runs but were not reviewed by the author first.
+
+### 2026-12-19: R2 and R3 trace replays repeated on an idle machine
+The first R2 run (`results/r2/20261218T223427Z`) and the first R3 run
+(`results/r3/20261218T224220Z`) overlapped in time. R2's latency and blocking-time measurements are
+sensitive to that load, and 3.2% of R3's trace windows fell below 95% of the target rate. Both are
+repeated, one at a time with no other experiment running: R2 in full (unchanged config) and R3 for
+the ten trace workloads (unchanged config; oracle derived from that run's own static runs). The
+reason is the measurement conditions, decided before seeing any repeated result. Both the first and
+the repeated runs are kept and reported; neither replaces the other.
