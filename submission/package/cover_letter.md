@@ -1,4 +1,4 @@
-[Date]
+19 December 2026
 
 To the Editor-in-Chief, Journal of Systems Architecture
 
@@ -24,10 +24,13 @@ slightly worse than no translation.
 The work concerns operating-system memory management and the system software of in-memory caches,
 which fall within the journal's scope.
 
-This manuscript has not been published and is not under consideration elsewhere. [If applicable:
-it builds on the authors' earlier HAP study, cited in the manuscript; describe the relationship
-and any overlap.] All authors have approved the submission. The code, patch and raw results will be
-available at [repository URL].
+This manuscript has not been published and is not under consideration elsewhere. It follows an
+earlier study by our group, the HAP study, which is not yet published; its repository is cited in
+the manuscript. That study measured whether switching policies pays off on recorded traces. This
+manuscript asks a different question, what state a switch leaves behind and whether translating it
+helps, and its results come from new experiments. We reuse only application traces from that
+repository. All authors have approved the submission. The code, patch and raw results are available
+at https://github.com/anoneurx/runtime-policy-switching.
 
 Sincerely,
 
