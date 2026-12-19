@@ -1,0 +1,64 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\journal{Journal of Systems Architecture}
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Switching cache policies at runtime: state translation in the Linux kernel and Redis}
+
+%% AUTHOR BLOCK: to be completed by the authors (names, affiliations with postal address and
+%% country, corresponding author and e-mail). See submission/SUBMISSION_CHECKLIST.md.
+\author[a]{Author Name\corref{cor1}}
+\ead{corresponding.author@example.org}
+\cortext[cor1]{Corresponding author.}
+\affiliation[a]{organization={Affiliation},
+            addressline={Address},
+            city={City},
+            postcode={Postcode},
+            country={Country}}
+
+\begin{abstract}
+\input{abstract.tex}
+\end{abstract}
+
+\begin{keyword}
+cache replacement \sep Redis \sep Linux memory management \sep multi-generational LRU \sep runtime adaptation
+\end{keyword}
+
+\end{frontmatter}
+
+\input{body.tex}
+
+\section*{CRediT authorship contribution statement}
+\input{credit.tex}
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public,
+commercial, or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+\input{ai_declaration.tex}
+
+\section*{Data availability}
+\input{data_availability.tex}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

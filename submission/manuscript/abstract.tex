@@ -1,0 +1,15 @@
+Redis and Linux both let an operator change the cache replacement policy of a running system:
+Redis through its eviction-policy setting, Linux by turning the multi-generational LRU (MGLRU) on
+or off. We study what the old policy leaves behind and when a switch pays off. Redis 8.0.6 does not
+convert per-object metadata on a switch. After an LRU to LFU switch every untouched key reads a
+frequency of zero, and the server missed up to 8.9 percentage points more than an LFU server for
+about 70 seconds; after an LFU to LRU switch the stale values keep recency order and did no harm.
+A patch that translates the metadata at the switch, with no per-object memory, removed about two
+thirds of the LRU to LFU penalty (1.6 points, 95\% CI 1.6 to 1.7). Its lazy variant pauses the
+server for under 10~ms at four million keys, against 1.7~s for eager translation. Translating LFU
+to LRU made the miss ratio 0.4 points worse. Across twelve workloads with phase changes, online
+switching on the patched server was 1.3 points worse than the best static policy (CI 0.9 to 1.8);
+it was better on one workload, where translation turned a loss into a gain. In a KVM guest the
+MGLRU toggle cost about 12~ms per GiB of resident page cache, and classic LRU matched or beat MGLRU
+in every phase of our workload, so switching did not help. All experiments were fixed in advance
+and all results are reported.

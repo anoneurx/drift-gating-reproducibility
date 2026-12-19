@@ -1,0 +1,87 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{arc}
+N.~Megiddo, D.~S. Modha, {ARC}: A self-tuning, low overhead replacement cache,
+  in: Proceedings of the 2nd USENIX Conference on File and Storage Technologies
+  (FAST), 2003, pp. 115--130.
+
+\bibitem{lirs}
+S.~Jiang, X.~Zhang, {LIRS}: An efficient low inter-reference recency set
+  replacement policy to improve buffer cache performance, in: Proceedings of
+  the ACM SIGMETRICS International Conference on Measurement and Modeling of
+  Computer Systems, 2002, pp. 31--42.
+
+\bibitem{lruk}
+E.~J. O'Neil, P.~E. O'Neil, G.~Weikum, The {LRU-K} page replacement algorithm
+  for database disk buffering, in: Proceedings of the ACM SIGMOD International
+  Conference on Management of Data, 1993, pp. 297--306.
+
+\bibitem{twoq}
+T.~Johnson, D.~Shasha, {2Q}: A low overhead high performance buffer management
+  replacement algorithm, in: Proceedings of the 20th International Conference
+  on Very Large Data Bases (VLDB), 1994, pp. 439--450.
+
+\bibitem{tinylfu}
+G.~Einziger, R.~Friedman, B.~Manes, {TinyLFU}: A highly efficient cache
+  admission policy, ACM Transactions on Storage 13~(4) (2017).
+
+\bibitem{lecar}
+G.~Vietri, L.~V. Rodriguez, W.~A. Martinez, S.~Lyons, J.~Liu, R.~Rangaswami,
+  M.~Zhao, G.~Narasimhan, Driving cache replacement with {ML}-based {LeCaR},
+  in: Proceedings of the 10th USENIX Workshop on Hot Topics in Storage and File
+  Systems (HotStorage), 2018.
+
+\bibitem{cacheus}
+L.~V. Rodriguez, F.~Yusuf, S.~Lyons, E.~Paz, R.~Rangaswami, J.~Liu, M.~Zhao,
+  G.~Narasimhan, Learning cache replacement with {CACHEUS}, in: Proceedings of
+  the 19th USENIX Conference on File and Storage Technologies (FAST), 2021.
+
+\bibitem{rediseviction}
+{Redis}, Key eviction,
+  \url{https://redis.io/docs/latest/develop/reference/eviction/}, accessed
+  2026-12-19.
+
+\bibitem{kernelmglru}
+{The Linux kernel documentation}, Multi-gen {LRU},
+  \url{https://docs.kernel.org/admin-guide/mm/multigen_lru.html}, accessed
+  2026-12-19.
+
+\bibitem{lwnmglru}
+J.~Corbet, The multi-generational {LRU}, LWN.net,
+  \url{https://lwn.net/Articles/851184/} (2021).
+
+\bibitem{haprepo}
+{HAP study repository}, drift-gating-reproducibility,
+  \url{https://github.com/anoneurx/drift-gating-reproducibility}, traces listed
+  in part2/traces/manifest.csv, CC-BY-4.0.
+
+\bibitem{clockpro}
+S.~Jiang, F.~Chen, X.~Zhang, {CLOCK-Pro}: An effective improvement of the
+  {CLOCK} replacement, in: Proceedings of the USENIX Annual Technical
+  Conference, 2005.
+
+\bibitem{s3fifo}
+J.~Yang, Y.~Zhang, Z.~Qiu, Y.~Yue, K.~V. Rashmi, {FIFO} queues are all you need
+  for cache eviction, in: Proceedings of the 29th ACM Symposium on Operating
+  Systems Principles (SOSP), 2023.
+
+\bibitem{twittercache}
+J.~Yang, Y.~Yue, K.~V. Rashmi, A large scale analysis of hundreds of in-memory
+  cache clusters at {Twitter}, in: Proceedings of the 14th USENIX Symposium on
+  Operating Systems Design and Implementation (OSDI), 2020.
+
+\bibitem{redissrc}
+{Redis}, Redis 8.0.6 source code,
+  \url{https://download.redis.io/releases/redis-8.0.6.tar.gz}, sHA-256
+  6d0a9913887a4972 536f9da226f15758 59c34d8635412916 3260a5f9c6bd4229.
+
+\bibitem{efron}
+B.~Efron, R.~J. Tibshirani, An Introduction to the Bootstrap, Chapman \& Hall,
+  1993.
+
+\end{thebibliography}
