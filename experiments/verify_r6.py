@@ -75,7 +75,14 @@ def block(name, rs, saved):
 
 def main():
     s = json.loads((ROOT / "results/r6/r6.json").read_text())
-    tr, sy, ap = (runs(d) for d in s["run_dirs"])
+    tr, sy, ap = (runs(d) for d in s["run_dirs"][:3])
+    if len(s["run_dirs"]) > 3:          # repeated runs take the place of the invalid ones
+        def key(r):
+            return r["workload"], r["cache_fraction"], r["condition"], r["seed"]
+        rep = {key(r): r for r in runs(s["run_dirs"][3])}
+        slow = {key(r) for r in ap if sum(x < 19000 for x in r["rps"]) / len(r["rps"]) > 0.05}
+        assert slow == set(rep), "the repeated runs are not the invalid ones"
+        ap = [rep.get(key(r), r) for r in ap]
     block("traces", tr, s["traces"])
     block("app", ap, s["app"])
     for (w, _), v in ratios(sy).items():

@@ -82,3 +82,7 @@ whether the sign and rough size of the effects hold, not whether the numbers are
   15:27 local time. Each finished run is one complete line; all 635 lines are intact and are kept. The other 265 runs, including those
   in progress, run in the same directory with the same memory limits (`--resume`). Logged before they started and before
   any difference between conditions was computed.
+- 2026-12-20, R6c: 22 of the 360 runs (all seed 2, traces bzip2_s101, bzip2_s202, grep_s101, grep_s202 and gzip_s101, which
+  ran next to each other in time) have more than 5% of their windows below 95% of the rate. They are invalid under the pacing rule and are repeated once,
+  in their own directory with the same memory limits (`--repeat-slow`). The invalid runs stay in the repository.
+  Logged before the repeat; R6 had already been analysed once with them, and its pooled result was known.

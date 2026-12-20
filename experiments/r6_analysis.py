@@ -1,5 +1,6 @@
 """Planned analysis of R6 (docs/PLAN_R6.md), written before the measured runs.
-Usage: python -m experiments.r6_analysis TRACES_DIR SYNTHETIC_DIR APP_DIR   -> results/r6/r6.json
+Usage: python -m experiments.r6_analysis TRACES_DIR SYNTHETIC_DIR APP_DIR [APP_REPEAT_DIR]  -> results/r6/r6.json
+Runs in APP_REPEAT_DIR replace the invalid runs of APP_DIR.
        python -m experiments.r6_analysis r6e RUN_DIR                         -> results/r6/r6e.json
 Differences are fractions (0.01 = one percentage point); negative is better for the ledger controller.
 """
@@ -18,10 +19,17 @@ WARM, MARGIN = 5, 0.0025
 OUT = metadata.REPO / "results" / "r6"
 
 
-def load(d, rate):
+def load(d, rate, repeat=None):
     assert (Path(d) / "DONE").exists(), f"{d} is incomplete"
     runs = results.read_jsonl(Path(d) / "runs.jsonl")
     slow = [r for r in runs if np.mean([x < 0.95 * rate for x in r["rps"]]) > 0.05]
+    replaced, name = [], lambda r: [r[k] for k in ("workload", "cache_fraction", "condition", "seed")]
+    if repeat:
+        assert (Path(repeat) / "DONE").exists(), f"{repeat} is incomplete"
+        new, replaced = results.read_jsonl(Path(repeat) / "runs.jsonl"), [name(r) for r in slow]
+        assert sorted(map(name, new), key=str) == sorted(replaced, key=str)
+        runs = [r for r in runs if name(r) not in replaced] + new
+        slow = [r for r in new if np.mean([x < 0.95 * rate for x in r["rps"]]) > 0.05]
     cells = defaultdict(lambda: defaultdict(dict))
     sw = defaultdict(lambda: defaultdict(list))
     for r in runs:
@@ -29,7 +37,7 @@ def load(d, rate):
         c = r["workload"], r["cache_fraction"]
         cells[c][r["condition"]][r["seed"]] = sum(m) / (len(m) * r["window_requests"])
         sw[c][r["condition"]].append(len([w for w in r["switch_windows"]]))
-    return cells, sw, {"runs": len(runs), "slow_runs": [[r[k] for k in ("workload", "cache_fraction", "condition", "seed")] for r in slow]}
+    return cells, sw, {"runs": len(runs), "slow_runs": [name(r) for r in slow], "repeated_runs": replaced}
 
 
 def table(cells, sw):
@@ -105,7 +113,7 @@ def main(dirs):
                   "minus_better_static": e, "switches": {k: float(np.mean(v)) for k, v in sw[w, None].items()}}
     apply_holm(fam)
     out["synthetic"] = dict(pacing=pace, workloads=syn)
-    cells, sw, pace = load(dirs[2], 20000)
+    cells, sw, pace = load(dirs[2], 20000, dirs[3] if len(dirs) > 3 else None)
     rows = table(cells, sw)
     out["app"] = {"pacing": pace, "cells": rows, "pooled": pooled(rows)}
     OUT.mkdir(exist_ok=True)
@@ -123,4 +131,4 @@ def main(dirs):
 
 
 if __name__ == "__main__":
-    second_machine(sys.argv[2]) if sys.argv[1] == "r6e" else main(sys.argv[1:4])
+    second_machine(sys.argv[2]) if sys.argv[1] == "r6e" else main(sys.argv[1:5])

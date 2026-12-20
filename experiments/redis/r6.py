@@ -1,6 +1,7 @@
 """R6 runner (docs/PLAN_R6.md). One line of runs.jsonl per finished run; a repeated call with --resume
 skips the runs that are already there.
-Usage: python -m experiments.redis.r6 traces|synthetic|app [--smoke] [--resume RUN_DIR]
+Usage: python -m experiments.redis.r6 traces|synthetic|app [--smoke] [--resume RUN_DIR] [--repeat-slow RUN_DIR]
+--repeat-slow runs the invalid runs of a finished block (more than 5% slow windows) once more, in a new directory.
 """
 import argparse
 import json
@@ -89,6 +90,7 @@ def main():
     ap.add_argument("set", choices=["traces", "synthetic", "app"])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--resume")
+    ap.add_argument("--repeat-slow")
     a = ap.parse_args()
     cfg = yaml.safe_load((HERE / "configs" / "r6.yaml").read_text())
     s = cfg["sets"][a.set]
@@ -96,6 +98,15 @@ def main():
     if a.resume:
         run_dir = Path(a.resume).resolve()
         cells = json.loads((run_dir / "cells.json").read_text())
+    elif a.repeat_slow:
+        old = Path(a.repeat_slow).resolve()
+        assert (old / "DONE").exists()
+        run_dir = results.new_run_dir(f"r6_{a.set}_repeat")
+        results.save_config(run_dir, HERE / "configs" / "r6.yaml")
+        cells = json.loads((old / "cells.json").read_text())
+        (run_dir / "cells.json").write_text(json.dumps(cells) + "\n")
+        metadata.write(run_dir / "metadata.json", metadata.collect(seeds=seeds, extra=dict({
+            f"redis_{b}": metadata.redis_build_info(BUILDS / b) for b in ("stock", cfg["patched_build"])}, repeats_of=old.name)))
     else:
         run_dir = results.new_run_dir(("smoke/" if a.smoke else "") + f"r6_{a.set}")
         results.save_config(run_dir, HERE / "configs" / "r6.yaml")
@@ -126,6 +137,9 @@ def main():
             f"redis_{b}": metadata.redis_build_info(BUILDS / b) for b in ("stock", cfg["patched_build"])}))
     out = run_dir / "runs.jsonl"
     have = {tuple(r[k] for k in KEY) for r in results.read_jsonl(out)} if out.exists() else set()
+    if a.repeat_slow:          # leave out everything that was valid
+        have = {tuple(r[k] for k in KEY) for r in results.read_jsonl(old / "runs.jsonl")
+                if np.mean([x < 0.95 * s["rate_rps"] for x in r["rps"]]) <= 0.05}
     jobs = [(cfg, a.set, s, w, f, cap, mm, c, seed, run_dir) for seed in (seeds[:1] if a.smoke else seeds)
             for w, f, cap, mm, _ in cells for c in s["conditions"] if (w, f, c, seed) not in have]
     # Fixed shuffle: conditions of one cell run close together in time but not always in the same order.
