@@ -11,6 +11,7 @@ The paper studies what happens when a running system changes its cache-eviction 
   and is exploratory.
 - `docs/PLAN_R5.md`: plan for R5, with deviations. Each part was tagged before its first measured run
   (`plan-r5a`, `plan-r5cd`, `plan-r5ef`, `plan-r5g`).
+- `docs/PLAN_R6.md`: plan for R6 (tag `plan-r6`), with deviations.
 - `docs/CLAIMS.md`: the numbers of the abstract, the conclusion and the kernel sections with their source files (generated).
 - `docs/REVISION.md`: what changed in the paper and why.
 - `docs/CHECKSUMS.md`: SHA-256 of the source archives, patches and traces.
@@ -21,7 +22,7 @@ The paper studies what happens when a running system changes its cache-eviction 
 ## Reproduce
 
 `make setup redis-build kernel-build test` prepares everything. The experiments take more than a
-day on our laptop: `make r1 r2 r3 k1 k2 k3`, then `make r5`.
+day on our laptop: `make r1 r2 r3 k1 k2 k3`, then `make r5 r6`.
 
 From the saved raw results, without rerunning anything:
 

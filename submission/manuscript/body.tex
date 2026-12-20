@@ -24,7 +24,7 @@ page cache, together with a patch that removes part of it in the two servers. Ch
 runtime is a software reconfiguration of one level of the memory hierarchy, and it has to hand over
 state that lives inside every cached object or page. How that handover is built decides what the
 change costs, and it is a design question for any system that offers such a setting. We do not
-propose a new replacement or switching policy. We ask three questions:
+propose a new replacement policy. We ask three questions:
 
 \begin{description}
 \item[Q1] What does the old policy leave behind, and what does it cost after a switch?
@@ -46,7 +46,8 @@ on both servers (Section~\ref{sec:r1}).
 without per-object memory, and its evaluation
 (Sections~\ref{sec:design} and~\ref{sec:r2}).
 \item An evaluation of scheduled and online switching that separates the effect of the policy a
-controller starts in from the effect of its switches (Section~\ref{sec:r3}).
+controller starts in from the effect of its switches, and a test on 25 further traces of a controller
+designed from its lessons (Section~\ref{sec:r3}).
 \item Measurements of the Linux MGLRU toggle: its duration, the request latency while it runs, static
 against switched designs, and a known race that lets a toggle under memory pressure end in an
 out-of-memory kill, with and without the upstream fix (Section~\ref{sec:kernel}).
@@ -219,7 +220,9 @@ of the first four: more seeds, a second server, a larger cache, production trace
 do switch, and a kernel workload with swap. Each part of R5 was committed to the public repository,
 with its analysis code, and tagged before its first measured run; the tags \texttt{plan-r5a},
 \texttt{plan-r5cd}, \texttt{plan-r5ef} and \texttt{plan-r5g} give an external time stamp for the plan in
-\texttt{docs/PLAN\_R5.md}~\cite{artifact}. The plan for R1 to R4 has no such external time stamp.
+\texttt{docs/PLAN\_R5.md}~\cite{artifact}. The plan for R1 to R4 has no such external time stamp. R6 followed the analysis of R5: a controller built
+on its lessons, tested on traces that no earlier run had used, a second machine, and repeats of weak
+blocks. Its plan is \texttt{docs/PLAN\_R6.md} (tag \texttt{plan-r6}).
 Table~\ref{tab:experiments} lists the experiments. Deviations were logged with date and reason in
 the result directories. The main ones are: the guest runs Linux 6.6.165, since 6.6.1 does not build
 with the host's compiler; R1 covers both switch directions; R3 uses application traces in place of
@@ -247,6 +250,11 @@ K1--K3 & MGLRU toggle and phases, no swap & 1, 10, 5 & planned \\
 R5e & Phases with anonymous memory and swap & 10 & tagged \\
 R5f & Request latency during the toggle & 20 & tagged \\
 R5g & Kills under repeated toggles, two kernels & 20 & tagged \\
+R6a & 25 unseen traces, ledger controller & 3 per trace and size & tagged \\
+R6b & Phases of R3 with new seeds, ledger controller & 10 & tagged \\
+R6c & Application traces of R3 and R4b again & 3 & tagged \\
+R6d & K2 and K3 on the fixed kernel & 10, 5 & tagged \\
+R6e & One switch, Redis, second machine & 8 & tagged \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -274,6 +282,11 @@ caches: Twitter cluster 1, cluster 2 and MSR prxy\_0 at the 10\% size held 4.8\%
 all other caches held 9.4\% to 9.8\% or 25.3\% to 29.9\%. The replay keeps the order of the requests but
 not their original timing or value sizes.
 
+R6a uses 25 other traces, chosen by the same rule from lists fixed in the plan: 18 Twitter clusters, two MSR
+volumes and five virtual disks of the CloudPhysics collection~\cite{shards}. For the block traces, which are
+longer, we took the first three million requests and asked for at least two million. The replay is the same, but the memory
+limit was fitted by filling the server, so that it holds the intended number of keys within 1\%.
+
 \paragraph{Kernel setup}
 A QEMU/KVM guest ran Linux 6.6.165 with MGLRU built in (on at boot), no swap, a 4.5~GiB data file
 on an ext4 virtio disk with host caching disabled (\texttt{cache=none}), and a fresh boot for every
@@ -292,7 +305,7 @@ the synthetic workloads of R3 and R4b pass.
 The unit of analysis is the run. Each run is reduced to one number, so correlation between the
 windows of a run does not enter the intervals. Differences are paired by seed where conditions
 share a workload instance. For R5 we give 95\% t intervals and two-sided t tests, with Holm's
-correction within each family of tests named in the plan. For R1 to R4 and K2 to K3 we give 95\%
+correction within each family of tests named in the plan; R6 is treated in the same way. For R1 to R4 and K2 to K3 we give 95\%
 percentile bootstrap intervals with 10,000 resamples~\cite{efron}, as planned; with five seeds such
 intervals can be too narrow. Where results are pooled over workloads, whole workloads are resampled,
 because seeds of one workload are not independent evidence about other workloads, and a mixed model
@@ -300,8 +313,9 @@ with a random intercept per workload serves as a check. Every pooled value is sh
 it pools.
 
 \paragraph{Host}
-All experiments ran on one machine (AMD Ryzen 5 3500U, 4 cores and 8 threads, 29~GiB RAM, Linux
-7.1.5). Some runs overlapped with others (Section~\ref{sec:threats}).
+All experiments except R6e ran on one machine (AMD Ryzen 5 3500U, 4 cores and 8 threads, 29~GiB RAM, Linux
+7.1.5). Some runs overlapped with others (Section~\ref{sec:threats}). R6e ran on a virtual machine of a
+cloud provider (GitHub Actions, Intel Xeon 6975P-C).
 
 \section{Results: the stale state (R1, R5a, R5b)}
 \label{sec:r1}
@@ -387,6 +401,12 @@ switch.
 In this direction the unmodified servers did slightly better than the static LRU server, by 0.20 and
 0.18 points. LFU had the lower steady-state miss ratio on this workload, and LRU inherited the cache
 that LFU had built. The gain was gone by the third window.
+
+\paragraph{A second machine}
+R6e repeated the Redis experiment with eight new seeds on a machine with another processor. The stale state
+after LRU$\to$LFU cost 2.45 points there (CI 2.35 to 2.55), and lazy translation saved 1.54 (CI 1.48 to
+1.60). After LFU$\to$LRU the unmodified server was again ahead of static LRU, by 0.22 points (CI 0.18 to
+0.25), and lazy translation was 0.47 points worse than none (CI 0.38 to 0.57). All 48 runs kept their rate.
 
 \section{Results: translating the state (R2, R5a to R5c)}
 \label{sec:r2}
@@ -623,7 +643,7 @@ have moved, but the system is not yet in the state that the new design would hav
 conditions should be compared only within one starting design: at 2~GiB the file reader of the control
 guests got through about 17 times as much data under classic LRU as under MGLRU, so the background load differs.
 
-\section{Results: scheduled and online switching in Redis (R3, R4b, R5d)}
+\section{Results: scheduled and online switching in Redis (R3, R4b, R5d, R6a to R6c)}
 \label{sec:r3}
 
 \subsection{Schedules, controllers and effects}
@@ -691,7 +711,9 @@ policy was purely the starting-policy effect. And many runs fail our pacing rule
 decision rules of the original plans, pooled over the two synthetic workloads and ten traces, gave
 the window controller 1.29 points worse than the better static policy (95\% CI 0.40 to 2.45, resampling
 workloads) and the shadow controller 1.17 points worse (CI 0.51 to 1.92). Neither met its rule. R5d
-replaces these replays.
+replaces these replays. R6c ran all 20 traces once more with a client that keeps the rate (22 of 360 runs had to be repeated for
+it). LFU was the better static policy on 17 of them, static LRU was 0.92 points behind the better policy on average, and the
+controllers that started in LRU remained 0.55 to 0.92 points behind.
 
 \subsection{Production traces (R5d)}
 \label{sec:r5d}
@@ -747,6 +769,59 @@ not on cluster 1, where it ended 9.9 points behind. Single cells in which a cont
 policy should not be read as wins. The largest such lead, 0.64 points on Twitter cluster 8, comes
 from a controller that never switched, so it measures the variation between runs.
 
+\subsection{How much was there to gain?}
+\label{sec:headroom}
+
+After R5d we asked whether any controller could have done much better. We took, in every window, the better of the two static
+servers. This ignores the cost of switching and also collects noise in its favour. Even so it would have
+saved only 0.15 points on average over the 28 cells, and less than 0.05 points in 18 of them. On these
+traces one policy is ahead nearly all the time. The question that matters to an operator is then a
+different one: nobody knows in advance which policy that is. Can a controller replace this
+knowledge?
+
+\subsection{A controller built for that question, on unseen traces (R6a, R6b)}
+\label{sec:r6}
+
+The losses in R5d suggested three changes. The \emph{ledger controller} (i) simulates both policies as Redis
+runs them, with sampled eviction and a pool, on one eighth of the keys at one eighth of the measured key
+count, where the shadow controller compared exact LRU with approximate LFU; (ii) adds up the misses that the other policy would have
+saved, never below zero, and switches only when the sum exceeds 10\% of the number of cached keys, a
+price for refilling part of the cache; and (iii) starts in LFU, the better policy in most cells of R5d.
+Translation is lazy, with the frequency-keeping map of Section~\ref{sec:r4a}. We chose these settings by
+simulation on the R5d traces, then fixed them, the traces and the tests before the first run. The plan
+names four primary tests (Table~\ref{tab:r6}) and one margin: the controller counts as no worse than the
+better static policy if the upper end of the 95\% interval is below 0.25 points.
+
+\begin{table}[t]
+\centering
+\caption{R6a, 25 unseen traces at two cache sizes: difference from the better static policy of each cell and
+the ledger controller minus each alternative, in percentage points with 95\% t intervals over trace means.
+Negative in the third column favours the ledger controller. Holm's correction over the four primary tests.}
+\label{tab:r6}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tables/r6.tex}}
+\end{table}
+
+All 900 runs kept their rate. LFU was the better static policy in 30 of the 50 cells and LRU in 20, so here
+neither was a safe guess. The ledger controller came closest to the better static policy, 0.14 points behind on average (CI
+0.02 to 0.27). Always using LFU was 0.31 points behind and always using LRU 2.25. Its worst cell was
+1.60 points behind, against 4.16 for LFU and 41.70 for LRU. These are the sample means; the planned tests do not
+establish the advantage. None of the four differences is significant after Holm's correction. The
+one against static LRU is large but rests mostly on a single trace, and its interval includes zero. The
+margin was missed as well, with an upper end of 0.27 against 0.25.
+
+Nor can we credit the new design. The old shadow controller, started in LFU instead of LRU, was 0.16 points
+behind, and the ledger controller's lead over it, 0.01 points, is indistinguishable from zero ($p = 0.71$).
+What helped was the start. As in R5d, the per-window best of the two static servers leaves little to
+win: 0.19 points on average, and less than 0.05 in 36 of 50 cells.
+
+The synthetic phases with ten new seeds (R6b) show the same limits. On \emph{scan\_bursts} the ledger controller stayed in LFU,
+as it should, and its difference from static LFU was $-0.23$ points (CI $-0.49$ to $0.03$). On
+\emph{popularity\_shift} it had to leave LFU first and ended 0.74 points behind static LRU (CI 0.57 to
+0.92, $p < 0.001$). The window controller from LRU again gained there, 0.67 points (CI 0.65 to 0.70), and
+again lost on \emph{scan\_bursts}, 6.10 points. No controller we tried was ahead on both.
+
 \section{Design rules for runtime policy changes}
 \label{sec:design-rules}
 
@@ -778,11 +853,17 @@ For the controllers that started in LRU, the starting policy alone put them 2.26
 production traces, about as much as their whole loss or more. A controller that never switches can look good or bad for that reason alone. Reporting the
 starting-policy effect and the switching effect separately shows which it is.
 
+\paragraph{Estimate the headroom first}
+Before building a controller, compare the static policies window by window. If one of them leads almost
+everywhere, as on most of our traces, a controller can at best find that policy, and a good start is worth more
+than a clever trigger.
+
 \section{Threats to validity}
 \label{sec:threats}
 
-\paragraph{One machine}
-All runs used one laptop-class host with four cores. Absolute times will differ elsewhere, and the
+\paragraph{Machines}
+All runs but R6e used one laptop-class host with four cores. The Redis result for a single switch held on a second machine
+with another processor; the large cache, Valkey, the traces and the kernel were not tried there. Absolute times will differ elsewhere, and the
 runs in one guest kernel say little about machines with many memory nodes.
 
 \paragraph{Overlapping and interrupted runs}
@@ -792,7 +873,14 @@ windows of the first seed in the R2 repeat, but no policy switch. The R4a runs s
 R4b, so we do not use their latency numbers. All R5 runs started only after a check that no other
 experiment or build was running, and the process list was logged during the runs. A power cut and a restart
 of the session interrupted R5c twice; complete runs were kept, the others were run again in full, and all
-80 pass the pacing rule. A web browser was open during the last part of R5c and the start of R5d.
+80 pass the pacing rule. A web browser was open during the last part of R5c and the start of R5d. A power cut stopped R6a after 635 of 900 runs; the finished
+runs were kept and the others run afterwards. During R6b and R6c other programs of the machine's user were
+running. These blocks measure miss ratios, and all runs we use kept their rate.
+
+\paragraph{Choice of traces}
+The ledger controller was designed on the traces of R5d and tested on others, but both sets come from the same
+public collections. The 25 traces are few for an effect this small: with the spread we saw, the interval
+for the distance to the better static policy is 0.12 points wide on each side.
 
 \paragraph{Workloads}
 Cache sizes, request rates and controller parameters are single points, or two in the case of the
@@ -837,7 +925,9 @@ translation we tried was better than leaving the state alone.
 Less stale state did not make switching worthwhile. On 14 production traces lazy translation lowered the miss
 ratio of a switching schedule by 0.23 points, but that schedule and all five controllers still missed more
 than the better static policy, by 0.42 to 2.23 points. For controllers that started in the wrong policy,
-the start explains most of the loss. On one synthetic workload, a clean shift of the popular keys,
+the start explains most of the loss. On 25 further traces a controller designed from these results came within 0.14 points of
+the better static policy, which no operator knows in advance. It was closer than always using LFU (0.31) or
+always using LRU (2.25), but the planned tests did not confirm the advantage. On one synthetic workload, a clean shift of the popular keys,
 translation turned a losing switch into a gain of 0.66 points.
 
 In Linux the MGLRU toggle moves the pages at once, at 10 to 12~ms per GiB of page cache in an idle

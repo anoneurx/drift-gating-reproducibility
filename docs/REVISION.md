@@ -49,3 +49,12 @@ What was criticised in the first version of the manuscript, and what was done ab
 
 - MGLRU toggle in an idle guest: "11 to 12 ms per GiB" is now "10 to 12" (the two directions differ).
 - Controllers on the old trace replays: the intervals resampled (workload, seed) pairs; now whole workloads.
+
+## Second round, 20 December 2026 (R6)
+
+| Concern | Change |
+|---|---|
+| No controller beat the better static policy | Cause examined: switching had little to gain (Section 9.5). New controller, tested on 25 unseen traces with a public plan (Section 9.6). It came closest on average, but the planned tests do not confirm an advantage. Reported as found. |
+| One machine | R6e repeats the Redis switch on an Intel machine: same result. |
+| Old trace replays missed their rate | R6c repeats all 20 with a client that keeps the rate. |
+| K2 and K3 only on the unmodified kernel | R6d repeats both on the fixed kernel. |

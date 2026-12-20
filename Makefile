@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 r5 paper all
+.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 r5 r6 paper all
 
 setup:
 	python3 -m venv .venv
@@ -57,7 +57,16 @@ r5:
 	$(PY) -m experiments.kernel.r5_kernel phases
 	$(PY) -m experiments.kernel.r5_kernel latency
 
+# docs/PLAN_R6.md. R6e runs on GitHub: .github/workflows/second-machine.yml
+r6:
+	$(PY) -m experiments.redis.workloads.newtraces
+	$(PY) -m experiments.redis.r6 traces
+	$(PY) -m experiments.redis.r6 synthetic
+	$(PY) -m experiments.redis.r6 app
+	$(PY) -m experiments.kernel.k2_toggle_cost --kernel swap-mglrufix
+	$(PY) -m experiments.kernel.k3_static_vs_switched --kernel swap-mglrufix
+
 paper:
 	submission/build.sh
 
-all: r1 r2 r3 k1 k2 k3 r5
+all: r1 r2 r3 k1 k2 k3 r5 r6

@@ -61,6 +61,17 @@ slope = sorted((k2ms[c, 4] - k2ms[c, 0.25]) / 3.75 for c in ("classic_to_mglru",
 pop = js(R5 + "starting_effect.json")["r3"]["workloads"]["popularity_shift"]["conditions"]
 stock, fixed = g5["swap"], g5["swap-mglrufix"]
 tog = {k: st.mean(v["toggle_ms"]) for k, v in f5["cells"].items()}
+r6, r6e, head = js("results/r6/r6.json"), js("results/r6/r6e.json")["directions"], js("results/r6/headroom.json")
+R6, SRC6 = r6["traces"]["pooled"], "results/r6/r6.json"
+bb = {k: [100 * x for x in (v["mean_diff"], *v["t_ci"])] for k, v in R6["behind_best"].items()}
+wc = {k: 100 * v for k, v in R6["worst_cell_behind_best"].items()}
+syn = {(w, c): [100 * x for x in (v["mean_diff"], *v["t_ci"])] for w, e in r6["synthetic"]["workloads"].items()
+       for c, v in e["minus_better_static"].items()}
+app = {k: 100 * v["mean_diff"] for k, v in r6["app"]["pooled"]["behind_best"].items()}
+m2 = {(d, n): sorted(abs(100 * x) for x in (v["mean_diff"], *v["t_ci"])) for d, e in r6e.items() for n, v in e.items()}
+assert R6["n_traces"] == 25 and R6["cells"] == 50 and not r6["traces"]["pacing"]["slow_runs"] and not r6["app"]["pacing"]["slow_runs"]
+assert not R6["non_inferior"]["holds"] and min(bb, key=lambda k: bb[k][0]) == "ledger_from_lfu"
+assert all(R6["ledger_minus"][c]["p_holm"] > 0.05 for c in ("static_lru", "static_lfu", "shadow_from_lru", "shadow_from_lfu"))
 onl, sch, mvc = e5["online_minus_better_static"], e5["schedule_minus_better_static"], e5["mglru_minus_classic"]
 r5f_runs = [json.loads(x) for x in open(latest("results/r5f/2*") / "runs.jsonl")]
 io = {c: st.mean(r["io_mib"] for r in r5f_runs if r["cgroup_mib"] == 2048 and r["condition"] == c)
@@ -84,7 +95,7 @@ CLAIMS = [  # places, text, numbers, source, how
     ([A, C], "removed {}% to {}% of the", [r(min(small), 0), r(max(small), 0)], R5 + "r5ab.json",
      "eager and lazy, both servers: saved / penalty"),
     ([C], "{}% to {}% with a cache eight times", [r(min(large), 0), r(max(large), 0)], R5 + "r5c.json", "the same for R5c"),
-    ([A], "under 10 ms at four million keys, against {} s", [r(eager4)], "results/r2/ (repeat on the idle machine)",
+    ([A], "under 10 ms at four million keys, the eager one for {} s", [r(eager4)], "results/r2/ (repeat on the idle machine)",
      f"handler time at 4 million keys; slowest lazy mean {lazy_max:.1f} ms"),
     ([C], "pause below 10 ms at four million keys and no per-object memory; the eager variant pauses the server for {} s",
      [r(eager4)], "results/r2/", "as above"),
@@ -95,7 +106,7 @@ CLAIMS = [  # places, text, numbers, source, how
      f"five controllers minus better static; lazy schedule {tot['schedule_lazy']:.2f} lies between"),
     ([C], "into a gain of {} points", [r(-100 * pop["online_patched"]["total"]["mean_diff"])], R5 + "starting_effect.json",
      "window controller on popularity_shift, R3"),
-    ([A], "by a factor of {} to {}.", [r(min(ratios), 0), r(max(ratios), 0)], R5 + "r5f.json", "p99 ratios of Table 7"),
+    ([A], "raised p99 latency by a factor of {} to {}.", [r(min(ratios), 0), r(max(ratios), 0)], R5 + "r5f.json", "p99 ratios of Table 7"),
     ([C], "by a factor of {} to {},", [r(min(ratios), 0), r(max(ratios), 0)], R5 + "r5f.json", "p99 ratios of Table 7"),
     ([H], "p99 latency {} to {} times", [r(min(ratios), 0), r(max(ratios), 0)], R5 + "r5f.json", "p99 ratios of Table 7"),
     ([A, C], "out-of-memory kill in {} of {} guests", [stock["killed"], stock["guests"]], R5 + "r5g.json",
@@ -115,11 +126,38 @@ CLAIMS = [  # places, text, numbers, source, how
     ([B], "took {} ms (classic to MGLRU) and {} ms (MGLRU to classic) at 2 GiB, and {} and {} ms at 512 MiB",
      [r(tog[f"{z}|{c}"], 1) for z in (2048, 512) for c in ("classic_to_mglru", "mglru_to_classic")], R5 + "r5f.json", "mean write time"),
     ([B], "about {} times as much data", [r(io["control_classic"] / io["control_mglru"], 0)], "results/r5f/", "file reader, control guests"),
+    ([A], "a second machine gave {} for Redis", [r(m2[L, "stale_minus_static"][1])], "results/r6/r6e.json", "8 seeds"),
+    ([B], "cost {} points there (CI {} to {}), and lazy translation saved {} (CI {} to {})",
+     [r(m2[L, n][i]) for n in ("stale_minus_static", "lazy_minus_stale") for i in (1, 0, 2)], "results/r6/r6e.json", "8 seeds"),
+    ([B], "by {} points (CI {} to {}), and lazy translation was {} points worse than none (CI {} to {})",
+     [r(m2["lfu_to_lru", n][i]) for n in ("stale_minus_static", "lazy_minus_stale") for i in (1, 0, 2)], "results/r6/r6e.json", "8 seeds"),
+    ([A], "came within {} points of it (always LFU: {}, always LRU: {})", [r(bb[c][0]) for c in ("ledger_from_lfu", "static_lfu", "static_lru")],
+     SRC6, "distance to the better static policy, 25 trace means; no primary test significant"),
+    ([C], "came within {} points of the better static policy, which no operator knows in advance. It was closer than always using LFU ({}) or always using LRU ({})",
+     [r(bb[c][0]) for c in ("ledger_from_lfu", "static_lfu", "static_lru")], SRC6, "as above"),
+    ([V], "came within {} points", [r(bb["ledger_from_lfu"][0])], SRC6, "as above"),
+    ([B], "{} points behind on average (CI {} to {}). Always using LFU was {} points behind and always using LRU {}.",
+     [*(r(x) for x in bb["ledger_from_lfu"]), r(bb["static_lfu"][0]), r(bb["static_lru"][0])], SRC6, "as above"),
+    ([B], "{} points behind, against {} for LFU and {} for LRU", [r(wc[c]) for c in ("ledger_from_lfu", "static_lfu", "static_lru")], SRC6, "worst cell"),
+    ([B], "LFU was the better static policy in {} of the 50 cells and LRU in {}", [50 - R6["cells_lru_better"], R6["cells_lru_better"]], SRC6, "count"),
+    ([B], "with an upper end of {} against 0.25", [r(bb["ledger_from_lfu"][2])], SRC6, "margin missed"),
+    ([B], "was {} points behind, and the ledger controller's lead over it, {} points, is indistinguishable from zero (p = {})",
+     [r(bb["shadow_from_lfu"][0]), r(-100 * R6["ledger_minus"]["shadow_from_lfu"]["mean_diff"]), r(R6["ledger_minus"]["shadow_from_lfu"]["p"])], SRC6, "primary test"),
+    ([B], "only {} points on average over the 28 cells, and less than 0.05 points in {} of them",
+     [r(100 * head["r5d"]["mean"]), head["r5d"]["cells_below_0.05_points"]], "results/r6/headroom.json", "per-window best of the static servers"),
+    ([B], "{} points on average, and less than 0.05 in {} of 50 cells", [r(100 * head["r6a"]["mean"]), head["r6a"]["cells_below_0.05_points"]],
+     "results/r6/headroom.json", "the same for R6a"),
+    ([B], "static LFU was {} points (CI {} to {})", [r(x) for x in syn["scan_bursts", "ledger_from_lfu"]], SRC6, "R6b, 10 seeds"),
+    ([B], "ended {} points behind static LRU (CI {} to {}", [r(x) for x in syn["popularity_shift", "ledger_from_lfu"]], SRC6, "R6b, 10 seeds"),
+    ([B], "again gained there, {} points (CI {} to {}), and again lost on \\emph{{scan\\_bursts}}, {} points",
+     [r(-syn["popularity_shift", "window_from_lru"][0]), r(-syn["popularity_shift", "window_from_lru"][2]), r(-syn["popularity_shift", "window_from_lru"][1]), r(syn["scan_bursts", "window_from_lru"][0])], SRC6, "R6b"),
+    ([B], "static LRU was {} points behind the better policy on average, and the controllers that started in LRU remained {} to {} points behind",
+     [r(app["static_lru"]), r(min(app[c] for c in app if "from_lru" in c)), r(max(app[c] for c in app if "from_lru" in c))], SRC6, "R6c, 20 traces"),
     ([V], "{} of {} guests", [stock["killed"], stock["guests"]], R5 + "r5g.json", "unmodified kernel"),
 ]
 STATIC = {  # numbers that are not results
     "8.0.6": "Redis version", "9.2.2": "Valkey version", "6.6.165": "kernel version", "6.6": "kernel series",
-    "100": "ten 10 s windows after the switch", "14": "number of traces", "95": "confidence level", "99": "percentile",
+    "100": "ten 10 s windows after the switch", "14": "number of traces in R5d", "25": "number of traces in R6a", "95": "confidence level", "99": "percentile",
 }
 
 
@@ -142,7 +180,7 @@ def main():
         "# Claims and their sources", "",
         "Written by `submission/check_numbers.py`. Each number is computed from the result files and searched for in the",
         "text. The analyses themselves are recomputed from the raw runs by `experiments.verify_results` (R1-R4, K1-K3) and",
-        "`experiments.verify_r5` (R5). Tables and figures are generated and need no entry here. \"Matches\" means checked by",
+        "`experiments.verify_r5` (R5) and `experiments.verify_r6` (R6). Tables and figures are generated and need no entry here. \"Matches\" means checked by",
         "program. The authors still have to read and confirm each claim (column \"Author\").", "",
         "| Where | Text | Source | How | Program check | Author |", "|---|---|---|---|---|---|",
         *(x + " |" for x in rows), "", "Numbers in the abstract and the conclusion that are not results: "
