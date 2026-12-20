@@ -76,4 +76,9 @@ whether the sign and rough size of the effects hold, not whether the numbers are
 
 ## Deviations
 
-None so far.
+- 2026-12-20, R6a, selection: only 18 Twitter, 2 MSR and 5 CloudPhysics traces pass the rule (planned: up to 20, 5 and
+  5), because the other candidates repeat too few keys. The rule was not changed. 25 traces.
+- 2026-12-20, R6a: a power cut stopped directory `20261220T101119Z` after 635 of 900 runs, between about 14:16 and
+  15:27 local time. Each finished run is one complete line; all 635 lines are intact and are kept. The other 265 runs, including those
+  in progress, run in the same directory with the same memory limits (`--resume`). Logged before they started and before
+  any difference between conditions was computed.

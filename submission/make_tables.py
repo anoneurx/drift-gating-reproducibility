@@ -149,7 +149,22 @@ def tab_r5f():
     write("r5f", "lllrrrr", rows)
 
 
-TABLES = [tab_r5ab, tab_synthetic, tab_traces, tab_controllers, tab_k3, tab_r5e, tab_r5f]
+
+def tab_r6():
+    s = js("results/r6/r6.json")["traces"]
+    names = {"ledger_from_lfu": "Ledger, from LFU", "ledger_from_lru": "Ledger, from LRU", "static_lfu": "Always LFU", "static_lru": "Always LRU",
+             "shadow_from_lfu": "Shadow, from LFU", "shadow_from_lru": "Shadow, from LRU"}
+    rows = [r" & Behind the better static & Worst cell & Ledger (LFU) minus this & $p_{\mathrm{Holm}}$ \\", r"\midrule"]
+    for c, n in names.items():
+        m = s["pooled"]["ledger_minus"].get(c)
+        h = m.get("p_holm") if m else None
+        rows.append(f"{n} & {est(s['pooled']['behind_best'][c])} & {pt(s['pooled']['worst_cell_behind_best'][c])} & "
+                    f"{est(m) if m else DASH} & {DASH if h is None else '$<0.001$' if h < 0.001 else f'{h:.3f}'} \\\\")
+    write("r6", "lrrrr", rows)
+
+
+TABLES = [tab_r5ab, tab_synthetic, tab_traces, tab_controllers, tab_k3, tab_r5e, tab_r5f, tab_r6]
+
 
 if __name__ == "__main__":
     for t in TABLES:
