@@ -1,0 +1,51 @@
+# Revision of 19 and 20 December 2026
+
+What was criticised in the first version of the manuscript, and what was done about it.
+
+## Framing
+
+| Concern | Change |
+|---|---|
+| Reads as a method paper | Reframed as a measurement study with a patch: new title, abstract, introduction, contributions. |
+| "All experiments were specified before they were run" is not true for R4 | Removed. Section 5 and Table 2 give the status of each experiment: planned, exploratory, or tagged in public before the run. Deviations are in the plan files. |
+| No external time stamp for the plan | R5 plans tagged before the runs (`plan-r5a`, `plan-r5cd`, `plan-r5ef`, `plan-r5g`) and cited. The paper says that R1 to R4 have none. |
+| "Oracle" is misleading | Now "per-window best-static schedule", with the statement that it ignores inherited state and is no upper bound. |
+| Pooled controller loss mixes two effects | Split into starting-policy effect and switching effect (Section 9.1, Tables 8 and 10). |
+| Redis already documents the behaviour | Said in the introduction and in Section 3. The contribution is the measurement and the fix. |
+| Cost of the 3-bit type field | Threats section, including that Valkey uses all eight values. |
+| Fit to the journal | Introduction places the topic at the system-software level; new Section 10 gives design rules. |
+
+## Experiments
+
+| Concern | Change |
+|---|---|
+| Traces with 83% to 100% misses say little | R5d: 14 public production traces, chosen by a rule before any replay, two cache sizes. The old replays are no longer used for conclusions (Section 9.3). |
+| Controllers never switched on the traces | R5d: window controller from both starting policies, probe controller that always switches, shadow controller. Switch counts in Table 9. |
+| Kernel workload without anonymous memory or swap | R5e, with zram swap and a phase designed for MGLRU. That phase turned out to favour classic LRU; reported as found. |
+| Toggle timed only in an idle guest | R5f: request latency during the toggle under load. |
+| One server only | R5b: the same experiment on Valkey 9.2.2. |
+| One small cache | R5c: eight times the memory. |
+| Five seeds | 20 seeds in R5a, R5b, R5f and R5g; 10 in R5c and R5e; 14 traces with 5 seeds in R5d. |
+| Frequency-keeping LFU to LRU map had a flaw | Redone on the logarithmic scale (R5a). It matches doing nothing. |
+| (found during the revision) workload killed during a toggle | Known kernel race. Reported, measured on both kernels (R5g); R5e and R5f run with the upstream fix. |
+
+## Statistics
+
+| Concern | Change |
+|---|---|
+| Windows treated as independent | The run is the unit; each run is reduced to one number. |
+| Seeds of one workload pooled as independent | Whole traces or workloads are the unit of pooled intervals; mixed model as a check. |
+| Percentile bootstrap with five seeds | t intervals for R5; the paper says that the older intervals can be too narrow. |
+| Many comparisons | Holm's correction within the families named in the plan. |
+| Pooled numbers alone | Table 9 lists every trace and size next to the pooled Table 10. |
+
+## Related work, reproducibility
+
+- New related-work section and Table 1. Every reference was looked up.
+- `submission/regenerate.sh` makes every table and figure from the raw results.
+- `docs/CHECKSUMS.md`, `docs/CLAIMS.md`.
+
+## Numbers in the text that did not match the data and were corrected
+
+- MGLRU toggle in an idle guest: "11 to 12 ms per GiB" is now "10 to 12" (the two directions differ).
+- Controllers on the old trace replays: the intervals resampled (workload, seed) pairs; now whole workloads.

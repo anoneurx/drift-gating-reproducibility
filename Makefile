@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 all
+.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 r5 paper all
 
 setup:
 	python3 -m venv .venv
@@ -9,9 +9,15 @@ setup:
 redis-build:
 	experiments/redis/build.sh stock
 	experiments/redis/build.sh patched experiments/redis/patches/r2-translation.diff
+	experiments/redis/build.sh patched2 experiments/redis/patches/r4-translation-v2.diff
+	experiments/redis/build.sh patched3 experiments/redis/patches/r5-redis-translation-v3.diff
+	experiments/redis/build.sh valkey-stock
+	experiments/redis/build.sh valkey-patched experiments/redis/patches/r5-valkey-translation.diff
 
 kernel-build:
 	experiments/kernel/build/build_kernel.sh
+	experiments/kernel/build/build_kernel.sh swap
+	experiments/kernel/build/build_kernel.sh swap-mglrufix
 
 test:
 	$(PY) -m pytest -q tests
@@ -39,4 +45,19 @@ k2:
 k3:
 	$(PY) -m experiments.kernel.k3_static_vs_switched
 
-all: r1 r2 r3 k1 k2 k3
+# docs/PLAN_R5.md; the paper's runs went through experiments/guarded_run.py, one at a time.
+r5:
+	$(PY) -m experiments.redis.r2_translation --part A --config experiments/redis/configs/r5a.yaml
+	$(PY) -m experiments.redis.r2_translation --part A --config experiments/redis/configs/r5b.yaml
+	$(PY) -m experiments.redis.r5cd --config experiments/redis/configs/r5c.yaml
+	$(PY) -m experiments.redis.workloads.realtraces
+	$(PY) -m experiments.redis.r5cd --config experiments/redis/configs/r5d.yaml
+	$(PY) -m experiments.kernel.r5_kernel accept
+	$(PY) -m experiments.kernel.r5_kernel kills
+	$(PY) -m experiments.kernel.r5_kernel phases
+	$(PY) -m experiments.kernel.r5_kernel latency
+
+paper:
+	submission/build.sh
+
+all: r1 r2 r3 k1 k2 k3 r5

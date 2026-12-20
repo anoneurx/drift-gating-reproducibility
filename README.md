@@ -1,29 +1,33 @@
 # runtime-policy-switching
 
-Experiments and manuscript for *What the old policy leaves behind: switching cache policies at
-runtime in Redis and the Linux kernel*, prepared for the Journal of Systems Architecture.
+Experiments and manuscript for *What the old policy leaves behind: a measurement study of runtime cache-policy switching in Redis, Valkey and Linux*, prepared for the Journal of Systems Architecture.
 
 The paper studies what happens when a running system changes its cache-eviction policy in place:
-Redis `maxmemory-policy` changes and the Linux MGLRU/classic-LRU toggle.
+`maxmemory-policy` changes in Redis 8.0.6 and Valkey 9.2.2, and the Linux MGLRU/classic-LRU toggle.
 
 ## Layout
 
-- `docs/EXPERIMENT_PLAN.md`: the experiments, fixed before they are run, with a deviations log.
-- `guidance/`: the JSA author guide summary and the writing-style checklist.
-- `experiments/redis/`, `experiments/kernel/`: code for each experiment (added as work starts).
-- `results/`: raw results and summaries, with versions and seeds.
-- `submission/`: the JSA submission package.
+- `docs/EXPERIMENT_PLAN.md`: plan for R1 to R3 and K1 to K3, with a deviations log. R4 was added later
+  and is exploratory.
+- `docs/PLAN_R5.md`: plan for R5, with deviations. Each part was tagged before its first measured run
+  (`plan-r5a`, `plan-r5cd`, `plan-r5ef`, `plan-r5g`).
+- `docs/CLAIMS.md`: the numbers of the abstract, the conclusion and the kernel sections with their source files (generated).
+- `docs/REVISION.md`: what changed in the paper and why.
+- `docs/CHECKSUMS.md`: SHA-256 of the source archives, patches and traces.
+- `experiments/redis/`, `experiments/kernel/`: code, configurations and patches.
+- `results/`: raw results and summaries, with versions and seeds. Start with the README of each block.
+- `submission/`: manuscript source and the submission package.
 
-## Status
+## Reproduce
 
-Plan written 2026-12-18. All experiments (R1-R3, K1-K3 and the follow-up R4) were run on
-2026-12-18/19.
-Results: `results/r1/README.md`, `results/r2/README.md`, `results/r3/README.md`,
-`results/r4/README.md`, `results/kernel/README.md`. Submission package: `submission/package/` (see
-`submission/SUBMISSION_CHECKLIST.md` for what the authors still need to do).
+`make setup redis-build kernel-build test` prepares everything. The experiments take more than a
+day on our laptop: `make r1 r2 r3 k1 k2 k3`, then `make r5`.
 
-Reproduce: `make setup redis-build kernel-build test`, then `make r1 r2 r3 k1 k2 k3`;
-`submission/build.sh` regenerates figures and the manuscript.
+From the saved raw results, without rerunning anything:
+
+- `submission/regenerate.sh` recomputes the analyses, checks them with independent code, and makes
+  every table and figure and the number check.
+- `submission/build.sh` does the same and builds the PDF and the submission package.
 
 ## Related work by the same author
 
@@ -35,7 +39,8 @@ kernel build scripts) comes from there; each copied file says where it came from
 
 - Code: MIT (`LICENSE`).
 - Results, documentation and manuscript text and figures: CC BY 4.0 (`LICENSE-CC-BY-4.0`).
-- `experiments/redis/patches/*.diff` modify Redis 8.0.6 and stay under the licence of Redis 8.0.6.
+- `experiments/redis/patches/*.diff` modify Redis 8.0.6 or Valkey 9.2.2 and stay under the licence of that
+  project. `experiments/kernel/build/mglru-switch-fix.patch` is kernel code under GPL-2.0.
 - `elsarticle.cls` and `elsarticle-num.bst` are Elsevier's, under the LaTeX Project Public License.
 
 Run metadata records the git commit at the time of each run. The history was rewritten once before
