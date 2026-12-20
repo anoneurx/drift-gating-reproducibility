@@ -92,3 +92,5 @@ whether the sign and rough size of the effects hold, not whether the numbers are
   half a processor for five minutes. The first blocks stay in the repository and are reported as disturbed. Logged before the repeat, after the
   first blocks had been read. In R6b and R6c the same programs ran; these blocks measure miss ratios, and all runs used (after the
   repeat in R6c) pass the pacing rule.
+- 2026-12-20, R6d, after the repeat: other programs still used more than one processor in 4 of 26 (K2) and 4 of 27 (K3) samples. Not
+  repeated again; the paper states it.

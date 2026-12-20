@@ -552,6 +552,17 @@ classic in four of five runs. It was 2.48~s slower than static classic (CI 2.23 
 fewer refaults but more major faults. By the plan's decision rule, online switching was not better
 than the best static design.
 
+\subsection{K2 and K3 on the fixed kernel (R6d)}
+\label{sec:r6d}
+
+We repeated both blocks unchanged on the kernel with the upstream fix used below (Section~\ref{sec:oom}). The toggle again grew roughly
+linearly, to 54.5~ms (MGLRU to classic) and 57.3~ms (classic to MGLRU) at 4~GiB, or 13 to 14~ms per GiB, and
+caused no refaults. In the phased workload static classic was again the fastest, at 32.84~s. The schedule
+took 2.53~s longer (CI $-0.16$ to $4.96$) and the online switcher 3.65~s longer (CI 1.23 to 6.52). The conclusions
+of K2 and K3 hold on the fixed kernel. The times themselves should not be compared between the kernels: the
+blocks ran on different days, and other programs were using the machine during part of the repeat
+(Section~\ref{sec:threats}).
+
 \subsection{Kills while toggling (R5g)}
 \label{sec:oom}
 
@@ -875,7 +886,9 @@ experiment or build was running, and the process list was logged during the runs
 of the session interrupted R5c twice; complete runs were kept, the others were run again in full, and all
 80 pass the pacing rule. A web browser was open during the last part of R5c and the start of R5d. A power cut stopped R6a after 635 of 900 runs; the finished
 runs were kept and the others run afterwards. During R6b and R6c other programs of the machine's user were
-running. These blocks measure miss ratios, and all runs we use kept their rate.
+running. These blocks measure miss ratios, and all runs we use kept their rate. The first R6d blocks were disturbed in the same way. We
+repeated them once in full when the machine was quieter and report the repeat, but in 8 of its 53 load samples other programs still
+used more than one processor. The disturbed blocks are in the repository; in them static classic was also the fastest.
 
 \paragraph{Choice of traces}
 The ledger controller was designed on the traces of R5d and tested on others, but both sets come from the same
@@ -891,8 +904,8 @@ phase that favoured MGLRU and could not show a benefit of switching even in prin
 ran faster under MGLRU, but the possible gain was about one second of 52.
 
 \paragraph{Kernel version}
-R5e and R5f ran on a kernel with a backported fix, K1 to K3 on the unmodified one. We did not repeat K2
-and K3 on the fixed kernel. No run of K1 to K3 was killed. The speed of the host drifted by up to a fifth
+R5e and R5f ran on a kernel with a backported fix, K1 to K3 on the unmodified one. K2 and K3 were repeated on the
+fixed kernel (Section~\ref{sec:r6d}). No run of either was killed. The speed of the host drifted by up to a fifth
 in the hours around R5e. We therefore interleaved the conditions, but the drift still adds to the spread.
 
 \paragraph{Translation constants}

@@ -49,6 +49,8 @@ program. The authors still have to read and confirm each claim (column "Author")
 | body | ended 0.74 points behind static LRU (CI 0.57 to 0.92 | `results/r6/r6.json` | R6b, 10 seeds | matches | |
 | body | again gained there, 0.67 points (CI 0.65 to 0.70), and again lost on \emph{scan\_bursts}, 6.10 points | `results/r6/r6.json` | R6b | matches | |
 | body | static LRU was 0.92 points behind the better policy on average, and the controllers that started in LRU remained 0.55 to 0.92 points behind | `results/r6/r6.json` | R6c, 20 traces | matches | |
+| body | to 54.5 ms (MGLRU to classic) and 57.3 ms (classic to MGLRU) at 4 GiB, or 13 to 14 ms per GiB | `results/k2_fix/` | repeat, fixed kernel | matches | |
+| body | again the fastest, at 32.84 s. The schedule took 2.53 s longer (CI -0.16 to 4.96) and the online switcher 3.65 s longer (CI 1.23 to 6.52) | `results/k3_fix/` | repeat, fixed kernel | matches | |
 | cover letter | 20 of 20 guests | `results/r5/r5g.json` | unmodified kernel | matches | |
 
 Numbers in the abstract and the conclusion that are not results: 8.0.6 (Redis version); 9.2.2 (Valkey version); 6.6.165 (kernel version); 6.6 (kernel series); 100 (ten 10 s windows after the switch); 14 (number of traces in R5d); 25 (number of traces in R6a); 95 (confidence level); 99 (percentile).

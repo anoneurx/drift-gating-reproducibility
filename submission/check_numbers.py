@@ -72,6 +72,12 @@ m2 = {(d, n): sorted(abs(100 * x) for x in (v["mean_diff"], *v["t_ci"])) for d, 
 assert R6["n_traces"] == 25 and R6["cells"] == 50 and not r6["traces"]["pacing"]["slow_runs"] and not r6["app"]["pacing"]["slow_runs"]
 assert not R6["non_inferior"]["holds"] and min(bb, key=lambda k: bb[k][0]) == "ledger_from_lfu"
 assert all(R6["ledger_minus"][c]["p_holm"] > 0.05 for c in ("static_lru", "static_lfu", "shadow_from_lru", "shadow_from_lfu"))
+k2f = {(e["condition"], e["size_gib"]): 1e3 * e["toggle_s"]["mean"]
+       for e in json.loads((latest("results/k2_fix/2*") / "analysis.json").read_text()) if "toggle_s" in e}
+slope_f = sorted((k2f[c, 4] - k2f[c, 0.25]) / 3.75 for c in ("classic_to_mglru", "mglru_to_classic"))
+k3f = json.loads((latest("results/k3_fix/2*") / "analysis.json").read_text())
+assert k3f["best_static"] == "static_classic"
+k3d = [k3f["decision"][k]["runtime_s"][c] for k in ("oracle_minus_best_static", "online_minus_best_static") for c in ("mean_diff", "ci_low", "ci_high")]
 onl, sch, mvc = e5["online_minus_better_static"], e5["schedule_minus_better_static"], e5["mglru_minus_classic"]
 r5f_runs = [json.loads(x) for x in open(latest("results/r5f/2*") / "runs.jsonl")]
 io = {c: st.mean(r["io_mib"] for r in r5f_runs if r["cgroup_mib"] == 2048 and r["condition"] == c)
@@ -153,6 +159,10 @@ CLAIMS = [  # places, text, numbers, source, how
      [r(-syn["popularity_shift", "window_from_lru"][0]), r(-syn["popularity_shift", "window_from_lru"][2]), r(-syn["popularity_shift", "window_from_lru"][1]), r(syn["scan_bursts", "window_from_lru"][0])], SRC6, "R6b"),
     ([B], "static LRU was {} points behind the better policy on average, and the controllers that started in LRU remained {} to {} points behind",
      [r(app["static_lru"]), r(min(app[c] for c in app if "from_lru" in c)), r(max(app[c] for c in app if "from_lru" in c))], SRC6, "R6c, 20 traces"),
+    ([B], "to {} ms (MGLRU to classic) and {} ms (classic to MGLRU) at 4 GiB, or {} to {} ms per GiB",
+     [r(k2f["mglru_to_classic", 4], 1), r(k2f["classic_to_mglru", 4], 1), r(slope_f[0], 0), r(slope_f[1], 0)], "results/k2_fix/", "repeat, fixed kernel"),
+    ([B], "again the fastest, at {} s. The schedule took {} s longer (CI {} to {}) and the online switcher {} s longer (CI {} to {})",
+     [r(k3f["conditions"]["static_classic"]["runtime_s"]["mean"]), *map(r, k3d)], "results/k3_fix/", "repeat, fixed kernel"),
     ([V], "{} of {} guests", [stock["killed"], stock["guests"]], R5 + "r5g.json", "unmodified kernel"),
 ]
 STATIC = {  # numbers that are not results

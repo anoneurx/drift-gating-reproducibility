@@ -11,4 +11,6 @@ percentage points of miss ratio; brackets are 95% t intervals.
 | R6c application traces of R3 and R4b | `results/r6_app/20261220T170011Z`, repeats in `results/r6_app_repeat/20261220T172547Z` | 360 + 22 | LFU better on 17 of 20. Ledger from LFU level with static LFU; controllers from LRU 0.55 to 0.92 behind. |
 | R6e second machine | `results/r6e/20261220T095243Z` | 48 | LRU to LFU: stale state costs 2.45 (2.35 to 2.55), lazy translation saves 1.54 (1.48 to 1.60). |
 
-R6d (K2 and K3 on the fixed kernel) is in `results/k2_fix` and `results/k3_fix`. `*.environment.jsonl` lists what else ran on the machine.
+R6d (K2 and K3 on the fixed kernel): the paper uses the repeats `results/k2_fix/20261220T174556Z` and
+`results/k3_fix/20261220T180304Z`. Toggle 13 to 14 ms per GiB; static classic fastest, schedule +2.53 s (-0.16 to 4.96), online
++3.65 s (1.23 to 6.52), bootstrap intervals, five seeds. The first blocks (`20261220T153047Z`, `20261220T154401Z`) were disturbed by other programs. `*.environment.jsonl` lists what else ran on the machine.
