@@ -32,7 +32,8 @@ pressure ended in an out-of-memory kill in 20 of 20 guests. The race behind this
 upstream; with the fix no guest was killed.
 
 We draw design rules from these results for system software that changes policy at runtime. The work
-concerns the operating-system and system-software level, which the journal covers, and it goes beyond
+concerns the operating-system and system-software level, which the journal covers, and matters for Linux in embedded
+and time-critical systems, where a pause or a kill during a change of settings is a hazard. It goes beyond
 one program: it compares two servers and a kernel that solve the same handover problem in different
 ways.
 

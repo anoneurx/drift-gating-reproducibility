@@ -23,7 +23,10 @@ This paper is an empirical study of that inherited state in Redis, its fork Valk
 page cache, together with a patch that removes part of it in the two servers. Changing a policy at
 runtime is a software reconfiguration of one level of the memory hierarchy, and it has to hand over
 state that lives inside every cached object or page. How that handover is built decides what the
-change costs, and it is a design question for any system that offers such a setting. We do not
+change costs, and it is a design question for any system that offers such a setting. It weighs most where
+time matters: Linux is widely used in embedded systems and is being considered for safety-critical ones, where
+temporal independence between applications is an open challenge~\cite{linuxsafety}. A setting that
+stalls every request for tens of milliseconds, or ends in a kill, is a hazard there. We do not
 propose a new replacement policy. We ask three questions:
 
 \begin{description}
@@ -112,6 +115,11 @@ Wu et al.~\cite{wumglru} compare MGLRU with the classic design on data-warehouse
 key-value workloads with SSD and zram swap. They find large variation between identical runs and no
 configuration that is best everywhere. They do not toggle the design during a run, which is what we
 measure.
+
+\paragraph{Timing of Linux}
+Galarraga et al.~\cite{linuxsyscalls} analyse how much the execution time of Linux system calls varies and estimate
+worst cases for safety-related systems. We time one rare operation, a write to a memory-management setting, and what it does to the
+requests of a running application.
 
 \begin{table}[t]
 \centering
