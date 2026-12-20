@@ -1,0 +1,43 @@
+{
+  "command_line": "/home/runner/work/runtime-policy-switching/runtime-policy-switching/experiments/redis/r2_translation.py --part A --config experiments/redis/configs/r7b_arm_valkey.yaml",
+  "cpu_count": 4,
+  "cpu_model": "aarch64",
+  "cwd": "/home/runner/work/runtime-policy-switching/runtime-policy-switching",
+  "host": "runnervm0bzw9",
+  "host_kernel": "7.0.0-1020-azure",
+  "mem_total_kib": 16324080,
+  "python": "3.14.11 (main, Dec  9 2026, 00:32:52) [GCC 13.3.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "redis_valkey-patched": {
+    "build_dir": "/home/runner/work/runtime-policy-switching/runtime-policy-switching/experiments/redis/build/valkey-patched",
+    "patch_sha256": "8beae471f8671fdd7c2b88997408c13a90b229863112206809fa3cabb4a7e2f1",
+    "redis_server_binary_sha256": "e0c774dead69285972aba6547bcd214d25a44320be39cbbc30432eb0c63f7ef8",
+    "redis_server_version": "Valkey server v=9.2.2 sha=67760476:0 malloc=jemalloc-5.3.0 bits=64 build=64dbab98c2ae8fc3",
+    "tarball_sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
+  },
+  "redis_valkey-stock": {
+    "build_dir": "/home/runner/work/runtime-policy-switching/runtime-policy-switching/experiments/redis/build/valkey-stock",
+    "patch_sha256": null,
+    "redis_server_binary_sha256": "06ff41e02942bd04ec27c535cc1e23a6c64a056eb4b705d4c62d7900e4535b9e",
+    "redis_server_version": "Valkey server v=9.2.2 sha=67760476:0 malloc=jemalloc-5.3.0 bits=64 build=e4ec02c8c35f1bbd",
+    "tarball_sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
+  },
+  "repo_commit": "677604761a3b035e42484b590fc414c7e8f02c5c",
+  "repo_dirty_stat": "?? results/r7b_arm_valkey/",
+  "seeds": [
+    1111,
+    1112,
+    1113,
+    1114,
+    1115,
+    1116,
+    1117,
+    1118
+  ],
+  "utc_start": "2026-12-20T18:40:38+00:00"
+}
