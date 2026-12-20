@@ -1,5 +1,5 @@
-Redis keeps stale LRU/LFU metadata after a runtime eviction-policy change
-After LRU to LFU every stale key reads frequency 0; recency info is lost
-Translating metadata on the switch cut the LRU-to-LFU miss penalty by two thirds
-Lazy translation pauses Redis under 10 ms; eager takes 1.6 s at 4 million keys
-Linux MGLRU toggle costs about 12 ms per GiB of resident page cache
+Redis and Valkey keep stale metadata when the eviction policy changes at runtime
+After LRU to LFU the stale state costs 2.4 to 2.5 points of miss ratio for 100 s
+Lazy translation removes about two thirds of that cost with a pause under 10 ms
+On 14 production traces, no switching controller beat the better static policy
+Toggling Linux MGLRU under load raises p99 latency 3 to 26 times for a moment

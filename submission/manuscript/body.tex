@@ -20,8 +20,11 @@ precomputed schedule did worse than the best static policy on 159 trace and capa
 mean of 0.28 percentage points of miss ratio. The inherited state is one candidate explanation.
 
 This paper is an empirical study of that inherited state in Redis, its fork Valkey and the Linux
-page cache, together with a patch that removes it in the two servers. We do not propose a new
-replacement or switching policy. We ask three questions:
+page cache, together with a patch that removes part of it in the two servers. Changing a policy at
+runtime is a software reconfiguration of one level of the memory hierarchy, and it has to hand over
+state that lives inside every cached object or page. How that handover is built decides what the
+change costs, and it is a design question for any system that offers such a setting. We do not
+propose a new replacement or switching policy. We ask three questions:
 
 \begin{description}
 \item[Q1] What does the old policy leave behind, and what does it cost after a switch?
@@ -44,8 +47,11 @@ without per-object memory, and its evaluation
 (Sections~\ref{sec:design} and~\ref{sec:r2}).
 \item An evaluation of scheduled and online switching that separates the effect of the policy a
 controller starts in from the effect of its switches (Section~\ref{sec:r3}).
-\item Measurements of the Linux MGLRU toggle: its duration, its effect on a running workload, and
-static against switched designs (Section~\ref{sec:kernel}).
+\item Measurements of the Linux MGLRU toggle: its duration, the request latency while it runs, static
+against switched designs, and a known race that lets a toggle under memory pressure end in an
+out-of-memory kill, with and without the upstream fix (Section~\ref{sec:kernel}).
+\item Design rules for systems that change policy at runtime, drawn from these measurements
+(Section~\ref{sec:design-rules}).
 \end{itemize}
 
 \section{Background}
@@ -271,7 +277,11 @@ not their original timing or value sizes.
 \paragraph{Kernel setup}
 A QEMU/KVM guest ran Linux 6.6.165 with MGLRU built in (on at boot), no swap, a 4.5~GiB data file
 on an ext4 virtio disk with host caching disabled (\texttt{cache=none}), and a fresh boot for every
-run, so every run started with an empty page cache. Workloads ran in a memory cgroup.
+run, so every run started with an empty page cache. Workloads ran in a memory cgroup. R5e to R5g added
+a 3~GiB swap device in compressed memory (zram). K1 to K3 ran on the unmodified kernel. R5e and R5f ran
+on the same kernel with one change, a backport of an upstream fix~\cite{mglrufix}, because the workload
+was killed during a toggle on the unmodified kernel (Section~\ref{sec:oom}). R5g compares the two
+kernels. The backport and the build configuration are in the repository.
 
 \paragraph{Pacing rule}
 A run counts only if at most 5\% of its windows fall below 95\% of the target request rate. We
@@ -455,7 +465,7 @@ and 0.57~s (CI 0.56 to 0.59). The lazy variant stays below 10~ms for LRU$\to$LFU
 and near zero for LFU$\to$LRU. Under load from other experiments, the first run measured 4\% to
 22\% higher eager times (1.73~s and 0.64~s at four million keys).
 
-\section{Results: the Linux MGLRU toggle (K1 to K3)}
+\section{Results: the Linux MGLRU toggle (K1 to K3, R5e to R5g)}
 \label{sec:kernel}
 
 \subsection{Testbed acceptance (K1)}
@@ -480,7 +490,7 @@ page cache. Mean of ten fresh guests per point; error bars are 95\% bootstrap in
 
 We filled the page cache of a 6~GiB guest by reading 0.25 to 4~GiB of the data file (each run
 verified that at least 95\% of it stayed resident) and timed the toggle. Figure~\ref{fig:k2} shows
-that the write grows roughly linearly, by about 11 to 12~ms per GiB, from 5.2~ms (MGLRU to
+that the write grows roughly linearly, by about 10 to 12~ms per GiB, from 5.2~ms (MGLRU to
 classic) and 4.4~ms (classic to MGLRU) at 0.25~GiB to 50.4~ms and 43.2~ms at 4~GiB. During the
 write the kernel moves every folio between list structures.
 
@@ -522,7 +532,98 @@ classic in four of five runs. It was 2.48~s slower than static classic (CI 2.23 
 fewer refaults but more major faults. By the plan's decision rule, online switching was not better
 than the best static design.
 
-\section{Results: scheduled and online switching in Redis (R3, R4b)}
+\subsection{Kills while toggling (R5g)}
+\label{sec:oom}
+
+R5e was first started on the unmodified kernel. After the 20 static runs and one scheduled run, the
+first run of the online switcher ended when its workload was killed, right after the second change of
+design. Five repeats of that run finished. A guest that flipped the setting every 0.2~s was killed by
+the out-of-memory killer of its cgroup within seconds, with most of its swap still free. This is a known
+race: while the pages are moved between the two sets of lists, reclaim looks in the lists of one design,
+finds nothing to reclaim and gives up. It was reported and fixed upstream in 2026~\cite{mglrufix}. The
+fix adds a switching state during which reclaim looks in both sets. We did not find this bug; we met it,
+and we measured it.
+
+In R5g, 20 guests per kernel touched 768~MiB of anonymous memory under a 512~MiB limit while the setting
+flipped every 0.2~s. On the unmodified kernel all 20 were killed (95\% CI 83\% to 100\%), after 3 to 38
+flips. On the kernel with the fix none was killed (CI 0\% to 17\%), over 77 to 87 flips each (Fisher's
+exact test, $p < 10^{-10}$). This is a stress test and does not say how often a single change causes a
+kill. It does show that the toggle was unsafe under memory pressure in the long-term kernel we used, and that the fix
+removes the kills. The 21 runs that finished before the first kill are in the repository as an
+incomplete block and are not mixed with the results below, which all come from the fixed kernel.
+
+\subsection{Phases with anonymous memory and swap (R5e)}
+\label{sec:r5e}
+
+K3 had no phase that favoured MGLRU. R5e was designed to include one. One process in a 512~MiB cgroup
+kept 768~MiB of anonymous memory over four phases: Zipf touches of all of it, with one write in
+eight; Zipf touches of 400~MiB while a 4~GiB file was read once; fifteen passes over a 640~MiB file
+region; and the first phase again. Because the speed of the host drifted during the evening, one pass of
+static runs served only to choose the schedule, and a second pass ran all four conditions side by side
+for each seed in rotating order. All numbers come from the second pass.
+
+\begin{table}[t]
+\centering
+\caption{Kernel phases with anonymous memory and swap (R5e), fixed kernel, ten seeds: mean time per
+phase in seconds, and changes of design per run. The total of the scheduled runs includes the toggle
+writes.}
+\label{tab:r5e}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tables/r5e.tex}}
+\end{table}
+
+This time the phases did favour different designs (Table~\ref{tab:r5e}), though not where we expected.
+MGLRU was slower in the streaming phase, which we had designed to suit it, and in the file loop. It was
+faster by about half a second in the two Zipf phases; after Holm's correction only the second of these
+is significant ($p = 0.02$, the first $p = 0.06$). In total MGLRU took 6.34~s longer than classic LRU.
+
+The schedule used MGLRU in the two Zipf phases and classic LRU in the others. It gained in the Zipf
+phases but took 1.00~s longer than static classic in the file loop, and ended level with it ($+0.09$~s, CI
+$-1.53$ to $1.71$). With an interval this wide, a gain or loss of about a second cannot be ruled out. The online
+switcher changed design four times per run and was slower than static classic in all ten seeds, by
+2.61~s on average (CI 1.39 to 3.83, Holm-adjusted $p = 0.004$). As in K3, choosing the right static
+design was at least as good as switching.
+
+\subsection{Request latency during the toggle (R5f)}
+\label{sec:r5f}
+
+K2 timed the toggle in an idle guest. In R5f a client sent 2,000 requests per second, each touching 16
+pages of an anonymous region 1.25 times the size of the cgroup limit, while a second thread kept reading
+a 1~GiB file range. Latency counts from the scheduled send time, so a stall is charged to every request
+it delays. The setting changed after 10 of 20 seconds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/r5f_latency.pdf}
+\caption{Slowest request in each 100~ms interval, median of 20 guests (log scale). The gray line is a
+guest that stayed in the starting design.}
+\label{fig:r5f}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Request latency within half a second of the toggle against a guest that stayed in the starting
+design (R5f). Geometric means over 20 fresh guests per condition; Welch tests on log latency, Holm's
+correction over the eight rows.}
+\label{tab:r5f}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tables/r5f.tex}}
+\end{table}
+
+The toggle was visible in every condition (Table~\ref{tab:r5f}, Figure~\ref{fig:r5f}). With a 2~GiB
+limit, the change from classic to MGLRU raised the p99 latency from 1.02 to 26.17~ms and the slowest
+request from 1.52 to 33.27~ms. The other direction and the smaller limit cost less. The write itself took
+58.3~ms (classic to MGLRU) and 45.7~ms (MGLRU to classic) at 2~GiB, and 13.7 and 11.6~ms at 512~MiB, longer
+than K2 would suggest for this much memory. The spike was over within a fraction of a second. At 2~GiB the
+latency then stayed above the control until the end of the run in both directions, and at 512~MiB a
+second, smaller rise followed one to three seconds after the change to MGLRU. After a toggle the pages
+have moved, but the system is not yet in the state that the new design would have built itself. The
+conditions should be compared only within one starting design: at 2~GiB the file reader of the control
+guests got through about 17 times as much data under classic LRU as under MGLRU, so the background load differs.
+
+\section{Results: scheduled and online switching in Redis (R3, R4b, R5d)}
 \label{sec:r3}
 
 \subsection{Schedules, controllers and effects}
@@ -646,6 +747,37 @@ not on cluster 1, where it ended 9.9 points behind. Single cells in which a cont
 policy should not be read as wins. The largest such lead, 0.64 points on Twitter cluster 8, comes
 from a controller that never switched, so it measures the variation between runs.
 
+\section{Design rules for runtime policy changes}
+\label{sec:design-rules}
+
+The two systems are far apart, an in-memory server and an operating-system kernel, yet the same points
+decide what a change of policy costs in both.
+
+\paragraph{A change of policy is a change of data format}
+When two policies share a field or a list, changing the setting also changes the meaning of data
+already stored. Redis and Valkey skip the conversion, and the cost appears later as misses: 2.4 to 2.5
+points over 100 seconds in our workload. Linux converts everything at once, and the cost appears as a pause.
+
+\paragraph{Readers must know which format they are looking at}
+In Redis the stale field carries no mark of its format, so the new policy misreads it. In Linux, reclaim
+looked only in the lists of one design while pages were still being moved, and killed the workload. The two
+remedies have the same form: our patch keeps one bit per object that names the format, and the
+kernel fix keeps a state that tells reclaim to look in both places.
+
+\paragraph{Convert on access where pauses matter}
+Converting all objects during the change took 1.59~s at four million keys; converting each object when it is next
+read kept the pause below 10~ms and saved nearly as many misses. The price is a format mark per object and a check
+on every read.
+
+\paragraph{Check that the conversion adds information}
+The stale LFU field, read as an LRU clock, still held a useful order, and our first conversion destroyed part of it.
+A conversion should be compared with doing nothing, separately for each direction.
+
+\paragraph{Judge a controller by its switches}
+For the controllers that started in LRU, the starting policy alone put them 2.26 points behind on the
+production traces, about as much as their whole loss or more. A controller that never switches can look good or bad for that reason alone. Reporting the
+starting-policy effect and the switching effect separately shows which it is.
+
 \section{Threats to validity}
 \label{sec:threats}
 
@@ -667,8 +799,13 @@ Cache sizes, request rates and controller parameters are single points, or two i
 traces, fixed before the runs. Other settings could give different magnitudes. The trace replays keep the
 order of requests but compress their timing to a fixed rate. Both Redis clocks follow wall time, so a
 replay at the original speed would see coarser recency and faster counter decay. The K3 workload had no
-phase that favoured MGLRU and could not show a benefit of switching even in principle; R5e was designed
-to include one.
+phase that favoured MGLRU and could not show a benefit of switching even in principle. In R5e two phases
+ran faster under MGLRU, but the possible gain was about one second of 52.
+
+\paragraph{Kernel version}
+R5e and R5f ran on a kernel with a backported fix, K1 to K3 on the unmodified one. We did not repeat K2
+and K3 on the fixed kernel. No run of K1 to K3 was killed. The speed of the host drifted by up to a fifth
+in the hours around R5e. We therefore interleaved the conditions, but the drift still adds to the spread.
 
 \paragraph{Translation constants}
 The LRU$\to$LFU counter mapping (maximum 5) and the lazy sample size (4,096) were chosen once and
@@ -689,20 +826,25 @@ may convert their metadata or keep separate metadata per policy.
 \section{Conclusion}
 \label{sec:conclusion}
 
-A runtime policy switch in Redis inherits the metadata of the old policy unconverted. After an
-LRU to LFU switch that metadata carries no information, and the server misses up to nine points more
-than an LFU server for about a minute; after an LFU to LRU switch it keeps recency at minute
-resolution and does no harm. Translating the metadata at the switch removed about two thirds of the
-LRU to LFU penalty. The lazy variant does this with a pause below 10~ms at four million keys and no
-per-object memory; the eager variant pauses the server for about 1.6~s at that size. Both of our
-LFU to LRU translations were slightly worse than leaving the state alone.
+A policy switch in Redis or Valkey hands the metadata of the old policy to the new one unconverted. After
+an LRU to LFU switch it carries no information, and over the next 100 seconds the servers missed 2.46
+and 2.40 points more than a server that had always run LFU. After an LFU to LRU switch it keeps a useful order and did no
+harm. Translating the metadata at the switch removed 63\% to 66\% of the LRU to LFU penalty, and 67\% to
+68\% with a cache eight times as large. The lazy variant does this with a pause below 10~ms at four million
+keys and no per-object memory; the eager variant pauses the server for 1.59~s. For LFU to LRU, no
+translation we tried was better than leaving the state alone.
 
-Translation made switching pay off on one of twelve workloads, the one with a clean shift of the
-hot set, and it brought oracle schedules closer to the best static policy. It did not make online
-switching better than choosing the right static policy, and on the Linux side, classic LRU
-matched or beat MGLRU in every phase of our kernel workload, so switching had nothing to gain there. The MGLRU
-toggle itself is cheap at about 12~ms per GiB of resident page cache. A controller that simulates
-both policies on a sample of keys did not change this picture. Inherited state explains part
-of why live switching underperforms, but not all of it: in our runs the controllers' decisions cost
-more than the state did. A switch should translate its state, and a controller should switch
-only when the expected gain exceeds the measured cost of switching.
+Less stale state did not make switching worthwhile. On 14 production traces lazy translation lowered the miss
+ratio of a switching schedule by 0.23 points, but that schedule and all five controllers still missed more
+than the better static policy, by 0.42 to 2.23 points. For controllers that started in the wrong policy,
+the start explains most of the loss. On one synthetic workload, a clean shift of the popular keys,
+translation turned a losing switch into a gain of 0.66 points.
+
+In Linux the MGLRU toggle moves the pages at once, at 10 to 12~ms per GiB of page cache in an idle
+guest. Under load it raised the p99 latency around the toggle by a factor of 3 to 26, and on an unmodified 6.6.165
+kernel repeated toggles under memory pressure ended in an out-of-memory kill in 20 of 20 guests; with the
+upstream fix, in none. Neither of our two kernel workloads ran faster with switching than with static classic LRU.
+
+For the workloads we tested, choosing the right static policy was worth more than switching. Where a system does offer the
+switch, it should convert its state, mark what has not been converted yet, and change policy only when
+the expected gain exceeds the cost of the change.

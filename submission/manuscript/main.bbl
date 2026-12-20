@@ -61,25 +61,89 @@ J.~Corbet, The multi-generational {LRU}, LWN.net,
   \url{https://github.com/anoneurx/drift-gating-reproducibility}, traces listed
   in part2/traces/manifest.csv, CC-BY-4.0.
 
+\bibitem{gramacy}
+R.~B. Gramacy, M.~K. Warmuth, S.~A. Brandt, I.~Ari, Adaptive caching by
+  refetching, in: Advances in Neural Information Processing Systems 15 (NIPS
+  2002), 2002, pp. 1489--1496.
+
+\bibitem{dip}
+M.~K. Qureshi, A.~Jaleel, Y.~N. Patt, S.~C. Steely, J.~Emer, Adaptive insertion
+  policies for high performance caching, in: Proceedings of the 34th Annual
+  International Symposium on Computer Architecture (ISCA), 2007, pp. 381--391.
+\newblock \href {https://doi.org/10.1145/1250662.1250709}
+  {\path{doi:10.1145/1250662.1250709}}.
+
 \bibitem{clockpro}
 S.~Jiang, F.~Chen, X.~Zhang, {CLOCK-Pro}: An effective improvement of the
   {CLOCK} replacement, in: Proceedings of the USENIX Annual Technical
   Conference, 2005.
+
+\bibitem{caffeineadaptive}
+G.~Einziger, O.~Eytan, R.~Friedman, B.~Manes, Adaptive software cache
+  management, in: Proceedings of the 19th International Middleware Conference,
+  2018, pp. 94--106.
+\newblock \href {https://doi.org/10.1145/3274808.3274816}
+  {\path{doi:10.1145/3274808.3274816}}.
+
+\bibitem{memcachedproto}
+{Memcached}, Protocol documentation, section ``{LRU} tuning'',
+  \url{https://github.com/memcached/memcached/blob/master/doc/protocol.txt},
+  accessed 2026-12-19.
+
+\bibitem{cacheext}
+T.~Zussman, I.~Zarkadas, J.~Carin, A.~Cheng, H.~Franke, J.~Pfefferle, A.~Cidon,
+  cache\_ext: Customizing the page cache with {eBPF}, in: Proceedings of the
+  ACM SIGOPS 31st Symposium on Operating Systems Principles (SOSP), 2025, pp.
+  462--478.
+\newblock \href {https://doi.org/10.1145/3731569.3764820}
+  {\path{doi:10.1145/3731569.3764820}}.
+
+\bibitem{wumglru}
+M.~Wu, S.~Isaacman, A.~Bhattacharjee, Characterizing emerging page replacement
+  policies for memory-intensive applications, in: Proceedings of the IEEE
+  International Symposium on Workload Characterization (IISWC), 2024, pp.
+  284--294.
+\newblock \href {https://doi.org/10.1109/iiswc63097.2024.00033}
+  {\path{doi:10.1109/iiswc63097.2024.00033}}.
 
 \bibitem{s3fifo}
 J.~Yang, Y.~Zhang, Z.~Qiu, Y.~Yue, R.~Vinayak, {FIFO} queues are all you need
   for cache eviction, in: Proceedings of the 29th ACM Symposium on Operating
   Systems Principles (SOSP), 2023, pp. 130--149.
 
+\bibitem{redissrc}
+{Redis}, Redis 8.0.6 source code,
+  \url{https://download.redis.io/releases/redis-8.0.6.tar.gz}, {SHA-256}
+  6d0a9913887a4972 536f9da226f15758 59c34d8635412916 3260a5f9c6bd4229.
+
+\bibitem{valkeysrc}
+{Valkey}, Valkey 9.2.2 source code,
+  \url{https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz},
+  {SHA-256} 3f9c5968701a17f1 6497f77396e2d1ea 658c65533a455a05
+  84d7d93fb6c072c8.
+
+\bibitem{artifact}
+M.~Qasim, M.~G. Ghouri, H.~Tahir, H.~Ahmad, Runtime policy switching: code,
+  experiment plans and raw results,
+  \url{https://github.com/anoneurx/runtime-policy-switching}, plans tagged
+  \texttt{plan-r5a}, \texttt{plan-r5cd}, \texttt{plan-r5ef} and
+  \texttt{plan-r5g} (2026).
+
 \bibitem{twittercache}
 J.~Yang, Y.~Yue, K.~V. Rashmi, A large scale analysis of hundreds of in-memory
   cache clusters at {Twitter}, in: Proceedings of the 14th USENIX Symposium on
   Operating Systems Design and Implementation (OSDI), 2020, pp. 191--208.
 
-\bibitem{redissrc}
-{Redis}, Redis 8.0.6 source code,
-  \url{https://download.redis.io/releases/redis-8.0.6.tar.gz}, sHA-256
-  6d0a9913887a4972 536f9da226f15758 59c34d8635412916 3260a5f9c6bd4229.
+\bibitem{msr}
+D.~Narayanan, A.~Donnelly, A.~Rowstron, Write off-loading: Practical power
+  management for enterprise storage, in: Proceedings of the 6th USENIX
+  Conference on File and Storage Technologies (FAST), 2008, pp. 253--267.
+
+\bibitem{mglrufix}
+L.~Hou, mm/mglru: fix cgroup {OOM} during {MGLRU} state switching, Linux kernel
+  mailing list, patch v5,
+  \url{https://lkml.iu.edu/hypermail/linux/kernel/2603.2/07589.html}, merged as
+  commit a6a8c087dce0. Accessed 2026-12-19 (2026).
 
 \bibitem{efron}
 B.~Efron, R.~J. Tibshirani, An Introduction to the Bootstrap, Chapman \& Hall,

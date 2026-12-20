@@ -1,6 +1,6 @@
 {
-  "title": "Code and results: What the old policy leaves behind: switching cache policies at runtime in Redis and the Linux kernel",
-  "description": "Code, Redis patch, raw results and manuscript source for a study of what happens to cache-replacement metadata when Redis or Linux changes its policy at runtime. Code: MIT. Results and documentation: CC BY 4.0. Redis patches: licence of Redis 8.0.6.",
+  "title": "Code and results: What the old policy leaves behind: a measurement study of runtime cache-policy switching in Redis, Valkey and Linux",
+  "description": "Code, patches, experiment plans, raw results and manuscript source for a study of what happens to cache-replacement state when Redis, Valkey or Linux changes its policy at runtime. Code: MIT. Results and documentation: CC BY 4.0. Patches to Redis, Valkey and Linux: licence of the patched project.",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -28,6 +28,7 @@
   "keywords": [
     "cache replacement",
     "Redis",
+    "Valkey",
     "MGLRU",
     "Linux memory management",
     "runtime adaptation"

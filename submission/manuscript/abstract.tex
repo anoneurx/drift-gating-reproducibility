@@ -1,14 +1,16 @@
-Redis and Linux both let an operator change the cache replacement policy of a running system, Linux
-by turning the multi-generational LRU (MGLRU) on or off. We study what the old policy leaves behind and when a switch pays off. Redis 8.0.6 does not
-convert per-object metadata. After an LRU to LFU switch every untouched key read a
-frequency of zero, and the server missed up to 8.9 percentage points more than an LFU server for
-about 70 seconds; after an LFU to LRU switch the stale values kept recency order and did no harm.
-A patch that translates the metadata at the switch, with no per-object memory, removed about two
-thirds of the LRU to LFU penalty (1.5 points, 95\% CI 1.5 to 1.6). Its lazy variant pauses the
-server for under 10~ms at four million keys, against 1.6~s for eager translation. Two LFU to LRU
-translations were worse than none. Across twelve workloads, online switching on the
-patched server was 1.3 points worse than the best static policy (CI 0.4 to 2.5). It was better on
-one workload, a shift of the popular keys, where translation turned a loss into a gain. A controller that simulates both policies on sampled keys did not beat static
-either. In a KVM guest the MGLRU toggle cost about 12~ms per GiB of resident page cache, and classic
-LRU matched or beat MGLRU in every phase of our workload. All experiments were specified before
-they were run.
+Redis, Valkey and Linux can change their cache replacement policy while running. We
+measure what the old policy leaves behind, what that costs, and whether switching pays off. Redis
+8.0.6 and Valkey 9.2.2 do not convert per-object metadata. After an LRU to LFU switch, untouched keys
+read a frequency of zero, and over 100 seconds the servers missed 2.46 and 2.40 percentage points
+more than an LFU server. After an LFU to LRU switch the stale values keep a useful order and do no
+harm. A patch that translates the metadata, with no per-object memory, removed 63\% to 66\% of the
+penalty. Its lazy variant pauses the server for under 10~ms at four million keys, against 1.59~s for
+eager translation. On 14 production traces, translation improved a switching schedule by 0.23 points
+(95\% CI 0.08 to 0.37), yet the schedule and five online controllers still missed more than the
+better static policy. In Linux, toggling the multi-generational LRU under load raised the p99 request
+latency around the toggle by a factor of 3 to 26. On an unmodified 6.6 kernel, repeated toggles under
+memory pressure ended in an out-of-memory kill in 20 of 20 guests; with the upstream fix, in
+none. Switching did not beat static classic LRU in either kernel workload. Plans for the main
+experiments were public before the runs. We derive design
+rules: treat a policy change as a change of data format, mark what is not yet converted, and convert
+on access where pauses matter.
