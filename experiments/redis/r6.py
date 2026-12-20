@@ -1,6 +1,6 @@
 """R6 runner (docs/PLAN_R6.md). One line of runs.jsonl per finished run; a repeated call with --resume
 skips the runs that are already there.
-Usage: python -m experiments.redis.r6 traces|synthetic|app [--smoke] [--resume RUN_DIR] [--repeat-slow RUN_DIR]
+Usage: python -m experiments.redis.r6 traces|synthetic|app|replication [--smoke] [--resume RUN_DIR] [--repeat-slow RUN_DIR]
 --repeat-slow runs the invalid runs of a finished block (more than 5% slow windows) once more, in a new directory.
 """
 import argparse
@@ -21,11 +21,12 @@ from .workloads import newtraces, phases
 
 HERE = Path(__file__).resolve().parent
 LRU, LFU = "allkeys-lru", "allkeys-lfu"
+TRACE_DIR = {"traces": newtraces.DIR, "replication": newtraces.DIR.parent / "r7"}
 KEY = ("workload", "cache_fraction", "condition", "seed")
 
 
 def ids_of(which, w):
-    return np.load(newtraces.DIR / f"{w}.npy") if which == "traces" else dense(phases.load_trace(HERE / "traces" / f"{w}.bin"))
+    return np.load(TRACE_DIR[which] / f"{w}.npy") if which in TRACE_DIR else dense(phases.load_trace(HERE / "traces" / f"{w}.bin"))
 
 
 def dense(x):
@@ -87,12 +88,13 @@ def fit_memory(cap, cfg, run_dir, name, base, per_key):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("set", choices=["traces", "synthetic", "app"])
+    ap.add_argument("set", choices=["traces", "synthetic", "app", "replication"])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--resume")
     ap.add_argument("--repeat-slow")
     a = ap.parse_args()
-    cfg = yaml.safe_load((HERE / "configs" / "r6.yaml").read_text())
+    config = HERE / "configs" / ("r7.yaml" if a.set == "replication" else "r6.yaml")      # R7a: docs/PLAN_R7.md
+    cfg = yaml.safe_load(config.read_text())
     s = cfg["sets"][a.set]
     seeds = s.get("seeds", cfg["seeds"])
     if a.resume:
@@ -102,23 +104,23 @@ def main():
         old = Path(a.repeat_slow).resolve()
         assert (old / "DONE").exists()
         run_dir = results.new_run_dir(f"r6_{a.set}_repeat")
-        results.save_config(run_dir, HERE / "configs" / "r6.yaml")
+        results.save_config(run_dir, config)
         cells = json.loads((old / "cells.json").read_text())
         (run_dir / "cells.json").write_text(json.dumps(cells) + "\n")
         metadata.write(run_dir / "metadata.json", metadata.collect(seeds=seeds, extra=dict({
             f"redis_{b}": metadata.redis_build_info(BUILDS / b) for b in ("stock", cfg["patched_build"])}, repeats_of=old.name)))
     else:
-        run_dir = results.new_run_dir(("smoke/" if a.smoke else "") + f"r6_{a.set}")
-        results.save_config(run_dir, HERE / "configs" / "r6.yaml")
+        run_dir = results.new_run_dir(("smoke/" if a.smoke else "") + ("r7_" if a.set == "replication" else "r6_") + a.set)
+        results.save_config(run_dir, config)
         if a.set == "synthetic":
             cells = [[w, None, 41000, s["maxmemory"], None] for w in s["workloads"]]
         else:
-            if a.set == "traces":
-                sel = json.loads((newtraces.DIR / "selection.json").read_text())
+            if a.set in TRACE_DIR:
+                sel = json.loads((TRACE_DIR[a.set] / "selection.json").read_text())
                 (run_dir / "selection.json").write_text(json.dumps(sel, indent=1) + "\n")
                 names = [c["trace"] for c in sel["candidates"] if c["selected"]]
                 for c in sel["candidates"]:
-                    assert not c["selected"] or metadata.sha256_file(newtraces.DIR / f"{c['trace']}.npy") == c["npy_sha256"]
+                    assert not c["selected"] or metadata.sha256_file(TRACE_DIR[a.set] / f"{c['trace']}.npy") == c["npy_sha256"]
             else:
                 names = sorted(p.stem for p in (HERE / "traces").glob("*_s[12]0[12].bin"))
                 assert len(names) == 20
