@@ -1,0 +1,184 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=y before=1 after=1 elapsed_s=0.000003
+CGROUP memory.max=268435456
+SNAP start vmstat workingset_refault_file 0
+SNAP start vmstat workingset_refault_anon 0
+SNAP start vmstat pgscan_kswapd 0
+SNAP start vmstat pgscan_direct 0
+SNAP start vmstat pgsteal_kswapd 0
+SNAP start vmstat pgsteal_direct 0
+SNAP start vmstat pgmajfault 0
+SNAP start vmstat nr_file_pages 1596
+SNAP start vmstat nr_active_file 0
+SNAP start vmstat nr_inactive_file 378
+SNAP start vmstat pgpgin 1561
+SNAP start meminfo Cached_kB 4836
+SNAP start cg workingset_refault_file 0
+SNAP start cg pgscan 0
+SNAP start cg pgsteal 0
+SNAP start cg pgmajfault 0
+SNAP start cg file 0
+SNAP start cg active_file 0
+SNAP start cg inactive_file 0
+SNAP start lru_gen enabled 0x0007
+SNAP start time mono_s 0.62
+MARK phase z1
+CTL t=1.000 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=2.000 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=3.001 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=4.001 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=5.001 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=6.002 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=7.002 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=8.002 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=9.002 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+RES mode=mzipf reads=200000 pages=262144 alpha=1.000 elapsed_s=9.686 sink=0
+SNAP after_z1 vmstat workingset_refault_file 0
+SNAP after_z1 vmstat workingset_refault_anon 0
+SNAP after_z1 vmstat pgscan_kswapd 0
+SNAP after_z1 vmstat pgscan_direct 0
+SNAP after_z1 vmstat pgsteal_kswapd 0
+SNAP after_z1 vmstat pgsteal_direct 0
+SNAP after_z1 vmstat pgmajfault 50486
+SNAP after_z1 vmstat nr_file_pages 52095
+SNAP after_z1 vmstat nr_active_file 0
+SNAP after_z1 vmstat nr_inactive_file 50855
+SNAP after_z1 vmstat pgpgin 203513
+SNAP after_z1 meminfo Cached_kB 206824
+SNAP after_z1 cg workingset_refault_file 0
+SNAP after_z1 cg pgscan 0
+SNAP after_z1 cg pgsteal 0
+SNAP after_z1 cg pgmajfault 50486
+SNAP after_z1 cg file 206798848
+SNAP after_z1 cg active_file 0
+SNAP after_z1 cg inactive_file 206798848
+SNAP after_z1 lru_gen enabled 0x0007
+SNAP after_z1 time mono_s 10.39
+MARK phase scan
+CTL t=10.003 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=11.003 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=12.003 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+CTL t=13.004 rate=0.0 ewma_cur=0.0 ewma_other=0.0 state=mglru
+RES mode=mseq bytes=2147483648 passes=1 elapsed_s=3.616 sink=0
+SNAP after_scan vmstat workingset_refault_file 0
+SNAP after_scan vmstat workingset_refault_anon 0
+SNAP after_scan vmstat pgscan_kswapd 0
+SNAP after_scan vmstat pgscan_direct 0
+SNAP after_scan vmstat pgsteal_kswapd 0
+SNAP after_scan vmstat pgsteal_direct 0
+SNAP after_scan vmstat pgmajfault 50487
+SNAP after_scan vmstat nr_file_pages 64669
+SNAP after_scan vmstat nr_active_file 45542
+SNAP after_scan vmstat nr_inactive_file 17894
+SNAP after_scan vmstat pgpgin 2300909
+SNAP after_scan meminfo Cached_kB 257120
+SNAP after_scan cg workingset_refault_file 0
+SNAP after_scan cg pgscan 763759
+SNAP after_scan cg pgsteal 511783
+SNAP after_scan cg pgmajfault 50487
+SNAP after_scan cg file 258269184
+SNAP after_scan cg active_file 186630144
+SNAP after_scan cg inactive_file 71639040
+SNAP after_scan lru_gen enabled 0x0007
+SNAP after_scan time mono_s 14.08
+MARK phase z2
+CTL t=14.004 rate=115.0 ewma_cur=57.5 ewma_other=0.0 from=mglru toggle_s=0.006086
+CTL t=15.010 rate=254.4 ewma_cur=254.4 ewma_other=57.5 state=classic
+CTL t=16.011 rate=284.9 ewma_cur=269.6 ewma_other=57.5 state=classic
+CTL t=17.011 rate=330.9 ewma_cur=300.3 ewma_other=57.5 state=classic
+CTL t=18.011 rate=1009.7 ewma_cur=655.0 ewma_other=57.5 state=classic
+CTL t=19.011 rate=833.7 ewma_cur=744.3 ewma_other=57.5 from=classic toggle_s=0.006060
+CTL t=20.018 rate=833.7 ewma_cur=445.6 ewma_other=744.3 state=mglru
+CTL t=21.018 rate=829.8 ewma_cur=637.7 ewma_other=744.3 state=mglru
+CTL t=22.018 rate=757.8 ewma_cur=697.7 ewma_other=744.3 state=mglru
+CTL t=23.019 rate=556.9 ewma_cur=627.3 ewma_other=744.3 state=mglru
+CTL t=24.019 rate=658.8 ewma_cur=643.0 ewma_other=744.3 state=mglru
+CTL t=25.019 rate=703.8 ewma_cur=673.4 ewma_other=744.3 state=mglru
+CTL t=26.020 rate=1043.7 ewma_cur=858.5 ewma_other=744.3 state=mglru
+RES mode=mzipf reads=200000 pages=262144 alpha=1.000 elapsed_s=13.278 sink=1
+SNAP after_z2 vmstat workingset_refault_file 8878
+SNAP after_z2 vmstat workingset_refault_anon 0
+SNAP after_z2 vmstat pgscan_kswapd 0
+SNAP after_z2 vmstat pgscan_direct 0
+SNAP after_z2 vmstat pgsteal_kswapd 0
+SNAP after_z2 vmstat pgsteal_direct 0
+SNAP after_z2 vmstat pgmajfault 107263
+SNAP after_z2 vmstat nr_file_pages 63731
+SNAP after_z2 vmstat nr_active_file 21824
+SNAP after_z2 vmstat nr_inactive_file 40669
+SNAP after_z2 vmstat pgpgin 2528013
+SNAP after_z2 meminfo Cached_kB 253368
+SNAP after_z2 cg workingset_refault_file 8878
+SNAP after_z2 cg pgscan 821469
+SNAP after_z2 cg pgsteal 569493
+SNAP after_z2 cg pgmajfault 107263
+SNAP after_z2 cg file 254443520
+SNAP after_z2 cg active_file 89391104
+SNAP after_z2 cg inactive_file 165052416
+SNAP after_z2 lru_gen enabled 0x0007
+SNAP after_z2 time mono_s 27.46
+MARK phase loop
+CTL t=27.020 rate=655.8 ewma_cur=757.2 ewma_other=744.3 state=mglru
+CTL t=28.020 rate=61839.3 ewma_cur=31298.2 ewma_other=744.3 from=mglru toggle_s=0.005979
+CTL t=29.027 rate=154529.9 ewma_cur=77637.1 ewma_other=31298.2 state=classic
+RES mode=mseq bytes=402653184 passes=4 elapsed_s=2.337 sink=0
+SNAP after_loop vmstat workingset_refault_file 261914
+SNAP after_loop vmstat workingset_refault_anon 0
+SNAP after_loop vmstat pgscan_kswapd 0
+SNAP after_loop vmstat pgscan_direct 0
+SNAP after_loop vmstat pgsteal_kswapd 0
+SNAP after_loop vmstat pgsteal_direct 0
+SNAP after_loop vmstat pgmajfault 107299
+SNAP after_loop vmstat nr_file_pages 65558
+SNAP after_loop vmstat nr_active_file 22897
+SNAP after_loop vmstat nr_inactive_file 41444
+SNAP after_loop vmstat pgpgin 3933421
+SNAP after_loop meminfo Cached_kB 260676
+SNAP after_loop cg workingset_refault_file 261915
+SNAP after_loop cg pgscan 1389416
+SNAP after_loop cg pgsteal 919008
+SNAP after_loop cg pgmajfault 107299
+SNAP after_loop cg file 261967872
+SNAP after_loop cg active_file 93786112
+SNAP after_loop cg inactive_file 168181760
+SNAP after_loop lru_gen enabled 0x0000
+SNAP after_loop time mono_s 29.88
+MARK phase z3
+CTL t=30.027 rate=36456.8 ewma_cur=57046.9 ewma_other=31298.2 state=classic
+CTL t=31.027 rate=1239.7 ewma_cur=29143.3 ewma_other=31298.2 state=classic
+CTL t=32.027 rate=1230.6 ewma_cur=15187.0 ewma_other=31298.2 state=classic
+CTL t=33.028 rate=1187.7 ewma_cur=8187.3 ewma_other=31298.2 state=classic
+CTL t=34.028 rate=1247.7 ewma_cur=4717.5 ewma_other=31298.2 state=classic
+CTL t=35.028 rate=1232.6 ewma_cur=2975.1 ewma_other=31298.2 state=classic
+CTL t=36.029 rate=1226.6 ewma_cur=2100.9 ewma_other=31298.2 state=classic
+CTL t=37.029 rate=1105.7 ewma_cur=1603.3 ewma_other=31298.2 state=classic
+CTL t=38.033 rate=1999.7 ewma_cur=1801.5 ewma_other=31298.2 state=classic
+CTL t=39.037 rate=1985.0 ewma_cur=1893.3 ewma_other=31298.2 state=classic
+RES mode=mzipf reads=200000 pages=262144 alpha=1.000 elapsed_s=10.649 sink=0
+SNAP after_z3 vmstat workingset_refault_file 277142
+SNAP after_z3 vmstat workingset_refault_anon 0
+SNAP after_z3 vmstat pgscan_kswapd 0
+SNAP after_z3 vmstat pgscan_direct 0
+SNAP after_z3 vmstat pgsteal_kswapd 0
+SNAP after_z3 vmstat pgsteal_direct 0
+SNAP after_z3 vmstat pgmajfault 161120
+SNAP after_z3 vmstat nr_file_pages 64182
+SNAP after_z3 vmstat nr_active_file 18537
+SNAP after_z3 vmstat nr_inactive_file 44413
+SNAP after_z3 vmstat pgpgin 4148705
+SNAP after_z3 meminfo Cached_kB 255172
+SNAP after_z3 cg workingset_refault_file 277145
+CTL t=40.042 rate=1955.0 ewma_cur=1924.1 ewma_other=31298.2 state=classic
+SNAP after_z3 cg pgscan 1444621
+SNAP after_z3 cg pgsteal 974213
+SNAP after_z3 cg pgmajfault 161120
+SNAP after_z3 cg file 256299008
+SNAP after_z3 cg active_file 75943936
+SNAP after_z3 cg inactive_file 180355072
+SNAP after_z3 lru_gen enabled 0x0000
+SNAP after_z3 time mono_s 40.61
+CTL t=41.045 rate=0.0 ewma_cur=962.1 ewma_other=31298.2 state=classic
+RES mode=ctl switches=3
+GUEST_EXIT status=0
+[   41.711353] reboot: Power down

@@ -1,0 +1,20 @@
+12199:C 20 Dec 2026 15:42:25.666 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+12199:C 20 Dec 2026 15:42:25.666 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+12199:C 20 Dec 2026 15:42:25.666 * Redis version=8.0.6, bits=64, commit=e17cdc3a, modified=0, pid=12199, just started
+12199:C 20 Dec 2026 15:42:25.666 * Configuration loaded
+12199:M 20 Dec 2026 15:42:25.667 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+12199:M 20 Dec 2026 15:42:25.667 * monotonic clock: POSIX clock_gettime
+12199:M 20 Dec 2026 15:42:25.668 * Running mode=standalone, port=37291.
+12199:M 20 Dec 2026 15:42:25.669 * Server initialized
+12199:M 20 Dec 2026 15:42:25.669 * Ready to accept connections tcp
+12199:M 20 Dec 2026 15:42:35.701 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3083 usec
+12199:M 20 Dec 2026 15:42:58.715 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 5 usec
+12199:M 20 Dec 2026 15:43:13.706 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3090 usec
+12199:M 20 Dec 2026 15:43:36.711 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 4 usec
+12199:M 20 Dec 2026 15:43:39.716 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3193 usec
+12199:M 20 Dec 2026 15:44:10.718 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 4 usec
+12199:M 20 Dec 2026 15:44:21.715 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3992 usec
+12199:M 20 Dec 2026 15:44:39.708 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 6 usec
+12199:M 20 Dec 2026 15:44:45.714 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 4271 usec
+12199:M 20 Dec 2026 15:44:55.729 * User requested shutdown...
+12199:M 20 Dec 2026 15:44:55.729 # Redis is now ready to exit, bye bye...

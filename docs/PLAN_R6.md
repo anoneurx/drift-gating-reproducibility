@@ -86,3 +86,9 @@ whether the sign and rough size of the effects hold, not whether the numbers are
   ran next to each other in time) have more than 5% of their windows below 95% of the rate. They are invalid under the pacing rule and are repeated once,
   in their own directory with the same memory limits (`--repeat-slow`). The invalid runs stay in the repository.
   Logged before the repeat; R6 had already been analysed once with them, and its pooled result was known.
+- 2026-12-20, R6d: while both blocks ran, unrelated programs on the same machine (web builds, type checks, a headless browser) used
+  more than one processor in 16 of 28 (K2) and 15 of 31 (K3) load samples, see `results/r6/k2_fix.environment.jsonl` and
+  `k3_fix.environment.jsonl`. Both blocks measure time, so both are repeated in full, whatever they show, once these programs use less than
+  half a processor for five minutes. The first blocks stay in the repository and are reported as disturbed. Logged before the repeat, after the
+  first blocks had been read. In R6b and R6c the same programs ran; these blocks measure miss ratios, and all runs used (after the
+  repeat in R6c) pass the pacing rule.

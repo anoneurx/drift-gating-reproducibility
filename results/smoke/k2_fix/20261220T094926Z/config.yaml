@@ -1,0 +1,17 @@
+# K2 cost of the lru_gen toggle. Fixed before the first measured run (2026-12-18).
+repetitions: 10
+guest: {mem_mb: 6144, smp: 2}
+data_file_bytes: 4831838208
+page_cache_gib: [0.25, 0.5, 1, 2, 4]
+# Each run boots a fresh guest (empty page cache), sets the start design, reads the first
+# page_cache_gib of data.bin with read() to fill the page cache, checks the resident size,
+# then either toggles (switched conditions) or not (controls), and re-reads the same range once.
+# Runtime excess = re-read time after the toggle minus the re-read time of the control that starts
+# in the same design; refaults = workingset_refault_file during the re-read.
+conditions:
+  - {name: mglru_to_classic, start: y, toggle: n}
+  - {name: classic_to_mglru, start: n, toggle: y}
+  - {name: control_mglru,    start: y, toggle: null}
+  - {name: control_classic,  start: n, toggle: null}
+min_resident_fraction: 0.95       # fill must leave at least this share of the range cached
+bootstrap_seed: 20261218
