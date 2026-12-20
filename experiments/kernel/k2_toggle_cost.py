@@ -87,12 +87,16 @@ def main(argv=None):
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--reps", type=int)
     ap.add_argument("--sizes", type=float, nargs="*")
+    ap.add_argument("--kernel", choices=["swap-mglrufix"], help="kernel with the upstream fix (R6k); default: unmodified")
     args = ap.parse_args(argv)
+    if args.kernel:
+        vm.BZIMAGE = vm.KDIR / "build/out" / f"bzImage-{args.kernel}"
+        vm.BUILD_INFO = vm.KDIR / "build/out" / f"BUILD_INFO-{args.kernel}"
     cfg = yaml.safe_load(CONFIG.read_text())
     reps = args.reps or cfg["repetitions"]
     sizes = args.sizes or cfg["page_cache_gib"]
     cfg["page_cache_gib"] = sizes
-    run_dir = results.new_run_dir("smoke/k2" if args.smoke else "k2")
+    run_dir = results.new_run_dir(("smoke/" if args.smoke else "") + ("k2_fix" if args.kernel else "k2"))
     (run_dir / "console").mkdir()
     results.save_config(run_dir, CONFIG)
     vm.build_initramfs()

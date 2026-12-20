@@ -44,10 +44,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--seeds", type=int, nargs="*")
+    ap.add_argument("--kernel", choices=["swap-mglrufix"], help="kernel with the upstream fix (R6k); default: unmodified")
     args = ap.parse_args(argv)
+    if args.kernel:
+        vm.BZIMAGE = vm.KDIR / "build/out" / f"bzImage-{args.kernel}"
+        vm.BUILD_INFO = vm.KDIR / "build/out" / f"BUILD_INFO-{args.kernel}"
     cfg = yaml.safe_load(CONFIG.read_text())
     seeds = args.seeds or cfg["seeds"]
-    run_dir = results.new_run_dir("smoke/k3" if args.smoke else "k3")
+    run_dir = results.new_run_dir(("smoke/" if args.smoke else "") + ("k3_fix" if args.kernel else "k3"))
     (run_dir / "console").mkdir()
     results.save_config(run_dir, CONFIG)
     vm.build_initramfs()
