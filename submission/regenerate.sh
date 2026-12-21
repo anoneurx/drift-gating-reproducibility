@@ -18,7 +18,10 @@ $P -m experiments.verify_r6
 $P -m experiments.r7_analysis "$(last r7_replication)" > /dev/null
 $P -m experiments.r7_analysis r7b "$(last r7b_arm_redis)" "$(last r7b_arm_valkey)" "$(last r7b_x86_valkey)" > /dev/null
 $P -m experiments.verify_r7
+$P -m experiments.r8_analysis "$(last r8_fresh)" > /dev/null
+$P -m experiments.r8_analysis r8b "$(last r8b)" > /dev/null
+$P -m experiments.verify_r8
 $P submission/make_tables.py
 $P submission/make_figures.py
 $P submission/check_numbers.py
-git diff --stat -- results/r5 results/r6 results/r7   # empty if the saved analysis files are what the raw data gives
+git diff --stat -- results/r5 results/r6 results/r7 results/r8   # empty if the saved analysis files are what the raw data gives

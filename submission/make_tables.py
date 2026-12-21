@@ -186,7 +186,19 @@ def tab_r7b():
     write("r7b", "lrrrr", rows)
 
 
-TABLES = [tab_r5ab, tab_synthetic, tab_traces, tab_controllers, tab_k3, tab_r5e, tab_r5f, tab_r6, tab_r7, tab_r7b]
+def tab_r8():
+    s = js("results/r8/r8a.json")
+    names = {"ledger5_from_lfu": "Ledger, price 0.05", "ledger_from_lfu": "Ledger, price 0.10", "static_lfu": "Always LFU", "static_lru": "Always LRU"}
+    rows = [r" & Behind the better static & Worst cell & Price 0.05 minus this & $p_{\mathrm{Holm}}$ \\", r"\midrule"]
+    for c, n in names.items():
+        m = s["pooled"]["new_minus"].get(c)
+        h = m.get("p_holm") if m else None
+        rows.append(f"{n} & {est(s['pooled']['behind_best'][c])} & {pt(s['pooled']['worst_cell_behind_best'][c])} & "
+                    f"{est(m) if m else DASH} & {DASH if h is None else '$<0.001$' if h < 0.001 else f'{h:.3f}'} \\\\")
+    write("r8", "lrrrr", rows)
+
+
+TABLES = [tab_r5ab, tab_synthetic, tab_traces, tab_controllers, tab_k3, tab_r5e, tab_r5f, tab_r6, tab_r7, tab_r7b, tab_r8]
 
 
 if __name__ == "__main__":

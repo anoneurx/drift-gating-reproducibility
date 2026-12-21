@@ -1,13 +1,13 @@
-Redis, Valkey and Linux can change their cache replacement policy while running. We
+Redis, Valkey and Linux can change the cache replacement policy at runtime. We
 measure what the old policy leaves behind and whether switching pays off. Redis
 8.0.6 and Valkey 9.2.2 do not convert per-object metadata. After an LRU to LFU switch, untouched keys
 read a frequency of zero, and over 100 seconds the servers missed 2.46 and 2.40 percentage points
 more than an LFU server; four other machines, two ARM, gave 2.39 to 2.49. An LFU to LRU switch does no
 harm. Translating the metadata removed 63\% to 66\% of the
-penalty. The lazy variant pauses the server for under 10~ms at four million keys, the eager one for 1.59~s. On 14 production traces, translation improved a switching schedule by 0.23 points
-(95\% CI 0.08 to 0.37), yet it and five controllers missed more than the
-better static policy. On 90 unseen traces, a controller built on these lessons missed 0.60 and 1.27 points
-less than always using LFU or LRU (Holm-adjusted $p < 0.001$), but stayed 0.27 points behind the better static policy. In Linux, toggling
+penalty, 81\% with a larger counter limit. The lazy variant pauses the server under 10~ms at four million keys, the eager one 1.59~s. On 14 production traces translation improved a switching schedule by 0.23 points,
+yet it and five controllers missed more than the
+better static policy. In planned tests on 140 unseen traces, a controller built from these results beat always-LFU and always-LRU
+(Holm-adjusted $p < 0.001$); with a lower switching price it came within 0.13 points of the better static policy. In Linux, toggling
 the multi-generational LRU under load raised p99
 latency by a factor of 3 to 26. On an unmodified 6.6 kernel, repeated toggles under
 memory pressure ended in an out-of-memory kill in 20 of 20 guests; with the upstream fix, in

@@ -48,3 +48,5 @@ R8 chooses each by a search on data that earlier blocks already used, fixes it h
 
 - 2026-12-21, before the tag: the selection module for R8a was started by mistake and stopped within seconds. It had
   fetched no volume (its log and the folder `traces/r8` were empty), so no R8a trace was seen before the tag.
+- 2026-12-21, after the runs: all 800 runs of R8a and all 40 of R8b passed the pacing rule (no slow window), so nothing was
+  repeated. The process logs show no outside program above 10% of a processor. No other deviation.

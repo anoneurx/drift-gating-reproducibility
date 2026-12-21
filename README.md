@@ -13,6 +13,7 @@ The paper studies what happens when a running system changes its cache-eviction 
   (`plan-r5a`, `plan-r5cd`, `plan-r5ef`, `plan-r5g`).
 - `docs/PLAN_R6.md`: plan for R6 (tag `plan-r6`), with deviations.
 - `docs/PLAN_R7.md`: plan for R7 (tag `plan-r7`), with deviations.
+- `docs/PLAN_R8.md`: plan for R8 (tag `plan-r8`), with deviations.
 - `docs/CLAIMS.md`: the numbers of the abstract, the conclusion and the kernel sections with their source files (generated).
 - `docs/REVISION.md`: what changed in the paper and why.
 - `docs/CHECKSUMS.md`: SHA-256 of the source archives, patches and traces.

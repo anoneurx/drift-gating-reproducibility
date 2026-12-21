@@ -12,9 +12,9 @@ program. The authors still have to read and confirm each claim (column "Author")
 | highlights, body | 2.4 to 2.5 points | `results/r5/r5ab.json` | the same two values, rounded | matches | |
 | abstract, conclusion | removed 63% to 66% of the | `results/r5/r5ab.json` | eager and lazy, both servers: saved / penalty | matches | |
 | conclusion | 67% to 68% with a cache eight times | `results/r5/r5c.json` | the same for R5c | matches | |
-| abstract | under 10 ms at four million keys, the eager one for 1.59 s | `results/r2/ (repeat on the idle machine)` | handler time at 4 million keys; slowest lazy mean 7.9 ms | matches | |
+| abstract | under 10 ms at four million keys, the eager one 1.59 s | `results/r2/ (repeat on the idle machine)` | handler time at 4 million keys; slowest lazy mean 7.9 ms | matches | |
 | conclusion | pause below 10 ms at four million keys and no per-object memory; the eager variant pauses the server for 1.59 s | `results/r2/` | as above | matches | |
-| abstract | by 0.23 points (95% CI 0.08 to 0.37) | `results/r5/r5d.json` | schedule, lazy minus unmodified, 14 trace means | matches | |
+| abstract | by 0.23 points, | `results/r5/r5d.json` | schedule, lazy minus unmodified, 14 trace means | matches | |
 | conclusion | ratio of a switching schedule by 0.23 points | `results/r5/r5d.json` | as above | matches | |
 | conclusion | by 0.42 to 2.23 points. For controllers | `results/r5/r5d.json` | five controllers minus better static; lazy schedule 0.49 lies between | matches | |
 | conclusion | into a gain of 0.66 points | `results/r5/starting_effect.json` | window controller on popularity_shift, R3 | matches | |
@@ -36,7 +36,24 @@ program. The authors still have to read and confirm each claim (column "Author")
 | cover letter | gave 2.39 to 2.49 points | `results/r7/r7b.json` | as above | matches | |
 | body | cost 2.49 points for Redis on the Neoverse-V3, 2.39 for Valkey on the Neoverse-N2 and 2.40 for Valkey on the Xeon, and lazy translation saved 1.56 to 1.59 points | `results/r7/r7b.json` | 8 seeds each | matches | |
 | body | All 144 runs kept their rate | `results/r7/r7b.json` | 48 runs x 3 jobs | matches | |
-| abstract | missed 0.60 and 1.27 points less than always using LFU or LRU (Holm-adjusted p < 0.001), but stayed 0.27 points behind | `results/r7/r7a.json` | R7a, 90 trace means, two primary tests | matches | |
+| abstract | In planned tests on 140 unseen traces, a controller built from these results beat always-LFU and always-LRU (Holm-adjusted p < 0.001); with a lower switching price it came within 0.13 points | `results/r7/r7a.json, results/r8/r8a.json` | R7a and R8a: all primary tests against static LFU and LRU p_Holm < 0.001; R8a price 0.05 behind best | matches | |
+| abstract | penalty, 81% with a larger counter limit | `results/r8/r8b.json` | R8b, share of the stale penalty removed, limit 15 | matches | |
+| conclusion | seeds, removed 81% | `results/r8/r8b.json` | as above | matches | |
+| conclusion | On 50 further traces, with a lower switching price chosen by simulation, it missed 1.07 points less than always LFU and 0.63 less than always LRU, and came within 0.13 points of the better static policy, inside the margin of 0.25 | `results/r8/r8a.json` | R8a, 50 trace means, three primary tests; margin fixed in PLAN_R6 | matches | |
+| cover letter | On 50 more traces, with a lower switching price fixed in advance, it again beat both and came within 0.13 points | `results/r8/r8a.json` | as above | matches | |
+| body | removed 63%, 76%, 81%, 77% and 47% of the penalty | `docs/PLAN_R8.md, results/r8_design/` | design run, 3 seeds; values as recorded in the plan | matches | |
+| body | the stale state cost 2.57 points (CI 2.49 to 2.64); lazy translation with limit 5 saved 1.62 of them (63%) and with limit 15 2.08 (81%) | `results/r8/r8b.json` | R8b, 10 seeds | matches | |
+| body | is 0.46 points (CI 0.40 to 0.51, p < 0.001), in favour of 15 on all ten seeds | `results/r8/r8b.json` | primary test | matches | |
+| body | All 40 runs kept their rate. The limit | `results/r8/r8b.json` | count | matches | |
+| body | All 800 runs kept their rate, and LRU was the better static policy in 50 of the 100 cells | `results/r8/r8a.json` | count | matches | |
+| body | missed 0.08 points less than with price 0.10 (CI 0.04 to 0.13, Holm-adjusted p < 0.001, ahead on 35 of 50 traces), 1.07 less than always LFU (CI 0.65 to 1.50, p < 0.001, ahead on 40) and 0.63 less than always LRU (CI 0.27 to 1.00, p < 0.001, ahead on 30) | `results/r8/r8a.json` | primary tests | matches | |
+| body | the Wilcoxon test agrees (p \le 0.01) | `results/r8/r8a.json` | largest Wilcoxon p 0.0097 | matches | |
+| body | It was 0.13 points behind the better static policy of each cell (CI 0.07 to 0.20), and its worst cell 1.14 points, against 10.23 for LFU and 6.61 for LRU | `results/r8/r8a.json` | distance to better static | matches | |
+| body | the upper end of the interval, 0.20, is below the margin of 0.25 | `results/r8/r8a.json` | margin met | matches | |
+| body | It closed 89% of the distance between always LFU and the better static policy, and 83% of that of always LRU | `results/r8/r8a.json` | gap closed | matches | |
+| body | (by 0.99 and 0.55 points, unadjusted p < 0.01), but its interval, 0.13 to 0.31, does not clear | `results/r8/r8a.json` | old price | matches | |
+| body | level with the better static policy (0.03 points, CI -0.06 to 0.11) | `results/r8/r8a.json` | Alibaba, 25 traces | matches | |
+| body | LRU was better in 30 of 50 cells, it was again level with always LRU (-0.18 points, CI -0.52 to 0.15) and 0.24 points behind the better static policy (CI 0.15 to 0.34) | `results/r8/r8a.json` | Tencent, 25 traces | matches | |
 | cover letter | missed 0.60 points less than always using LFU and 1.27 less than always using LRU | `results/r7/r7a.json` | as above | matches | |
 | conclusion | missed 0.60 points less than always LFU and 1.27 less than always LRU | `results/r7/r7a.json` | as above | matches | |
 | conclusion | stayed 0.27 points behind the better static policy | `results/r7/r7a.json` | as above | matches | |
@@ -69,4 +86,4 @@ program. The authors still have to read and confirm each claim (column "Author")
 | body | again the fastest, at 32.84 s. The schedule took 2.53 s longer (CI -0.16 to 4.96) and the online switcher 3.65 s longer (CI 1.23 to 6.52) | `results/k3_fix/` | repeat, fixed kernel | matches | |
 | cover letter | 20 of 20 guests | `results/r5/r5g.json` | unmodified kernel | matches | |
 
-Numbers in the abstract and the conclusion that are not results: 8.0.6 (Redis version); 9.2.2 (Valkey version); 6.6.165 (kernel version); 6.6 (kernel series); 100 (ten 10 s windows after the switch); 14 (number of traces in R5d); 25 (number of traces in R6a); 90 (number of traces in R7a); 0.001 (p-value threshold); 95 (confidence level); 99 (percentile).
+Numbers in the abstract and the conclusion that are not results: 8.0.6 (Redis version); 9.2.2 (Valkey version); 6.6.165 (kernel version); 6.6 (kernel series); 100 (ten 10 s windows after the switch); 14 (number of traces in R5d); 25 (number of traces in R6a); 90 (number of traces in R7a); 50 (number of traces in R8a); 0.25 (margin fixed in PLAN_R6); 5 (counter limit of the paper's patch); 15 (counter limit fixed in PLAN_R8); 0.10 (R6 price); 0.001 (p-value threshold); 95 (confidence level); 99 (percentile).

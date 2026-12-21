@@ -49,8 +49,8 @@ on both servers, repeated on four other machines, two of them ARM (Section~\ref{
 without per-object memory, and its evaluation
 (Sections~\ref{sec:design} and~\ref{sec:r2}).
 \item An evaluation of scheduled and online switching that separates the effect of the policy a
-controller starts in from the effect of its switches, and planned tests on 25 and then 90 further traces of a controller
-designed from its lessons (Section~\ref{sec:r3}, \ref{sec:r6} and~\ref{sec:r7a}).
+controller starts in from the effect of its switches, and planned tests on 25, 90 and 50 further traces of a controller
+designed from its lessons (Section~\ref{sec:r3}, \ref{sec:r6}, \ref{sec:r7a} and~\ref{sec:r8a}).
 \item Measurements of the Linux MGLRU toggle: its duration, the request latency while it runs, static
 against switched designs, and a known race that lets a toggle under memory pressure end in an
 out-of-memory kill, with and without the upstream fix (Section~\ref{sec:kernel}).
@@ -202,7 +202,7 @@ timestamp to $M$ and derives the counter from recency rank, as
 $\mathrm{round}(5\,(1-q))$, where $q$ is the share of keys accessed more recently. The most recent
 keys get 5, the value of a newly created key, so a translated key never outranks a key created
 after the switch; the least recent get 0. The constant 5 was chosen before any measurement and was
-not tuned.
+not tuned; R8 later chose a higher limit by a search and tested it on new seeds (Section~\ref{sec:r8b}).
 
 \paragraph{Eager and lazy}
 The eager variant converts every key during the \texttt{CONFIG SET}, after collecting and sorting
@@ -232,7 +232,10 @@ with its analysis code, and tagged before its first measured run; the tags \text
 on its lessons, tested on traces that no earlier run had used, a second machine, and repeats of weak
 blocks. Its plan is \texttt{docs/PLAN\_R6.md} (tag \texttt{plan-r6}). R7 tested the ledger controller of R6, unchanged, on 90 further
 traces, and repeated the single switch on ARM processors and with Valkey on other machines; its plan is
-\texttt{docs/PLAN\_R7.md} (tag \texttt{plan-r7}), committed before any of these traces was downloaded.
+\texttt{docs/PLAN\_R7.md} (tag \texttt{plan-r7}), committed before any of these traces was downloaded. R8 set two
+parameters that had been fixed without a search, the controller's switching price and the counter limit of translation, by
+simulation and by a small design run on data already used, then tested each once on new data; its plan is
+\texttt{docs/PLAN\_R8.md} (tag \texttt{plan-r8}).
 Table~\ref{tab:experiments} lists the experiments. Deviations were logged with date and reason in
 the result directories. The main ones are: the guest runs Linux 6.6.165, since 6.6.1 does not build
 with the host's compiler; R1 covers both switch directions; R3 uses application traces in place of
@@ -267,6 +270,8 @@ R6d & K2 and K3 on the fixed kernel & 10, 5 & tagged \\
 R6e & One switch, Redis, second machine & 8 & tagged \\
 R7a & 90 further traces, ledger controller unchanged & 2 per trace and size & tagged \\
 R7b & One switch, Redis and Valkey, three cloud hosts & 8 each & tagged \\
+R8a & 50 further traces, ledger controller at two prices & 2 per trace and size & tagged \\
+R8b & One switch, translation with counter limit 15 & 10 & tagged \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -305,6 +310,10 @@ and Alibaba cloud block volumes~\cite{alibabablock}, each list in the order of t
 passed with at least one million requests and at most 0.4 distinct keys per request among the first million,
 which are replayed. Of 151 candidates examined, 90 passed. Cache sizes, rate and memory limit are as in R6a, with
 two seeds per cell.
+
+R8a continues the Tencent and Alibaba lists after the last volume that R7a examined, with the same rule, and takes the
+next 25 of each that pass; of 65 candidates, 50 passed. CloudPhysics was left out, because R6a and R7a had used most of
+its disks. Everything else is as in R7a.
 
 \paragraph{Kernel setup}
 A QEMU/KVM guest ran Linux 6.6.165 with MGLRU built in (on at boot), no swap, a 4.5~GiB data file
@@ -462,6 +471,17 @@ For LFU$\to$LRU, translation made things worse on both servers, by 0.45 points o
 0.66 on Valkey (R2: 0.49 and 0.51). The stale LFU field, read as an LRU clock, keeps recency at
 minute resolution and orders keys of the same minute by frequency. The translation keeps the first
 and drops the second.
+
+\paragraph{A higher counter limit (R8b)}
+\label{sec:r8b}
+The limit of 5 for translated counters was a guess. In a design run on three seeds already used in R5a, LRU$\to$LFU only,
+limits of 5, 10, 15, 20 and 30 removed 63\%, 76\%, 81\%, 77\% and 47\% of the penalty; the plan fixed 15. A limit above 5
+lets the most recently used keys outrank keys that are new after the switch, which is what LFU would have learned for
+the hot keys, while a much higher limit keeps cold keys for too long. With ten new seeds (R8b), the stale state cost 2.57 points
+(CI 2.49 to 2.64); lazy translation with limit 5 saved 1.62 of them (63\%) and with limit 15 2.08 (81\%). The difference
+between the limits, the planned test, is 0.46 points (CI 0.40 to 0.51, $p < 0.001$), in favour of 15 on all ten seeds.
+All 40 runs kept their rate. The limit is now a setting of the patch, \texttt{lru-translate-max}; with its default of 5 the
+patched server behaves as in the rest of this paper.
 
 \subsection{A larger cache}
 \label{sec:r5c}
@@ -691,7 +711,7 @@ have moved, but the system is not yet in the state that the new design would hav
 conditions should be compared only within one starting design: at 2~GiB the file reader of the control
 guests got through about 17 times as much data under classic LRU as under MGLRU, so the background load differs.
 
-\section{Results: scheduled and online switching in Redis (R3, R4b, R5d, R6a to R6c, R7a)}
+\section{Results: scheduled and online switching in Redis (R3, R4b, R5d, R6a to R6c, R7a, R8a)}
 \label{sec:r3}
 
 \subsection{Schedules, controllers and effects}
@@ -903,6 +923,44 @@ Tencent volumes, where LRU was better in 37 of 60 cells, it was level with alway
 controller's value is thus that it does not need to know which kind of workload it serves; it does not beat the policy that
 suits a given workload.
 
+\subsection{A lower switching price, on 50 further traces (R8a)}
+\label{sec:r8a}
+
+The price of 10\% of the cached keys came from a coarse grid in R6. Before R8 we simulated the controller, with the
+Redis-like cache of its ghosts, on the 129 traces of R5d, R6a and R7a. The simulation put the R6 controller 0.21 points
+behind the better static policy on the R7a traces, against 0.27 measured, so it ranks settings but is optimistic. Of the
+prices tried, 0.05 came closest to the better static policy, 0.13 points against 0.17 for 0.10 over all 258 cells; lower
+prices did worse again (0.20 to 0.31). The plan fixed 0.05 and three primary tests on 50 traces that no run had used: the new price
+against the old one, against always LFU and against always LRU, with Holm's correction.
+
+\begin{table}[t]
+\centering
+\caption{R8a, 50 further traces at two cache sizes, laid out as Table~\ref{tab:r6}. Holm's correction over the three
+primary tests.}
+\label{tab:r8}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tables/r8.tex}}
+\end{table}
+
+All 800 runs kept their rate, and LRU was the better static policy in 50 of the 100 cells. All three planned tests are
+significant (Table~\ref{tab:r8}). With price 0.05 the controller missed 0.08 points less than with price 0.10 (CI 0.04 to
+0.13, Holm-adjusted $p < 0.001$, ahead on 35 of 50 traces), 1.07 less than always LFU (CI 0.65 to 1.50, $p < 0.001$, ahead
+on 40) and 0.63 less than always LRU (CI 0.27 to 1.00, $p < 0.001$, ahead on 30); the Wilcoxon test agrees ($p \le 0.01$).
+It was 0.13 points behind the better static policy of each cell (CI 0.07 to 0.20), and its worst cell 1.14 points, against
+10.23 for LFU and 6.61 for LRU. For the first time the upper end of the interval, 0.20, is below the margin of 0.25 that R6a
+set, so on these traces the controller is shown to be within a quarter of a point of knowing the right policy in advance.
+It closed 89\% of the distance between always LFU and the better static policy, and 83\% of that of always LRU. The old
+price also beat both static policies on these traces (by 0.99 and 0.55 points, unadjusted $p < 0.01$), but its interval,
+0.13 to 0.31, does not clear the margin.
+
+The sources again differ. On the Alibaba volumes the controller was level with the better static policy (0.03 points, CI
+$-0.06$ to $0.11$) and ahead of both static policies by about a point. On the Tencent volumes, where LRU was better in 30 of
+50 cells, it was again level with always LRU ($-0.18$ points, CI $-0.52$ to $0.15$) and 0.24 points behind the better static
+policy (CI 0.15 to 0.34). The gain from the lower price is small, a twelfth of a point, and the price was chosen on traces of
+the same collections; what R8a adds is that a controller that is told nothing about the workload can stay within the
+margin.
+
 \section{Design rules for runtime policy changes}
 \label{sec:design-rules}
 
@@ -961,11 +1019,15 @@ running. These blocks measure miss ratios, and all runs we use kept their rate. 
 repeated them once in full when the machine was quieter and report the repeat, but in 8 of its 53 load samples other programs still
 used more than one processor. The disturbed blocks are in the repository; in them static classic was also the fastest. During R7a a web browser was open, and in 206 of 553 load samples
 other programs used more than one processor; all 1,440 runs kept their rate, and the block measures miss ratios only.
+During R8a and R8b the logged process lists show no program besides the experiment's own processes using a large share of a
+processor; all 840 runs kept their rate.
 
 \paragraph{Choice of traces}
 The ledger controller was designed on the traces of R5d and tested on others, but both sets come from the same
 public collections. The 25 traces of R6a are few for an effect this small; R7a added 90 from three
-sources, two of them new, and the result depends on the mix of sources (Section~\ref{sec:r7a}). All are block or
+sources, two of them new, and R8a 50 more from two of them; the result depends on the mix of sources
+(Sections~\ref{sec:r7a} and~\ref{sec:r8a}). The lower price of R8a was chosen by simulation on the traces of R5d, R6a and R7a,
+so only R8a tests it on unseen data. All are block or
 key-value traces replayed without their timing or value sizes.
 
 \paragraph{Workloads}
@@ -982,8 +1044,9 @@ fixed kernel (Section~\ref{sec:r6d}). No run of either was killed. The speed of 
 in the hours around R5e. We therefore interleaved the conditions, but the drift still adds to the spread.
 
 \paragraph{Translation constants}
-The LRU$\to$LFU counter mapping (maximum 5) and the lazy sample size (4,096) were chosen once and
-not varied.
+The lazy sample size (4,096) was chosen once and not varied. The counter limit of the LRU$\to$LFU mapping was 5 in all
+results except R8b; the limit of 15 tested there was chosen on three seeds of one synthetic workload and may not be best
+for other workloads.
 
 \paragraph{Cost of the format flag}
 The patch takes one bit from the object type field, which leaves three bits. Redis 8.0.6 uses seven
@@ -1004,7 +1067,8 @@ A policy switch in Redis or Valkey hands the metadata of the old policy to the n
 an LRU to LFU switch it carries no information, and over the next 100 seconds the servers missed 2.46
 and 2.40 points more than a server that had always run LFU. After an LFU to LRU switch it keeps a useful order and did no
 harm. Translating the metadata at the switch removed 63\% to 66\% of the LRU to LFU penalty, and 67\% to
-68\% with a cache eight times as large. The lazy variant does this with a pause below 10~ms at four million
+68\% with a cache eight times as large; a higher limit for the translated counter, chosen by a search and tested on new
+seeds, removed 81\%. The lazy variant does this with a pause below 10~ms at four million
 keys and no per-object memory; the eager variant pauses the server for 1.59~s. For LFU to LRU, no
 translation we tried was better than leaving the state alone.
 
@@ -1015,7 +1079,9 @@ the start explains most of the loss. On 25 further traces a controller designed 
 the better static policy, which no operator knows in advance. It was closer than always using LFU (0.31) or
 always using LRU (2.25), but the planned tests did not confirm the advantage. On 90 more traces, run with the
 controller unchanged, they did: it missed 0.60 points less than always LFU and 1.27 less than always LRU, though it
-stayed 0.27 points behind the better static policy. On one synthetic workload, a clean shift of the popular keys,
+stayed 0.27 points behind the better static policy. On 50 further traces, with a lower switching price chosen by
+simulation, it missed 1.07 points less than always LFU and 0.63 less than always LRU, and came within 0.13 points of the
+better static policy, inside the margin of 0.25 points fixed in advance. On one synthetic workload, a clean shift of the popular keys,
 translation turned a losing switch into a gain of 0.66 points.
 
 In Linux the MGLRU toggle moves the pages at once, at 10 to 12~ms per GiB of page cache in an idle

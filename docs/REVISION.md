@@ -65,3 +65,11 @@ What was criticised in the first version of the manuscript, and what was done ab
 |---|---|
 | 25 traces too few to settle the controller question | R7a: the unchanged ledger controller on 90 further traces from three sources, with a public plan. Both planned tests pass: it misses 0.60 points less than always LFU and 1.27 less than always LRU. It is still 0.27 points behind the per-cell better static policy, so the margin is missed. Reported beside R6a, not pooled. |
 | Only x86 machines | R7b repeats the switch on two ARM cloud machines (Redis, Valkey) and with Valkey on an Intel machine: same sign and size. |
+
+## Fourth round, 21 December 2026 (R8)
+
+| Concern | Change |
+|---|---|
+| Two parameters set without a search: the controller's switching price and the translated counter limit | R8 chose each on data already used (simulation for the price, three seeds for the limit), fixed them in a public plan, and tested each once on new data. |
+| The controller was not within the margin of the per-cell best | R8a, 50 further Tencent and Alibaba traces: with price 0.05 all three planned tests pass (0.08 points better than price 0.10, 1.07 than always LFU, 0.63 than always LRU), and it is 0.13 points behind the better static policy, upper end 0.20, inside the margin of 0.25. Reported beside R6a and R7a, not pooled. |
+| Translation left a third of the penalty | R8b, ten new seeds: counter limit 15 removes 81% of the LRU to LFU penalty against 63% with limit 5 (0.46 points, p < 0.001). The limit is a setting of the patch; the rest of the paper uses 5. |

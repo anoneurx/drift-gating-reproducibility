@@ -97,6 +97,22 @@ src7 = {k: [100 * x for x in (v["ledger_minus"][c]["mean_diff"], *v["ledger_minu
         for k, v, c in ((k, v, "static_lfu" if k == "cloudphysics" else "static_lru") for k, v in r7["by_source"].items()) if k != "alibaba"}
 ali = max(r7["by_source"]["alibaba"]["ledger_minus"][c]["p"] for c in ("static_lfu", "static_lru"))
 assert all(r7["by_source"]["alibaba"]["ledger_minus"][c]["mean_diff"] < 0 for c in ("static_lfu", "static_lru")) and ali <= 0.006
+r8, r8b = js("results/r8/r8a.json"), js("results/r8/r8b.json")
+R8, SRC8, SRC8B = r8["pooled"], "results/r8/r8a.json", "results/r8/r8b.json"
+assert not r8["pacing"]["slow_runs"] and R8["n_traces"] == 50 and R8["better_than_both"] and R8["lower_price_helps"] and R8["non_inferior"]["holds"]
+assert all(R8["new_minus"][c]["p_holm"] < 0.001 for c in ("ledger_from_lfu", "static_lfu", "static_lru")) and not r8b["slow_runs"] and r8b["new_better"]
+bb8 = {k: [100 * x for x in (v["mean_diff"], *v["t_ci"])] for k, v in R8["behind_best"].items()}
+nm8 = {k: [-100 * x for x in (v["mean_diff"], v["t_ci"][1], v["t_ci"][0])] for k, v in R8["new_minus"].items()}
+om8 = {k: -100 * v["mean_diff"] for k, v in R8["old_minus"].items()}
+assert max(v["p"] for v in R8["old_minus"].values()) < 0.01
+wc8 = {k: 100 * v for k, v in R8["worst_cell_behind_best"].items()}
+s8 = r8["by_source"]
+src8 = {k: [100 * x for x in (v["mean_diff"], *v["t_ci"])] for k, v in (("alibaba", s8["alibaba"]["behind_best"]["ledger5_from_lfu"]),
+        ("tencent", s8["tencent"]["behind_best"]["ledger5_from_lfu"]), ("tencent_lru", s8["tencent"]["new_minus"]["static_lru"]))}
+wil8 = max(R8["new_minus"][c]["wilcoxon_p"] for c in R8["new_minus"])
+sh8 = {k: 100 * v for k, v in r8b["share_removed"].items()}
+b8 = {k: [100 * x for x in (r8b[k]["mean_diff"], *r8b[k]["t_ci"])] for k in ("stale_minus_static", "lazy_minus_stale", "new_minus_stale", "new_minus_lazy")}
+assert r8b["new_minus_lazy"]["seeds_with_same_sign"] == 10 and r8b["new_minus_lazy"]["p"] < 0.001
 m7 = {(j, d, n): [100 * x for x in (v["mean_diff"], *v["t_ci"])] for j, e in r7b.items() for d, g in e["directions"].items() for n, v in g.items()}
 four = sorted([m2[L, "stale_minus_static"][1]] + [m7[j, L, "stale_minus_static"][0] for j in r7b])
 lazy7 = sorted(-m7[j, L, "lazy_minus_stale"][0] for j in r7b)
@@ -116,11 +132,11 @@ CLAIMS = [  # places, text, numbers, source, how
     ([A, C], "removed {}% to {}% of the", [r(min(small), 0), r(max(small), 0)], R5 + "r5ab.json",
      "eager and lazy, both servers: saved / penalty"),
     ([C], "{}% to {}% with a cache eight times", [r(min(large), 0), r(max(large), 0)], R5 + "r5c.json", "the same for R5c"),
-    ([A], "under 10 ms at four million keys, the eager one for {} s", [r(eager4)], "results/r2/ (repeat on the idle machine)",
+    ([A], "under 10 ms at four million keys, the eager one {} s", [r(eager4)], "results/r2/ (repeat on the idle machine)",
      f"handler time at 4 million keys; slowest lazy mean {lazy_max:.1f} ms"),
     ([C], "pause below 10 ms at four million keys and no per-object memory; the eager variant pauses the server for {} s",
      [r(eager4)], "results/r2/", "as above"),
-    ([A], "by {} points (95% CI {} to {})", [r(-100 * tr["mean_diff"]), r(tr_ci[0]), r(tr_ci[1])], R5 + "r5d.json",
+    ([A], "by {} points,", [r(-100 * tr["mean_diff"])], R5 + "r5d.json",
      "schedule, lazy minus unmodified, 14 trace means"),
     ([C], "ratio of a switching schedule by {} points", [r(-100 * tr["mean_diff"])], R5 + "r5d.json", "as above"),
     ([C], "by {} to {} points. For controllers", [r(min(ctrl.values())), r(max(ctrl.values()))], R5 + "r5d.json",
@@ -152,8 +168,31 @@ CLAIMS = [  # places, text, numbers, source, how
     ([B], "cost {} points for Redis on the Neoverse-V3, {} for Valkey on the Neoverse-N2 and {} for Valkey on the Xeon, and lazy translation saved {} to {} points",
      [*(r(m7[j, L, "stale_minus_static"][0]) for j in ("arm_redis", "arm_valkey", "x86_valkey")), r(lazy7[0]), r(lazy7[-1])], "results/r7/r7b.json", "8 seeds each"),
     ([B], "All {} runs kept their rate", [sum(e["runs"] for e in r7b.values())], "results/r7/r7b.json", "48 runs x 3 jobs"),
-    ([A], "missed {} and {} points less than always using LFU or LRU (Holm-adjusted p < 0.001), but stayed {} points behind",
-     [r(lm7["static_lfu"][0]), r(lm7["static_lru"][0]), r(bb7["ledger_from_lfu"][0])], SRC7, "R7a, 90 trace means, two primary tests"),
+    ([A], "In planned tests on {} unseen traces, a controller built from these results beat always-LFU and always-LRU (Holm-adjusted p < 0.001); with a lower switching price it came within {} points",
+     [R7["n_traces"] + R8["n_traces"], r(bb8["ledger5_from_lfu"][0])], SRC7 + ", " + SRC8, "R7a and R8a: all primary tests against static LFU and LRU p_Holm < 0.001; R8a price 0.05 behind best"),
+    ([A], "penalty, {}% with a larger counter limit", [r(sh8["lazy_new"], 0)], SRC8B, "R8b, share of the stale penalty removed, limit 15"),
+    ([C], "seeds, removed {}%", [r(sh8["lazy_new"], 0)], SRC8B, "as above"),
+    ([C], "On {} further traces, with a lower switching price chosen by simulation, it missed {} points less than always LFU and {} less than always LRU, and came within {} points of the better static policy, inside the margin of 0.25",
+     [R8["n_traces"], r(nm8["static_lfu"][0]), r(nm8["static_lru"][0]), r(bb8["ledger5_from_lfu"][0])], SRC8, "R8a, 50 trace means, three primary tests; margin fixed in PLAN_R6"),
+    ([V], "On {} more traces, with a lower switching price fixed in advance, it again beat both and came within {} points", [R8["n_traces"], r(bb8["ledger5_from_lfu"][0])], SRC8, "as above"),
+    ([B], "removed {}%, {}%, {}%, {}% and {}% of the penalty", [r(100 * x, 0) for x in (0.629, 0.763, 0.807, 0.767, 0.466)], "docs/PLAN_R8.md, results/r8_design/", "design run, 3 seeds; values as recorded in the plan"),
+    ([B], "the stale state cost {} points (CI {} to {}); lazy translation with limit 5 saved {} of them ({}%) and with limit 15 {} ({}%)",
+     [*map(r, b8["stale_minus_static"]), r(-b8["lazy_minus_stale"][0]), r(sh8["lazy"], 0), r(-b8["new_minus_stale"][0]), r(sh8["lazy_new"], 0)], SRC8B, "R8b, 10 seeds"),
+    ([B], "is {} points (CI {} to {}, p < 0.001), in favour of 15 on all ten seeds", [r(-b8["new_minus_lazy"][0]), r(-b8["new_minus_lazy"][2]), r(-b8["new_minus_lazy"][1])], SRC8B, "primary test"),
+    ([B], "All {} runs kept their rate. The limit", [r8b["runs"]], SRC8B, "count"),
+    ([B], "All {} runs kept their rate, and LRU was the better static policy in {} of the {} cells", [r8["pacing"]["runs"], R8["cells_lru_better"], R8["cells"]], SRC8, "count"),
+    ([B], "missed {} points less than with price 0.10 (CI {} to {}, Holm-adjusted p < 0.001, ahead on {} of 50 traces), {} less than always LFU (CI {} to {}, p < 0.001, ahead on {}) and {} less than always LRU (CI {} to {}, p < 0.001, ahead on {})",
+     [x for c in ("ledger_from_lfu", "static_lfu", "static_lru") for x in (*map(r, nm8[c]), R8["new_minus"][c]["traces_better"])], SRC8, "primary tests"),
+    ([B], "the Wilcoxon test agrees (p \\le {})", [r(0.01) if wil8 <= 0.01 else r(wil8)], SRC8, f"largest Wilcoxon p {wil8:.4f}"),
+    ([B], "It was {} points behind the better static policy of each cell (CI {} to {}), and its worst cell {} points, against {} for LFU and {} for LRU",
+     [*map(r, bb8["ledger5_from_lfu"]), *(r(wc8[c]) for c in ("ledger5_from_lfu", "static_lfu", "static_lru"))], SRC8, "distance to better static"),
+    ([B], "the upper end of the interval, {}, is below the margin of 0.25", [r(bb8["ledger5_from_lfu"][2])], SRC8, "margin met"),
+    ([B], "It closed {}% of the distance between always LFU and the better static policy, and {}% of that of always LRU",
+     [r(100 * R8["gap_closed"]["static_lfu"], 0), r(100 * R8["gap_closed"]["static_lru"], 0)], SRC8, "gap closed"),
+    ([B], "(by {} and {} points, unadjusted p < 0.01), but its interval, {} to {}, does not clear", [r(om8["static_lfu"]), r(om8["static_lru"]), r(bb8["ledger_from_lfu"][1]), r(bb8["ledger_from_lfu"][2])], SRC8, "old price"),
+    ([B], "level with the better static policy ({} points, CI -{} to {})", [r(src8["alibaba"][0]), r(-src8["alibaba"][1]), r(src8["alibaba"][2])], SRC8, "Alibaba, 25 traces"),
+    ([B], "LRU was better in {} of 50 cells, it was again level with always LRU (-{} points, CI -{} to {}) and {} points behind the better static policy (CI {} to {})",
+     [s8["tencent"]["cells_lru_better"], r(-src8["tencent_lru"][0]), r(-src8["tencent_lru"][1]), r(src8["tencent_lru"][2]), *map(r, src8["tencent"])], SRC8, "Tencent, 25 traces"),
     ([V], "missed {} points less than always using LFU and {} less than always using LRU", [r(lm7["static_lfu"][0]), r(lm7["static_lru"][0])], SRC7, "as above"),
     ([C], "missed {} points less than always LFU and {} less than always LRU", [r(lm7["static_lfu"][0]), r(lm7["static_lru"][0])], SRC7, "as above"),
     ([C], "stayed {} points behind the better static policy", [r(bb7["ledger_from_lfu"][0])], SRC7, "as above"),
@@ -203,7 +242,7 @@ CLAIMS = [  # places, text, numbers, source, how
 ]
 STATIC = {  # numbers that are not results
     "8.0.6": "Redis version", "9.2.2": "Valkey version", "6.6.165": "kernel version", "6.6": "kernel series",
-    "100": "ten 10 s windows after the switch", "14": "number of traces in R5d", "25": "number of traces in R6a", "90": "number of traces in R7a", "0.001": "p-value threshold", "95": "confidence level", "99": "percentile",
+    "100": "ten 10 s windows after the switch", "14": "number of traces in R5d", "25": "number of traces in R6a", "90": "number of traces in R7a", "50": "number of traces in R8a", "0.25": "margin fixed in PLAN_R6", "5": "counter limit of the paper's patch", "15": "counter limit fixed in PLAN_R8", "0.10": "R6 price", "0.001": "p-value threshold", "95": "confidence level", "99": "percentile",
 }
 
 

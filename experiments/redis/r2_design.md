@@ -39,7 +39,8 @@ read in its own format: LRU `(T − lru) mod 2^24` seconds; LFU `(M − ldt) mod
   keys with a strictly smaller idle time (0 for the most recent key) and `LFU_TRANSLATE_MAX` =
   `LFU_INIT_VAL` = 5. Most recent keys get 5, the same as a new key, so a translated key never
   outranks a key created after the switch; the oldest get 0. Recency order is kept in six levels.
-  The value 5 is a choice made without data; other values were not tried.
+  The value 5 is a choice made without data; other values were not tried here. R8 (`docs/PLAN_R8.md`) later searched
+  the limit and tested 15 on new seeds; the patch v4 makes it a setting, `lru-translate-max`.
 
 ## Eager
 

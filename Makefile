@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 r5 r6 r7 paper all
+.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 r5 r6 r7 r8 paper all
 
 setup:
 	python3 -m venv .venv
@@ -11,6 +11,7 @@ redis-build:
 	experiments/redis/build.sh patched experiments/redis/patches/r2-translation.diff
 	experiments/redis/build.sh patched2 experiments/redis/patches/r4-translation-v2.diff
 	experiments/redis/build.sh patched3 experiments/redis/patches/r5-redis-translation-v3.diff
+	experiments/redis/build.sh patched4 experiments/redis/patches/r8-redis-translation-v4.diff
 	experiments/redis/build.sh valkey-stock
 	experiments/redis/build.sh valkey-patched experiments/redis/patches/r5-valkey-translation.diff
 
@@ -71,7 +72,13 @@ r7:
 	$(PY) -m experiments.redis.workloads.moretraces
 	$(PY) -m experiments.redis.r6 replication
 
+# docs/PLAN_R8.md. Design runs: configs/r8_design.yaml
+r8:
+	$(PY) -m experiments.redis.workloads.r8traces
+	$(PY) -m experiments.redis.r2_translation --part A --config experiments/redis/configs/r8b.yaml
+	$(PY) -m experiments.redis.r6 fresh
+
 paper:
 	submission/build.sh
 
-all: r1 r2 r3 k1 k2 k3 r5 r6 r7
+all: r1 r2 r3 k1 k2 k3 r5 r6 r7 r8

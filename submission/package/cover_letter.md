@@ -18,14 +18,15 @@ The main findings are:
 - Redis and Valkey do not convert their per-object metadata. After an LRU to LFU switch they missed
 2.46 and 2.40 percentage points more than a server that had always run LFU, over 100 seconds. Four other machines, two of them with ARM processors, gave 2.39 to 2.49 points.
 
-- A patch that translates the metadata, with no per-object memory, removed 63% to 66% of this. Its
+- A patch that translates the metadata, with no per-object memory, removed 63% to 66% of this, and 81% with a higher limit for the translated counter, tested on new seeds. Its
 lazy variant pauses the server for under 10 ms at four million keys.
 
 - On 14 production traces, neither a switching schedule nor any of five online controllers beat the
 better of the two static policies on average. On 25 further traces, a controller designed from these
 results came within 0.14 points of it, closer than always using either policy, but our planned tests
 did not confirm this advantage. On 90 more traces, with the controller unchanged, they did: it missed 0.60 points less
-than always using LFU and 1.27 less than always using LRU, though it stayed 0.27 points behind the better static policy.
+than always using LFU and 1.27 less than always using LRU, though it stayed 0.27 points behind the better static policy. On 50 more traces, with a lower switching price fixed
+in advance, it again beat both and came within 0.13 points of the better static policy, inside our planned margin of 0.25.
 
 - Toggling the multi-generational LRU in Linux under load raised the p99 request latency around the
 toggle by a factor of 3 to 26. On an unmodified Linux 6.6.165 kernel, repeated toggles under memory
