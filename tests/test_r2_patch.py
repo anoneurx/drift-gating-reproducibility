@@ -178,3 +178,17 @@ def test_v2_lfu_to_lru_keeps_frequency_order():
         assert all(0 <= x <= 121 for x in idles), idles
         assert idles == sorted(idles, reverse=True), list(zip(freqs, idles))
         assert idles[0] > idles[-1]
+
+
+@pytest.mark.skipif(not (BUILDS / "patched4" / "src" / "redis-server").exists(), reason="patched4 build missing")
+@pytest.mark.parametrize("limit", [5, 15])
+def test_r8_counter_limit_setting(limit):
+    """patched4 (R8): lru-translate-max replaces the fixed limit of 5; the default behaves as before."""
+    with _server("patched4", "allkeys-lru", "eager") as s:
+        r = s.client
+        assert r.config_get("lru-translate-max") == {"lru-translate-max": "5"}
+        r.config_set("lru-translate-max", limit)
+        _plant(r, IDLES)
+        r.config_set("maxmemory-policy", "allkeys-lfu")
+        q = [sum(1 for x in IDLES if x < IDLES[i]) / N for i in range(N)]
+        assert _freqs(r, N) == [int((1.0 - q[i]) * limit + 0.5) for i in range(N)]
