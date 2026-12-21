@@ -1,6 +1,6 @@
 """R6 runner (docs/PLAN_R6.md). One line of runs.jsonl per finished run; a repeated call with --resume
 skips the runs that are already there.
-Usage: python -m experiments.redis.r6 traces|synthetic|app|replication [--smoke] [--resume RUN_DIR] [--repeat-slow RUN_DIR]
+Usage: python -m experiments.redis.r6 traces|synthetic|app|replication|fresh [--smoke] [--resume RUN_DIR] [--repeat-slow RUN_DIR]
 --repeat-slow runs the invalid runs of a finished block (more than 5% slow windows) once more, in a new directory.
 """
 import argparse
@@ -21,7 +21,9 @@ from .workloads import newtraces, phases
 
 HERE = Path(__file__).resolve().parent
 LRU, LFU = "allkeys-lru", "allkeys-lfu"
-TRACE_DIR = {"traces": newtraces.DIR, "replication": newtraces.DIR.parent / "r7"}
+TRACE_DIR = {"traces": newtraces.DIR, "replication": newtraces.DIR.parent / "r7", "fresh": newtraces.DIR.parent / "r8"}
+CONFIG = {"replication": "r7.yaml", "fresh": "r8.yaml"}       # R7a: docs/PLAN_R7.md, R8a: docs/PLAN_R8.md
+PREFIX = {"replication": "r7_", "fresh": "r8_"}
 KEY = ("workload", "cache_fraction", "condition", "seed")
 
 
@@ -43,7 +45,7 @@ def controller(cond, cfg, cap, n_ids, rate, seed):
         return rb.Online(start, other, c["warmup"], c["hysteresis"], c["cooldown"])
     if kind == "shadow":
         return rb.Shadow(start, cap, seed=seed, **cfg["shadow"])
-    return Ledger(start, n_ids, rate, seed=seed, **cfg["ledger"])
+    return Ledger(start, n_ids, rate, seed=seed, **cfg[kind])      # "ledger" (R6) or "ledger5" (R8, lower price)
 
 
 def job(a):
@@ -88,12 +90,12 @@ def fit_memory(cap, cfg, run_dir, name, base, per_key):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("set", choices=["traces", "synthetic", "app", "replication"])
+    ap.add_argument("set", choices=["traces", "synthetic", "app", "replication", "fresh"])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--resume")
     ap.add_argument("--repeat-slow")
     a = ap.parse_args()
-    config = HERE / "configs" / ("r7.yaml" if a.set == "replication" else "r6.yaml")      # R7a: docs/PLAN_R7.md
+    config = HERE / "configs" / CONFIG.get(a.set, "r6.yaml")
     cfg = yaml.safe_load(config.read_text())
     s = cfg["sets"][a.set]
     seeds = s.get("seeds", cfg["seeds"])
@@ -110,7 +112,7 @@ def main():
         metadata.write(run_dir / "metadata.json", metadata.collect(seeds=seeds, extra=dict({
             f"redis_{b}": metadata.redis_build_info(BUILDS / b) for b in ("stock", cfg["patched_build"])}, repeats_of=old.name)))
     else:
-        run_dir = results.new_run_dir(("smoke/" if a.smoke else "") + ("r7_" if a.set == "replication" else "r6_") + a.set)
+        run_dir = results.new_run_dir(("smoke/" if a.smoke else "") + PREFIX.get(a.set, "r6_") + a.set)
         results.save_config(run_dir, config)
         if a.set == "synthetic":
             cells = [[w, None, 41000, s["maxmemory"], None] for w in s["workloads"]]
