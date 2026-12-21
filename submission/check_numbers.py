@@ -86,6 +86,21 @@ assert pop["online_patched"]["total"]["mean_diff"] < 0 < pop["online_stock"]["to
 assert all(x > 0 for x in tot.values()) and e5["better_static"] == "static_classic"
 assert onl["seeds_with_same_sign"] == 10
 assert lazy_max < 10, lazy_max
+r7, r7b = js("results/r7/r7a.json"), js("results/r7/r7b.json")
+R7, SRC7 = r7["pooled"], "results/r7/r7a.json"
+assert not r7["pacing"]["slow_runs"] and R7["n_traces"] == 90 and R7["better_than_both"] and not R7["non_inferior"]["holds"]
+assert all(R7["ledger_minus"][c]["p_holm"] < 0.001 for c in ("static_lfu", "static_lru")) and not any(e["slow_runs"] for e in r7b.values())
+bb7 = {k: [100 * x for x in (v["mean_diff"], *v["t_ci"])] for k, v in R7["behind_best"].items()}
+lm7 = {k: [-100 * x for x in (v["mean_diff"], v["t_ci"][1], v["t_ci"][0])] for k, v in R7["ledger_minus"].items()}
+wc7 = {k: 100 * v for k, v in R7["worst_cell_behind_best"].items()}
+src7 = {k: [100 * x for x in (v["ledger_minus"][c]["mean_diff"], *v["ledger_minus"][c]["t_ci"])]
+        for k, v, c in ((k, v, "static_lfu" if k == "cloudphysics" else "static_lru") for k, v in r7["by_source"].items()) if k != "alibaba"}
+ali = max(r7["by_source"]["alibaba"]["ledger_minus"][c]["p"] for c in ("static_lfu", "static_lru"))
+assert all(r7["by_source"]["alibaba"]["ledger_minus"][c]["mean_diff"] < 0 for c in ("static_lfu", "static_lru")) and ali <= 0.006
+m7 = {(j, d, n): [100 * x for x in (v["mean_diff"], *v["t_ci"])] for j, e in r7b.items() for d, g in e["directions"].items() for n, v in g.items()}
+four = sorted([m2[L, "stale_minus_static"][1]] + [m7[j, L, "stale_minus_static"][0] for j in r7b])
+lazy7 = sorted(-m7[j, L, "lazy_minus_stale"][0] for j in r7b)
+assert all(m7[j, "lfu_to_lru", "stale_minus_static"][2] < 0 < m7[j, "lfu_to_lru", "lazy_minus_stale"][1] for j in r7b)
 
 
 def r(x, n=2):
@@ -132,15 +147,36 @@ CLAIMS = [  # places, text, numbers, source, how
     ([B], "took {} ms (classic to MGLRU) and {} ms (MGLRU to classic) at 2 GiB, and {} and {} ms at 512 MiB",
      [r(tog[f"{z}|{c}"], 1) for z in (2048, 512) for c in ("classic_to_mglru", "mglru_to_classic")], R5 + "r5f.json", "mean write time"),
     ([B], "about {} times as much data", [r(io["control_classic"] / io["control_mglru"], 0)], "results/r5f/", "file reader, control guests"),
-    ([A], "a second machine gave {} for Redis", [r(m2[L, "stale_minus_static"][1])], "results/r6/r6e.json", "8 seeds"),
+    ([A], "four other machines, two ARM, gave {} to {}", [r(four[0]), r(four[-1])], "results/r6/r6e.json, results/r7/r7b.json", "R6e and R7b, 8 seeds each"),
+    ([V], "gave {} to {} points", [r(four[0]), r(four[-1])], "results/r7/r7b.json", "as above"),
+    ([B], "cost {} points for Redis on the Neoverse-V3, {} for Valkey on the Neoverse-N2 and {} for Valkey on the Xeon, and lazy translation saved {} to {} points",
+     [*(r(m7[j, L, "stale_minus_static"][0]) for j in ("arm_redis", "arm_valkey", "x86_valkey")), r(lazy7[0]), r(lazy7[-1])], "results/r7/r7b.json", "8 seeds each"),
+    ([B], "All {} runs kept their rate", [sum(e["runs"] for e in r7b.values())], "results/r7/r7b.json", "48 runs x 3 jobs"),
+    ([A], "missed {} and {} points less than always using LFU or LRU (Holm-adjusted p < 0.001), but stayed {} points behind",
+     [r(lm7["static_lfu"][0]), r(lm7["static_lru"][0]), r(bb7["ledger_from_lfu"][0])], SRC7, "R7a, 90 trace means, two primary tests"),
+    ([V], "missed {} points less than always using LFU and {} less than always using LRU", [r(lm7["static_lfu"][0]), r(lm7["static_lru"][0])], SRC7, "as above"),
+    ([C], "missed {} points less than always LFU and {} less than always LRU", [r(lm7["static_lfu"][0]), r(lm7["static_lru"][0])], SRC7, "as above"),
+    ([C], "stayed {} points behind the better static policy", [r(bb7["ledger_from_lfu"][0])], SRC7, "as above"),
+    ([B], "All {} runs kept their rate. LRU was the better static policy in {} of the {} cells", [f'{r7["pacing"]["runs"]:,}', R7["cells_lru_better"], R7["cells"]], SRC7, "count"),
+    ([B], "missed {} points less than always using LFU (CI {} to {}, Holm-adjusted p < 0.001) and was ahead on {} of the 90 traces",
+     [*map(r, lm7["static_lfu"]), R7["ledger_minus"]["static_lfu"]["traces_better"]], SRC7, "primary test"),
+    ([B], "it missed {} points less than always using LRU (CI {} to {}, p < 0.001) and was ahead on {}",
+     [*map(r, lm7["static_lru"]), R7["ledger_minus"]["static_lru"]["traces_better"]], SRC7, "primary test"),
+    ([B], "better static policy of each cell (CI {} to {}), and its worst cell {} points, against {} for LFU and {} for LRU",
+     [r(bb7["ledger_from_lfu"][1]), r(bb7["ledger_from_lfu"][2]), *(r(wc7[c]) for c in ("ledger_from_lfu", "static_lfu", "static_lru"))], SRC7, "worst cell"),
+    ([B], "the upper end of {} is above 0.25", [r(bb7["ledger_from_lfu"][2])], SRC7, "margin missed"),
+    ([B], "it was {} points ahead of the shadow controller started in LFU (CI {} to {}, unadjusted p = {})",
+     [*map(r, lm7["shadow_from_lfu"]), r(R7["ledger_minus"]["shadow_from_lfu"]["p"], 3)], SRC7, "secondary"),
+    ([B], "it was level with always LFU (-{} points, CI -{} to {})", [r(-src7["cloudphysics"][0]), r(-src7["cloudphysics"][1]), r(src7["cloudphysics"][2])], SRC7, "CloudPhysics, 30 traces"),
+    ([B], "it was level with always LRU (-{} points, CI -{} to {})", [r(-src7["tencent"][0]), r(-src7["tencent"][1]), r(src7["tencent"][2])], SRC7, "Tencent, 30 traces"),
+    ([B], "where LFU was better in {} of 60 cells", [60 - r7["by_source"]["cloudphysics"]["cells_lru_better"]], SRC7, "count"),
+    ([B], "where LRU was better in {} of 60 cells", [r7["by_source"]["tencent"]["cells_lru_better"]], SRC7, "count"),
     ([B], "cost {} points there (CI {} to {}), and lazy translation saved {} (CI {} to {})",
      [r(m2[L, n][i]) for n in ("stale_minus_static", "lazy_minus_stale") for i in (1, 0, 2)], "results/r6/r6e.json", "8 seeds"),
     ([B], "by {} points (CI {} to {}), and lazy translation was {} points worse than none (CI {} to {})",
      [r(m2["lfu_to_lru", n][i]) for n in ("stale_minus_static", "lazy_minus_stale") for i in (1, 0, 2)], "results/r6/r6e.json", "8 seeds"),
-    ([A], "came within {} points of it (always LFU: {}, always LRU: {})", [r(bb[c][0]) for c in ("ledger_from_lfu", "static_lfu", "static_lru")],
-     SRC6, "distance to the better static policy, 25 trace means; no primary test significant"),
     ([C], "came within {} points of the better static policy, which no operator knows in advance. It was closer than always using LFU ({}) or always using LRU ({})",
-     [r(bb[c][0]) for c in ("ledger_from_lfu", "static_lfu", "static_lru")], SRC6, "as above"),
+     [r(bb[c][0]) for c in ("ledger_from_lfu", "static_lfu", "static_lru")], SRC6, "distance to the better static policy, 25 trace means; no primary test significant"),
     ([V], "came within {} points", [r(bb["ledger_from_lfu"][0])], SRC6, "as above"),
     ([B], "{} points behind on average (CI {} to {}). Always using LFU was {} points behind and always using LRU {}.",
      [*(r(x) for x in bb["ledger_from_lfu"]), r(bb["static_lfu"][0]), r(bb["static_lru"][0])], SRC6, "as above"),
@@ -167,7 +203,7 @@ CLAIMS = [  # places, text, numbers, source, how
 ]
 STATIC = {  # numbers that are not results
     "8.0.6": "Redis version", "9.2.2": "Valkey version", "6.6.165": "kernel version", "6.6": "kernel series",
-    "100": "ten 10 s windows after the switch", "14": "number of traces in R5d", "25": "number of traces in R6a", "95": "confidence level", "99": "percentile",
+    "100": "ten 10 s windows after the switch", "14": "number of traces in R5d", "25": "number of traces in R6a", "90": "number of traces in R7a", "0.001": "p-value threshold", "95": "confidence level", "99": "percentile",
 }
 
 
@@ -190,7 +226,7 @@ def main():
         "# Claims and their sources", "",
         "Written by `submission/check_numbers.py`. Each number is computed from the result files and searched for in the",
         "text. The analyses themselves are recomputed from the raw runs by `experiments.verify_results` (R1-R4, K1-K3) and",
-        "`experiments.verify_r5` (R5) and `experiments.verify_r6` (R6). Tables and figures are generated and need no entry here. \"Matches\" means checked by",
+        "`experiments.verify_r5` (R5) and `experiments.verify_r6` (R6) and `experiments.verify_r7` (R7). Tables and figures are generated and need no entry here. \"Matches\" means checked by",
         "program. The authors still have to read and confirm each claim (column \"Author\").", "",
         "| Where | Text | Source | How | Program check | Author |", "|---|---|---|---|---|---|",
         *(x + " |" for x in rows), "", "Numbers in the abstract and the conclusion that are not results: "

@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 r5 r6 paper all
+.PHONY: setup redis-build kernel-build test r1 r1-probe r1-eviction r2 r3 k1 k2 k3 r5 r6 r7 paper all
 
 setup:
 	python3 -m venv .venv
@@ -66,7 +66,12 @@ r6:
 	$(PY) -m experiments.kernel.k2_toggle_cost --kernel swap-mglrufix
 	$(PY) -m experiments.kernel.k3_static_vs_switched --kernel swap-mglrufix
 
+# docs/PLAN_R7.md. R7b runs on GitHub: .github/workflows/other-machines.yml
+r7:
+	$(PY) -m experiments.redis.workloads.moretraces
+	$(PY) -m experiments.redis.r6 replication
+
 paper:
 	submission/build.sh
 
-all: r1 r2 r3 k1 k2 k3 r5 r6
+all: r1 r2 r3 k1 k2 k3 r5 r6 r7

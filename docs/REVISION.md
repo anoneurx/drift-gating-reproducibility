@@ -58,3 +58,10 @@ What was criticised in the first version of the manuscript, and what was done ab
 | One machine | R6e repeats the Redis switch on an Intel machine: same result. |
 | Old trace replays missed their rate | R6c repeats all 20 with a client that keeps the rate. |
 | K2 and K3 only on the unmodified kernel | R6d repeats both on the fixed kernel. |
+
+## Third round, 21 December 2026 (R7)
+
+| Concern | Change |
+|---|---|
+| 25 traces too few to settle the controller question | R7a: the unchanged ledger controller on 90 further traces from three sources, with a public plan. Both planned tests pass: it misses 0.60 points less than always LFU and 1.27 less than always LRU. It is still 0.27 points behind the per-cell better static policy, so the margin is missed. Reported beside R6a, not pooled. |
+| Only x86 machines | R7b repeats the switch on two ARM cloud machines (Redis, Valkey) and with Valkey on an Intel machine: same sign and size. |

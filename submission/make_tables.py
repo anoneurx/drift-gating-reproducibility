@@ -163,7 +163,30 @@ def tab_r6():
     write("r6", "lrrrr", rows)
 
 
-TABLES = [tab_r5ab, tab_synthetic, tab_traces, tab_controllers, tab_k3, tab_r5e, tab_r5f, tab_r6]
+def tab_r7():
+    s = js("results/r7/r7a.json")
+    names = {"ledger_from_lfu": "Ledger, from LFU", "static_lfu": "Always LFU", "static_lru": "Always LRU", "shadow_from_lfu": "Shadow, from LFU"}
+    rows = [r" & Behind the better static & Worst cell & Ledger (LFU) minus this & $p_{\mathrm{Holm}}$ \\", r"\midrule"]
+    for c, n in names.items():
+        m = s["pooled"]["ledger_minus"].get(c)
+        h = m.get("p_holm") if m else None
+        rows.append(f"{n} & {est(s['pooled']['behind_best'][c])} & {pt(s['pooled']['worst_cell_behind_best'][c])} & "
+                    f"{est(m) if m else DASH} & {DASH if h is None else '$<0.001$' if h < 0.001 else f'{h:.3f}'} \\\\")
+    write("r7", "lrrrr", rows)
+
+
+def tab_r7b():
+    s = js("results/r7/r7b.json")
+    host = {"arm_redis": "Redis, ARM Neoverse-V3", "arm_valkey": "Valkey, ARM Neoverse-N2", "x86_valkey": "Valkey, Intel Xeon 8573C"}
+    rows = [r" & \multicolumn{2}{c}{LRU$\to$LFU} & \multicolumn{2}{c}{LFU$\to$LRU} \\",
+            r" & Stale minus static & Lazy minus stale & Stale minus static & Lazy minus stale \\", r"\midrule"]
+    for k, n in host.items():
+        d = s[k]["directions"]
+        rows.append(n + "".join(f" & {est(d[x][y])}" for x in ("lru_to_lfu", "lfu_to_lru") for y in ("stale_minus_static", "lazy_minus_stale")) + r" \\")
+    write("r7b", "lrrrr", rows)
+
+
+TABLES = [tab_r5ab, tab_synthetic, tab_traces, tab_controllers, tab_k3, tab_r5e, tab_r5f, tab_r6, tab_r7, tab_r7b]
 
 
 if __name__ == "__main__":

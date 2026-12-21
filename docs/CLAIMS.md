@@ -2,7 +2,7 @@
 
 Written by `submission/check_numbers.py`. Each number is computed from the result files and searched for in the
 text. The analyses themselves are recomputed from the raw runs by `experiments.verify_results` (R1-R4, K1-K3) and
-`experiments.verify_r5` (R5) and `experiments.verify_r6` (R6). Tables and figures are generated and need no entry here. "Matches" means checked by
+`experiments.verify_r5` (R5) and `experiments.verify_r6` (R6) and `experiments.verify_r7` (R7). Tables and figures are generated and need no entry here. "Matches" means checked by
 program. The authors still have to read and confirm each claim (column "Author").
 
 | Where | Text | Source | How | Program check | Author |
@@ -32,11 +32,27 @@ program. The authors still have to read and confirm each claim (column "Author")
 | body | raised the p99 latency from 1.02 to 26.17 ms and the slowest request from 1.52 to 33.27 ms | `results/r5/r5f.json` | geometric means, 2 GiB | matches | |
 | body | took 58.3 ms (classic to MGLRU) and 45.7 ms (MGLRU to classic) at 2 GiB, and 13.7 and 11.6 ms at 512 MiB | `results/r5/r5f.json` | mean write time | matches | |
 | body | about 17 times as much data | `results/r5f/` | file reader, control guests | matches | |
-| abstract | a second machine gave 2.45 for Redis | `results/r6/r6e.json` | 8 seeds | matches | |
+| abstract | four other machines, two ARM, gave 2.39 to 2.49 | `results/r6/r6e.json, results/r7/r7b.json` | R6e and R7b, 8 seeds each | matches | |
+| cover letter | gave 2.39 to 2.49 points | `results/r7/r7b.json` | as above | matches | |
+| body | cost 2.49 points for Redis on the Neoverse-V3, 2.39 for Valkey on the Neoverse-N2 and 2.40 for Valkey on the Xeon, and lazy translation saved 1.56 to 1.59 points | `results/r7/r7b.json` | 8 seeds each | matches | |
+| body | All 144 runs kept their rate | `results/r7/r7b.json` | 48 runs x 3 jobs | matches | |
+| abstract | missed 0.60 and 1.27 points less than always using LFU or LRU (Holm-adjusted p < 0.001), but stayed 0.27 points behind | `results/r7/r7a.json` | R7a, 90 trace means, two primary tests | matches | |
+| cover letter | missed 0.60 points less than always using LFU and 1.27 less than always using LRU | `results/r7/r7a.json` | as above | matches | |
+| conclusion | missed 0.60 points less than always LFU and 1.27 less than always LRU | `results/r7/r7a.json` | as above | matches | |
+| conclusion | stayed 0.27 points behind the better static policy | `results/r7/r7a.json` | as above | matches | |
+| body | All 1,440 runs kept their rate. LRU was the better static policy in 86 of the 180 cells | `results/r7/r7a.json` | count | matches | |
+| body | missed 0.60 points less than always using LFU (CI 0.33 to 0.88, Holm-adjusted p < 0.001) and was ahead on 70 of the 90 traces | `results/r7/r7a.json` | primary test | matches | |
+| body | it missed 1.27 points less than always using LRU (CI 0.76 to 1.77, p < 0.001) and was ahead on 53 | `results/r7/r7a.json` | primary test | matches | |
+| body | better static policy of each cell (CI 0.17 to 0.37), and its worst cell 4.29 points, against 8.58 for LFU and 15.36 for LRU | `results/r7/r7a.json` | worst cell | matches | |
+| body | the upper end of 0.37 is above 0.25 | `results/r7/r7a.json` | margin missed | matches | |
+| body | it was 0.17 points ahead of the shadow controller started in LFU (CI 0.03 to 0.32, unadjusted p = 0.019) | `results/r7/r7a.json` | secondary | matches | |
+| body | it was level with always LFU (-0.03 points, CI -0.40 to 0.35) | `results/r7/r7a.json` | CloudPhysics, 30 traces | matches | |
+| body | it was level with always LRU (-0.14 points, CI -0.48 to 0.21) | `results/r7/r7a.json` | Tencent, 30 traces | matches | |
+| body | where LFU was better in 39 of 60 cells | `results/r7/r7a.json` | count | matches | |
+| body | where LRU was better in 37 of 60 cells | `results/r7/r7a.json` | count | matches | |
 | body | cost 2.45 points there (CI 2.35 to 2.55), and lazy translation saved 1.54 (CI 1.48 to 1.60) | `results/r6/r6e.json` | 8 seeds | matches | |
 | body | by 0.22 points (CI 0.18 to 0.25), and lazy translation was 0.47 points worse than none (CI 0.38 to 0.57) | `results/r6/r6e.json` | 8 seeds | matches | |
-| abstract | came within 0.14 points of it (always LFU: 0.31, always LRU: 2.25) | `results/r6/r6.json` | distance to the better static policy, 25 trace means; no primary test significant | matches | |
-| conclusion | came within 0.14 points of the better static policy, which no operator knows in advance. It was closer than always using LFU (0.31) or always using LRU (2.25) | `results/r6/r6.json` | as above | matches | |
+| conclusion | came within 0.14 points of the better static policy, which no operator knows in advance. It was closer than always using LFU (0.31) or always using LRU (2.25) | `results/r6/r6.json` | distance to the better static policy, 25 trace means; no primary test significant | matches | |
 | cover letter | came within 0.14 points | `results/r6/r6.json` | as above | matches | |
 | body | 0.14 points behind on average (CI 0.02 to 0.27). Always using LFU was 0.31 points behind and always using LRU 2.25. | `results/r6/r6.json` | as above | matches | |
 | body | 1.60 points behind, against 4.16 for LFU and 41.70 for LRU | `results/r6/r6.json` | worst cell | matches | |
@@ -53,4 +69,4 @@ program. The authors still have to read and confirm each claim (column "Author")
 | body | again the fastest, at 32.84 s. The schedule took 2.53 s longer (CI -0.16 to 4.96) and the online switcher 3.65 s longer (CI 1.23 to 6.52) | `results/k3_fix/` | repeat, fixed kernel | matches | |
 | cover letter | 20 of 20 guests | `results/r5/r5g.json` | unmodified kernel | matches | |
 
-Numbers in the abstract and the conclusion that are not results: 8.0.6 (Redis version); 9.2.2 (Valkey version); 6.6.165 (kernel version); 6.6 (kernel series); 100 (ten 10 s windows after the switch); 14 (number of traces in R5d); 25 (number of traces in R6a); 95 (confidence level); 99 (percentile).
+Numbers in the abstract and the conclusion that are not results: 8.0.6 (Redis version); 9.2.2 (Valkey version); 6.6.165 (kernel version); 6.6 (kernel series); 100 (ten 10 s windows after the switch); 14 (number of traces in R5d); 25 (number of traces in R6a); 90 (number of traces in R7a); 0.001 (p-value threshold); 95 (confidence level); 99 (percentile).

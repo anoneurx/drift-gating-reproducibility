@@ -41,4 +41,7 @@ Outcome, intervals and pacing rule as in R6e. The question is whether sign and r
 
 ## Deviations
 
-None yet.
+- 2026-12-21: R7a ran once, 23:47 to 04:24 PKT (20 Dec 18:47 to 23:24 UTC). A web browser of the machine's user stayed
+  open; in 206 of 553 load samples (`results/r7/r7a.environment.jsonl`) other programs used more than one processor.
+  All 1,440 runs passed the pacing rule (three runs had one slow window of 50), so nothing was repeated. Reported in the paper.
+- The heading of R7b names the larger cache, but the job list above has no job for it, and none was run.

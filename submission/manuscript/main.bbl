@@ -61,6 +61,11 @@ J.~Corbet, The multi-generational {LRU}, LWN.net,
   \url{https://github.com/anoneurx/drift-gating-reproducibility}, traces listed
   in part2/traces/manifest.csv, CC-BY-4.0.
 
+\bibitem{linuxsafety}
+M.~Galarraga, C.-A. Lefebvre, J.~Perez-Cerrolaza, J.~A. Pascual, {Linux} for
+  safety-critical systems: A survey, Journal of Systems Architecture 169 (2025)
+  103598.
+
 \bibitem{gramacy}
 R.~B. Gramacy, M.~K. Warmuth, S.~A. Brandt, I.~Ari, Adaptive caching by
   refetching, in: Advances in Neural Information Processing Systems 15 (NIPS
@@ -106,6 +111,11 @@ M.~Wu, S.~Isaacman, A.~Bhattacharjee, Characterizing emerging page replacement
 \newblock \href {https://doi.org/10.1109/iiswc63097.2024.00033}
   {\path{doi:10.1109/iiswc63097.2024.00033}}.
 
+\bibitem{linuxsyscalls}
+M.~Galarraga, C.-A. Lefebvre, J.~Perez-Cerrolaza, J.~A. Pascual, Toward
+  {Linux}-based safety-critical systems: Execution time variability analysis of
+  {Linux} system calls, Journal of Systems Architecture 156 (2024) 103266.
+
 \bibitem{s3fifo}
 J.~Yang, Y.~Zhang, Z.~Qiu, Y.~Yue, R.~Vinayak, {FIFO} queues are all you need
   for cache eviction, in: Proceedings of the 29th ACM Symposium on Operating
@@ -143,6 +153,18 @@ D.~Narayanan, A.~Donnelly, A.~Rowstron, Write off-loading: Practical power
 C.~A. Waldspurger, N.~Park, A.~Garthwaite, I.~Ahmad, Efficient {MRC}
   construction with {SHARDS}, in: Proceedings of the 13th USENIX Conference on
   File and Storage Technologies (FAST), 2015, pp. 95--110.
+
+\bibitem{tencentblock}
+Y.~Zhang, P.~Huang, K.~Zhou, H.~Wang, J.~Hu, Y.~Ji, B.~Cheng, {OSCA}: An
+  online-model based cache allocation scheme in cloud block storage systems,
+  in: Proceedings of the 2020 USENIX Annual Technical Conference (USENIX ATC),
+  2020, pp. 785--798.
+
+\bibitem{alibabablock}
+J.~Li, Q.~Wang, P.~P.~C. Lee, C.~Shi, An in-depth analysis of cloud block
+  storage workloads in large-scale production, in: Proceedings of the 2020 IEEE
+  International Symposium on Workload Characterization (IISWC), 2020, pp.
+  37--47.
 
 \bibitem{mglrufix}
 L.~Hou, mm/mglru: fix cgroup {OOM} during {MGLRU} state switching, Linux kernel
