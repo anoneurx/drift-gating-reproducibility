@@ -87,22 +87,26 @@ def main(argv=None):
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--reps", type=int)
     ap.add_argument("--sizes", type=float, nargs="*")
-    ap.add_argument("--kernel", choices=["swap-mglrufix"], help="kernel with the upstream fix (R6k); default: unmodified")
+    ap.add_argument("--kernel", choices=["swap-mglrufix", "swap-618"], help="kernel with the upstream fix (R6k); default: unmodified")
+    ap.add_argument("--mem", type=int, help="guest memory in MiB (R11 small guest)")
+    ap.add_argument("--smp", type=int)
+    ap.add_argument("--tag", default="", help="suffix of the result directory")
     args = ap.parse_args(argv)
     if args.kernel:
         vm.BZIMAGE = vm.KDIR / "build/out" / f"bzImage-{args.kernel}"
         vm.BUILD_INFO = vm.KDIR / "build/out" / f"BUILD_INFO-{args.kernel}"
     cfg = yaml.safe_load(CONFIG.read_text())
+    cfg["guest"] = {"mem_mb": args.mem or cfg["guest"]["mem_mb"], "smp": args.smp or cfg["guest"]["smp"]}
     reps = args.reps or cfg["repetitions"]
     sizes = args.sizes or cfg["page_cache_gib"]
     cfg["page_cache_gib"] = sizes
-    run_dir = results.new_run_dir(("smoke/" if args.smoke else "") + ("k2_fix" if args.kernel else "k2"))
+    run_dir = results.new_run_dir(("smoke/" if args.smoke else "") + ({None: "k2", "swap-mglrufix": "k2_fix", "swap-618": "k2_618"}[args.kernel] + args.tag))
     (run_dir / "console").mkdir()
     results.save_config(run_dir, CONFIG)
     vm.build_initramfs()
     vm.ensure_data_image(6, cfg["data_file_bytes"], run_dir)
     metadata.write(run_dir / "metadata.json", metadata.collect(
-        extra={"testbed": vm.testbed_info(), "reps": reps, "sizes": sizes}))
+        extra={"testbed": vm.testbed_info(), "reps": reps, "sizes": sizes, "guest": cfg["guest"]}))
     print(f"results -> {run_dir}", flush=True)
     rows = []
     with results.JsonlWriter(run_dir / "runs.jsonl") as w:

@@ -15,7 +15,8 @@ from ..common import metadata, results
 from .host import vm
 
 CONFIG = Path(__file__).resolve().parent / "configs" / "r5e.yaml"
-KERNELS = {n: vm.KDIR / "build" / "out" / f"bzImage-{n}" for n in ("swap", "swap-mglrufix")}
+KERNELS = {n: vm.KDIR / "build" / "out" / f"bzImage-{n}" for n in ("swap", "swap-mglrufix", "swap-618")
+           if (vm.KDIR / "build" / "out" / f"bzImage-{n}").exists()}
 
 
 class GuestKilled(RuntimeError):
@@ -97,10 +98,12 @@ def main():
     ap.add_argument("what", choices=["accept", "phases", "latency", "kills"])
     ap.add_argument("--kernel", choices=list(KERNELS), default="swap-mglrufix")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--reps", type=int, help="latency: repetitions (R11; default from the config)")
     a = ap.parse_args()
     cfg = yaml.safe_load(CONFIG.read_text())
     bz = KERNELS[a.kernel]
-    d = results.new_run_dir(("smoke/" if a.smoke else "") + {"accept": "r5e_accept", "phases": "r5e", "latency": "r5f", "kills": "r5g"}[a.what])
+    d = results.new_run_dir(("smoke/" if a.smoke else "") + {"accept": "r5e_accept", "phases": "r5e", "latency": "r5f", "kills": "r5g"}[a.what]
+                            + ("_618" if a.kernel == "swap-618" else ""))
     (d / "console").mkdir()
     results.save_config(d, CONFIG)
     vm.build_initramfs()
@@ -159,12 +162,14 @@ def main():
         elif a.what == "kills":
             for s in cfg["kills"]["seeds"][:1] if a.smoke else cfg["kills"]["seeds"]:
                 for n, b in KERNELS.items():
+                    if (n == "swap-618") != (a.kernel == "swap-618"):
+                        continue
                     r = {"kernel": n, **run_kill_test(cfg, s, b, d / "console" / f"{n}-{s}.log")}
                     w.write(r)
                     print(r, flush=True)
         else:
             q = cfg["latency"]
-            for rep in range(1 if a.smoke else q["repetitions"]):
+            for rep in range(1 if a.smoke else a.reps or q["repetitions"]):
                 for z in q["sizes"]:
                     for c, (start, val) in q["conditions"].items():
                         s = prologue(cfg, start, z["cgroup_mib"]) + [

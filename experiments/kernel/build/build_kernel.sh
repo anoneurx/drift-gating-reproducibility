@@ -11,8 +11,10 @@ KDIR=$(pwd)
 # ./build_kernel.sh        -> out/bzImage (no swap; used by K1-K3)
 # ./build_kernel.sh swap   -> out/bzImage-swap (swap and zram; used by the R5 kernel experiments)
 # ./build_kernel.sh swap-mglrufix -> out/bzImage-swap-mglrufix (as swap, plus mglru-switch-fix.patch)
+# ./build_kernel.sh swap-618 -> out/bzImage-swap-618 (as swap, Linux 6.18 longterm, unmodified; R11)
 VAR=${1:+-$1}
 FRAG=kernel${VAR%-mglrufix}.config.fragment
+FRAG=${FRAG/-618/}
 DL=../downloads
 OUT=out
 TOOLS=$KDIR/$OUT/tools
@@ -25,6 +27,10 @@ fetch() {  # url file sha256
 # Kernel hash from https://cdn.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc
 KVER=6.6.165
 KSHA=d843e7bf83dda952fd3630f3eca90130898c96727af8801eaf12b5b27d6b4d08
+if [[ $VAR == *-618 ]]; then
+    KVER=6.18.70
+    KSHA=92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c
+fi
 fetch https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$KVER.tar.xz linux-$KVER.tar.xz $KSHA
 # elfutils: SHA-512 published at https://sourceware.org/elfutils/ftp/0.191/sha512.sum (checked
 # 2026-12-18); SHA-256 of the same file pinned here.
