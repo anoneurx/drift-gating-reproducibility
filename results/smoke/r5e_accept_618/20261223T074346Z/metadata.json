@@ -1,0 +1,44 @@
+{
+  "command_line": "/home/kashie/Projects/runtime-policy-switching/experiments/kernel/r5_kernel.py accept --smoke --kernel swap-618",
+  "cpu_count": 8,
+  "cpu_model": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "cwd": "/home/kashie/Projects/runtime-policy-switching",
+  "host": "edge-01",
+  "host_kernel": "7.1.5+kali-amd64",
+  "mem_total_kib": 30680860,
+  "python": "3.14.7 (main, Sep 13 2026, 08:30:29) [GCC 16.2.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "repo_commit": "2910899a807183c6b30ba20c32135ae0a6aa1558",
+  "repo_dirty_stat": "?? results/smoke/k2_618_small/\n?? results/smoke/k3_618/\n?? results/smoke/r5e_accept_618/\n?? results/smoke/r5f_618/\n?? results/smoke/r5g_618/\n?? simulation/results/cw_confirm/",
+  "seeds": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "testbed": {
+    "bzImage_sha256": "39f9c28a6d44361d06f42da38b3af1eb313f55d09e9d2962bdfb806a3d574f1f",
+    "initramfs_sha256": "50304742a54b994932f49f3f12fec3f6581770f6aeaeccfff26726895eae9299",
+    "kernel": "swap-618",
+    "kernel_build_info": {
+      "swap": "kernel=6.6.165 sha256=d843e7bf83dda952fd3630f3eca90130898c96727af8801eaf12b5b27d6b4d08\nfragment_sha256=84485e376dfabd40d64e5c493255423b40794b9c393d721be7bb22830c7015ca\nbzImage_sha256=401bb85e9f391e0a677827e60e33536565321c7e3124ea88309ba57a1acfa79d\ngcc=gcc (Debian 16.2.0-3) 16.2.0\nbuilt=2026-12-19T06:59:53Z\nCONFIG_LRU_GEN=y\nCONFIG_LRU_GEN_ENABLED=y\n",
+      "swap-618": "kernel=6.18.70 sha256=92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c\nfragment_sha256=84485e376dfabd40d64e5c493255423b40794b9c393d721be7bb22830c7015ca\nbzImage_sha256=39f9c28a6d44361d06f42da38b3af1eb313f55d09e9d2962bdfb806a3d574f1f\ngcc=gcc (Debian 16.2.0-3) 16.2.0\nbuilt=2026-12-23T07:43:08Z\nCONFIG_LRU_GEN=y\nCONFIG_LRU_GEN_ENABLED=y\nCONFIG_LRU_GEN_WALKS_MMU=y\n",
+      "swap-mglrufix": "kernel=6.6.165 sha256=d843e7bf83dda952fd3630f3eca90130898c96727af8801eaf12b5b27d6b4d08\nfragment_sha256=84485e376dfabd40d64e5c493255423b40794b9c393d721be7bb22830c7015ca\npatch=mglru-switch-fix.patch sha256=412b3034dba6396a255968de2414637d00aea0bf470119681a9690941760fff9\nbzImage_sha256=ce0488f50737476b5551262273efb1c3369c6e6c2cd6f9932ad248f04b0002fc\ngcc=gcc (Debian 16.2.0-3) 16.2.0\nbuilt=2026-12-19T22:28:59Z\nCONFIG_LRU_GEN=y\nCONFIG_LRU_GEN_ENABLED=y\n"
+    },
+    "qemu": "QEMU emulator version 11.1.3 (Debian 1:11.1.3+ds-2)",
+    "wl5_c_sha256": "533100fffd10d0074a94df9b5606e2c001ea3a8a582b0c5514f77a01df15487b",
+    "wl_c_sha256": "d51b787e2d17def928df34220042a81a4d3a5e63fa3ae576232f8a3f41706453"
+  },
+  "utc_start": "2026-12-23T07:43:50+00:00"
+}

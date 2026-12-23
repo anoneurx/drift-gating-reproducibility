@@ -1,12 +1,16 @@
 # runtime-policy-switching
 
-Experiments and manuscript for *What the old policy leaves behind: a measurement study of runtime cache-policy switching in Redis, Valkey and Linux*, prepared for the Journal of Systems Architecture.
+Code, plans, raw results and manuscript for *Changing the replacement policy of a running system: cost, safety and metadata translation in Redis, Valkey and Linux*, prepared for the Journal of Systems Architecture. This is the one repository the paper needs: experiments on real systems and the simulation study.
 
 The paper studies what happens when a running system changes its cache-eviction policy in place:
 `maxmemory-policy` changes in Redis 8.0.6 and Valkey 9.2.2, and the Linux MGLRU/classic-LRU toggle.
 
 ## Layout
 
+- `paper/`: source of the combined paper and its supplement, with the scripts that make its tables and figures.
+- `simulation/`: the trace-driven part (simulator, plans, results); see `simulation/README.md`.
+- `docs/PLAN_R9.md`, `docs/PLAN_R10_R13.md` (tag `plan-r10`): throughput during a switch; one switch on production traces,
+  Linux 6.18, the confirmatory C/W test and the repeats on an otherwise unused machine. Results in `results/r9` and `results/r10_r13.json`.
 - `docs/EXPERIMENT_PLAN.md`: plan for R1 to R3 and K1 to K3, with a deviations log. R4 was added later
   and is exploratory.
 - `docs/PLAN_R5.md`: plan for R5, with deviations. Each part was tagged before its first measured run
@@ -19,9 +23,12 @@ The paper studies what happens when a running system changes its cache-eviction 
 - `docs/CHECKSUMS.md`: SHA-256 of the source archives, patches and traces.
 - `experiments/redis/`, `experiments/kernel/`: code, configurations and patches.
 - `results/`: raw results and summaries, with versions and seeds. Start with the README of each block.
-- `submission/`: manuscript source and the submission package.
+- `submission/`: the earlier manuscript on the real systems alone, which the combined paper replaces. Its tables and figures are reused.
 
 ## Reproduce
+
+`experiments/run_r10_r13.sh` runs R10 to R13 (about three hours) and `python -m experiments.r10_analysis` evaluates them.
+`paper/make_tables.py`, `make_figs.py` and `make_r9.py` rebuild the paper's own tables and Figure 3 from saved results.
 
 `make setup redis-build kernel-build test` prepares everything. The experiments take more than a
 day on our laptop: `make r1 r2 r3 k1 k2 k3`, then `make r5 r6`.
@@ -32,11 +39,10 @@ From the saved raw results, without rerunning anything:
   every table and figure and the number check.
 - `submission/build.sh` does the same and builds the PDF and the submission package.
 
-## Related work by the same author
+## Where the simulation part comes from
 
-This repository is separate from the earlier Headroom Audit Protocol (HAP) study
-(`anoneurx/drift-gating-reproducibility`). Some starting code (the Redis replay client and the
-kernel build scripts) comes from there; each copied file says where it came from.
+`simulation/` was imported from `anoneurx/drift-gating-reproducibility`, which stays public with its full history, earlier rounds and
+Zenodo archive. The Redis replay client and the kernel build scripts also started there; each copied file says so.
 
 ## Licence
 

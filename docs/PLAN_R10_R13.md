@@ -56,3 +56,5 @@ Written on 2026-12-23, after R1 to R9 and the simulation study were analysed, an
 
 - Before the tag: smoke tests of the runners. For R12 they covered two traces (12 pairs), whose results were seen; both traces are excluded.
   For R10 they covered the first 200,000 requests of two traces, checked for pacing only; the miss ratios were not looked at.
+- 2026-12-23, after the tag, before the timed blocks: functional smoke tests of the 6.18.70 guests (one repetition each, `results/smoke/`).
+  The one R5g guest among them used seed 201 and was killed, so the outcome of one of the 20 planned guests was seen beforehand.
