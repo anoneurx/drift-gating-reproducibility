@@ -1,0 +1,81 @@
+{
+ "pool": "modern5",
+ "status": "exploratory (C3; not pre-specified)",
+ "n_pairs": 159,
+ "n_traces": 53,
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261210,
+  "cluster": "trace"
+ },
+ "crosscheck_vs_holdout": {
+  "pairs_checked": 0,
+  "mismatches": 0
+ },
+ "live_minus_replay_lossy": {
+  "mean": 0.007336,
+  "ci_low": 0.005006,
+  "ci_high": 0.009931,
+  "pairs_live_worse": 130,
+  "pairs_live_better": 18,
+  "pairs_tied": 11
+ },
+ "gain_vs_best_static_lossy": {
+  "mean": -0.004592,
+  "ci_low": -0.006611,
+  "ci_high": -0.002818
+ },
+ "live_minus_replay_native": {
+  "mean": 0.007306,
+  "ci_low": 0.004983,
+  "ci_high": 0.009894,
+  "pairs_live_worse": 130,
+  "pairs_live_better": 18,
+  "pairs_tied": 11
+ },
+ "gain_vs_best_static_native": {
+  "mean": -0.004562,
+  "ci_low": -0.006576,
+  "ci_high": -0.002794
+ },
+ "recovered_native": {
+  "mean": 2.9e-05,
+  "ci_low": 1.3e-05,
+  "ci_high": 4.9e-05
+ },
+ "share_of_lossy_gap_recovered_native": {
+  "mean": 0.004011,
+  "ci_low": 0.001875,
+  "ci_high": 0.00651
+ },
+ "live_minus_replay_history": {
+  "mean": 0.007303,
+  "ci_low": 0.004982,
+  "ci_high": 0.009899,
+  "pairs_live_worse": 131,
+  "pairs_live_better": 17,
+  "pairs_tied": 11
+ },
+ "gain_vs_best_static_history": {
+  "mean": -0.004559,
+  "ci_low": -0.006607,
+  "ci_high": -0.002767
+ },
+ "recovered_history": {
+  "mean": 3.3e-05,
+  "ci_low": -0.000158,
+  "ci_high": 0.000193
+ },
+ "share_of_lossy_gap_recovered_history": {
+  "mean": 0.00449,
+  "ci_low": -0.023577,
+  "ci_high": 0.027038
+ },
+ "subset_ghost_capable_only": {
+  "n_pairs": 31,
+  "mean_live_minus_replay_lossy": 0.002223,
+  "mean_live_minus_replay_native": 0.002221,
+  "mean_live_minus_replay_history": 0.002497
+ },
+ "pairs_with_switches": 148
+}

@@ -1,0 +1,101 @@
+{
+ "block": "F1 frozen clean rerun",
+ "plan": "PLAN_FROZEN_RUN.md",
+ "started": "2026-12-22T14:25:08+05:00",
+ "git_head": "b2f971242f935efefed0fd50d8adda66b1489122",
+ "git_status_porcelain": [
+  "M submission/Cluster_Computing_Springer/CC_LaTeX_source.zip",
+  " M submission/Cluster_Computing_Springer/CC_manuscript.pdf",
+  " M submission/Cluster_Computing_Springer/source/cc_manuscript.tex",
+  " M submission/Cluster_Computing_Springer/source/make_cc.py",
+  "?? PLAN_FROZEN_RUN.md",
+  "?? \"author guidance/\"",
+  "?? drift_gating_latex_source/main_pomacs.bbl",
+  "?? drift_gating_latex_source/main_pomacs.blg",
+  "?? drift_gating_latex_source/main_pomacs.pdf",
+  "?? drift_gating_latex_source/main_tos.bbl",
+  "?? drift_gating_latex_source/main_tos.blg",
+  "?? drift_gating_latex_source/main_tos.pdf",
+  "?? drift_gating_latex_source/make_tos.py",
+  "?? drift_gating_latex_source/make_tos_bib.py",
+  "?? drift_gating_latex_source/references_tos.bib",
+  "?? reports/strengthening_plan_2026-12-18.md",
+  "?? reproduction/c1_broaden/wak_broaden",
+  "?? reproduction/frozen/",
+  "?? reproduction/holdout/result/",
+  "?? reproduction/redis_study/redis_replay",
+  "?? submission/COMBINED_PAPER_PLAN.md",
+  "?? submission/Cluster_Computing_Springer/CC_LaTeX_source/",
+  "?? submission/Cluster_Computing_Springer/SUBMISSION_FORM_ANSWERS.md",
+  "?? submission/Cluster_Computing_Springer/source/cc_manuscript.blg",
+  "?? submission/Cluster_Computing_Springer/source/cc_manuscript.pdf",
+  "?? submission/JIIR_Elsevier/",
+  "?? submission/JSA_Elsevier/For_Sir/",
+  "?? submission/JSA_Elsevier/JSA_Figure_1.pdf",
+  "?? submission/JSA_Elsevier/JSA_LaTeX_source.zip",
+  "?? submission/JSA_Elsevier/JSA_cover_letter.pdf",
+  "?? submission/JSA_Elsevier/JSA_highlights.docx",
+  "?? submission/JSA_Elsevier/SUBMISSION_FORM_ANSWERS.md",
+  "?? submission/JSA_Elsevier/source/jsa_manuscript.bbl",
+  "?? submission/JSA_Elsevier/source/jsa_manuscript.blg",
+  "?? submission/JSA_Elsevier/source/jsa_manuscript.pdf",
+  "?? submission/JSA_Elsevier/source/jsa_manuscript.spl",
+  "?? submission/NEGATIVE_RESULTS_INVENTORY.md",
+  "?? submission/Performance_Evaluation_Elsevier/",
+  "?? submission/pomacs/",
+  "?? submission/tos/HAP_TOS_cover_letter.pdf",
+  "?? submission/tos/HAP_TOS_manuscript.pdf",
+  "?? submission/tos/HAP_TOS_source.zip",
+  "?? submission/tos/HAP_TOS_supplement.pdf",
+  "?? submission/tos/SUBMISSION_FORM_ANSWERS.md",
+  "?? submission/tpds/HAP_TPDS_cover_letter.pdf",
+  "?? supplement/supplement_anon.pdf",
+  "?? supplement/supplement_anon.tex",
+  "?? supplement/supplement_cc.pdf",
+  "?? supplement/supplement_jiir.pdf",
+  "?? supplement/supplement_jiir.tex",
+  "?? supplement/supplement_jsa.pdf",
+  "?? supplement/supplement_pe.pdf",
+  "?? supplement/supplement_pe.tex"
+ ],
+ "sha256": {
+  "PLAN_FROZEN_RUN.md": "72147269b109edfea730edd3855173eaefd9e39b745af9d9a15e478a87a7e9a7",
+  "src/pathA_sim.cpp": "b4f39751e2a5e681d5e470f014c4d725437c63010948e77f66a06ba7352fe89c",
+  "src/ghost_migration_study.cpp": "842ed9dd4760d0a1e951e8805f55df2d0c1bb4d137b0ae9975d642ca7d1dbfe5",
+  "reproduction/c1_published_switching/wak_audit.cpp": "ff943caff2eff4af3d95b25faa5608e78c87f03f2d3f49a2155c64528a787b22",
+  "reproduction/c1_broaden/wak_broaden.cpp": "45d7422c9db7f51395c588ec92ec77114d126cdd29c3e96b2b8f4ba3b546db04",
+  "reproduction/c1_published_switching/run_c1.py": "2409dcbee9cc22326011dd0589e9e133823a7108bf40e91005e0e7903d4755df",
+  "reproduction/c1_broaden/run_broaden.py": "469bbdf84acc1d14c202119f386b272a458f3cccf5c76de8713caa2efe63e82e",
+  "reproduction/c3_ghost_migration/run_c3.py": "254bc2669debf52b4b128c621f61423c0076904d8b8920b2c5675692b5f0e8c5",
+  "reproduction/pathA_study/run_noise_floor.py": "3bdaeb445e0bfa5734f9ed7e14b1f4ddf0512553770930014ae3b86a95554f3b",
+  "reproduction/frozen/run_frozen.py": "725d61caddca3e3e2c301acc733472195c9e30db0c4efddbed77ae35615baf9c",
+  "reproduction/frozen/run_frozen_all.sh": "aa5430c05ce61f5637e5dc6eadce3c4a33fabe43e5c367df80795f84b778a616",
+  "results/holdout/manifest.csv": "afca2969db1ba79088ec66f636a896ef33b4743ed9cfc792d941bdb065ff438b",
+  "results/independent/manifest.csv": "f20f24f08e15128aabfed16a17f67ccd1c1df0197f045744d523bf6a32ff29bd",
+  "results/independent2/manifest.csv": "8f0e708b362b39098773fefa6d58b14f9db9f036dc55eff9c3162bb668275885"
+ },
+ "pool": "modern5",
+ "s3fifo": "lcs",
+ "window": 50000,
+ "caps": [
+  0.01,
+  0.05,
+  0.1
+ ],
+ "workers": 8,
+ "compiler": "g++ (Debian 16.2.0-3) 16.2.0",
+ "resumes": [
+  {
+   "time": "2026-12-22T19:06:28+05:00",
+   "changed_files": [
+    "reproduction/frozen/run_frozen.py"
+   ]
+  },
+  {
+   "time": "2026-12-22T20:27:15+05:00",
+   "changed_files": [
+    "reproduction/frozen/run_frozen.py"
+   ]
+  }
+ ]
+}
