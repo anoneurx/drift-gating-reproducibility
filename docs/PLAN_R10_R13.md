@@ -61,3 +61,6 @@ Written on 2026-12-23, after R1 to R9 and the simulation study were analysed, an
   In the R5f smoke test (repetition 0, beside a processor-heavy job) one guest of eight was killed after its single toggle, MGLRU to classic
   at 512 MiB. Killed guests are recorded in `kills.json`, never repeated; the latency ratios are then those of the guests that survived.
   Three smoke tests started together first and overwrote each other's boot image; that failed attempt is kept in `results/smoke/r5f_618`.
+- 2026-12-23 08:50 UTC, while R10 was running and before any timed kernel block had started: the author asked to finish earlier. Only three
+  kernel blocks run, in this order: R5g on 6.18.70, the small guest, K2 on 6.18.70. Not run: K3 and R5f on 6.18.70, and all of R13. The cut
+  was made for time, with no result of these blocks known except the smoke tests above.
