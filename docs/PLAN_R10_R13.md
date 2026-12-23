@@ -67,3 +67,4 @@ Written on 2026-12-23, after R1 to R9 and the simulation study were analysed, an
 - After R10: the tagged analysis script divided the misses of a window by the number of cached keys (`keys`) instead of the number of requests,
   which gave impossible values (a penalty of 432 points). Corrected to misses per request, the outcome this plan names. No run was changed.
 - The split of R10 by cache size in the paper was not planned.
+- 2026-12-23 09:05 UTC: R5g on 6.18.70, the small guest and K2 on 6.18.70 finished as planned; nothing was repeated.
