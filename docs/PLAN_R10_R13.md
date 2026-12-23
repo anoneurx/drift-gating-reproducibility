@@ -58,3 +58,6 @@ Written on 2026-12-23, after R1 to R9 and the simulation study were analysed, an
   For R10 they covered the first 200,000 requests of two traces, checked for pacing only; the miss ratios were not looked at.
 - 2026-12-23, after the tag, before the timed blocks: functional smoke tests of the 6.18.70 guests (one repetition each, `results/smoke/`).
   The one R5g guest among them used seed 201 and was killed, so the outcome of one of the 20 planned guests was seen beforehand.
+  In the R5f smoke test (repetition 0, beside a processor-heavy job) one guest of eight was killed after its single toggle, MGLRU to classic
+  at 512 MiB. Killed guests are recorded in `kills.json`, never repeated; the latency ratios are then those of the guests that survived.
+  Three smoke tests started together first and overwrote each other's boot image; that failed attempt is kept in `results/smoke/r5f_618`.
