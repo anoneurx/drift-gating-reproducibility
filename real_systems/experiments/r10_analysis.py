@@ -149,7 +149,7 @@ def main():
             print("not finished:", name)
             continue
         out[key] = {"dir": str(d.relative_to(R)), **fn(d), "load": load(name)}
-    d = metadata.REPO / "simulation/results/cw_confirm"
+    d = metadata.REPO.parent / "results/cw_confirm"
     if (d / "DONE").exists():
         out["r12"] = cw(d)
     f = lambda o: o.item() if isinstance(o, np.generic) else str(o)  # noqa: E731

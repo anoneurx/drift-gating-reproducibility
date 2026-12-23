@@ -1,14 +1,14 @@
-# runtime-policy-switching
+# Experiments on real systems
 
-Code, plans, raw results and manuscript for *Changing the replacement policy of a running system: cost, safety and metadata translation in Redis, Valkey and Linux*, prepared for the Journal of Systems Architecture. This is the one repository the paper needs: experiments on real systems and the simulation study.
+Code, plans, raw results and manuscript for *Changing the replacement policy of a running system: cost, safety and metadata translation in Redis, Valkey and Linux*, prepared for the Journal of Systems Architecture. Commands below are run from this folder.
 
 The paper studies what happens when a running system changes its cache-eviction policy in place:
 `maxmemory-policy` changes in Redis 8.0.6 and Valkey 9.2.2, and the Linux MGLRU/classic-LRU toggle.
 
 ## Layout
 
-- `paper/`: source of the combined paper and its supplement, with the scripts that make its tables and figures.
-- `simulation/`: the trace-driven part (simulator, plans, results); see `simulation/README.md`.
+- `../paper/`: source of the combined paper and its supplement, with the scripts that make its tables and figures.
+- The trace-driven part (simulator, plans, results) is in the root of the repository; see `../README_SIMULATION.md`.
 - `docs/PLAN_R9.md`, `docs/PLAN_R10_R13.md` (tag `plan-r10`): throughput during a switch; one switch on production traces,
   Linux 6.18, the confirmatory C/W test and the repeats on an otherwise unused machine. Results in `results/r9` and `results/r10_r13.json`.
 - `docs/EXPERIMENT_PLAN.md`: plan for R1 to R3 and K1 to K3, with a deviations log. R4 was added later
@@ -28,7 +28,7 @@ The paper studies what happens when a running system changes its cache-eviction 
 ## Reproduce
 
 `experiments/run_r10_r13.sh` runs R10 to R13 (about three hours) and `python -m experiments.r10_analysis` evaluates them.
-`paper/make_tables.py`, `make_figs.py` and `make_r9.py` rebuild the paper's own tables and Figure 3 from saved results.
+`../paper/make_tables.py`, `make_figs.py` and `make_r9.py` rebuild the paper's own tables and Figure 3 from saved results.
 
 `make setup redis-build kernel-build test` prepares everything. The experiments take more than a
 day on our laptop: `make r1 r2 r3 k1 k2 k3`, then `make r5 r6`.
@@ -38,11 +38,6 @@ From the saved raw results, without rerunning anything:
 - `submission/regenerate.sh` recomputes the analyses, checks them with independent code, and makes
   every table and figure and the number check.
 - `submission/build.sh` does the same and builds the PDF and the submission package.
-
-## Where the simulation part comes from
-
-`simulation/` was imported from `anoneurx/drift-gating-reproducibility`, which stays public with its full history, earlier rounds and
-Zenodo archive. The Redis replay client and the kernel build scripts also started there; each copied file says so.
 
 ## Licence
 

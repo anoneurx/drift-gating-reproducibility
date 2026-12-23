@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 PY=.venv/bin/python; L=results/r11_r13_load; mkdir -p $L
 g() { n=$1; shift; echo "== $n $(date -u +%FT%TZ)"; $PY -m experiments.guarded_run $L/$n.jsonl -- $PY -m "$@" || echo "FAILED $n"; }
-echo "== r12 $(date -u +%FT%TZ)"; $PY simulation/reproduction/cw_confirm/run_cw.py || echo "FAILED r12"
+echo "== r12 $(date -u +%FT%TZ)"; $PY ../reproduction/cw_confirm/run_cw.py || echo "FAILED r12"
 g r10 experiments.redis.r10_trace_switch
 g k2_fix_idle experiments.kernel.k2_toggle_cost --kernel swap-mglrufix --tag _idle
 g k3_fix_idle experiments.kernel.k3_static_vs_switched --kernel swap-mglrufix --tag _idle

@@ -1,31 +1,32 @@
 cff-version: 1.2.0
-message: "If you use this artifact, please cite the paper below."
-title: "Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol (code and data)"
+message: If you use this code or data, please cite it as below.
+title: "Code and results: Changing the replacement policy of a running system: cost, safety and metadata translation in Redis, Valkey and Linux"
 type: software
-authors:
-  - family-names: Qasim
-    given-names: Muhammad
-    affiliation: "University of Management and Technology (UMT); Anoneurx Research Lab"
-    email: "itskashie@anoneurx.com"
-  - family-names: Tahir
-    given-names: Hunain
-    affiliation: "University of Management and Technology (UMT)"
-  - family-names: Ahmad
-    given-names: Hussain
-    affiliation: "University of Management and Technology (UMT)"
-  - family-names: Ghouri
-    given-names: Mohsin Ghaffar
-    affiliation: "Department of Artificial Intelligence, School of Artificial Intelligence (SAI), University of Management and Technology (UMT)"
-    email: "mohsin.ghouri@umt.edu.pk"
-repository-code: "https://github.com/anoneurx/drift-gating-reproducibility"
+repository-code: https://github.com/anoneurx/drift-gating-reproducibility
 license: MIT
-date-released: "2026-12-17"
+authors:
+  - given-names: Muhammad
+    family-names: Qasim
+    orcid: https://orcid.org/0009-0006-6096-7936
+    affiliation: "Department of Data Science, School of Artificial Intelligence, University of Management and Technology (UMT), Lahore, Pakistan"
+  - given-names: Mohsin Ghaffar
+    family-names: Ghouri
+    orcid: https://orcid.org/0009-0006-8934-6703
+    affiliation: "Department of Artificial Intelligence, School of Artificial Intelligence (SAI), University of Management and Technology (UMT), Lahore, Pakistan"
+  - given-names: Hunain
+    family-names: Tahir
+    orcid: https://orcid.org/0009-0007-8697-6037
+    affiliation: "Department of Data Science, School of Artificial Intelligence, University of Management and Technology (UMT), Lahore, Pakistan"
+  - given-names: Hussain
+    family-names: Ahmad
+    orcid: https://orcid.org/0009-0001-5546-9290
+    affiliation: "Department of Data Science, School of Artificial Intelligence, University of Management and Technology (UMT), Lahore, Pakistan"
 keywords:
-  - page replacement
   - cache replacement
-  - policy switching
-  - drift detection
-  - hindsight oracle
-  - evaluation protocol
-doi: 10.5281/zenodo.25062562
-version: v3.3-cc
+  - runtime reconfiguration
+  - Redis
+  - Valkey
+  - MGLRU
+  - Linux memory management
+  - trace-driven simulation
+  - operating systems
