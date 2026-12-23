@@ -1,0 +1,19 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.18.70 lru_gen=0x0007
+RES mode=toggle value=y before=1 after=1 elapsed_s=0.000004
+CGROUP memory.max=536870912
+CNT start anon 534851584
+CNT start file 0
+CNT start workingset_refault_anon 8
+CNT start workingset_refault_file 0
+CNT start pgscan 66116
+CNT start pgsteal 66051
+CNT start pgmajfault 8
+CNT start pswpin 10
+CNT start pswpout 66051
+Killed
+oom_kill 1
+TOGGLES_DONE 58
+[   13.268358] Memory cgroup out of memory: Killed process 91 (wl5) total-vm:789964kB, anon-rss:522692kB, file-rss:4kB, shmem-rss:880kB, UID:0 pgtables:1580kB oom_score_adj:0
+GUEST_EXIT status=137
+[   13.445454] reboot: Power down

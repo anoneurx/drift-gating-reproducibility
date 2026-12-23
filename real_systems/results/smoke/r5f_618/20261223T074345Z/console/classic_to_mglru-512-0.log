@@ -1,0 +1,19 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2J[    0.689628] Initramfs unpacking failed: junk within compressed archive
+[    1.483101] Kernel panic - not syncing: No working init found.  Try passing init= option to kernel. See Linux Documentation/admin-guide/init.rst for guidance.
+[    1.484603] CPU: 1 UID: 0 PID: 1 Comm: swapper/0 Not tainted 6.18.70 #1 PREEMPT(voluntary) 
+[    1.484603] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.17.0-debian-1.17.0-1 04/01/2014
+[    1.484603] Call Trace:
+[    1.484603]  <TASK>
+[    1.484603]  dump_stack_lvl+0x4d/0x70
+[    1.484603]  ? rest_init+0x90/0xc0
+[    1.484603]  vpanic+0xce/0x2af
+[    1.484603]  ? __pfx_kernel_init+0x10/0x10
+[    1.484603]  panic+0x66/0x66
+[    1.484603]  ? kernel_execve+0xc5/0x180
+[    1.484603]  kernel_init+0x121/0x130
+[    1.484603]  ret_from_fork+0x140/0x160
+[    1.484603]  ? __pfx_kernel_init+0x10/0x10
+[    1.484603]  ret_from_fork_asm+0x1a/0x30
+[    1.484603]  </TASK>
+[    1.484603] Kernel Offset: 0x2fe00000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)

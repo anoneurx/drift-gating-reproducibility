@@ -1,0 +1,1296 @@
+{
+ "status": "exploratory (broadening of C1; not pre-specified)",
+ "system": "WAKMan replay-shadow selection rule (arXiv:2610.36355), reimplemented",
+ "estimators": {
+  "cold": "shadows start empty at the interval (as published; C1 primary)",
+  "warmup": "shadows start empty W/4 references before the interval",
+  "warm": "continuously running shadows (C1 E1)"
+ },
+ "tie_rule": "lowest pool index (LRU first); equals the C1 pre-specified rule for {LRU,S3-FIFO}",
+ "bootstrap": {
+  "B": 10000,
+  "cluster": "trace (primary); stratum and naive pair as sensitivity"
+ },
+ "scion": "not audited: its selector is a trained linear model over prefix features and four of its six experts (GDSF, LHD, W-TinyLFU-AV, DynamicAdaptiveClimb) are absent from or fail validation in our simulator; re-selection is evaluated only on spliced traces",
+ "configs": {
+  "modern5_w250000": {
+   "pool": [
+    "LRU",
+    "2Q",
+    "S3-FIFO",
+    "ARC",
+    "SIEVE"
+   ],
+   "window": 250000,
+   "n_pairs": 159,
+   "n_traces": 53,
+   "mean_static_mr": {
+    "LRU": 0.568540321654088,
+    "2Q": 0.5518439714339622,
+    "S3-FIFO": 0.5479815441132074,
+    "ARC": 0.5494292664591195,
+    "SIEVE": 0.5639207684339622
+   },
+   "global_best_static": "S3-FIFO",
+   "mean_per_pair_best_static": 0.5413991689182391,
+   "mean_regret_static": {
+    "LRU": 0.027141152735849054,
+    "2Q": 0.010444802515723273,
+    "S3-FIFO": 0.006582375194968554,
+    "ARC": 0.008030097540880505,
+    "SIEVE": 0.022521599515723273
+   },
+   "cold": {
+    "mean_live_mr": 0.5523943976352201,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.01614592401886792,
+      "ci_low": -0.022526272815251568,
+      "ci_high": -0.010677198873899365,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.01614592401886792,
+      "ci_low": -0.023574544687499994,
+      "ci_high": -0.00914154325328586,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.01614592401886792,
+      "ci_low": -0.02080937408490565,
+      "ci_high": -0.011884271813522009,
+      "n": 159
+     },
+     "counts": {
+      "positive": 11,
+      "negative": 99,
+      "zero": 49
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.004412853522012584,
+      "ci_low": 6.574668176100967e-05,
+      "ci_high": 0.008773665043710693,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.004412853522012584,
+      "ci_low": -0.002668116349726774,
+      "ci_high": 0.011337200266666675,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.004412853522012584,
+      "ci_low": 0.0010379176803459156,
+      "ci_high": 0.007890558691666669,
+      "n": 159
+     },
+     "counts": {
+      "positive": 101,
+      "negative": 52,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.010995228716981139,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.001235750748427678,
+     "ci_low": 0.00012102900817610588,
+     "ci_high": 0.0023443599289308227,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 86,
+      "negative": 25,
+      "zero": 48
+     }
+    },
+    "pairs_never_leave_LRU": 48,
+    "mean_switches": 4.49685534591195
+   },
+   "warmup": {
+    "mean_live_mr": 0.5502198724276729,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.01832044922641509,
+      "ci_low": -0.025348341423113204,
+      "ci_high": -0.01211234141965409,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.01832044922641509,
+      "ci_low": -0.027856962166666662,
+      "ci_high": -0.010284318622767151,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.01832044922641509,
+      "ci_low": -0.02330656146698113,
+      "ci_high": -0.013850810452358494,
+      "n": 159
+     },
+     "counts": {
+      "positive": 16,
+      "negative": 106,
+      "zero": 37
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.002238328314465408,
+      "ci_low": -0.0014933706202830209,
+      "ci_high": 0.005992410200000001,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.002238328314465408,
+      "ci_low": -0.004284394947965605,
+      "ci_high": 0.007907878995726104,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.002238328314465408,
+      "ci_low": -0.000590108808333331,
+      "ci_high": 0.005017790233176098,
+      "n": 159
+     },
+     "counts": {
+      "positive": 102,
+      "negative": 51,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": false,
+    "mean_regret": 0.008820703509433961,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.001797477031446537,
+     "ci_low": 0.0004290388770440186,
+     "ci_high": 0.0032123510448113135,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 95,
+      "negative": 27,
+      "zero": 37
+     }
+    },
+    "pairs_never_leave_LRU": 37,
+    "mean_switches": 5.163522012578617
+   },
+   "warm": {
+    "mean_live_mr": 0.5451808052704403,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.023359516383647798,
+      "ci_low": -0.0309777259058176,
+      "ci_high": -0.016472495806446545,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.023359516383647798,
+      "ci_low": -0.034243765363570794,
+      "ci_high": -0.013645814073492649,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.023359516383647798,
+      "ci_low": -0.028672251689622636,
+      "ci_high": -0.018589171118238997,
+      "n": 159
+     },
+     "counts": {
+      "positive": 30,
+      "negative": 123,
+      "zero": 6
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": -0.0028007388427672957,
+      "ci_low": -0.005485726704088049,
+      "ci_high": 5.39796119496865e-05,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.0028007388427672957,
+      "ci_low": -0.006666837780000005,
+      "ci_high": 0.00015811392577713956,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.0028007388427672957,
+      "ci_low": -0.004855528445125786,
+      "ci_high": -0.0007143523677672928,
+      "n": 159
+     },
+     "counts": {
+      "positive": 72,
+      "negative": 81,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": false,
+    "mean_regret": 0.0037816363522012583,
+    "lowest_mean_regret": true,
+    "live_minus_replay": {
+     "mean": 0.0030677467924528283,
+     "ci_low": 0.002034665740880504,
+     "ci_high": 0.00419857899544025,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 135,
+      "negative": 18,
+      "zero": 6
+     }
+    },
+    "pairs_never_leave_LRU": 6,
+    "mean_switches": 5.364779874213837
+   }
+  },
+  "modern5_w50000": {
+   "pool": [
+    "LRU",
+    "2Q",
+    "S3-FIFO",
+    "ARC",
+    "SIEVE"
+   ],
+   "window": 50000,
+   "n_pairs": 159,
+   "n_traces": 53,
+   "mean_static_mr": {
+    "LRU": 0.5683953275849056,
+    "2Q": 0.5515501880817609,
+    "S3-FIFO": 0.5477500154842767,
+    "ARC": 0.5491774102201258,
+    "SIEVE": 0.5636367033584907
+   },
+   "global_best_static": "S3-FIFO",
+   "mean_per_pair_best_static": 0.541168966572327,
+   "mean_regret_static": {
+    "LRU": 0.027226361012578613,
+    "2Q": 0.010381221509433962,
+    "S3-FIFO": 0.006581048911949687,
+    "ARC": 0.008008443647798744,
+    "SIEVE": 0.022467736786163522
+   },
+   "cold": {
+    "mean_live_mr": 0.5614009325220127,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.006994395062893079,
+      "ci_low": -0.012413532246855341,
+      "ci_high": -0.0029717687317610013,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.006994395062893079,
+      "ci_low": -0.014119469733310883,
+      "ci_high": -0.0020704985701774665,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.006994395062893079,
+      "ci_low": -0.011668603879245279,
+      "ci_high": -0.0032767650688679236,
+      "n": 159
+     },
+     "counts": {
+      "positive": 12,
+      "negative": 46,
+      "zero": 101
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.01365091703773585,
+      "ci_low": 0.006484770931603774,
+      "ci_high": 0.0210987242413522,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.01365091703773585,
+      "ci_low": 0.0020748330518733805,
+      "ci_high": 0.025845154070915023,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.01365091703773585,
+      "ci_low": 0.008209106359276727,
+      "ci_high": 0.01899764941320754,
+      "n": 159
+     },
+     "counts": {
+      "positive": 114,
+      "negative": 39,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.020231965949685536,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.00024122925157232572,
+     "ci_low": -0.0020202680415094348,
+     "ci_high": 0.0016225408979559722,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 49,
+      "negative": 10,
+      "zero": 100
+     }
+    },
+    "pairs_never_leave_LRU": 100,
+    "mean_switches": 11.855345911949685
+   },
+   "warmup": {
+    "mean_live_mr": 0.5606790251509435,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.007716302433962258,
+      "ci_low": -0.013266767139465398,
+      "ci_high": -0.0037221613660377317,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.007716302433962258,
+      "ci_low": -0.0146083750337745,
+      "ci_high": -0.0028892133369182366,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.007716302433962258,
+      "ci_low": -0.012334958498584899,
+      "ci_high": -0.00406308421902515,
+      "n": 159
+     },
+     "counts": {
+      "positive": 15,
+      "negative": 50,
+      "zero": 94
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.012929009666666668,
+      "ci_low": 0.006050397100000005,
+      "ci_high": 0.02036198797028302,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.012929009666666668,
+      "ci_low": 0.0016028879643301907,
+      "ci_high": 0.024642353162962965,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.012929009666666668,
+      "ci_low": 0.007639817710062891,
+      "ci_high": 0.018321371803616354,
+      "n": 159
+     },
+     "counts": {
+      "positive": 113,
+      "negative": 40,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.019510058578616353,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.0005696897798742152,
+     "ci_low": -0.0016221199059748398,
+     "ci_high": 0.002098862300471698,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 52,
+      "negative": 13,
+      "zero": 94
+     }
+    },
+    "pairs_never_leave_LRU": 94,
+    "mean_switches": 12.220125786163521
+   },
+   "warm": {
+    "mean_live_mr": 0.5471797618301887,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.02121556575471698,
+      "ci_low": -0.028767495626572315,
+      "ci_high": -0.014499928342767294,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.02121556575471698,
+      "ci_low": -0.032089987973118274,
+      "ci_high": -0.011836350024669534,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.02121556575471698,
+      "ci_low": -0.026260118844339615,
+      "ci_high": -0.01660208749261006,
+      "n": 159
+     },
+     "counts": {
+      "positive": 32,
+      "negative": 121,
+      "zero": 6
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": -0.0005702536540880492,
+      "ci_low": -0.0041514466724842745,
+      "ci_high": 0.0034407922594339624,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.0005702536540880492,
+      "ci_low": -0.005544662154909912,
+      "ci_high": 0.004625302433962266,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.0005702536540880492,
+      "ci_low": -0.003088226235062893,
+      "ci_high": 0.002203467423113211,
+      "n": 159
+     },
+     "counts": {
+      "positive": 73,
+      "negative": 80,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": false,
+    "mean_regret": 0.006010795257861637,
+    "lowest_mean_regret": true,
+    "live_minus_replay": {
+     "mean": 0.005839656742138367,
+     "ci_low": 0.00398204717358491,
+     "ci_high": 0.008006909859748433,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 134,
+      "negative": 19,
+      "zero": 6
+     }
+    },
+    "pairs_never_leave_LRU": 6,
+    "mean_switches": 27.09433962264151
+   }
+  },
+  "two_w10000": {
+   "pool": [
+    "LRU",
+    "S3-FIFO"
+   ],
+   "window": 10000,
+   "n_pairs": 159,
+   "n_traces": 53,
+   "mean_static_mr": {
+    "LRU": 0.5683576779245282,
+    "S3-FIFO": 0.5477020843899371
+   },
+   "global_best_static": "S3-FIFO",
+   "mean_per_pair_best_static": 0.5443463533962264,
+   "mean_regret_static": {
+    "LRU": 0.024011324528301885,
+    "S3-FIFO": 0.003355730993710693
+   },
+   "cold": {
+    "mean_live_mr": 0.5667025727924528,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.0016551051320754713,
+      "ci_low": -0.004033433801100628,
+      "ci_high": -0.00015396179606918262,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.0016551051320754713,
+      "ci_low": -0.004242134191814814,
+      "ci_high": 1.2684512345679546e-05,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.0016551051320754713,
+      "ci_low": -0.0033577913959119484,
+      "ci_high": -0.0003513284273584906,
+      "n": 159
+     },
+     "counts": {
+      "positive": 5,
+      "negative": 10,
+      "zero": 144
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.019000488402515718,
+      "ci_low": 0.011403004149371067,
+      "ci_high": 0.02692918064371069,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.019000488402515718,
+      "ci_low": 0.00610063427891156,
+      "ci_high": 0.032594496644047614,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.019000488402515718,
+      "ci_low": 0.01399641255031446,
+      "ci_high": 0.024298314730188675,
+      "n": 159
+     },
+     "counts": {
+      "positive": 121,
+      "negative": 32,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.022356219396226413,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.0006230581132075464,
+     "ci_low": 4.2071333962264145e-05,
+     "ci_high": 0.0016286601481132056,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 15,
+      "negative": 0,
+      "zero": 144
+     }
+    },
+    "pairs_never_leave_LRU": 144,
+    "mean_switches": 6.056603773584905
+   },
+   "warmup": {
+    "mean_live_mr": 0.5660674730754718,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.002290204849056603,
+      "ci_low": -0.005249280502672956,
+      "ci_high": -0.00020880378537735852,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.002290204849056603,
+      "ci_low": -0.0059947928854236325,
+      "ci_high": 9.323001923077896e-06,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.002290204849056603,
+      "ci_low": -0.004501366423427674,
+      "ci_high": -0.0005238964415094333,
+      "n": 159
+     },
+     "counts": {
+      "positive": 6,
+      "negative": 11,
+      "zero": 142
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.01836538868553459,
+      "ci_low": 0.010636096186635217,
+      "ci_high": 0.026439622896855343,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.01836538868553459,
+      "ci_low": 0.005629643525858225,
+      "ci_high": 0.03204254007407407,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.01836538868553459,
+      "ci_low": 0.013247171027358489,
+      "ci_high": 0.023750068103616354,
+      "n": 159
+     },
+     "counts": {
+      "positive": 120,
+      "negative": 33,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.021721119679245275,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.00018428567295597392,
+     "ci_low": -0.0010626971666666675,
+     "ci_high": 0.0014262397150943383,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 15,
+      "negative": 2,
+      "zero": 142
+     }
+    },
+    "pairs_never_leave_LRU": 142,
+    "mean_switches": 8.345911949685535
+   },
+   "warm": {
+    "mean_live_mr": 0.5482188223899371,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.020138855534591188,
+      "ci_low": -0.02713874806918238,
+      "ci_high": -0.01382746579056604,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.020138855534591188,
+      "ci_low": -0.03023096445652173,
+      "ci_high": -0.011830136561565476,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.020138855534591188,
+      "ci_low": -0.02512400425157232,
+      "ci_high": -0.015648469303930816,
+      "n": 159
+     },
+     "counts": {
+      "positive": 31,
+      "negative": 114,
+      "zero": 14
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.0005167380000000012,
+      "ci_low": -0.0034058840157232696,
+      "ci_high": 0.004759279478930815,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.0005167380000000012,
+      "ci_low": -0.006028602217391306,
+      "ci_high": 0.0066299967910840125,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.0005167380000000012,
+      "ci_low": -0.002320496383805026,
+      "ci_high": 0.00343802454827044,
+      "n": 159
+     },
+     "counts": {
+      "positive": 102,
+      "negative": 51,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": false,
+    "mean_regret": 0.0038724689937106936,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.004610444559748427,
+     "ci_low": 0.0017409282377358545,
+     "ci_high": 0.007943170643553455,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 127,
+      "negative": 21,
+      "zero": 11
+     }
+    },
+    "pairs_never_leave_LRU": 11,
+    "mean_switches": 48.301886792452834
+   }
+  },
+  "two_w250000": {
+   "pool": [
+    "LRU",
+    "S3-FIFO"
+   ],
+   "window": 250000,
+   "n_pairs": 159,
+   "n_traces": 53,
+   "mean_static_mr": {
+    "LRU": 0.568540321654088,
+    "S3-FIFO": 0.5479815441132075
+   },
+   "global_best_static": "S3-FIFO",
+   "mean_per_pair_best_static": 0.5445924570440251,
+   "mean_regret_static": {
+    "LRU": 0.023947864610062895,
+    "S3-FIFO": 0.0033890870691823905
+   },
+   "cold": {
+    "mean_live_mr": 0.5556508636289309,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.012889458025157226,
+      "ci_low": -0.01869944552830188,
+      "ci_high": -0.008008296210691816,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.012889458025157226,
+      "ci_low": -0.02035605756060606,
+      "ci_high": -0.00681255259017776,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.012889458025157226,
+      "ci_low": -0.017224894335849058,
+      "ci_high": -0.0091574634312893,
+      "n": 159
+     },
+     "counts": {
+      "positive": 14,
+      "negative": 90,
+      "zero": 55
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.007669319515723276,
+      "ci_low": 0.0029167252418239023,
+      "ci_high": 0.012545809134591197,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.007669319515723276,
+      "ci_low": -0.0002258033467917831,
+      "ci_high": 0.015442434686903707,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.007669319515723276,
+      "ci_low": 0.004210328207547174,
+      "ci_high": 0.011387381278616352,
+      "n": 159
+     },
+     "counts": {
+      "positive": 117,
+      "negative": 36,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.011058406584905665,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.0022124879496855363,
+     "ci_low": 0.0011737416355345948,
+     "ci_high": 0.0034108270105345936,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 87,
+      "negative": 17,
+      "zero": 55
+     }
+    },
+    "pairs_never_leave_LRU": 55,
+    "mean_switches": 3.0628930817610063
+   },
+   "warmup": {
+    "mean_live_mr": 0.5542498233333332,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.014290498320754715,
+      "ci_low": -0.020457284164465413,
+      "ci_high": -0.00906296338443396,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.014290498320754715,
+      "ci_low": -0.022403831065202974,
+      "ci_high": -0.007899727807820592,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.014290498320754715,
+      "ci_low": -0.0187705468822327,
+      "ci_high": -0.010469643320440253,
+      "n": 159
+     },
+     "counts": {
+      "positive": 13,
+      "negative": 95,
+      "zero": 51
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.0062682792201257855,
+      "ci_low": 0.0019232300249999988,
+      "ci_high": 0.010925056798270433,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.0062682792201257855,
+      "ci_low": -0.0014531795317070631,
+      "ci_high": 0.01362084245771144,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.0062682792201257855,
+      "ci_low": 0.003071279221226411,
+      "ci_high": 0.009644909614779875,
+      "n": 159
+     },
+     "counts": {
+      "positive": 117,
+      "negative": 36,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.009657366289308177,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.002910642100628928,
+     "ci_low": 0.001502039492452832,
+     "ci_high": 0.004491954839622639,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 92,
+      "negative": 16,
+      "zero": 51
+     }
+    },
+    "pairs_never_leave_LRU": 51,
+    "mean_switches": 3.188679245283019
+   },
+   "warm": {
+    "mean_live_mr": 0.5478489027924528,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.02069141886163521,
+      "ci_low": -0.02794495355377358,
+      "ci_high": -0.0141796602740566,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.02069141886163521,
+      "ci_low": -0.03124018490208333,
+      "ci_high": -0.011782546964781752,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.02069141886163521,
+      "ci_low": -0.025573133871069176,
+      "ci_high": -0.01615588971902515,
+      "n": 159
+     },
+     "counts": {
+      "positive": 18,
+      "negative": 114,
+      "zero": 27
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": -0.00013264132075471182,
+      "ci_low": -0.003200472812893074,
+      "ci_high": 0.003203083870597486,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.00013264132075471182,
+      "ci_low": -0.0052269946692013874,
+      "ci_high": 0.0038746785862231233,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.00013264132075471182,
+      "ci_low": -0.0022457367352201204,
+      "ci_high": 0.0022490662668239055,
+      "n": 159
+     },
+     "counts": {
+      "positive": 111,
+      "negative": 42,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": false,
+    "mean_regret": 0.0032564457484276794,
+    "lowest_mean_regret": true,
+    "live_minus_replay": {
+     "mean": 0.0028246382767295624,
+     "ci_low": 0.0013281801784591238,
+     "ci_high": 0.005094231645440254,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 116,
+      "negative": 16,
+      "zero": 27
+     }
+    },
+    "pairs_never_leave_LRU": 27,
+    "mean_switches": 1.9371069182389937
+   }
+  },
+  "two_w50000": {
+   "pool": [
+    "LRU",
+    "S3-FIFO"
+   ],
+   "window": 50000,
+   "n_pairs": 159,
+   "n_traces": 53,
+   "mean_static_mr": {
+    "LRU": 0.5683953275849056,
+    "S3-FIFO": 0.5477500154842767
+   },
+   "global_best_static": "S3-FIFO",
+   "mean_per_pair_best_static": 0.544394284490566,
+   "mean_regret_static": {
+    "LRU": 0.02400104309433962,
+    "S3-FIFO": 0.003355730993710693
+   },
+   "cold": {
+    "mean_live_mr": 0.5637283447924528,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.004666982792452827,
+      "ci_low": -0.009480413129716975,
+      "ci_high": -0.0017981821122641489,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.004666982792452827,
+      "ci_low": -0.009269600972789114,
+      "ci_high": -0.0014724505677309776,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.004666982792452827,
+      "ci_low": -0.00817892778207547,
+      "ci_high": -0.0020625430759433935,
+      "n": 159
+     },
+     "counts": {
+      "positive": 14,
+      "negative": 44,
+      "zero": 101
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.015978329308176102,
+      "ci_low": 0.008886247325157234,
+      "ci_high": 0.023347969348899367,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.015978329308176102,
+      "ci_low": 0.004084469546926166,
+      "ci_high": 0.028968433869250305,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.015978329308176102,
+      "ci_low": 0.011221742926729561,
+      "ci_high": 0.021083119159433963,
+      "n": 159
+     },
+     "counts": {
+      "positive": 118,
+      "negative": 35,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.019334060301886793,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.0015412166163522,
+     "ci_low": 0.0009198377528301869,
+     "ci_high": 0.0022753809416666652,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 47,
+      "negative": 12,
+      "zero": 100
+     }
+    },
+    "pairs_never_leave_LRU": 100,
+    "mean_switches": 7.79874213836478
+   },
+   "warmup": {
+    "mean_live_mr": 0.562935780528302,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.0054595470566037715,
+      "ci_low": -0.010359888908018864,
+      "ci_high": -0.0024899448550314463,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.0054595470566037715,
+      "ci_low": -0.009965415698596622,
+      "ci_high": -0.002235380458173075,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.0054595470566037715,
+      "ci_low": -0.009067169785691822,
+      "ci_high": -0.0027543465786163492,
+      "n": 159
+     },
+     "counts": {
+      "positive": 13,
+      "negative": 47,
+      "zero": 99
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 0.015185765044025155,
+      "ci_low": 0.00853710499669811,
+      "ci_high": 0.02264162950707547,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 0.015185765044025155,
+      "ci_low": 0.003303283834545449,
+      "ci_high": 0.027780735943262407,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 0.015185765044025155,
+      "ci_low": 0.010567330111320751,
+      "ci_high": 0.02005094864402515,
+      "n": 159
+     },
+     "counts": {
+      "positive": 119,
+      "negative": 34,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": true,
+    "mean_regret": 0.018541496037735847,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.0017170002578616342,
+     "ci_low": 0.0009183346292452819,
+     "ci_high": 0.002725629392452831,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 50,
+      "negative": 10,
+      "zero": 99
+     }
+    },
+    "pairs_never_leave_LRU": 99,
+    "mean_switches": 8.150943396226415
+   },
+   "warm": {
+    "mean_live_mr": 0.5478147856352201,
+    "delta_vs_LRU": {
+     "trace_cluster": {
+      "mean": -0.020580541949685532,
+      "ci_low": -0.027783981803930814,
+      "ci_high": -0.014259577369182385,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": -0.020580541949685532,
+      "ci_low": -0.030684799015538663,
+      "ci_high": -0.012158664702539181,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": -0.020580541949685532,
+      "ci_low": -0.025559392500943388,
+      "ci_high": -0.015970928054716976,
+      "n": 159
+     },
+     "counts": {
+      "positive": 24,
+      "negative": 116,
+      "zero": 19
+     }
+    },
+    "beats_LRU_naive_pair": true,
+    "beats_LRU_trace_cluster": true,
+    "delta_vs_global_best": {
+     "trace_cluster": {
+      "mean": 6.477015094339456e-05,
+      "ci_low": -0.003207101025786164,
+      "ci_high": 0.0037389219900943334,
+      "n_pairs": 159,
+      "n_clusters": 53
+     },
+     "stratum_cluster": {
+      "mean": 6.477015094339456e-05,
+      "ci_low": -0.0055489640942982445,
+      "ci_high": 0.004766270370370365,
+      "n_pairs": 159,
+      "n_clusters": 9
+     },
+     "naive_pair": {
+      "mean": 6.477015094339456e-05,
+      "ci_low": -0.002205211030817615,
+      "ci_high": 0.0024288120573899355,
+      "n": 159
+     },
+     "counts": {
+      "positive": 103,
+      "negative": 50,
+      "zero": 6
+     }
+    },
+    "beats_global_best": false,
+    "worse_than_global_best": false,
+    "mean_regret": 0.0034205011446540867,
+    "lowest_mean_regret": false,
+    "live_minus_replay": {
+     "mean": 0.003386600396226414,
+     "ci_low": 0.0015708046720125824,
+     "ci_high": 0.005659600571069178,
+     "n_pairs": 159,
+     "n_clusters": 53,
+     "counts": {
+      "positive": 110,
+      "negative": 30,
+      "zero": 19
+     }
+    },
+    "pairs_never_leave_LRU": 19,
+    "mean_switches": 9.459119496855346
+   }
+  }
+ },
+ "crosscheck_vs_c1": {
+  "pairs_checked": 159,
+  "mismatches": {
+   "mr_LRU": 0,
+   "mr_S3-FIFO": 0,
+   "cold_live": 0,
+   "cold_replay": 0,
+   "warm_live": 0,
+   "warm_replay": 0
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+  "command_line": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/r10_trace_switch.py",
+  "cpu_count": 8,
+  "cpu_model": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "cwd": "/home/kashie/Projects/runtime-policy-switching",
+  "host": "edge-01",
+  "host_kernel": "7.1.5+kali-amd64",
+  "mem_total_kib": 30680860,
+  "python": "3.14.7 (main, Sep 13 2026, 08:30:29) [GCC 16.2.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "redis_patched4": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/patched4",
+    "patch_sha256": "5552c30c51ea62c29c34cad836290177bfc4f1793fb11acfc31db162a21ec5cb",
+    "redis_server_binary_sha256": "9dc8ea1189e4bfe002610970357f8ee3b2e09b3a020a72bdb6981a09cdf82565",
+    "redis_server_version": "Redis server v=8.0.6 sha=c80c8e40:0 malloc=jemalloc-5.3.0 bits=64 build=7b1e019ac61461ae",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "redis_stock": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/stock",
+    "patch_sha256": null,
+    "redis_server_binary_sha256": "e0946bdb1c97ba900107dbce69c857f713c8f860fb454417c49a55708e5abde9",
+    "redis_server_version": "Redis server v=8.0.6 sha=a39c69d7:0 malloc=jemalloc-5.3.0 bits=64 build=ad38703a3105555c",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "repo_commit": "0a63bff4ea99476ec98561764a36759ad76cc8ea",
+  "repo_dirty_stat": "?? results/r10/\n?? results/r10_r13.json\n?? results/r11_r13_load/",
+  "seeds": [
+    1
+  ],
+  "utc_start": "2026-12-23T08:11:09+00:00"
+}

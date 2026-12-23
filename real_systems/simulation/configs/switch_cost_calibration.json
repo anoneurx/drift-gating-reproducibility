@@ -1,0 +1,10 @@
+{
+  "window_sizes": [5000, 10000, 25000, 50000, 100000],
+  "capacity_fractions": [0.01, 0.05, 0.1],
+  "input_control_cost_fraction": 0.0,
+  "empirical_cost_definition": "positive part of the mean signed per-switch post-boundary miss difference between live state-carrying execution and the independent-replay DP schedule",
+  "conservative_cost_definition": "90th percentile of positive per-switch post-boundary miss differences over switched trace-capacity-window observations",
+  "block_bootstrap_resamples": 3000,
+  "seed": 20261201,
+  "note": "The calibrated miss penalty measures observed schedule/replay divergence after a switch, not isolated causal cost of metadata migration. Report it as an empirical proxy."
+}

@@ -1,0 +1,16 @@
+109427:C 19 Dec 2026 20:32:03.438 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+109427:C 19 Dec 2026 20:32:03.438 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+109427:C 19 Dec 2026 20:32:03.438 * Redis version=8.0.6, bits=64, commit=e17cdc3a, modified=0, pid=109427, just started
+109427:C 19 Dec 2026 20:32:03.438 * Configuration loaded
+109427:M 19 Dec 2026 20:32:03.439 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+109427:M 19 Dec 2026 20:32:03.439 * monotonic clock: POSIX clock_gettime
+109427:M 19 Dec 2026 20:32:03.441 * Running mode=standalone, port=47961.
+109427:M 19 Dec 2026 20:32:03.442 * Server initialized
+109427:M 19 Dec 2026 20:32:03.442 * Ready to accept connections tcp
+109427:M 19 Dec 2026 20:32:18.456 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 4526 usec
+109427:M 19 Dec 2026 20:32:20.449 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 7 usec
+109427:M 19 Dec 2026 20:32:30.455 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3991 usec
+109427:M 19 Dec 2026 20:32:32.451 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 7 usec
+109427:M 19 Dec 2026 20:32:42.455 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 4226 usec
+109427:M 19 Dec 2026 20:32:52.450 * User requested shutdown...
+109427:M 19 Dec 2026 20:32:52.450 # Redis is now ready to exit, bye bye...

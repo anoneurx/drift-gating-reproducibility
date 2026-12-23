@@ -1,0 +1,20 @@
+{
+  "manifest": "results/raw/manifest.csv",
+  "window_sizes": [5000, 10000, 25000, 50000, 100000],
+  "required_window_size": 50000,
+  "required_windows": 40,
+  "warmup_refs": 100000,
+  "warmup_fraction": 0.1,
+  "warmup_rule": "warm = min(warmup_refs, floor(refs * warmup_fraction)); evaluation windows = floor((refs - warm) / W)",
+  "trace_record": "headerless little-endian uint32 page numbers, 4 bytes per reference (matches src/pathA_sim.cpp trace loader)",
+  "capacity_fractions": [0.01, 0.05, 0.1],
+  "compulsory_miss_definition": "number of distinct pages in the trace; compulsory miss fraction = distinct pages / references for any cache smaller than the WSS",
+  "seed_pattern": "_s([0-9]+)$",
+  "license_constraints": {
+    "instrumented_program": "CC-BY-4.0; locally generated and redistributable",
+    "real_app_pageref": "CC-BY-4.0; locally generated and redistributable",
+    "fiu_public": "upstream-only in this worktree; do not redistribute",
+    "pdl_public": "upstream-only in this worktree; do not redistribute"
+  },
+  "note": "Trace-only audit. Quantities are derived from manifest rows and the actual trace bytes; no miss-rate outcomes are used to select or rank the cohort. The >=40-window requirement is evaluated at the required window size using the simulator warm-up rule."
+}

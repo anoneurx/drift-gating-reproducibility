@@ -1,0 +1,49 @@
+batch: 100
+bootstrap_seed: 20261218
+conditions:
+  eager:
+  - patched3
+  - eager
+  eager_v3:
+  - patched3
+  - eager
+  - lru-translate-freq: log
+  lazy:
+  - patched3
+  - lazy
+  static_warm:
+  - stock
+  - null
+  stock:
+  - stock
+  - null
+directions:
+- from: allkeys-lru
+  name: lru_to_lfu
+  to: allkeys-lfu
+- from: allkeys-lfu
+  name: lfu_to_lru
+  to: allkeys-lru
+only:
+  eager_v3:
+  - lfu_to_lru
+parallel_runs: 8
+rate_rps: 5000
+results_name: r5a
+seeds:
+- 1
+- 2
+server:
+  hz: 10
+  lfu-decay-time: 1
+  lfu-log-factor: 10
+  maxmemory: 16mb
+  maxmemory-samples: 5
+window_requests: 5000
+windows_after_switch: 10
+windows_before_switch: 3
+workload:
+  hot_fraction: 0.8
+  hot_keys: 20000
+  keyspace: 200000
+  value_bytes: 256

@@ -1,0 +1,19 @@
+# R7b: the switch experiment of R6e on another machine (docs/PLAN_R7.md). Fixed before the first run.
+seeds: [1121, 1122, 1123, 1124, 1125, 1126, 1127, 1128]
+workload: {keyspace: 200000, hot_keys: 20000, hot_fraction: 0.8, value_bytes: 256}
+rate_rps: 5000
+batch: 100
+window_requests: 50000
+windows_before_switch: 20
+windows_after_switch: 10
+directions:
+- {name: lru_to_lfu, from: allkeys-lru, to: allkeys-lfu}
+- {name: lfu_to_lru, from: allkeys-lfu, to: allkeys-lru}
+conditions:
+  stock: [valkey-stock, null]
+  lazy: [valkey-patched, lazy]
+  static_warm: [valkey-stock, null]
+parallel_runs: 3
+server: {hz: 10, maxmemory: 16mb, maxmemory-samples: 5, lfu-log-factor: 10, lfu-decay-time: 1}
+bootstrap_seed: 20261218
+results_name: r7b_x86_valkey

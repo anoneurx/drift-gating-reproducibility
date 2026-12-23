@@ -1,0 +1,5 @@
+condition,size_gib,rep,resident_added_bytes,resident_fraction,start_toggle_s,toggle_s,lru_gen_before,lru_gen_after,fill_s,reread_s,reread_refaults,reread_pgpgin_kb,toggle_pgscan,nr_file_pages_filled,resident_ok
+mglru_to_classic,0.25,0,268587008,1.0005645751953125,4e-06,0.004616,7,0,0.385,0.037,0,0,0,67175,True
+classic_to_mglru,0.25,0,268484608,1.00018310546875,0.000327,0.003867,0,7,0.373,0.023,0,0,0,67150,True
+control_mglru,0.25,0,268587008,1.0005645751953125,3e-06,,7,7,0.382,0.025,0,0,0,67175,True
+control_classic,0.25,0,268587008,1.0005645751953125,0.000271,,0,0,0.37,0.036,0,0,0,67175,True

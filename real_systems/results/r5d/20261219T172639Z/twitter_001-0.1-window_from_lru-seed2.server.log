@@ -1,0 +1,11 @@
+86741:C 19 Dec 2026 19:43:27.884 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+86741:C 19 Dec 2026 19:43:27.884 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+86741:C 19 Dec 2026 19:43:27.884 * Redis version=8.0.6, bits=64, commit=e17cdc3a, modified=0, pid=86741, just started
+86741:C 19 Dec 2026 19:43:27.884 * Configuration loaded
+86741:M 19 Dec 2026 19:43:27.885 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+86741:M 19 Dec 2026 19:43:27.885 * monotonic clock: POSIX clock_gettime
+86741:M 19 Dec 2026 19:43:27.886 * Running mode=standalone, port=43909.
+86741:M 19 Dec 2026 19:43:27.887 * Server initialized
+86741:M 19 Dec 2026 19:43:27.887 * Ready to accept connections tcp
+86741:M 19 Dec 2026 19:44:16.891 * User requested shutdown...
+86741:M 19 Dec 2026 19:44:16.892 # Redis is now ready to exit, bye bye...

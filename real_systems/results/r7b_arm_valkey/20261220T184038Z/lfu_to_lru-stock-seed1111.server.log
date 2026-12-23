@@ -1,0 +1,12 @@
+13745:M 20 Dec 2026 18:45:43.230 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+13745:M 20 Dec 2026 18:45:43.231 * oO0OoO0OoO0Oo Valkey is starting oO0OoO0OoO0Oo
+13745:M 20 Dec 2026 18:45:43.231 * Valkey version=9.2.2, bits=64, commit=67760476, modified=0, pid=13745, just started
+13745:M 20 Dec 2026 18:45:43.231 * Configuration loaded
+13745:M 20 Dec 2026 18:45:43.232 * monotonic clock: ARM CNTVCT @ 1000 ticks/us
+13745:M 20 Dec 2026 18:45:43.232 * Running mode=standalone, port=48609.
+13745:M 20 Dec 2026 18:45:43.232 * Static Module 'lua' successfully loaded (version 1)
+13745:M 20 Dec 2026 18:45:43.232 * Server initialized
+13745:M 20 Dec 2026 18:45:43.233 * Ready to accept connections tcp
+13745:M 20 Dec 2026 18:50:43.224 * User requested shutdown... (user request from 'id=3 addr=127.0.0.1:37744 laddr=127.0.0.1:48609 fd=10 name=*redacted* user=*redacted* lib-name=redis-py lib-ver=8.2.1')
+13745:M 20 Dec 2026 18:50:43.224 * Module lua unloaded
+13745:M 20 Dec 2026 18:50:43.224 # Valkey is now ready to exit, bye bye...

@@ -1,0 +1,38 @@
+{
+ "server": {
+  "hz": 10,
+  "maxmemory-samples": 5,
+  "lfu-log-factor": 10,
+  "lfu-decay-time": 1
+ },
+ "value_bytes": 256,
+ "rate_rps": 20000,
+ "window_requests": 20000,
+ "batch": 200,
+ "per_call": 20,
+ "max_requests": 1000000,
+ "switch_window": "middle: floor(windows/2)",
+ "cache_fractions": [
+  0.1,
+  0.3
+ ],
+ "parallel_runs": 5,
+ "seed": 1,
+ "conditions": {
+  "static_lfu": [
+   "stock",
+   {}
+  ],
+  "stale": [
+   "stock",
+   {}
+  ],
+  "lazy15": [
+   "patched4",
+   {
+    "lru-translate": "lazy",
+    "lru-translate-max": 15
+   }
+  ]
+ }
+}

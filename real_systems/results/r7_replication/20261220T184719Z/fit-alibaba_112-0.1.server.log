@@ -1,0 +1,22 @@
+190119:C 21 Dec 2026 00:03:36.205 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+190119:C 21 Dec 2026 00:03:36.205 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+190119:C 21 Dec 2026 00:03:36.205 * Redis version=8.0.6, bits=64, commit=a39c69d7, modified=0, pid=190119, just started
+190119:C 21 Dec 2026 00:03:36.205 * Configuration loaded
+190119:M 21 Dec 2026 00:03:36.206 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+190119:M 21 Dec 2026 00:03:36.206 * monotonic clock: POSIX clock_gettime
+190119:M 21 Dec 2026 00:03:36.207 * Running mode=standalone, port=34667.
+190119:M 21 Dec 2026 00:03:36.208 * Server initialized
+190119:M 21 Dec 2026 00:03:36.208 * Ready to accept connections tcp
+190119:M 21 Dec 2026 00:03:36.497 * User requested shutdown...
+190119:M 21 Dec 2026 00:03:36.497 # Redis is now ready to exit, bye bye...
+190160:C 21 Dec 2026 00:03:40.878 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+190160:C 21 Dec 2026 00:03:40.878 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+190160:C 21 Dec 2026 00:03:40.878 * Redis version=8.0.6, bits=64, commit=a39c69d7, modified=0, pid=190160, just started
+190160:C 21 Dec 2026 00:03:40.878 * Configuration loaded
+190160:M 21 Dec 2026 00:03:40.879 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+190160:M 21 Dec 2026 00:03:40.879 * monotonic clock: POSIX clock_gettime
+190160:M 21 Dec 2026 00:03:40.881 * Running mode=standalone, port=43751.
+190160:M 21 Dec 2026 00:03:40.882 * Server initialized
+190160:M 21 Dec 2026 00:03:40.882 * Ready to accept connections tcp
+190160:M 21 Dec 2026 00:03:41.181 * User requested shutdown...
+190160:M 21 Dec 2026 00:03:41.181 # Redis is now ready to exit, bye bye...

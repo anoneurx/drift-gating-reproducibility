@@ -1,0 +1,199 @@
+{
+  "oracle": {
+    "z1": "mglru",
+    "scan": "classic",
+    "z2": "classic",
+    "loop": "classic",
+    "z3": "classic"
+  },
+  "conditions": {
+    "static_classic": {
+      "runtime_s": {
+        "mean": 38.7264,
+        "ci_low": 37.74479999999999,
+        "ci_high": 40.1476,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "refaults": {
+        "mean": 309948.4,
+        "ci_low": 309842.0,
+        "ci_high": 310020.8,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "majfaults": {
+        "mean": 151542.4,
+        "ci_low": 151316.2,
+        "ci_high": 151691.0,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "phase_elapsed_mean_s": {
+        "z1": 10.951400000000001,
+        "scan": 3.1415999999999995,
+        "z2": 11.3612,
+        "loop": 2.5926,
+        "z3": 10.6796
+      }
+    },
+    "static_mglru": {
+      "runtime_s": {
+        "mean": 48.0292,
+        "ci_low": 42.7418,
+        "ci_high": 55.394600000000004,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "refaults": {
+        "mean": 338482.4,
+        "ci_low": 333078.4,
+        "ci_high": 343886.4,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "majfaults": {
+        "mean": 180458.4,
+        "ci_low": 175058.0,
+        "ci_high": 185858.8,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "phase_elapsed_mean_s": {
+        "z1": 10.5972,
+        "scan": 3.522,
+        "z2": 12.610199999999999,
+        "loop": 2.775,
+        "z3": 18.5248
+      }
+    },
+    "oracle": {
+      "runtime_s": {
+        "mean": 41.6921296,
+        "ci_low": 38.4144852,
+        "ci_high": 44.969773999999994,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "refaults": {
+        "mean": 309934.2,
+        "ci_low": 309846.8,
+        "ci_high": 310017.0,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "majfaults": {
+        "mean": 151540.0,
+        "ci_low": 151315.6,
+        "ci_high": 151688.6,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "phase_elapsed_mean_s": {
+        "z1": 11.2172,
+        "scan": 3.2230000000000003,
+        "z2": 11.3918,
+        "loop": 2.3484000000000003,
+        "z3": 13.508199999999999
+      }
+    },
+    "online": {
+      "runtime_s": {
+        "mean": 42.5608,
+        "ci_low": 37.8498,
+        "ci_high": 47.3464,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "refaults": {
+        "mean": 308916.6,
+        "ci_low": 292214.2,
+        "ci_high": 319948.0,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "majfaults": {
+        "mean": 159283.2,
+        "ci_low": 156223.2,
+        "ci_high": 163035.6,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "phase_elapsed_mean_s": {
+        "z1": 10.6256,
+        "scan": 3.9908,
+        "z2": 13.083200000000001,
+        "loop": 2.7636000000000003,
+        "z3": 12.0976
+      }
+    }
+  },
+  "decision": {
+    "online_minus_best_static": {
+      "runtime_s": {
+        "mean_diff": 3.8344000000000023,
+        "ci_low": -1.3255999999999972,
+        "ci_high": 8.994400000000002,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "refaults": {
+        "mean_diff": -1031.8,
+        "ci_low": -17800.2,
+        "ci_high": 10010.8,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "majfaults": {
+        "mean_diff": 7740.8,
+        "ci_low": 4682.6,
+        "ci_high": 11377.4,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      }
+    },
+    "oracle_minus_best_static": {
+      "runtime_s": {
+        "mean_diff": 2.9657296000000004,
+        "ci_low": -1.125914799999998,
+        "ci_high": 7.0573739999999985,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "refaults": {
+        "mean_diff": -14.2,
+        "ci_low": -74.6,
+        "ci_high": 23.2,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "majfaults": {
+        "mean_diff": -2.4,
+        "ci_low": -7.0,
+        "ci_high": 1.6,
+        "n": 5,
+        "resamples": 10000,
+        "seed": 20261218
+      }
+    },
+    "online_better_than_best_static": false
+  },
+  "best_static": "static_classic"
+}

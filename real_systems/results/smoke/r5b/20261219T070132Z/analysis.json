@@ -1,0 +1,406 @@
+{
+  "A": {
+    "lru_to_lfu": {
+      "static_warm_after_mean": 0.38006,
+      "eager": {
+        "after_mean_miss_ratio": 0.38006,
+        "excess_vs_warm_all_after": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "excess_first_window": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "settle_window": 0,
+        "per_window_mean": [
+          0.5942000000000001,
+          0.507,
+          0.4589,
+          0.415,
+          0.37270000000000003,
+          0.3306,
+          0.3155,
+          0.283,
+          0.2739,
+          0.2498
+        ],
+        "lru_translate_usec": [
+          1164,
+          2084
+        ],
+        "config_set_rtt_ms": [
+          1.4712810516357422,
+          2.5696754455566406
+        ],
+        "used_memory_delta_bytes": [
+          24688,
+          24688
+        ],
+        "latency": [
+          {},
+          {}
+        ]
+      },
+      "lazy": {
+        "after_mean_miss_ratio": 0.38006,
+        "excess_vs_warm_all_after": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "excess_first_window": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "settle_window": 0,
+        "per_window_mean": [
+          0.5942000000000001,
+          0.507,
+          0.4589,
+          0.415,
+          0.37270000000000003,
+          0.3306,
+          0.3155,
+          0.283,
+          0.2739,
+          0.2498
+        ],
+        "lru_translate_usec": [
+          10010,
+          3785
+        ],
+        "config_set_rtt_ms": [
+          10.590553283691406,
+          4.204034805297852
+        ],
+        "used_memory_delta_bytes": [
+          41336,
+          41072
+        ],
+        "latency": [
+          {},
+          {}
+        ]
+      },
+      "stock": {
+        "after_mean_miss_ratio": 0.38006,
+        "excess_vs_warm_all_after": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "excess_first_window": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "settle_window": 0,
+        "per_window_mean": [
+          0.5942000000000001,
+          0.507,
+          0.4589,
+          0.415,
+          0.37270000000000003,
+          0.3306,
+          0.3155,
+          0.283,
+          0.2739,
+          0.2498
+        ],
+        "lru_translate_usec": [
+          -1,
+          -1
+        ],
+        "config_set_rtt_ms": [
+          0.20074844360351562,
+          0.18453598022460938
+        ],
+        "used_memory_delta_bytes": [
+          24688,
+          24688
+        ],
+        "latency": [
+          {},
+          {}
+        ]
+      },
+      "eager_minus_stock_after": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "lazy_minus_stock_after": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "band": {
+        "low": [
+          0.5894,
+          0.507,
+          0.4532,
+          0.414,
+          0.3718,
+          0.3302,
+          0.3154,
+          0.282,
+          0.2704,
+          0.245
+        ],
+        "high": [
+          0.599,
+          0.507,
+          0.4646,
+          0.416,
+          0.3736,
+          0.331,
+          0.3156,
+          0.284,
+          0.2774,
+          0.2546
+        ]
+      },
+      "static_warm_per_window_mean": [
+        0.5942000000000001,
+        0.507,
+        0.4589,
+        0.415,
+        0.37270000000000003,
+        0.3306,
+        0.3155,
+        0.283,
+        0.2739,
+        0.2498
+      ]
+    },
+    "lfu_to_lru": {
+      "static_warm_after_mean": 0.38006,
+      "eager": {
+        "after_mean_miss_ratio": 0.38006,
+        "excess_vs_warm_all_after": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "excess_first_window": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "settle_window": 0,
+        "per_window_mean": [
+          0.5942000000000001,
+          0.507,
+          0.4589,
+          0.415,
+          0.37270000000000003,
+          0.3306,
+          0.3155,
+          0.283,
+          0.2739,
+          0.2498
+        ],
+        "lru_translate_usec": [
+          475,
+          486
+        ],
+        "config_set_rtt_ms": [
+          0.9703636169433594,
+          0.8807182312011719
+        ],
+        "used_memory_delta_bytes": [
+          24688,
+          24688
+        ],
+        "latency": [
+          {},
+          {}
+        ]
+      },
+      "lazy": {
+        "after_mean_miss_ratio": 0.38006,
+        "excess_vs_warm_all_after": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "excess_first_window": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "settle_window": 0,
+        "per_window_mean": [
+          0.5942000000000001,
+          0.507,
+          0.4589,
+          0.415,
+          0.37270000000000003,
+          0.3306,
+          0.3155,
+          0.283,
+          0.2739,
+          0.2498
+        ],
+        "lru_translate_usec": [
+          1,
+          4
+        ],
+        "config_set_rtt_ms": [
+          0.6399154663085938,
+          0.38552284240722656
+        ],
+        "used_memory_delta_bytes": [
+          24688,
+          24688
+        ],
+        "latency": [
+          {},
+          {}
+        ]
+      },
+      "stock": {
+        "after_mean_miss_ratio": 0.38006,
+        "excess_vs_warm_all_after": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "excess_first_window": {
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 2,
+          "resamples": 10000,
+          "seed": 20261218
+        },
+        "settle_window": 0,
+        "per_window_mean": [
+          0.5942000000000001,
+          0.507,
+          0.4589,
+          0.415,
+          0.37270000000000003,
+          0.3306,
+          0.3155,
+          0.283,
+          0.2739,
+          0.2498
+        ],
+        "lru_translate_usec": [
+          -1,
+          -1
+        ],
+        "config_set_rtt_ms": [
+          0.18167495727539062,
+          0.21266937255859375
+        ],
+        "used_memory_delta_bytes": [
+          24688,
+          24688
+        ],
+        "latency": [
+          {},
+          {}
+        ]
+      },
+      "eager_minus_stock_after": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "lazy_minus_stock_after": {
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 2,
+        "resamples": 10000,
+        "seed": 20261218
+      },
+      "band": {
+        "low": [
+          0.5894,
+          0.507,
+          0.4532,
+          0.414,
+          0.3718,
+          0.3302,
+          0.3154,
+          0.282,
+          0.2704,
+          0.245
+        ],
+        "high": [
+          0.599,
+          0.507,
+          0.4646,
+          0.416,
+          0.3736,
+          0.331,
+          0.3156,
+          0.284,
+          0.2774,
+          0.2546
+        ]
+      },
+      "static_warm_per_window_mean": [
+        0.5942000000000001,
+        0.507,
+        0.4589,
+        0.415,
+        0.37270000000000003,
+        0.3306,
+        0.3155,
+        0.283,
+        0.2739,
+        0.2498
+      ]
+    }
+  }
+}

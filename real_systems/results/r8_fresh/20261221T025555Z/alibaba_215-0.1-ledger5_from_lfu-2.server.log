@@ -1,0 +1,20 @@
+467472:C 21 Dec 2026 09:25:32.232 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+467472:C 21 Dec 2026 09:25:32.232 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+467472:C 21 Dec 2026 09:25:32.232 * Redis version=8.0.6, bits=64, commit=e17cdc3a, modified=0, pid=467472, just started
+467472:C 21 Dec 2026 09:25:32.232 * Configuration loaded
+467472:M 21 Dec 2026 09:25:32.233 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+467472:M 21 Dec 2026 09:25:32.233 * monotonic clock: POSIX clock_gettime
+467472:M 21 Dec 2026 09:25:32.233 * Running mode=standalone, port=51217.
+467472:M 21 Dec 2026 09:25:32.234 * Server initialized
+467472:M 21 Dec 2026 09:25:32.234 * Ready to accept connections tcp
+467472:M 21 Dec 2026 09:25:42.233 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 5 usec
+467472:M 21 Dec 2026 09:25:45.237 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3869 usec
+467472:M 21 Dec 2026 09:25:50.233 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 7 usec
+467472:M 21 Dec 2026 09:25:58.236 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3426 usec
+467472:M 21 Dec 2026 09:26:03.232 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 7 usec
+467472:M 21 Dec 2026 09:26:11.233 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 1643 usec
+467472:M 21 Dec 2026 09:26:19.233 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 5 usec
+467472:M 21 Dec 2026 09:26:20.237 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3763 usec
+467472:M 21 Dec 2026 09:26:21.233 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 6 usec
+467472:M 21 Dec 2026 09:26:22.233 * User requested shutdown...
+467472:M 21 Dec 2026 09:26:22.233 # Redis is now ready to exit, bye bye...

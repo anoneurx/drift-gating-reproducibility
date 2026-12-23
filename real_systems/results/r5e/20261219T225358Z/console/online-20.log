@@ -1,0 +1,112 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=y before=1 after=1 elapsed_s=0.000003
+CGROUP memory.max=536870912
+CNT start anon 534855680
+CNT start file 0
+CNT start workingset_refault_anon 7
+CNT start workingset_refault_file 0
+CNT start pgscan 66048
+CNT start pgsteal 66048
+CNT start pgmajfault 7
+CNT start pswpin 10
+CNT start pswpout 66048
+CTL t=1.000 rate=27757.7 ewma_cur=27757.7 ewma_other=0.0 from=mglru toggle_s=0.014765
+CTL t=2.017 rate=70622.7 ewma_cur=70622.7 ewma_other=27757.7 state=classic
+CTL t=3.019 rate=69232.7 ewma_cur=69927.7 ewma_other=27757.7 state=classic
+CTL t=4.021 rate=68154.4 ewma_cur=69041.1 ewma_other=27757.7 state=classic
+CTL t=5.022 rate=67700.1 ewma_cur=68370.6 ewma_other=27757.7 state=classic
+CTL t=6.025 rate=67845.6 ewma_cur=68108.1 ewma_other=27757.7 from=classic toggle_s=0.022237
+CTL t=7.049 rate=67145.5 ewma_cur=47451.6 ewma_other=68108.1 state=mglru
+CTL t=8.051 rate=62071.1 ewma_cur=54761.4 ewma_other=68108.1 state=mglru
+CTL t=9.053 rate=60164.9 ewma_cur=57463.1 ewma_other=68108.1 state=mglru
+CTL t=10.055 rate=63336.9 ewma_cur=60400.0 ewma_other=68108.1 state=mglru
+CTL t=11.059 rate=68120.5 ewma_cur=64260.3 ewma_other=68108.1 state=mglru
+CTL t=12.061 rate=60901.9 ewma_cur=62581.1 ewma_other=68108.1 state=mglru
+CTL t=13.063 rate=66661.3 ewma_cur=64621.2 ewma_other=68108.1 state=mglru
+CTL t=14.066 rate=68178.3 ewma_cur=66399.8 ewma_other=68108.1 state=mglru
+CTL t=15.068 rate=67487.5 ewma_cur=66943.6 ewma_other=68108.1 state=mglru
+PHASE 0 zipf:768:12000000 elapsed_s=14.5028 toggle_s=0.000000
+CNT p0 anon 534740992
+CNT p0 file 0
+CNT p0 workingset_refault_anon 965899
+CNT p0 workingset_refault_file 0
+CNT p0 pgscan 1773331
+CNT p0 pgsteal 1032548
+CNT p0 pgmajfault 965899
+CNT p0 pswpin 965899
+CNT p0 pswpout 1032548
+CTL t=16.069 rate=54026.5 ewma_cur=60485.1 ewma_other=68108.1 state=mglru
+CTL t=17.071 rate=8686.9 ewma_cur=34586.0 ewma_other=68108.1 state=mglru
+CTL t=18.073 rate=6.0 ewma_cur=17296.0 ewma_other=68108.1 state=mglru
+CTL t=19.074 rate=0.0 ewma_cur=8648.0 ewma_other=68108.1 state=mglru
+CTL t=20.076 rate=0.0 ewma_cur=4324.0 ewma_other=68108.1 state=mglru
+CTL t=21.078 rate=0.0 ewma_cur=2162.0 ewma_other=68108.1 state=mglru
+CTL t=22.080 rate=0.0 ewma_cur=1081.0 ewma_other=68108.1 state=mglru
+PHASE 1 stream:400:12000000:4096 elapsed_s=7.0898 toggle_s=0.000000
+CNT p1 anon 470401024
+CNT p1 file 54784000
+CNT p1 workingset_refault_anon 1022129
+CNT p1 workingset_refault_file 647
+CNT p1 pgscan 2887634
+CNT p1 pgsteal 2140123
+CNT p1 pgmajfault 1022129
+CNT p1 pswpin 1022129
+CNT p1 pswpout 1104241
+CTL t=23.081 rate=67789.4 ewma_cur=34435.2 ewma_other=68108.1 state=mglru
+CTL t=24.083 rate=86219.0 ewma_cur=60327.1 ewma_other=68108.1 state=mglru
+CTL t=25.084 rate=113128.7 ewma_cur=86727.9 ewma_other=68108.1 from=mglru toggle_s=0.020542
+CTL t=26.106 rate=167550.8 ewma_cur=117829.5 ewma_other=86727.9 state=classic
+CTL t=27.108 rate=137082.1 ewma_cur=127455.8 ewma_other=86727.9 state=classic
+CTL t=28.110 rate=152850.0 ewma_cur=140152.9 ewma_other=86727.9 state=classic
+CTL t=29.112 rate=142901.4 ewma_cur=141527.2 ewma_other=86727.9 state=classic
+CTL t=30.114 rate=148461.8 ewma_cur=144994.5 ewma_other=86727.9 from=classic toggle_s=0.019026
+CTL t=31.134 rate=113142.7 ewma_cur=99935.3 ewma_other=144994.5 state=mglru
+CTL t=32.137 rate=112107.5 ewma_cur=106021.4 ewma_other=144994.5 state=mglru
+CTL t=33.144 rate=101572.7 ewma_cur=103797.1 ewma_other=144994.5 state=mglru
+CTL t=34.148 rate=105430.6 ewma_cur=104613.8 ewma_other=144994.5 state=mglru
+CTL t=35.156 rate=113196.3 ewma_cur=108905.1 ewma_other=144994.5 state=mglru
+CTL t=36.158 rate=107990.5 ewma_cur=108447.8 ewma_other=144994.5 state=mglru
+CTL t=37.164 rate=118387.7 ewma_cur=113417.7 ewma_other=144994.5 state=mglru
+CTL t=38.168 rate=108561.4 ewma_cur=110989.6 ewma_other=144994.5 state=mglru
+CTL t=39.173 rate=115880.9 ewma_cur=113435.3 ewma_other=144994.5 state=mglru
+CTL t=40.175 rate=116567.9 ewma_cur=115001.6 ewma_other=144994.5 state=mglru
+PHASE 2 loop:640:15 elapsed_s=18.5688 toggle_s=0.000000
+CNT p2 anon 57344
+CNT p2 file 523972608
+CNT p2 workingset_refault_anon 1022142
+CNT p2 workingset_refault_file 2210603
+CNT p2 pgscan 7038376
+CNT p2 pgsteal 4350376
+CNT p2 pgmajfault 1022871
+CNT p2 pswpin 1022142
+CNT p2 pswpout 1219086
+CTL t=41.176 rate=116046.5 ewma_cur=115524.0 ewma_other=144994.5 state=mglru
+CTL t=42.178 rate=107671.7 ewma_cur=111597.9 ewma_other=144994.5 state=mglru
+CTL t=43.180 rate=68501.6 ewma_cur=90049.7 ewma_other=144994.5 state=mglru
+CTL t=44.184 rate=66875.5 ewma_cur=78462.6 ewma_other=144994.5 state=mglru
+CTL t=45.185 rate=64261.9 ewma_cur=71362.3 ewma_other=144994.5 state=mglru
+CTL t=46.187 rate=59644.8 ewma_cur=65503.5 ewma_other=144994.5 state=mglru
+CTL t=47.189 rate=68373.4 ewma_cur=66938.5 ewma_other=144994.5 state=mglru
+CTL t=48.191 rate=59168.3 ewma_cur=63053.4 ewma_other=144994.5 state=mglru
+CTL t=49.192 rate=58771.1 ewma_cur=60912.3 ewma_other=144994.5 state=mglru
+CTL t=50.194 rate=57948.1 ewma_cur=59430.2 ewma_other=144994.5 state=mglru
+CTL t=51.196 rate=68521.7 ewma_cur=63975.9 ewma_other=144994.5 state=mglru
+CTL t=52.198 rate=68265.9 ewma_cur=66120.9 ewma_other=144994.5 state=mglru
+CTL t=53.200 rate=67843.5 ewma_cur=66982.2 ewma_other=144994.5 state=mglru
+CTL t=54.202 rate=68207.0 ewma_cur=67594.6 ewma_other=144994.5 state=mglru
+CTL t=55.204 rate=67599.2 ewma_cur=67596.9 ewma_other=144994.5 state=mglru
+PHASE 3 zipf:768:12000000 elapsed_s=15.1880 toggle_s=0.000000
+CNT p3 anon 525225984
+CNT p3 file 65536
+CNT p3 workingset_refault_anon 2078263
+CNT p3 workingset_refault_file 2210603
+CNT p3 pgscan 8298864
+CNT p3 pgsteal 5406465
+CNT p3 pgmajfault 2078992
+CNT p3 pswpin 2078263
+CNT p3 pswpout 2147268
+CTL t=56.207 rate=55347.2 ewma_cur=61472.1 ewma_other=144994.5 state=mglru
+RES mode=ctl switches=4
+GUEST_EXIT status=0
+[   56.863722] reboot: Power down

@@ -1,0 +1,32 @@
+# R7b of docs/PLAN_R7.md: the switch experiment on other GitHub-hosted machines. Started by hand only.
+name: other-machines
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  r7b:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {job: arm_redis, os: ubuntu-24.04-arm, plain: stock, patched: patched3, diff: r5-redis-translation-v3.diff}
+          - {job: arm_valkey, os: ubuntu-24.04-arm, plain: valkey-stock, patched: valkey-patched, diff: r5-valkey-translation.diff}
+          - {job: x86_valkey, os: ubuntu-24.04, plain: valkey-stock, patched: valkey-patched, diff: r5-valkey-translation.diff}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.14"}
+      - run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+          mkdir -p "results/r7b_${{ matrix.job }}"
+          { lscpu; free -m; uname -a; } | tee "results/r7b_${{ matrix.job }}/machine.txt"
+      - run: |
+          experiments/redis/build.sh ${{ matrix.plain }}
+          experiments/redis/build.sh ${{ matrix.patched }} experiments/redis/patches/${{ matrix.diff }}
+      - run: .venv/bin/python -m experiments.redis.r2_translation --part A --config experiments/redis/configs/r7b_${{ matrix.job }}.yaml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "r7b_${{ matrix.job }}", path: "results/r7b_${{ matrix.job }}", if-no-files-found: error}

@@ -1,0 +1,92 @@
+{
+  "n_pairs_complete": 159,
+  "n_errors": 0,
+  "lecar_minus_arc": {
+    "mean": 0.014859194968553464,
+    "median": 0.006174000000000013,
+    "n_pairs": 159,
+    "pairs_better": 32,
+    "pairs_worse": 121,
+    "naive_pair_ci": [
+      0.011329393238993712,
+      0.01868762515723271
+    ],
+    "trace_cluster_ci": [
+      0.009542869182389935,
+      0.02062370141509434
+    ],
+    "stratum_cluster_ci": [
+      0.006227442935938332,
+      0.025622108101851847
+    ],
+    "naive_excludes_zero": true,
+    "cluster_excludes_zero": true,
+    "claim_supported_cluster": false
+  },
+  "lecar_minus_lru": {
+    "mean": -0.0043565786163522,
+    "median": -0.0005100000000000104,
+    "n_pairs": 159,
+    "pairs_better": 119,
+    "pairs_worse": 10,
+    "naive_pair_ci": [
+      -0.007066321069182388,
+      -0.0023172325471698093
+    ],
+    "trace_cluster_ci": [
+      -0.008252428930817611,
+      -0.002019524685534588
+    ],
+    "stratum_cluster_ci": [
+      -0.007329562684453228,
+      -0.0018778398331721487
+    ],
+    "naive_excludes_zero": true,
+    "cluster_excludes_zero": true,
+    "claim_supported_cluster": true
+  },
+  "cacheus_minus_arc": {
+    "mean": 0.007903522012578622,
+    "median": 0.006429000000000004,
+    "n_pairs": 159,
+    "pairs_better": 27,
+    "pairs_worse": 122,
+    "naive_pair_ci": [
+      0.002582392924528304,
+      0.011968013364779878
+    ],
+    "trace_cluster_ci": [
+      0.002237437106918246,
+      0.012568271855345921
+    ],
+    "stratum_cluster_ci": [
+      0.001161998016770308,
+      0.013703825728216825
+    ],
+    "naive_excludes_zero": true,
+    "cluster_excludes_zero": true,
+    "claim_supported_cluster": false
+  },
+  "cacheus_minus_lru": {
+    "mean": -0.01131225157232704,
+    "median": -0.0001020000000000465,
+    "n_pairs": 159,
+    "pairs_better": 84,
+    "pairs_worse": 68,
+    "naive_pair_ci": [
+      -0.017676608805031444,
+      -0.006098420754716976
+    ],
+    "trace_cluster_ci": [
+      -0.018548400471698118,
+      -0.005157782075471691
+    ],
+    "stratum_cluster_ci": [
+      -0.020532795345217875,
+      -0.0020033636363636343
+    ],
+    "naive_excludes_zero": true,
+    "cluster_excludes_zero": true,
+    "claim_supported_cluster": true
+  }
+}

@@ -1,0 +1,24 @@
+# R6e of docs/PLAN_R6.md: repeats the main switch experiment on a GitHub-hosted runner. Started by hand only.
+name: second-machine
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  r6e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.14"}
+      - run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+          lscpu; free -m; uname -a
+      - run: |
+          experiments/redis/build.sh stock
+          experiments/redis/build.sh patched3 experiments/redis/patches/r5-redis-translation-v3.diff
+      - run: .venv/bin/python -m experiments.redis.r2_translation --part A --config experiments/redis/configs/r6e.yaml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: r6e, path: results/r6e, if-no-files-found: error}

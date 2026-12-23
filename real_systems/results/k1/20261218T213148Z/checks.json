@@ -1,0 +1,57 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "check": "kernel config has CONFIG_LRU_GEN=y",
+      "ok": true
+    },
+    {
+      "check": "static_classic: guest job exit 0",
+      "ok": true
+    },
+    {
+      "check": "static_classic: guest kernel 6.6.165",
+      "ok": false
+    },
+    {
+      "check": "static_classic: lru_gen/enabled = 0x0000 during run",
+      "ok": true
+    },
+    {
+      "check": "static_classic: cgroup refaults increased (309906)",
+      "ok": true
+    },
+    {
+      "check": "static_classic: cgroup pgscan increased (1899701)",
+      "ok": true
+    },
+    {
+      "check": "static_classic: cgroup pgsteal increased (1006481)",
+      "ok": true
+    },
+    {
+      "check": "static_mglru: guest job exit 0",
+      "ok": true
+    },
+    {
+      "check": "static_mglru: guest kernel 6.6.165",
+      "ok": false
+    },
+    {
+      "check": "static_mglru: lru_gen/enabled = 0x0007 during run",
+      "ok": true
+    },
+    {
+      "check": "static_mglru: cgroup refaults increased (325690)",
+      "ok": true
+    },
+    {
+      "check": "static_mglru: cgroup pgscan increased (1657300)",
+      "ok": true
+    },
+    {
+      "check": "static_mglru: cgroup pgsteal increased (1022216)",
+      "ok": true
+    }
+  ]
+}

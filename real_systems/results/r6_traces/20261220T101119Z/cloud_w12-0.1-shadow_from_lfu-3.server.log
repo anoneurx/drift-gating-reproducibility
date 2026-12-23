@@ -1,0 +1,19 @@
+8354:C 20 Dec 2026 15:34:43.251 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+8354:C 20 Dec 2026 15:34:43.251 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+8354:C 20 Dec 2026 15:34:43.251 * Redis version=8.0.6, bits=64, commit=e17cdc3a, modified=0, pid=8354, just started
+8354:C 20 Dec 2026 15:34:43.251 * Configuration loaded
+8354:M 20 Dec 2026 15:34:43.252 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+8354:M 20 Dec 2026 15:34:43.252 * monotonic clock: POSIX clock_gettime
+8354:M 20 Dec 2026 15:34:43.253 * Running mode=standalone, port=56481.
+8354:M 20 Dec 2026 15:34:43.254 * Server initialized
+8354:M 20 Dec 2026 15:34:43.254 * Ready to accept connections tcp
+8354:M 20 Dec 2026 15:35:17.301 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 3 usec
+8354:M 20 Dec 2026 15:35:22.287 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3172 usec
+8354:M 20 Dec 2026 15:35:31.307 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 7 usec
+8354:M 20 Dec 2026 15:35:48.310 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 2376 usec
+8354:M 20 Dec 2026 15:35:54.301 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 7 usec
+8354:M 20 Dec 2026 15:36:36.295 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3028 usec
+8354:M 20 Dec 2026 15:36:46.297 * lru-translate lazy: LFU -> LRU, 0 objects converted, sample 0, 7 usec
+8354:M 20 Dec 2026 15:37:00.302 * lru-translate lazy: LRU -> LFU, 0 objects converted, sample 4096, 3785 usec
+8354:M 20 Dec 2026 15:37:13.302 * User requested shutdown...
+8354:M 20 Dec 2026 15:37:13.302 # Redis is now ready to exit, bye bye...

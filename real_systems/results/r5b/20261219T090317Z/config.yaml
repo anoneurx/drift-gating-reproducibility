@@ -1,0 +1,21 @@
+# R5b: 20-seed switch experiment, Valkey 9.2.2 (docs/PLAN_R5.md). Fixed before the first run.
+seeds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115,
+  116, 117, 118, 119, 120]
+workload: {keyspace: 200000, hot_keys: 20000, hot_fraction: 0.8, value_bytes: 256}
+rate_rps: 5000
+batch: 100
+window_requests: 50000
+windows_before_switch: 20
+windows_after_switch: 10
+directions:
+- {name: lru_to_lfu, from: allkeys-lru, to: allkeys-lfu}
+- {name: lfu_to_lru, from: allkeys-lfu, to: allkeys-lru}
+conditions:
+  stock: [valkey-stock, null]
+  eager: [valkey-patched, eager]
+  lazy: [valkey-patched, lazy]
+  static_warm: [valkey-stock, null]
+parallel_runs: 8
+server: {hz: 10, maxmemory: 16mb, maxmemory-samples: 5, lfu-log-factor: 10, lfu-decay-time: 1}
+bootstrap_seed: 20261218
+results_name: r5b

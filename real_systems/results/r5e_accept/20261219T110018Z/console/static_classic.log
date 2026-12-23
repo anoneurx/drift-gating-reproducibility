@@ -1,0 +1,55 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=n before=1 after=0 elapsed_s=0.000372
+CGROUP memory.max=536870912
+CNT start anon 535154688
+CNT start file 0
+CNT start workingset_refault_anon 7
+CNT start workingset_refault_file 0
+CNT start pgscan 196775
+CNT start pgsteal 65975
+CNT start pgmajfault 7
+CNT start pswpin 9
+CNT start pswpout 65975
+PHASE 0 zipf:768:3000000 elapsed_s=4.1272 toggle_s=0.000000
+CNT p0 anon 534970368
+CNT p0 file 0
+CNT p0 workingset_refault_anon 258035
+CNT p0 workingset_refault_file 0
+CNT p0 pgscan 967121
+CNT p0 pgsteal 324626
+CNT p0 pgmajfault 258034
+CNT p0 pswpin 258066
+CNT p0 pswpout 324626
+PHASE 1 stream:400:3000000:2048 elapsed_s=2.9667 toggle_s=0.000000
+CNT p1 anon 513187840
+CNT p1 file 16777216
+CNT p1 workingset_refault_anon 308179
+CNT p1 workingset_refault_file 0
+CNT p1 pgscan 1635125
+CNT p1 pgsteal 900073
+CNT p1 pgmajfault 308179
+CNT p1 pswpin 308179
+CNT p1 pswpout 379848
+PHASE 2 loop:640:3 elapsed_s=3.4382 toggle_s=0.000000
+CNT p2 anon 508547072
+CNT p2 file 18677760
+CNT p2 workingset_refault_anon 308179
+CNT p2 workingset_refault_file 327364
+CNT p2 pgscan 2618346
+CNT p2 pgsteal 1391962
+CNT p2 pgmajfault 308235
+CNT p2 pswpin 308179
+CNT p2 pswpout 380981
+PHASE 3 zipf:768:3000000 elapsed_s=4.3675 toggle_s=0.000000
+CNT p3 anon 527740928
+CNT p3 file 937984
+CNT p3 workingset_refault_anon 571098
+CNT p3 workingset_refault_file 327364
+CNT p3 pgscan 3379968
+CNT p3 pgsteal 1654802
+CNT p3 pgmajfault 571154
+CNT p3 pswpin 571098
+CNT p3 pswpout 639490
+GUEST_EXIT status=0
+[   16.536911] reboot: Power down

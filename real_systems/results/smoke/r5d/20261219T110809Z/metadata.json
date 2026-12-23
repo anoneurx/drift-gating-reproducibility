@@ -1,0 +1,57 @@
+{
+  "cells": [
+    {
+      "cache_fraction": 0.1,
+      "capacity_keys": 4783,
+      "maxmemory": 2648202,
+      "trace": "syn_1"
+    },
+    {
+      "cache_fraction": 0.1,
+      "capacity_keys": 5000,
+      "maxmemory": 2733590,
+      "trace": "syn_2"
+    },
+    {
+      "cache_fraction": 0.1,
+      "capacity_keys": 4628,
+      "maxmemory": 2587211,
+      "trace": "syn_3"
+    }
+  ],
+  "command_line": "r5cd --config /tmp/claude-1000/s/699481288755/scratchpad/r5d_smoke.yaml --smoke",
+  "cpu_count": 8,
+  "cpu_model": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "cwd": "/home/kashie/Projects/runtime-policy-switching",
+  "host": "edge-01",
+  "host_kernel": "7.1.5+kali-amd64",
+  "mem_total_kib": 30680852,
+  "python": "3.14.7 (main, Sep 13 2026, 08:30:29) [GCC 16.2.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "redis_patched3": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/patched3",
+    "patch_sha256": "5b4af81488f070034e3935135686fa2bd336cd29f03189588b66d0f2ea8e8206",
+    "redis_server_binary_sha256": "f23f0b9393e6a28885ea4a4060949284752cdf950d80f912ff6eebf8714fb55c",
+    "redis_server_version": "Redis server v=8.0.6 sha=e17cdc3a:0 malloc=jemalloc-5.3.0 bits=64 build=d815811c09c6e104",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "redis_stock": {
+    "build_dir": "/home/kashie/Projects/runtime-policy-switching/experiments/redis/build/stock",
+    "patch_sha256": null,
+    "redis_server_binary_sha256": "e0946bdb1c97ba900107dbce69c857f713c8f860fb454417c49a55708e5abde9",
+    "redis_server_version": "Redis server v=8.0.6 sha=a39c69d7:0 malloc=jemalloc-5.3.0 bits=64 build=ad38703a3105555c",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "repo_commit": "1f0c6d1c09e63151b5b8de0aac4987d39b801829",
+  "repo_dirty_stat": "M docs/PLAN_R5.md\n M experiments/kernel/host/vm.py\n M submission/manuscript/body.tex\n M submission/manuscript/main.bbl\n M submission/manuscript/main.pdf\n M submission/manuscript/references.bib\n?? experiments/kernel/configs/r5e.yaml\n?? experiments/kernel/guest/wl5.c\n?? experiments/kernel/r5_kernel.py\n?? experiments/r5_analysis2.py\n?? experiments/redis/configs/r5c.yaml\n?? experiments/redis/configs/r5d.yaml\n?? experiments/redis/r5cd.py\n?? experiments/redis/replay_batch.py\n?? experiments/redis/workloads/realtraces.py\n?? results/r5/\n?? results/r5a/\n?? results/r5b/\n?? results/r5e_accept/\n?? results/smoke/r5a/\n?? results/smoke/r5b/\n?? results/smoke/r5c/\n?? results/smoke/r5d/\n?? results/smoke/r5e/\n?? results/smoke/r5f/",
+  "seeds": [
+    1,
+    2
+  ],
+  "utc_start": "2026-12-19T11:08:14+00:00"
+}

@@ -1,0 +1,10 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.18.70 lru_gen=0x0007
+RES mode=toggle value=y before=1 after=1 elapsed_s=0.000005
+CGROUP memory.max=536870912
+Killed
+oom_kill 1
+TOGGLES_DONE 3
+[    1.885882] Memory cgroup out of memory: Killed process 93 (wl5) total-vm:787652kB, anon-rss:523192kB, file-rss:4kB, shmem-rss:880kB, UID:0 pgtables:1080kB oom_score_adj:0
+GUEST_EXIT status=137
+[    2.032174] reboot: Power down

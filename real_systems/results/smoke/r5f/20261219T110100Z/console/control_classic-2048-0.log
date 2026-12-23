@@ -1,0 +1,228 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1)
+Booting from ROM..c[?7l[2JGUEST_BEGIN kernel=6.6.165 lru_gen=0x0007
+RES mode=toggle value=n before=1 after=0 elapsed_s=0.000312
+CGROUP memory.max=2147483648
+CNT start anon 1253593088
+CNT start file 885813248
+CNT start workingset_refault_anon 49595
+CNT start workingset_refault_file 441476
+CNT start pgscan 1518999
+CNT start pgsteal 888265
+CNT start pgmajfault 49595
+CNT start pswpin 49596
+CNT start pswpout 400885
+CNT end anon 1065861120
+CNT end file 1073717248
+CNT end workingset_refault_anon 163057
+CNT end workingset_refault_file 684438
+CNT end pgscan 2104921
+CNT end pgsteal 1244734
+CNT end pgmajfault 163057
+CNT end pswpin 163057
+CNT end pswpout 560251
+TOGGLE at_s=10.0002 value=- took_s=0.000000 io_mib=158110
+WIN before n=9000 p50_us=105.0 p99_us=1243.1 p999_us=3251.1 max_us=5083.2
+WIN near n=2000 p50_us=101.8 p99_us=1127.1 p999_us=1486.6 max_us=1617.1
+WIN after n=9000 p50_us=107.0 p99_us=1210.0 p999_us=2572.7 max_us=4377.3
+BIN 0 p50_us=89.1 p99_us=870.1 max_us=920.8
+BIN 1 p50_us=92.2 p99_us=870.6 max_us=928.7
+BIN 2 p50_us=101.9 p99_us=513.9 max_us=514.2
+BIN 3 p50_us=78.5 p99_us=341.1 max_us=351.9
+BIN 4 p50_us=82.2 p99_us=332.7 max_us=375.7
+BIN 5 p50_us=90.1 p99_us=255.3 max_us=286.6
+BIN 6 p50_us=98.5 p99_us=352.4 max_us=473.4
+BIN 7 p50_us=98.6 p99_us=338.8 max_us=658.0
+BIN 8 p50_us=95.3 p99_us=1079.5 max_us=1221.1
+BIN 9 p50_us=104.2 p99_us=1003.4 max_us=1088.9
+BIN 10 p50_us=104.3 p99_us=893.7 max_us=1242.0
+BIN 11 p50_us=99.3 p99_us=700.3 max_us=768.9
+BIN 12 p50_us=99.6 p99_us=654.8 max_us=688.5
+BIN 13 p50_us=99.3 p99_us=947.5 max_us=952.3
+BIN 14 p50_us=101.9 p99_us=1216.4 max_us=1635.0
+BIN 15 p50_us=99.2 p99_us=940.9 max_us=1237.9
+BIN 16 p50_us=102.6 p99_us=1067.3 max_us=1536.1
+BIN 17 p50_us=97.5 p99_us=1526.0 max_us=1533.1
+BIN 18 p50_us=99.7 p99_us=1257.1 max_us=1501.5
+BIN 19 p50_us=98.7 p99_us=1306.6 max_us=1476.5
+BIN 20 p50_us=110.1 p99_us=1398.7 max_us=1406.8
+BIN 21 p50_us=118.7 p99_us=1195.8 max_us=1207.0
+BIN 22 p50_us=97.2 p99_us=1072.6 max_us=1111.3
+BIN 23 p50_us=127.6 p99_us=1267.4 max_us=1312.8
+BIN 24 p50_us=91.0 p99_us=1112.4 max_us=1139.4
+BIN 25 p50_us=110.4 p99_us=1201.9 max_us=1255.9
+BIN 26 p50_us=96.7 p99_us=1238.7 max_us=1519.2
+BIN 27 p50_us=98.9 p99_us=1306.2 max_us=1311.8
+BIN 28 p50_us=109.6 p99_us=1164.2 max_us=1164.6
+BIN 29 p50_us=118.5 p99_us=1230.0 max_us=1329.0
+BIN 30 p50_us=124.5 p99_us=1266.4 max_us=1347.9
+BIN 31 p50_us=117.7 p99_us=1364.4 max_us=1397.5
+BIN 32 p50_us=108.4 p99_us=1208.0 max_us=1286.8
+BIN 33 p50_us=94.2 p99_us=1181.9 max_us=1292.1
+BIN 34 p50_us=108.7 p99_us=1159.3 max_us=1183.4
+BIN 35 p50_us=117.4 p99_us=1399.2 max_us=1540.1
+BIN 36 p50_us=104.8 p99_us=1198.0 max_us=1258.7
+BIN 37 p50_us=111.1 p99_us=1395.3 max_us=1525.1
+BIN 38 p50_us=107.9 p99_us=1387.9 max_us=1467.0
+BIN 39 p50_us=104.8 p99_us=1310.1 max_us=1444.9
+BIN 40 p50_us=102.7 p99_us=1176.5 max_us=1249.9
+BIN 41 p50_us=120.2 p99_us=1421.0 max_us=1558.5
+BIN 42 p50_us=123.7 p99_us=1264.2 max_us=1515.0
+BIN 43 p50_us=108.6 p99_us=1249.2 max_us=1414.0
+BIN 44 p50_us=109.0 p99_us=1427.4 max_us=1496.6
+BIN 45 p50_us=103.5 p99_us=1393.0 max_us=1403.8
+BIN 46 p50_us=99.3 p99_us=1324.8 max_us=1359.7
+BIN 47 p50_us=96.6 p99_us=990.8 max_us=1022.9
+BIN 48 p50_us=106.1 p99_us=1183.4 max_us=1307.5
+BIN 49 p50_us=102.2 p99_us=1149.9 max_us=1165.3
+BIN 50 p50_us=103.9 p99_us=1078.3 max_us=1112.4
+BIN 51 p50_us=99.7 p99_us=1465.6 max_us=1511.8
+BIN 52 p50_us=95.0 p99_us=943.2 max_us=1164.5
+BIN 53 p50_us=79.9 p99_us=897.7 max_us=986.4
+BIN 54 p50_us=82.4 p99_us=832.8 max_us=913.7
+BIN 55 p50_us=85.0 p99_us=1099.9 max_us=1189.3
+BIN 56 p50_us=109.1 p99_us=1132.0 max_us=1163.4
+BIN 57 p50_us=233.8 p99_us=4616.1 max_us=5083.2
+BIN 58 p50_us=96.3 p99_us=2287.2 max_us=2755.7
+BIN 59 p50_us=119.9 p99_us=1200.7 max_us=1245.2
+BIN 60 p50_us=111.3 p99_us=1086.1 max_us=1107.6
+BIN 61 p50_us=121.8 p99_us=1157.7 max_us=1341.6
+BIN 62 p50_us=117.4 p99_us=1171.5 max_us=1231.8
+BIN 63 p50_us=128.9 p99_us=1264.4 max_us=1361.0
+BIN 64 p50_us=98.4 p99_us=1139.8 max_us=1225.8
+BIN 65 p50_us=102.8 p99_us=1112.0 max_us=1197.8
+BIN 66 p50_us=107.2 p99_us=1119.5 max_us=1259.8
+BIN 67 p50_us=101.0 p99_us=1116.0 max_us=1237.7
+BIN 68 p50_us=113.2 p99_us=1275.4 max_us=1399.8
+BIN 69 p50_us=111.4 p99_us=1220.0 max_us=1344.8
+BIN 70 p50_us=97.2 p99_us=1119.8 max_us=1208.6
+BIN 71 p50_us=102.2 p99_us=1133.3 max_us=1146.8
+BIN 72 p50_us=101.5 p99_us=1231.9 max_us=1267.7
+BIN 73 p50_us=104.9 p99_us=1132.9 max_us=1241.0
+BIN 74 p50_us=105.4 p99_us=1424.6 max_us=1520.5
+BIN 75 p50_us=88.9 p99_us=1083.6 max_us=1130.1
+BIN 76 p50_us=76.2 p99_us=660.0 max_us=668.6
+BIN 77 p50_us=96.5 p99_us=1045.0 max_us=1066.3
+BIN 78 p50_us=115.0 p99_us=1172.2 max_us=1214.8
+BIN 79 p50_us=112.6 p99_us=1175.8 max_us=1227.0
+BIN 80 p50_us=120.3 p99_us=1353.0 max_us=1399.0
+BIN 81 p50_us=97.2 p99_us=1011.7 max_us=1087.0
+BIN 82 p50_us=110.6 p99_us=1247.4 max_us=1548.1
+BIN 83 p50_us=118.7 p99_us=1152.9 max_us=1258.9
+BIN 84 p50_us=112.7 p99_us=1739.8 max_us=2150.4
+BIN 85 p50_us=102.6 p99_us=1182.0 max_us=1343.0
+BIN 86 p50_us=113.5 p99_us=1620.9 max_us=1685.1
+BIN 87 p50_us=94.7 p99_us=1392.5 max_us=1393.0
+BIN 88 p50_us=96.5 p99_us=1211.8 max_us=1541.7
+BIN 89 p50_us=99.0 p99_us=1215.1 max_us=1353.8
+BIN 90 p50_us=108.9 p99_us=1165.4 max_us=1391.4
+BIN 91 p50_us=109.0 p99_us=1164.8 max_us=1291.4
+BIN 92 p50_us=119.1 p99_us=1410.9 max_us=1498.4
+BIN 93 p50_us=98.8 p99_us=1265.9 max_us=1482.4
+BIN 94 p50_us=108.1 p99_us=1138.1 max_us=1243.1
+BIN 95 p50_us=108.3 p99_us=1194.9 max_us=1617.1
+BIN 96 p50_us=96.1 p99_us=1088.0 max_us=1179.5
+BIN 97 p50_us=98.8 p99_us=1079.8 max_us=1295.7
+BIN 98 p50_us=107.8 p99_us=1133.0 max_us=1311.0
+BIN 99 p50_us=91.4 p99_us=1027.0 max_us=1244.2
+BIN 100 p50_us=98.7 p99_us=1191.7 max_us=1486.6
+BIN 101 p50_us=104.6 p99_us=1097.2 max_us=1105.7
+BIN 102 p50_us=103.7 p99_us=1171.0 max_us=1189.2
+BIN 103 p50_us=111.2 p99_us=1219.8 max_us=1265.1
+BIN 104 p50_us=90.2 p99_us=1116.0 max_us=1181.9
+BIN 105 p50_us=115.9 p99_us=1443.7 max_us=1447.2
+BIN 106 p50_us=112.7 p99_us=1425.9 max_us=1502.8
+BIN 107 p50_us=115.3 p99_us=1514.8 max_us=1539.2
+BIN 108 p50_us=93.8 p99_us=1093.3 max_us=1235.5
+BIN 109 p50_us=106.7 p99_us=1214.7 max_us=1377.1
+BIN 110 p50_us=96.9 p99_us=1052.3 max_us=1075.1
+BIN 111 p50_us=82.3 p99_us=960.8 max_us=982.1
+BIN 112 p50_us=74.3 p99_us=653.6 max_us=672.8
+BIN 113 p50_us=110.3 p99_us=1204.2 max_us=1212.0
+BIN 114 p50_us=108.7 p99_us=1141.4 max_us=1201.4
+BIN 115 p50_us=105.1 p99_us=1076.2 max_us=1210.6
+BIN 116 p50_us=96.6 p99_us=1077.7 max_us=1129.5
+BIN 117 p50_us=89.5 p99_us=1125.6 max_us=1230.6
+BIN 118 p50_us=100.2 p99_us=1249.3 max_us=1267.5
+BIN 119 p50_us=111.5 p99_us=1309.6 max_us=1603.0
+BIN 120 p50_us=106.1 p99_us=1102.4 max_us=1166.5
+BIN 121 p50_us=110.8 p99_us=1310.8 max_us=1355.9
+BIN 122 p50_us=116.6 p99_us=1130.7 max_us=1179.0
+BIN 123 p50_us=113.3 p99_us=1222.1 max_us=1314.3
+BIN 124 p50_us=118.6 p99_us=1106.7 max_us=1138.9
+BIN 125 p50_us=119.5 p99_us=1144.3 max_us=1182.8
+BIN 126 p50_us=121.9 p99_us=1346.6 max_us=1449.5
+BIN 127 p50_us=91.9 p99_us=1022.8 max_us=1359.8
+BIN 128 p50_us=100.5 p99_us=1061.0 max_us=1108.7
+BIN 129 p50_us=97.1 p99_us=1121.8 max_us=1574.1
+BIN 130 p50_us=106.6 p99_us=1139.0 max_us=1249.7
+BIN 131 p50_us=115.2 p99_us=1888.1 max_us=3141.4
+BIN 132 p50_us=122.1 p99_us=3931.9 max_us=4377.3
+BIN 133 p50_us=100.9 p99_us=1054.3 max_us=1082.0
+BIN 134 p50_us=104.6 p99_us=1163.9 max_us=1192.6
+BIN 135 p50_us=108.5 p99_us=1178.3 max_us=1651.2
+BIN 136 p50_us=115.9 p99_us=1236.2 max_us=1411.1
+BIN 137 p50_us=100.2 p99_us=1195.9 max_us=1331.4
+BIN 138 p50_us=95.0 p99_us=1025.1 max_us=1189.4
+BIN 139 p50_us=116.8 p99_us=1184.7 max_us=1268.6
+BIN 140 p50_us=114.6 p99_us=1165.7 max_us=1180.9
+BIN 141 p50_us=111.7 p99_us=2010.6 max_us=2379.1
+BIN 142 p50_us=110.5 p99_us=986.7 max_us=1144.3
+BIN 143 p50_us=108.2 p99_us=1253.0 max_us=1659.8
+BIN 144 p50_us=121.1 p99_us=1264.9 max_us=1563.0
+BIN 145 p50_us=121.4 p99_us=1308.2 max_us=1525.4
+BIN 146 p50_us=108.7 p99_us=1120.6 max_us=1293.3
+BIN 147 p50_us=99.9 p99_us=1252.5 max_us=1295.6
+BIN 148 p50_us=110.9 p99_us=1165.7 max_us=1196.8
+BIN 149 p50_us=105.9 p99_us=1543.1 max_us=2019.4
+BIN 150 p50_us=106.2 p99_us=1166.2 max_us=1195.8
+BIN 151 p50_us=105.7 p99_us=1343.7 max_us=1428.3
+BIN 152 p50_us=106.4 p99_us=1102.9 max_us=1243.1
+BIN 153 p50_us=118.5 p99_us=1160.3 max_us=1192.3
+BIN 154 p50_us=108.7 p99_us=1199.6 max_us=1331.7
+BIN 155 p50_us=99.8 p99_us=1013.8 max_us=1413.6
+BIN 156 p50_us=111.6 p99_us=1109.1 max_us=1147.7
+BIN 157 p50_us=109.1 p99_us=1244.2 max_us=1683.1
+BIN 158 p50_us=119.0 p99_us=1411.6 max_us=1437.2
+BIN 159 p50_us=103.8 p99_us=1309.8 max_us=1467.0
+BIN 160 p50_us=97.7 p99_us=1246.3 max_us=1358.8
+BIN 161 p50_us=106.0 p99_us=1296.5 max_us=1459.4
+BIN 162 p50_us=110.1 p99_us=984.0 max_us=1190.2
+BIN 163 p50_us=112.1 p99_us=1190.7 max_us=1320.4
+BIN 164 p50_us=110.0 p99_us=1258.4 max_us=1380.2
+BIN 165 p50_us=104.1 p99_us=1077.8 max_us=1152.9
+BIN 166 p50_us=95.8 p99_us=1126.1 max_us=1246.8
+BIN 167 p50_us=101.7 p99_us=1362.8 max_us=1521.9
+BIN 168 p50_us=116.3 p99_us=1137.2 max_us=1262.7
+BIN 169 p50_us=111.4 p99_us=1278.2 max_us=1341.3
+BIN 170 p50_us=112.1 p99_us=1371.5 max_us=1373.9
+BIN 171 p50_us=115.3 p99_us=1127.1 max_us=1424.7
+BIN 172 p50_us=109.3 p99_us=1336.5 max_us=1490.1
+BIN 173 p50_us=106.2 p99_us=1198.0 max_us=1326.8
+BIN 174 p50_us=112.2 p99_us=1134.1 max_us=1376.9
+BIN 175 p50_us=113.0 p99_us=1144.4 max_us=1264.6
+BIN 176 p50_us=117.9 p99_us=1248.4 max_us=1251.4
+BIN 177 p50_us=102.6 p99_us=1398.1 max_us=1558.1
+BIN 178 p50_us=102.6 p99_us=804.1 max_us=1225.6
+BIN 179 p50_us=103.9 p99_us=977.1 max_us=1131.9
+BIN 180 p50_us=111.4 p99_us=1242.4 max_us=1424.6
+BIN 181 p50_us=109.0 p99_us=1129.1 max_us=1163.9
+BIN 182 p50_us=104.9 p99_us=1078.6 max_us=1094.2
+BIN 183 p50_us=112.9 p99_us=925.0 max_us=1022.1
+BIN 184 p50_us=102.9 p99_us=1065.9 max_us=1162.6
+BIN 185 p50_us=102.0 p99_us=1018.2 max_us=1103.6
+BIN 186 p50_us=101.1 p99_us=1049.1 max_us=1230.8
+BIN 187 p50_us=82.8 p99_us=1132.2 max_us=1206.7
+BIN 188 p50_us=94.3 p99_us=845.8 max_us=1236.4
+BIN 189 p50_us=107.8 p99_us=888.0 max_us=1210.3
+BIN 190 p50_us=100.5 p99_us=930.2 max_us=1198.0
+BIN 191 p50_us=109.2 p99_us=1136.1 max_us=1600.5
+BIN 192 p50_us=97.3 p99_us=1275.3 max_us=1309.7
+BIN 193 p50_us=90.8 p99_us=1247.2 max_us=1256.6
+BIN 194 p50_us=113.3 p99_us=1337.5 max_us=1652.7
+BIN 195 p50_us=123.2 p99_us=1206.5 max_us=1209.5
+BIN 196 p50_us=92.0 p99_us=1006.0 max_us=1048.2
+BIN 197 p50_us=83.7 p99_us=706.0 max_us=876.6
+BIN 198 p50_us=86.1 p99_us=736.9 max_us=1126.8
+BIN 199 p50_us=103.2 p99_us=823.2 max_us=1062.0
+GUEST_EXIT status=0
+[   29.138678] reboot: Power down

@@ -1,0 +1,21 @@
+# R1 step 2: direct probe of the lru field across a policy switch.
+# Fixed before the first measured run (2026-12-18).
+seeds: [1, 2, 3, 4, 5]
+variant: stock
+keys_per_type: {string: 1000, hash: 1000, list: 1000}
+# True access count per key: uniform integer in [min, max]. Accesses are reads after creation.
+access_count: {min: 1, max: 40}
+# The last access of each key is spread over this many seconds, in a random key order independent
+# of the access counts, so recency and frequency are uncorrelated by construction. Long enough to
+# span several minutes, because the LFU timestamp has minute resolution.
+final_access_spread_s: 240
+directions:
+  - {name: lru_to_lfu, from: allkeys-lru, to: allkeys-lfu}
+  - {name: lfu_to_lru, from: allkeys-lfu, to: allkeys-lru}
+server:
+  hz: 10
+  maxmemory: 1gb          # large enough that nothing is evicted; checked after each run
+  maxmemory-samples: 5
+  lfu-log-factor: 10
+  lfu-decay-time: 1
+  enable-debug-command: local   # DEBUG OBJECT reads the raw lru field without touching the key

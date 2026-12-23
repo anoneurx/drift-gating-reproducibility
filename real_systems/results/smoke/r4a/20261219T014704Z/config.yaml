@@ -1,0 +1,53 @@
+batch: 100
+bootstrap_seed: 20261218
+conditions:
+  eager_v1:
+  - patched2
+  - eager
+  eager_v2:
+  - patched2
+  - eager
+  - lru-translate-freq: 'yes'
+  lazy_v2:
+  - patched2
+  - lazy
+  - lru-translate-freq: 'yes'
+  static_warm:
+  - stock
+  - null
+  stock:
+  - stock
+  - null
+directions:
+- from: allkeys-lfu
+  name: lfu_to_lru
+  to: allkeys-lru
+latency_probe:
+  after_s: 6
+  around_switch_s: 0.5
+  baseline_offset_s: 5
+  before_s: 6
+  rate_rps: 1000
+parallel_runs: 3
+rate_rps: 5000
+seeds:
+- 6
+- 7
+- 8
+- 9
+- 10
+server:
+  hz: 10
+  lfu-decay-time: 1
+  lfu-log-factor: 10
+  maxmemory: 16mb
+  maxmemory-samples: 5
+window_requests: 10000
+windows_after_switch: 2
+windows_before_switch: 3
+workload:
+  hot_fraction: 0.8
+  hot_keys: 20000
+  keyspace: 200000
+  value_bytes: 256
+results_name: r4a

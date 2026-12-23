@@ -1,0 +1,30 @@
+{
+  "command_line": "/home/kashie/Projects/runtime-policy-switching/experiments/kernel/k3_static_vs_switched.py --smoke --seeds 1 2",
+  "cpu_count": 8,
+  "cpu_model": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "cwd": "/home/kashie/Projects/runtime-policy-switching",
+  "host": "edge-01",
+  "host_kernel": "7.1.5+kali-amd64",
+  "mem_total_kib": 30680860,
+  "python": "3.14.7 (main, Sep 13 2026, 08:30:29) [GCC 16.2.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "repo_commit": "a39c69d7f982a6aeb25bea51acc7fcc8d445fc9a",
+  "repo_dirty_stat": "M docs/EXPERIMENT_PLAN.md\n?? .gitignore\n?? Makefile\n?? docs/AGENT_PROMPT.md\n?? experiments/\n?? requirements.txt\n?? results/\n?? tests/",
+  "seeds": [
+    1,
+    2
+  ],
+  "testbed": {
+    "bzImage_sha256": "fdbc7493bed09f1cf2847c1a0cd8c0278e4efc3dfe9ce1236de64d34cb540389",
+    "initramfs_sha256": "b207ece6d54e4c5934153dcc74f2387502bba396a6c20ca9f5a4005e40f1e1b7",
+    "kernel_build_info": "kernel=6.6.165 sha256=d843e7bf83dda952fd3630f3eca90130898c96727af8801eaf12b5b27d6b4d08\nfragment_sha256=91e3ba42becfe01a85270c0eb5f5e2ea628020651c5adc1b2c58634add0b8097\nbzImage_sha256=fdbc7493bed09f1cf2847c1a0cd8c0278e4efc3dfe9ce1236de64d34cb540389\ngcc=gcc (Debian 16.2.0-3) 16.2.0\nbuilt=2026-12-18T21:24:32Z\nCONFIG_LRU_GEN=y\nCONFIG_LRU_GEN_ENABLED=y\n",
+    "qemu": "QEMU emulator version 11.1.3 (Debian 1:11.1.3+ds-2)",
+    "wl_c_sha256": "3d8b7b6e622e753c14813d9e48a2e653738b821cd40f35e75b93d0736846c29f"
+  },
+  "utc_start": "2026-12-18T21:35:26+00:00"
+}

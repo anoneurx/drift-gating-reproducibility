@@ -1,0 +1,8 @@
+- 2026-12-22 independent not run: 22 trace files missing or changed
+- 2026-12-22 independent2 not run: 33 trace files missing or changed
+- 2026-12-22 19:06 power cut during the C1 WAKMan audit (held-out corpus already complete, 159/159). Added the torn-row repair step of reproduction/lcs_primary/run_followups_lcs.py to the follow-ups before resuming (run_frozen.py changed; no simulation code changed). Last rows of c1/pairs.csv and pairs_w10000.csv were intact.
+- 2026-12-22 independent not run: 22 trace files missing or changed
+- 2026-12-22 independent2 not run: 33 trace files missing or changed
+- 2026-12-22 ~20:22 second power cut during the C1 broadening (modern5, W=50,000; 101/159 rows saved). Resumed 20:27 with the same code; torn-row repair applied.
+- 2026-12-22 independent not run: 22 trace files missing or changed
+- 2026-12-22 independent2 not run: 33 trace files missing or changed

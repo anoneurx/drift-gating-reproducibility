@@ -1,0 +1,43 @@
+{
+  "command_line": "/home/runner/work/runtime-policy-switching/runtime-policy-switching/experiments/redis/r2_translation.py --part A --config experiments/redis/configs/r7b_arm_redis.yaml",
+  "cpu_count": 4,
+  "cpu_model": "aarch64",
+  "cwd": "/home/runner/work/runtime-policy-switching/runtime-policy-switching",
+  "host": "runnervm0bzw9",
+  "host_kernel": "7.0.0-1020-azure",
+  "mem_total_kib": 16324032,
+  "python": "3.14.11 (main, Dec  9 2026, 00:32:52) [GCC 13.3.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "redis_patched3": {
+    "build_dir": "/home/runner/work/runtime-policy-switching/runtime-policy-switching/experiments/redis/build/patched3",
+    "patch_sha256": "5b4af81488f070034e3935135686fa2bd336cd29f03189588b66d0f2ea8e8206",
+    "redis_server_binary_sha256": "cdbf2ce046742b90bb550a576d6a9172f625fdf7e2e40ad21e7f95c98bcd3687",
+    "redis_server_version": "Redis server v=8.0.6 sha=67760476:0 malloc=jemalloc-5.3.0 bits=64 build=f853d78d7c1bddf0",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "redis_stock": {
+    "build_dir": "/home/runner/work/runtime-policy-switching/runtime-policy-switching/experiments/redis/build/stock",
+    "patch_sha256": null,
+    "redis_server_binary_sha256": "1c6539b0ec351b10ef5c4c265f7d961736880c26f0b1f8d12e783b11af37d02c",
+    "redis_server_version": "Redis server v=8.0.6 sha=67760476:0 malloc=jemalloc-5.3.0 bits=64 build=9be9b86e06b6aa5a",
+    "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+  },
+  "repo_commit": "677604761a3b035e42484b590fc414c7e8f02c5c",
+  "repo_dirty_stat": "?? results/r7b_arm_redis/",
+  "seeds": [
+    1101,
+    1102,
+    1103,
+    1104,
+    1105,
+    1106,
+    1107,
+    1108
+  ],
+  "utc_start": "2026-12-20T18:39:21+00:00"
+}

@@ -1,0 +1,19 @@
+# R8b: counter limit 15 for LRU->LFU translation, on new seeds (docs/PLAN_R8.md). Fixed before the first run.
+seeds: [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010]
+workload: {keyspace: 200000, hot_keys: 20000, hot_fraction: 0.8, value_bytes: 256}
+rate_rps: 5000
+batch: 100
+window_requests: 50000
+windows_before_switch: 20
+windows_after_switch: 10
+directions:
+- {name: lru_to_lfu, from: allkeys-lru, to: allkeys-lfu}
+conditions:
+  stock: [stock, null]
+  lazy: [patched4, lazy]
+  lazy_new: [patched4, lazy, {lru-translate-max: 15}]
+  static_warm: [stock, null]
+parallel_runs: 7
+server: {hz: 10, maxmemory: 16mb, maxmemory-samples: 5, lfu-log-factor: 10, lfu-decay-time: 1}
+bootstrap_seed: 20261221
+results_name: r8b
