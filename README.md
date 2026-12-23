@@ -1,6 +1,8 @@
 # Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol
 ### Artifact for the *Cluster Computing* (Springer) submission (manuscript: `submission/Cluster_Computing_Springer/CC_manuscript.pdf`; Online Resource 1: `submission/Cluster_Computing_Springer/ESM_1.pdf`)
 
+> **Continued elsewhere.** The combined paper on policy switching in Redis, Valkey, Linux and simulation, with a copy of the simulator, plans and results it uses, is in [anoneurx/runtime-policy-switching](https://github.com/anoneurx/runtime-policy-switching). This repository keeps the full history and archive of the simulation study.
+
 > **Repository name.** The name `drift-gating-reproducibility` is historical: the project began as a study of drift-gated policy switching. The paper it accompanies is *Auditing Policy-Switching Headroom in Cache Replacement: A Reproducible Evaluation Protocol*, and the URL is kept so that archived links (Software Heritage) stay valid.
 
 ## 1. Summary
