@@ -1,0 +1,322 @@
+{
+  "corpus": {
+    "n_traces": 53,
+    "strata": {
+      "msr": 8,
+      "cloudphysics": 8,
+      "twitter": 8,
+      "alibabaBlock": 8,
+      "tencentBlock": 8,
+      "metaStorage": 5,
+      "metaCDN": 3,
+      "wiki": 3,
+      "tencentPhoto": 2
+    },
+    "refs_total": 259854072,
+    "refs_median": 5000000.0,
+    "wss_median": 1771418.0
+  },
+  "HC1_live_vs_replay_modern6": {
+    "trace_cluster": {
+      "mean": 0.008356351188679247,
+      "ci_low": 0.0050975592907232725,
+      "ci_high": 0.011761781262735851,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.008356351188679247,
+      "ci_low": 0.0039004672077579032,
+      "ci_high": 0.013511692603094497,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "counts": {
+      "live_worse": 130,
+      "live_better": 10,
+      "tied": 19
+    },
+    "supported": true
+  },
+  "HC2_beam_gain_modern6": {
+    "trace_cluster": {
+      "mean": 0.003920493591194969,
+      "ci_low": 0.001377082461163522,
+      "ci_high": 0.00740452043946541,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "stratum_cluster_sensitivity": {
+      "mean": 0.003920493591194969,
+      "ci_low": 0.0006225841340773811,
+      "ci_high": 0.008153705083333332,
+      "n_pairs": 159,
+      "n_clusters": 9
+    },
+    "pairs_ge_delta": 9,
+    "supported": true
+  },
+  "HC3_controllers_modern6": {
+    "n_primary": 17,
+    "non_superiority": 17,
+    "equivalence": 17,
+    "ci_below_zero (controller better)": 0,
+    "ci_above_zero (controller worse)": 7,
+    "largest_compatible_improvement": 0.0017678043238993683,
+    "supported": true
+  },
+  "HC4_decomposition_modern6": {
+    "global_best_static": "CAR",
+    "total": {
+      "mean": 0.009044733094339624,
+      "ci_low": 0.006850220709119497,
+      "ci_high": 0.011574507655817612,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "T": {
+      "mean": 0.005198137157232704,
+      "ci_low": 0.0033798397935534594,
+      "ci_high": 0.007334718815094336,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "P": {
+      "mean": 0.0011171682452830202,
+      "ci_low": 0.0006753212878930824,
+      "ci_high": 0.0016407599366352248,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "S": {
+      "mean": 0.002729427691823899,
+      "ci_low": 0.0018393087726415096,
+      "ci_high": 0.0036989579308176115,
+      "n_pairs": 159,
+      "n_clusters": 53
+    },
+    "T_minus_S": {
+      "trace_cluster": {
+        "mean": 0.0024687094654088047,
+        "ci_low": 0.0006254435235849056,
+        "ci_high": 0.00463707991619497,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0024687094654088047,
+        "ci_low": 0.0006496133234442636,
+        "ci_high": 0.0047972155210813435,
+        "n_pairs": 159,
+        "n_clusters": 9
+      }
+    },
+    "shares_pct": {
+      "T": 57.471426774172066,
+      "P": 12.351588859843378,
+      "S": 30.176984365984552
+    },
+    "supported": true
+  },
+  "HC5_p3_control": {
+    "n_control_pairs": 159,
+    "n_ge_delta": 0,
+    "share_ge_delta": 0.0,
+    "max_gain": 0.0007718360000000257,
+    "mean_gain": 5.4336333333334774e-05,
+    "supported": true
+  },
+  "S1_controller6": {
+    "HC1": {
+      "trace_cluster": {
+        "mean": 0.013070132974842772,
+        "ci_low": 0.009850561780345919,
+        "ci_high": 0.016425350914937107,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.013070132974842772,
+        "ci_low": 0.008745569552173921,
+        "ci_high": 0.01766423920325328,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "counts": {
+        "live_worse": 135,
+        "live_better": 8,
+        "tied": 16
+      },
+      "supported": true
+    },
+    "HC2": {
+      "trace_cluster": {
+        "mean": 0.0027071195157232705,
+        "ci_low": 0.0006959031963836478,
+        "ci_high": 0.005906908584119493,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0027071195157232705,
+        "ci_low": 0.0004298239215686274,
+        "ci_high": 0.005826238905402542,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "pairs_ge_delta": 4,
+      "supported": true
+    },
+    "HC4": {
+      "global_best_static": "S3-FIFO",
+      "total": {
+        "mean": 0.010555499150943396,
+        "ci_low": 0.0075631602632075514,
+        "ci_high": 0.014080676071698111,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T": {
+        "mean": 0.005941363597484276,
+        "ci_low": 0.0034040234212264135,
+        "ci_high": 0.009051150847169809,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "P": {
+        "mean": 0.001147178176100628,
+        "ci_low": 0.0006246586028301876,
+        "ci_high": 0.0017755523691823855,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "S": {
+        "mean": 0.003466957377358493,
+        "ci_low": 0.0021369362444968554,
+        "ci_high": 0.005006057526886795,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "T_minus_S": {
+        "trace_cluster": {
+          "mean": 0.0024744062201257845,
+          "ci_low": -0.0005096390196540867,
+          "ci_high": 0.0057502110756289275,
+          "n_pairs": 159,
+          "n_clusters": 53
+        },
+        "stratum_cluster_sensitivity": {
+          "mean": 0.0024744062201257845,
+          "ci_low": -0.0023964224990713563,
+          "ci_high": 0.006976924332122081,
+          "n_pairs": 159,
+          "n_clusters": 9
+        }
+      },
+      "shares_pct": {
+        "T": 56.28690327688831,
+        "P": 10.868061848104068,
+        "S": 32.845034875007634
+      },
+      "supported": false
+    },
+    "HC3": {
+      "n_primary": 17,
+      "non_superiority": 17,
+      "equivalence": 0,
+      "ci_below_zero (controller better)": 0,
+      "ci_above_zero (controller worse)": 17,
+      "largest_compatible_improvement": -0.007900038108490565,
+      "supported": true
+    }
+  },
+  "S2_beta1_modern6": {
+    "HC1": {
+      "trace_cluster": {
+        "mean": -0.000338168056603773,
+        "ci_low": -0.001046126289308176,
+        "ci_high": 2.198261886792556e-05,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": -0.000338168056603773,
+        "ci_low": -0.0010466932181456032,
+        "ci_high": 1.965645000000053e-05,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "counts": {
+        "live_worse": 5,
+        "live_better": 1,
+        "tied": 153
+      },
+      "supported": false
+    },
+    "HC2": {
+      "trace_cluster": {
+        "mean": 0.0010778218427672957,
+        "ci_low": 0.0,
+        "ci_high": 0.0032333192075471705,
+        "n_pairs": 159,
+        "n_clusters": 53
+      },
+      "stratum_cluster_sensitivity": {
+        "mean": 0.0010778218427672957,
+        "ci_low": 0.0,
+        "ci_high": 0.003233465528301887,
+        "n_pairs": 159,
+        "n_clusters": 9
+      },
+      "pairs_ge_delta": 1,
+      "supported": true
+    }
+  },
+  "S4_by_stratum_modern6_beta0": {
+    "alibabaBlock": {
+      "stateaware_gain_vs_best_static": 0.00586,
+      "live_minus_replay": 0.00962,
+      "best_static_miss_ratio": 0.403243
+    },
+    "cloudphysics": {
+      "stateaware_gain_vs_best_static": 0.002377,
+      "live_minus_replay": 0.0207,
+      "best_static_miss_ratio": 0.590122
+    },
+    "metaCDN": {
+      "stateaware_gain_vs_best_static": 0.0,
+      "live_minus_replay": 0.011168,
+      "best_static_miss_ratio": 0.533699
+    },
+    "metaStorage": {
+      "stateaware_gain_vs_best_static": 1.1e-05,
+      "live_minus_replay": 0.011107,
+      "best_static_miss_ratio": 0.495146
+    },
+    "msr": {
+      "stateaware_gain_vs_best_static": 0.015826,
+      "live_minus_replay": 0.000564,
+      "best_static_miss_ratio": 0.750802
+    },
+    "tencentBlock": {
+      "stateaware_gain_vs_best_static": 0.001887,
+      "live_minus_replay": 0.008285,
+      "best_static_miss_ratio": 0.563875
+    },
+    "tencentPhoto": {
+      "stateaware_gain_vs_best_static": 0.0,
+      "live_minus_replay": 0.012994,
+      "best_static_miss_ratio": 0.761588
+    },
+    "twitter": {
+      "stateaware_gain_vs_best_static": 1.7e-05,
+      "live_minus_replay": 0.001399,
+      "best_static_miss_ratio": 0.370792
+    },
+    "wiki": {
+      "stateaware_gain_vs_best_static": 0.0,
+      "live_minus_replay": 0.001106,
+      "best_static_miss_ratio": 0.568094
+    }
+  }
+}
