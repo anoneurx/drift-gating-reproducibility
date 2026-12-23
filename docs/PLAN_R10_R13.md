@@ -64,3 +64,6 @@ Written on 2026-12-23, after R1 to R9 and the simulation study were analysed, an
 - 2026-12-23 08:50 UTC, while R10 was running and before any timed kernel block had started: the author asked to finish earlier. Only three
   kernel blocks run, in this order: R5g on 6.18.70, the small guest, K2 on 6.18.70. Not run: K3 and R5f on 6.18.70, and all of R13. The cut
   was made for time, with no result of these blocks known except the smoke tests above.
+- After R10: the tagged analysis script divided the misses of a window by the number of cached keys (`keys`) instead of the number of requests,
+  which gave impossible values (a penalty of 432 points). Corrected to misses per request, the outcome this plan names. No run was changed.
+- The split of R10 by cache size in the paper was not planned.

@@ -1,0 +1,135 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,url}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+\input{r9_numbers.tex}
+\title{Supplementary material for ``Changing the replacement policy of a running system: cost, safety and metadata translation in Redis, Valkey and Linux''}
+\author{Muhammad Qasim, Mohsin Ghaffar Ghouri, Hunain Tahir, Hussain Ahmad}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+This supplement gives the provenance of the simulation rerun, results that the main text summarizes in one sentence, and the full tables behind Sections 7 to 10. File paths refer to the public repository named in the Data availability statement; those of the simulation part are relative to its folder \texttt{simulation/}.
+
+\section{Frozen rerun}
+\label{sec:frozen}
+The plan (\texttt{PLAN\_FROZEN\_RUN.md}) fixed the five-policy pool (LRU, 2Q, S3-FIFO, ARC, SIEVE), the corpora, $W=50{,}000$, the beam width 4 at switching costs $\beta\in\{0,1\}$, the noise-floor seeds and the analyses before the run. The driver (\texttt{reproduction/frozen/run\_frozen.py}) records in \texttt{results/frozen/RUN\_METADATA.json} the SHA-256 of 14 source and plan files, the repository commit and the list of uncommitted files at the start, and checks the SHA-256 of every trace against the corpus manifest before running it. Deviations, logged in \texttt{results/frozen/DEVIATIONS.md}:
+\begin{itemize}
+\item The two independent sources were not part of the rerun (their trace files were not available on the run machine); their results in the main text come from the earlier run with the same code and pool (\texttt{results/lcs\_primary/independent\{,2\}}).
+\item Two power cuts interrupted the follow-up analyses (WAKMan broadening). The run resumed with the same code; finished pairs are skipped and a torn last row is dropped before resuming. No completed result was changed.
+\end{itemize}
+The rerun reproduced the earlier five-policy outputs exactly: all 318 state-aware rows ($\beta=0$ and $1$) have identical best-static, replay, live and beam miss ratios.
+
+\emph{History of the held-out result.} Before this rerun, two changes had been made to the earlier pipeline: S3-FIFO was made identical to libCacheSim's, and an error that started migrated access counts at 1 instead of 0 was corrected. With the six-policy pool used then, the number of pairs with a material replay error moved from 29 (first run) to 49 (S3-FIFO change only) to 24 (both changes). The five-policy rerun gives 21. The decisions on HC1 to HC5 were the same in every version. Both changes are documented with before-and-after tables in the HAP repository.
+
+\section{The replay error and $C/W$}
+Table~\ref{tab:cw} gives the counts behind Section 9. Each cell lists pairs / pairs with $|d|\ge 0.02$ / mean $d$, where $d$ is live minus replay miss ratio of the zero-cost replay schedule. This analysis was not planned before the data were seen; the planned test on new traces is in Section~\ref{sec:r12}.
+
+\begin{table}[h]
+\centering
+\caption{Replay error by $C/W$, five-policy pool, all corpora.}
+\label{tab:cw}
+\small
+\input{tables/cw.tex}
+\end{table}
+
+\section{Planned test of the $C/W$ rule (R12)}
+\label{sec:r12}
+The 140 traces of R7a and R8a, without three that belong to the held-out corpus and two seen in a smoke test, at 1\%, 5\% and 10\% of the distinct keys and $W=10{,}000$ and $50{,}000$; simulator, pool and settings as in Section~\ref{sec:frozen}. The plan (\texttt{docs/PLAN\_R10\_R13.md}, tag \texttt{plan-r10}) fixed three predictions. Intervals are bootstrap intervals over traces (5,000 resamples).
+\begin{table}[h]
+\centering
+\caption{R12: 135 traces, 810 pairs. Material: $|d|\ge0.02$.}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Pairs & Material (95\% CI of the rate) & Mean $|d|$ & Largest $|d|$ \\
+\midrule
+$C/W<0.1$ & 244 & 4, 1.6\% (0.4 to 3.3) & 0.0021 & 0.047 \\
+$0.1\le C/W<1$ & 463 & 35, 7.6\% (4.7 to 10.8) & 0.0067 & 0.072 \\
+$C/W\ge1$ & 103 & 32, 31.1\% (20.8 to 41.5) & 0.0157 & 0.084 \\
+\bottomrule
+\end{tabular}
+\end{table}
+H1, not met: the upper limits of the rate per pair (3.3\%) and of the share of traces with such an error (4 of 135, exact upper limit 7.4\%) for $C/W<0.1$ both had to lie below 5\%. H2, met: the rates for $C/W\ge1$ and $C/W<0.1$ differ by 29.4 points $[19.1, 39.9]$. H3, met: $|d|\le SC/N$ on 804 of 810 pairs (at least 95\% required).
+
+\section{Independent sources}
+Both studies were specified in public commits before any trace was downloaded (\texttt{PREREG\_INDEPENDENT\_SOURCE.md}, \texttt{PREREG\_INDEPENDENT\_SOURCE2.md}).
+
+\begin{table}[h]
+\centering
+\caption{Independent-source studies, five-policy pool, 95\% trace-cluster intervals. Source: \texttt{results/lcs\_primary/independent\{,2\}/summary.json}.}
+\label{tab:indep}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rule & UMass SPC (22 units, 66 pairs) & Web + Azure (33 traces, 99 pairs) \\
+\midrule
+Live $-$ replay, CI excludes 0 & $+0.0009$ $[0.0003, 0.0015]$, met & $+0.0003$ $[0.0001, 0.0006]$, met \\
+\quad pairs with error $\ge0.02$ & 0/66 & 0/99 \\
+Achievable gain, upper bound $<0.02$ & $0.0020$ $[0.0011, 0.0030]$, met & $0.0001$ $[0.0000, 0.0002]$, met \\
+17 controllers non-superior to S3-FIFO & 17/17, met (all worse) & 17/17, met (all better) \\
+Per-trace choice $-$ switching $>0$ & $0.0073$ $[0.0029, 0.0128]$, met & $0.0006$ $[-0.0001, 0.0019]$, not met \\
+Noise-floor controls reaching $0.02$ & 0/66, met & 0/99, met \\
+WAKMan $-$ S3-FIFO & $-0.0017$ $[-0.0050, +0.0009]$ & $+0.0006$ $[-0.0004, +0.0020]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the web and Azure traces SIEVE is the best static policy, so the controllers, which switch among policies that include SIEVE, are better than static S3-FIFO. There the per-trace-choice comparison is inconclusive (its interval includes 0), because the whole gap to the replay oracle ($0.0009$) is too small to divide. On UMass SPC, the state-aware search beat the replay value by $0.0013$ $[0.0004, 0.0023]$, so replay understated achievable gain slightly.
+
+\section{WAKMan: robustness of the reversal}
+Our reimplementation of the rule described in the WAKMan paper, rerun in the frozen pipeline (Table~\ref{tab:wakman}). ``Cold'' shadows start empty at each interval, as described in the paper; ``warmup'' starts them $W/4$ references earlier; ``warm'' runs them continuously. Differences are live miss ratio of the rule minus the comparator; negative favors the rule.
+
+\begin{table}[h]
+\centering
+\caption{WAKMan's rule on the 159 held-out pairs. Source: \texttt{results/frozen/c1\_broaden/summary.json}.}
+\label{tab:wakman}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/wakman.tex}
+\end{table}
+
+\section{Other real-system and object-size checks}
+These analyses were specified in an addendum pushed before any outcome was computed, on the held-out corpus with the earlier six-policy pool.
+
+\emph{Redis replay.} All 159 pairs were replayed against Redis 8.0.6 with \texttt{allkeys-lru}, \texttt{allkeys-lfu} and \texttt{allkeys-random}, each policy twice. Executing the replay schedule chosen on repeat A live was worse than its replay value on A, and still by $+0.0040$ against repeat B, while selection on noise accounted for only $0.0005$ $[0.0002, 0.0008]$. Eight pairs reached $0.02$. Live switching was worse than the best static policy by $0.0028$. A \texttt{CONFIG SET} took a median of 49~$\mu$s, the same as a \texttt{PING}.
+
+\emph{Byte capacity.} With object sizes and capacity a fraction of the byte working set, live execution of the replay schedule was worse than replay by $+0.0049$ byte miss ratio, by at least $0.02$ on 11 pairs. The best static policy by byte miss ratio differs from the best by object miss ratio on 20.8\% of pairs.
+
+\section{Planted control with an exact optimum}
+To check that the live audit rejects false headroom, we planted it: a persistent hot set of $0.9C$ objects alternates, one phase per window, with a loop of $0.5C$ or $0.8C$ objects, so that replay credits each policy with state that one cache cannot hold in both phases. The ground truth is the best of all $5^8$ window-boundary schedules executed with the same migration, found by branch and bound. The specification and pass criteria were fixed, with a recorded SHA-256, before the run. All five criteria passed: replay reported $0.030$ to $0.054$ on 18 of 18 traces whose true gain was at most $0.00015$; the live audit rejected all 18 (live gain $-0.166$ to $0.000$); the search detected the true gain ($0.072$ to $0.075$) on 6 of 6 positive traces; and nothing was found on 12 negative controls. Two earlier planted controls are described in the HAP repository; in the first, a self-adaptive static policy absorbed the single phase change, so its primary criterion was not met and the design was revised to the one above; the second met its detection criteria.
+
+\section{Redis and Valkey: results summarized in the main text}
+
+\emph{LFU to LRU.} Unmodified servers were 0.20 (Redis) and 0.18 (Valkey) points better than a static LRU server over the 100~s after the switch, because LRU inherits the cache LFU built. The plain translation, which keeps recency at minute resolution but drops the frequency tie-breaks, was 0.45 (Redis) and 0.65 to 0.66 (Valkey) points worse than no translation; on a second machine (R6e) 0.47 points worse, and with an eight times larger cache 0.43 points worse. A version that adds a logarithmic frequency offset below 60~s (fixed before its run) matched the unmodified server ($-0.01$ points, CI $-0.03$ to $0.00$). Translation pays only for LRU$\to$LFU; for LFU$\to$LRU it can at best match doing nothing.
+
+\emph{Controllers before the ledger controller.} On 14 traces (R5d), the window, shadow and probe controllers were 0.42 to 2.23 points behind the better static policy; none of their switching effects differs from zero after Holm's correction. On 25 unseen traces (R6a) the ledger controller was 0.14 points behind the better static policy (CI 0.02 to 0.27); none of the four planned tests was significant and the margin of 0.25 was missed. On 90 further traces (R7a) both planned tests against the static policies were significant, but the interval against the better static policy (0.17 to 0.37) did not clear the margin. R8a (main text) is the first test that met the margin.
+
+\emph{One switch on production traces (R10).} The first million requests of the 14 traces of R5d and the 25 of R6a; caches for 10\% and 30\% of the distinct keys in that part; 20,000 requests per second in windows of 20,000; one LRU$\to$LFU switch at the middle window; static LFU, unmodified server, and lazy translation with $K=15$; one run each, 234 runs, none with a slow window. The outcome is the mean miss ratio of the ten windows after the switch, averaged over the two sizes of a trace. Stale minus static: $+1.35$ points $[0.58, 2.11]$, Holm-adjusted $p=0.002$. Lazy minus stale: $-0.01$ $[-0.90, 0.88]$, $p=0.97$. Lazy minus static: $+1.33$ $[0.60, 2.07]$. Not planned: at 10\% the penalty was $0.80$ $[0.17, 1.43]$ and lazy minus stale $+0.83$ $[-0.33, 1.99]$; at 30\% they were $1.89$ $[0.78, 3.00]$ and $-0.86$ $[-1.68, -0.05]$. Lazy translation was better in 38 of 78 cells. The tagged analysis script divided misses by the number of cached keys instead of requests; this was corrected after the runs, as the plan's log records.
+
+\emph{Linux.} The kernel results are all in the main text (Section 8); the raw data, build scripts and the backported fix are in the repository.
+
+\section{Parameters of the experiments on real systems}
+\emph{Servers.} Built from the official tarballs with and without the patch; \texttt{hz} 10, \texttt{maxmemory-samples} 5, \texttt{lfu-log-factor} 10, \texttt{lfu-decay-time} 1, persistence off. Clients are cache-aside: a GET, and a SET on a miss.
+
+\emph{One switch (R5a, R5b, R6e, R7b, R8b).} 200,000 keys of 256 bytes, 80\% of requests to 20,000 hot keys, 16~MB limit, 5,000 requests per second, switch after 20 windows of 10~s, 10 windows recorded. Conditions: static target policy, unmodified server, eager and lazy translation (R6e and R7b: static, unmodified, lazy). R5c multiplies the limit, the keys, the hot set and the rate by eight. A power cut and a restarted session interrupted R5c; complete runs were kept and the others run again with the same seeds.
+
+\emph{Pause (R2).} Keys with 32-byte values and no memory limit; 0.1, 1 and 4 million keys, two directions, three modes, five repetitions. The main text uses the repeat on an idle machine.
+
+\emph{Saturating load (R9).} 2 million keys with 32-byte values. Read scenario: uniform GETs from 50 connections, no memory limit. Eviction scenario: limit at 80\% of the filled memory, GETs and SETs from 25 connections each over 4 million keys. Switch at 10~s, end at 22~s. The server is pinned to one processor, the load generator to four and the latency probe to two. Condition order is shuffled within each repetition.
+
+\emph{Production traces (R5d, R7a, R8a).} Traces were chosen by a rule on the trace alone (enough requests, at most 0.4 distinct keys per request), going through lists fixed in the plans: ten Twitter clusters and four MSR volumes for R5d; 30 volumes each from CloudPhysics, Tencent and Alibaba for R7a, out of 151 candidates examined; the next 25 each from Tencent and Alibaba for R8a, out of 65. The replay keeps the order of the requests but not their timing or value sizes (256 bytes throughout). In R5d the memory limit was set slightly too low, so that three of the 28 cells held 4.8\% to 8.8\% of the keys instead of 10\%; all conditions of a cell share the limit.
+
+\emph{Linux guests.} K2: 6~GiB of memory, 2 virtual processors; each kernel saw five cache sizes, two toggles and two controls. K3: 2~GiB, 2 processors, 256~MiB cgroup; Zipf phases have exponent 1.0 and 200,000 reads. R5e: 6~GiB, 4 processors, 512~MiB cgroup, 768~MiB of anonymous memory; phases are 12 million Zipf touches, 12 million touches of 400~MiB beside a 4~GiB file stream, 15 passes over a 640~MiB file, and the first phase again; 20 static runs chose the schedule and 40 further runs are reported. R5f: 8~GiB, 4 processors, cgroup limits of 512~MiB and 2~GiB with 1.25 times as much anonymous memory, 2,000 requests per second for 20~s, toggle at 10~s. R5g: the R5e guest with a toggle every 0.2~s. The online switcher samples refaults every second (smoothing 0.5, 20\% hysteresis, 5~s cooldown). K2 and K3 were run twice on the fixed kernel, because other programs disturbed the first repeat; they still used more than one processor in 4 of 26 and 4 of 27 load samples of the second, which is the one we use.
+
+\section{R9: throughput and latency during a switch}
+\label{sec:r9}
+\RnineSupp
+
+\end{document}

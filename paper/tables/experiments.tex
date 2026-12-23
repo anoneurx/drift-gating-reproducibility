@@ -1,0 +1,24 @@
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\columnwidth}rr@{}}
+\toprule
+ & What was run & Rep. & Runs \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Redis 8.0.6 and Valkey 9.2.2: one switch}} \\
+R5a, R5b$^\dagger$ & Redis; Valkey: both directions, 41,000 cached keys & 20 & 340 \\
+R5c$^\dagger$ & Redis, eight times the memory, keys and rate & 10 & 80 \\
+R6e, R7b$^\dagger$ & R5a and R5b on four other machines & 8 & 192 \\
+R8b$^\dagger$ & Redis, counter limit $K=5$ against 15 & 10 & 40 \\
+R2 & Redis, pause at 0.1, 1 and 4 million keys & 5 & 90 \\
+R9 & Both, throughput and latency at saturating load & 10 & 320 \\
+\multicolumn{4}{@{}l}{\emph{Redis: production traces at 10\% and 30\% of the distinct keys}} \\
+R5d$^\dagger$ & 14 traces, schedules and earlier controllers & 5 & 1,260 \\
+R7a$^\dagger$ & 90 unseen traces, ledger controller & 2 & 1,440 \\
+R8a$^\dagger$ & 50 unseen traces, ledger at two prices & 2 & 800 \\
+R10$^\dagger$ & 39 traces, one LRU$\to$LFU switch, $K=15$ & 1 & 234 \\
+\multicolumn{4}{@{}l}{\emph{Linux 6.6.165: a fresh guest for every run}} \\
+K2 & Toggle time, 0.25 to 4~GiB of page cache, each kernel & 10 & 200 \\
+K3 & Five file phases, 256~MiB limit, each kernel & 5 & 20 \\
+R5e$^\dagger$ & Four phases with swap, 512~MiB limit, fixed kernel & 10 & 60 \\
+R5f$^\dagger$ & Request latency, 512~MiB and 2~GiB limits, fixed kernel & 20 & 160 \\
+R5g$^\dagger$ & Toggle every 0.2~s, 512~MiB limit, both kernels & 20 & 40 \\
+\bottomrule
+\end{tabular}

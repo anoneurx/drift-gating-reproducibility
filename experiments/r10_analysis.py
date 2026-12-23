@@ -40,7 +40,7 @@ def r10(d):
     for r in results.read_jsonl(d / "runs.jsonl"):       # a later line is the one planned repeat
         runs[r["workload"], r["cache_fraction"], r["condition"]] = r
     slow = [k for k, r in runs.items() if any(x < 0.95 * cfg["rate_rps"] for x in r["rps"])]
-    after = lambda r: np.mean([m / k for m, k in zip(r["misses"], r["keys"])][r["switch_at"]:r["switch_at"] + 10])  # noqa: E731
+    after = lambda r: np.mean(r["misses"][r["switch_at"]:r["switch_at"] + 10]) / cfg["window_requests"]  # noqa: E731
     cells = sorted({k[:2] for k in runs})
     m = {c: {q: after(runs[*c, q]) for q in cfg["conditions"]} for c in cells}
     bad = {k[:2] for k in slow}
