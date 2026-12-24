@@ -24,7 +24,7 @@
 }
 
 @inproceedings{lecar,
-  author = {G. Vietri and others},
+  author = {G. Vietri and L. V. Rodriguez and W. A. Martinez and S. Lyons and J. Liu and R. Rangaswami and M. Zhao and G. Narasimhan},
   title = {{Driving cache replacement with ML-based LeCaR}},
   year = {2018},
   booktitle = {Proceedings of the 10th USENIX Workshop on Hot Topics in Storage and File Systems (HotStorage)},
@@ -32,7 +32,7 @@
 }
 
 @inproceedings{cacheus,
-  author = {L. V. Rodriguez and others},
+  author = {L. V. Rodriguez and F. Yusuf and S. Lyons and E. Paz and R. Rangaswami and J. Liu and M. Zhao and G. Narasimhan},
   title = {{Learning cache replacement with CACHEUS}},
   year = {2021},
   pages = {341--354},
@@ -669,8 +669,9 @@
 
 @misc{artifact,
   author       = {Qasim, Muhammad and Ghouri, Mohsin Ghaffar and Tahir, Hunain and Ahmad, Hussain},
-  title        = {Runtime policy switching: code, experiment plans and raw results},
+  title        = {[dataset] Code and data: What changing the cache policy of a running system costs},
   year         = {2026},
+  doi          = {10.5281/zenodo.25613448},
   howpublished = {\url{https://github.com/anoneurx/cache-policy-change-cost}},
   note         = {Plans tagged \texttt{plan-r5a}, \texttt{plan-r5cd}, \texttt{plan-r5ef}, \texttt{plan-r5g}, \texttt{plan-r6}, \texttt{plan-r7}, \texttt{plan-r8} and \texttt{plan-r10}}
 }
@@ -772,4 +773,28 @@
   title = {Providing dynamic update in an operating system},
   booktitle = {Proceedings of the USENIX Annual Technical Conference},
   pages = {279--291}, year = {2005}
+}
+
+@misc{redisissue,
+  author       = {{somechris}},
+  title        = {Switching \texttt{maxmemory-policy} to {LFU} at runtime gets frequencies wrong for already existing keys, allowing to evict wrong keys},
+  year         = {2026},
+  howpublished = {Redis issue 15375, \url{https://github.com/redis/redis/issues/15375}},
+  note         = {Open when accessed 2026-12-25}
+}
+
+@misc{redispr,
+  author       = {{SebTardif}},
+  title        = {Fix {LFU} counters when switching maxmemory-policy at runtime},
+  year         = {2026},
+  howpublished = {Redis pull request 15479, \url{https://github.com/redis/redis/pull/15479}},
+  note         = {Open when accessed 2026-12-25}
+}
+
+@misc{mglrureview,
+  author       = {Yafang Shao and Barry Song},
+  title        = {Re: [{PATCH}] mm/mglru: fix cgroup {OOM} during {MGLRU} state switching},
+  year         = {2026},
+  howpublished = {Linux kernel mailing list, review thread, \url{https://lkml.iu.edu/hypermail/linux/kernel/2603.0/00932.html}},
+  note         = {Accessed 2026-12-25}
 }
