@@ -1,4 +1,4 @@
-"""Planned analysis of R10 to R13 (docs/PLAN_R10_R13.md). Usage: python -m experiments.r10_analysis -> results/r10_r13.json
+"""Planned analysis of R10, R11 and R13 (docs/PLAN_R10_R13.md). Usage: python -m experiments.r10_analysis -> results/r10_r13.json
 Blocks that have not finished are skipped and named."""
 import json
 from collections import defaultdict
@@ -57,44 +57,6 @@ def r10(d):
     return out
 
 
-def cw(d):
-    rows = [json.loads(x) for x in (d / "rows.jsonl").read_text().splitlines()]
-    for r in rows:
-        r["d"], r["x"] = r["live"] - r["replay"], r["C"] / r["W"]
-        r["bound"] = r["switches"] * r["C"] / (r["nwin"] * r["W"])
-        r["bad"] = abs(r["d"]) >= 0.02
-    names = sorted({r["trace"] for r in rows})
-    by = {n: [r for r in rows if r["trace"] == n] for n in names}
-    bins = {"C/W<0.1": lambda x: x < 0.1, "0.1-1": lambda x: 0.1 <= x < 1, ">=1": lambda x: x >= 1}
-    rng = np.random.default_rng(SEED)
-    boot = [rng.choice(len(names), len(names)) for _ in range(5000)]
-
-    def rate(sel, key):
-        a = np.array([[sum(r[key] for r in by[n] if sel(r["x"])), sum(1 for r in by[n] if sel(r["x"]))] for n in names], float)
-        b = np.array([a[i].sum(0) for i in boot])
-        return a[:, 0].sum() / max(1, a[:, 1].sum()), np.divide(b[:, 0], b[:, 1], where=b[:, 1] > 0, out=np.zeros(len(b))), int(a[:, 1].sum())
-    out, bs = {"traces": len(names), "pairs": len(rows)}, {}
-    for k, sel in bins.items():
-        r, b, n = rate(sel, "bad")
-        bs[k] = b
-        d_ = [abs(q["d"]) for q in rows if sel(q["x"])]
-        out[k] = {"pairs": n, "traces": sum(any(sel(q["x"]) for q in by[t]) for t in names), "material": round(r * n), "rate": r,
-                  "ci": np.percentile(b, [2.5, 97.5]).tolist(), "mean_abs_d": np.mean(d_), "max_abs_d": max(d_)}
-    small = [n for n in names if any(r["x"] < 0.1 for r in by[n])]
-    hit = sum(any(r["bad"] for r in by[n] if r["x"] < 0.1) for n in small)
-    out["traces_with_small_error"] = {"count": hit, "of": len(small),
-                                      "exact_upper": st.binomtest(hit, len(small)).proportion_ci(method="exact").high}
-    diff = bs[">=1"] - bs["C/W<0.1"]
-    out["rate_difference"] = {"value": out[">=1"]["rate"] - out["C/W<0.1"]["rate"], "ci": np.percentile(diff, [2.5, 97.5]).tolist()}
-    within = [abs(r["d"]) <= r["bound"] + 1e-9 for r in rows]
-    out["within_SC_over_N"] = {"count": sum(within), "share": np.mean(within)}
-    out["mean_d"] = np.mean([r["d"] for r in rows])
-    out["H1"] = bool(max(out["C/W<0.1"]["ci"][1], out["traces_with_small_error"]["exact_upper"]) < 0.05)
-    out["H2"] = out["rate_difference"]["ci"][0] > 0
-    out["H3"] = bool(np.mean(within) >= 0.95)
-    return out
-
-
 def k2(d):
     a = json.loads((d / "analysis.json").read_text())
     return {f"{e['size_gib']}|{e['condition']}": {k: e.get(k) for k in ("n", "all_resident_ok", "toggle_s_median", "reread_excess_vs_control_s",
@@ -149,9 +111,6 @@ def main():
             print("not finished:", name)
             continue
         out[key] = {"dir": str(d.relative_to(R)), **fn(d), "load": load(name)}
-    d = metadata.REPO.parent / "results/cw_confirm"
-    if (d / "DONE").exists():
-        out["r12"] = cw(d)
     f = lambda o: o.item() if isinstance(o, np.generic) else str(o)  # noqa: E731
     (R / "r10_r13.json").write_text(json.dumps(out, indent=1, default=f) + "\n")
     print(json.dumps({k: {a: b for a, b in v.items() if a != "cells"} for k, v in out.items()}, indent=1, default=f))

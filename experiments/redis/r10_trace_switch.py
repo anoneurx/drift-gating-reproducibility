@@ -13,7 +13,7 @@ import numpy as np
 
 from ..common import metadata, results
 from . import replay_batch as rb
-from .r6 import dense, fit_memory
+from .trace_tools import dense, fit_memory
 from .replay import calibrate_maxmemory
 from .server import BUILDS
 
