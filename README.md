@@ -2,12 +2,13 @@
 
 Code, plans, raw results and manuscript for *What changing the cache policy of a running system costs: latency spikes and
 out-of-memory kills in Linux, stale metadata in Redis and Valkey*.
+Archived at https://doi.org/10.5281/zenodo.25613448.
 
 ## Layout
 
 - `paper/`: source and PDF of the paper and its supplement. `make_figs.py` draws Figure 3 from `results/`.
 - `docs/`: the plan of every experiment, unedited, with deviations, and the checksums of sources and traces.
-- `experiments/kernel/`: the MGLRU toggle (K2, K3, R5e to R5g, R11). `experiments/redis/`: Redis and Valkey.
+- `experiments/kernel/`: the MGLRU toggle (K2, K3, R5e to R5g, R11, R15). `experiments/redis/`: Redis and Valkey.
 - `results/`: raw results and summaries, with versions and seeds.
 - `tests/`: tests of the experimental patch.
 
@@ -15,6 +16,7 @@ out-of-memory kills in Linux, stale metadata in Redis and Valkey*.
 |---|---|
 | Duration of the toggle | `results/k2`, `k2_fix`, `k2_618`, `k2_618_small` |
 | Request latency | `results/r5f` |
+| Both on a physical machine | `results/r15` |
 | Out-of-memory kills | `results/r5g`, `r5g_618` |
 | Static and switched designs | `results/k3`, `k3_fix`, `r5e` |
 | One switch, Redis and Valkey | `results/r5a`, `r5b`, `r5c`, `r6e`, `r7b_*` |
@@ -31,7 +33,9 @@ The plans in `docs/` cover more experiments than the paper uses; the tag `full-s
 
 ## Reproduce
 
-`python -m experiments.r9_analysis` and `python -m experiments.r10_analysis` recompute the summaries of R9, R10 and R11 from raw data.
+`python -m experiments.r9_analysis` and `python -m experiments.r10_analysis` recompute the summaries of R9, R10 and R11 from raw data,
+and `python -m experiments.r15_analysis` that of R15. To repeat R15 elsewhere, move `results/r15` away and run
+`sudo python3 experiments/kernel/laptop.py`.
 `experiments/redis/build.sh` and `experiments/kernel/build/build_kernel.sh` build the servers and kernels; the folder must have no space in its path.
 Traces are not redistributed; `experiments/redis/workloads/` downloads and selects them.
 
