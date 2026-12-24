@@ -1,6 +1,6 @@
 {
-  "title": "Code and results: Changing the replacement policy of a running system: cost, safety and metadata translation in Redis, Valkey and Linux",
-  "description": "Code, patches, trace-driven simulator, experiment plans, raw results and manuscript source for a study of what happens when Redis, Valkey or Linux changes its cache replacement policy at run time. Combines the real-system experiments with a simulation study. Code: MIT. Results and documentation: CC BY 4.0. Patches to Redis, Valkey and Linux: licence of the patched project.",
+  "title": "Code and data: What changing the cache policy of a running system costs: latency spikes and out-of-memory kills in Linux, stale metadata in Redis and Valkey",
+  "description": "Code, experiment plans, raw results and manuscript source for a study of what happens when Linux, Redis or Valkey changes its cache replacement policy at run time: the duration of the MGLRU toggle, request latency and out-of-memory kills in Linux, and the metadata that Redis and Valkey leave behind. Also contains an experimental patch for Redis and Valkey with its results. Code: MIT. Results and documentation: CC BY 4.0. Patches to Redis, Valkey and Linux: licence of the patched project.",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -26,13 +26,13 @@
     }
   ],
   "keywords": [
-    "cache replacement",
+    "operating systems",
+    "Linux memory management",
+    "MGLRU",
+    "tail latency",
     "runtime reconfiguration",
     "Redis",
     "Valkey",
-    "MGLRU",
-    "Linux memory management",
-    "trace-driven simulation",
-    "operating systems"
+    "cache replacement"
   ]
 }

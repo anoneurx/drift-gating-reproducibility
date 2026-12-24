@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: If you use this code or data, please cite it as below.
-title: "Code and results: Changing the replacement policy of a running system: cost, safety and metadata translation in Redis, Valkey and Linux"
+title: "Code and data: What changing the cache policy of a running system costs: latency spikes and out-of-memory kills in Linux, stale metadata in Redis and Valkey"
 type: software
-repository-code: https://github.com/anoneurx/drift-gating-reproducibility
+repository-code: https://github.com/anoneurx/cache-policy-change-cost
 license: MIT
 authors:
   - given-names: Muhammad
@@ -22,11 +22,11 @@ authors:
     orcid: https://orcid.org/0009-0001-5546-9290
     affiliation: "Department of Data Science, School of Artificial Intelligence, University of Management and Technology (UMT), Lahore, Pakistan"
 keywords:
-  - cache replacement
+  - operating systems
+  - Linux memory management
+  - MGLRU
+  - tail latency
   - runtime reconfiguration
   - Redis
   - Valkey
-  - MGLRU
-  - Linux memory management
-  - trace-driven simulation
-  - operating systems
+  - cache replacement
