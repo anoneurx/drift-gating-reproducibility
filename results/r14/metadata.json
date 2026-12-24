@@ -1,0 +1,69 @@
+{
+  "builds": {
+    "patched5": {
+      "build_dir": "/home/kashie/Sem 5/research/real_systems/experiments/redis/build/patched5",
+      "patch_sha256": "74d2656f1b7fe5df9d1034a0ae337996231a6a54c7233a42989aa95e78518f70",
+      "redis_server_binary_sha256": "df514f7b6e1ab901b37f6a51e29767cf51d860ce3670829682223c6b8e9b415d",
+      "redis_server_version": "Redis server v=8.0.6 sha=902d88d9:0 malloc=jemalloc-5.3.0 bits=64 build=6e6d81c4ba092c12",
+      "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+    },
+    "stock": {
+      "build_dir": "/home/kashie/Sem 5/research/real_systems/experiments/redis/build/stock",
+      "patch_sha256": null,
+      "redis_server_binary_sha256": "e0946bdb1c97ba900107dbce69c857f713c8f860fb454417c49a55708e5abde9",
+      "redis_server_version": "Redis server v=8.0.6 sha=a39c69d7:0 malloc=jemalloc-5.3.0 bits=64 build=ad38703a3105555c",
+      "tarball_sha256": "6d0a9913887a4972536f9da226f1575859c34d86354129163260a5f9c6bd4229"
+    },
+    "valkey-patched2": {
+      "build_dir": "/home/kashie/Sem 5/research/real_systems/experiments/redis/build/valkey-patched2",
+      "patch_sha256": "8e77c34173f1007ede8dd6364f255d3ad8d994697ada69697647cc93fde9531a",
+      "redis_server_binary_sha256": "7b99bb0f30899afbb9cf9d949c5abd925644b67f2c3d7043fad581c9b3895d24",
+      "redis_server_version": "Valkey server v=9.2.2 sha=98c6dce0:0 malloc=jemalloc-5.3.0 bits=64 build=18ab4c888298eb18",
+      "tarball_sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
+    },
+    "valkey-stock": {
+      "build_dir": "/home/kashie/Sem 5/research/real_systems/experiments/redis/build/valkey-stock",
+      "patch_sha256": null,
+      "redis_server_binary_sha256": "3d0fd1ed501d579b6b5829f2378423db440a5899dacda5cb53a97636d3e029e3",
+      "redis_server_version": "Valkey server v=9.2.2 sha=e17cdc3a:0 malloc=jemalloc-5.3.0 bits=64 build=a8d204b6f48dae40",
+      "tarball_sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
+    }
+  },
+  "command_line": "'/home/kashie/Sem 5/research/real_systems/experiments/redis/r14.py' b",
+  "cpu_count": 8,
+  "cpu_model": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "cwd": "/home/kashie/Sem 5/research/real_systems",
+  "host": "edge-01",
+  "host_kernel": "7.1.5+kali-amd64",
+  "mem_total_kib": 30680860,
+  "python": "3.14.7 (main, Sep 13 2026, 08:30:29) [GCC 16.2.0]",
+  "python_packages": {
+    "PyYAML": "6.0.5",
+    "numpy": "2.5.5",
+    "redis": "8.2.1",
+    "scipy": "1.18.1"
+  },
+  "repo_commit": "902d88d9b93207022cc6fcf23570282c4402bfd2",
+  "repo_dirty_stat": "M submission/Cluster_Computing_Springer/CC_LaTeX_source.zip\n M submission/Cluster_Computing_Springer/CC_manuscript.pdf\n M submission/Cluster_Computing_Springer/source/cc_manuscript.tex\n M submission/Cluster_Computing_Springer/source/make_cc.py\n?? \"author guidance/\"\n?? drift_gating_latex_source/main_pomacs.bbl\n?? drift_gating_latex_source/main_pomacs.blg\n?? drift_gating_latex_source/main_pomacs.pdf\n?? drift_gating_latex_source/main_tos.bbl\n?? drift_gating_latex_source/main_tos.blg\n?? drift_gating_latex_source/main_tos.pdf\n?? drift_gating_latex_source/make_tos.py\n?? drift_gating_latex_source/make_tos_bib.py\n?? drift_gating_latex_source/references_tos.bib\n?? real_systems/docs/PLAN_R14.md\n?? real_systems/experiments/redis/patches/r14-redis-translation-v5.diff\n?? real_systems/experiments/redis/patches/r14-valkey-translation-v2.diff\n?? real_systems/experiments/redis/r14.py\n?? real_systems/results/r14/\n?? real_systems/tests/test_r14_patches.py\n?? reports/strengthening_plan_2026-12-18.md\n?? reproduction/c1_broaden/wak_broaden\n?? reproduction/holdout/result/\n?? reproduction/redis_study/redis_replay\n?? src/ghost_migration_study\n?? submission/COMBINED_PAPER_PLAN.md\n?? submission/Cluster_Computing_Springer/CC_LaTeX_source/\n?? submission/Cluster_Computing_Springer/SUBMISSION_FORM_ANSWERS.md\n?? submission/Cluster_Computing_Springer/source/cc_manuscript.blg\n?? submission/Cluster_Computing_Springer/source/cc_manuscript.pdf\n?? submission/Combined_JSA/\n?? submission/Combined_TC/\n?? submission/Combined_TC_v1/\n?? submission/JIIR_Elsevier/\n?? submission/JSA_Elsevier/For_Sir/\n?? submission/JSA_Elsevier/JSA_Figure_1.pdf\n?? submission/JSA_Elsevier/JSA_LaTeX_source.zip\n?? submission/JSA_Elsevier/JSA_cover_letter.pdf\n?? submission/JSA_Elsevier/JSA_highlights.docx\n?? submission/JSA_Elsevier/SUBMISSION_FORM_ANSWERS.md\n?? submission/JSA_Elsevier/source/jsa_manuscript.bbl\n?? submission/JSA_Elsevier/source/jsa_manuscript.blg\n?? submission/JSA_Elsevier/source/jsa_manuscript.pdf\n?? submission/JSA_Elsevier/source/jsa_manuscript.spl\n?? submission/NEGATIVE_RESULTS_INVENTORY.md\n?? submission/Performance_Evaluation_Elsevier/\n?? submission/pomacs/\n?? submission/tos/HAP_TOS_cover_letter.pdf\n?? submission/tos/HAP_TOS_manuscript.pdf\n?? submission/tos/HAP_TOS_source.zip\n?? submission/tos/HAP_TOS_supplement.pdf\n?? submission/tos/SUBMISSION_FORM_ANSWERS.md\n?? submission/tpds/HAP_TPDS_cover_letter.pdf\n?? supplement/supplement_anon.pdf\n?? supplement/supplement_anon.tex\n?? supplement/supplement_cc.pdf\n?? supplement/supplement_jiir.pdf\n?? supplement/supplement_jiir.tex\n?? supplement/supplement_jsa.pdf\n?? supplement/supplement_pe.pdf\n?? supplement/supplement_pe.tex",
+  "seeds": [
+    3001,
+    3002,
+    3003,
+    3004,
+    3005,
+    3006,
+    3007,
+    3008,
+    3009,
+    3010
+  ],
+  "sha256": {
+    "docs/PLAN_R14.md": "da222245be62ec872719dffbc79497251d042f5ba0d694da110fe4d6998dede6",
+    "experiments/redis/patches/r14-redis-translation-v5.diff": "74d2656f1b7fe5df9d1034a0ae337996231a6a54c7233a42989aa95e78518f70",
+    "experiments/redis/patches/r14-valkey-translation-v2.diff": "8e77c34173f1007ede8dd6364f255d3ad8d994697ada69697647cc93fde9531a",
+    "experiments/redis/r14.py": "f09703c533c7da752eb433c009cbfcf14417163331130cb762391a39fdbb071c",
+    "experiments/redis/r2_translation.py": "6a866c7ab0f2025913a49c7f941b50958ea3227f723f4d1c0c50988eb2ce2f9d",
+    "experiments/redis/r9_throughput.py": "6e1c57142f90571ae3313e7233139ba97f78f7dea88ab280c00d325018138c24"
+  },
+  "utc_start": "2026-12-23T10:01:08+00:00"
+}
