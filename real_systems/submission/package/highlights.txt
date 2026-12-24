@@ -1,5 +1,0 @@
-Redis and Valkey keep stale metadata when the eviction policy changes at runtime
-After LRU to LFU the stale state costs 2.4 to 2.5 points of miss ratio for 100 s
-Lazy translation removes about two thirds of that cost with a pause under 10 ms
-In planned tests on 140 new traces a controller beat always-LFU and always-LRU
-Toggling Linux MGLRU under load raises p99 latency 3 to 26 times for a moment
